@@ -1,18 +1,14 @@
 apply plugin: 'com.android.library'
+apply plugin: 'expo-module-gradle-plugin'
 
 group = 'dev.bbdyno.corso.terminal'
 version = '0.1.0'
 
-def expoModulesCorePlugin = new File(project(":expo-modules-core").projectDir.absolutePath, "ExpoModulesCorePlugin.gradle")
-apply from: expoModulesCorePlugin
-applyKotlinExpoModulesCorePlugin()
-useCoreDependencies()
-useExpoPublishing()
-useDefaultAndroidSdkVersions()
-
 android {
   namespace "dev.bbdyno.corso.terminal"
   defaultConfig {
+    versionCode 1
+    versionName "0.1.0"
     testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     consumerProguardFiles "proguard-rules.pro"
   }

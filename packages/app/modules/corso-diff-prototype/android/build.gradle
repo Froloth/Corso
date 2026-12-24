@@ -1,13 +1,8 @@
 apply plugin: 'com.android.library'
+apply plugin: 'expo-module-gradle-plugin'
 
 group = 'dev.bbdyno.corso.diffprototype'
 version = '0.1.0'
-
-def expoModulesCorePlugin = new File(project(":expo-modules-core").projectDir.absolutePath, "ExpoModulesCorePlugin.gradle")
-apply from: expoModulesCorePlugin
-applyKotlinExpoModulesCorePlugin()
-useCoreDependencies()
-useDefaultAndroidSdkVersions()
 
 def reactNativeArchitectures() {
   def value = (project.findProperty("reactNativeArchitectures") ?: "")
@@ -24,6 +19,8 @@ android {
   ndkVersion rootProject.ext.ndkVersion
   namespace "dev.bbdyno.corso.diffprototype"
   defaultConfig {
+    versionCode 1
+    versionName "0.1.0"
     externalNativeBuild {
       cmake {
         abiFilters(*reactNativeArchitectures())
