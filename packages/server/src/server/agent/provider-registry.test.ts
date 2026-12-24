@@ -505,6 +505,7 @@ import {
   buildProviderRegistry,
   createAllClients,
 } from "./provider-registry.js";
+import type { ProviderOverride } from "./provider-launch-config.js";
 import { FakeOmp } from "./providers/omp/test-utils/fake-omp.js";
 
 const logger = createTestLogger();
@@ -2043,5 +2044,91 @@ test("docs/custom-providers.md ACP examples resolve to the expected launches and
   expect(registry.gemini.configuration?.runtimeSettings?.command).toEqual({
     mode: "replace",
     argv: ["gemini", "--acp"],
+  });
+});
+
+describe("bundled ACP providers", () => {
+  function buildWithInstalled(
+    executables: string[],
+    providerOverrides?: Record<string, ProviderOverride>,
+  ) {
+    return buildProviderRegistry(logger, {
+      providerOverrides,
+      bundledAcpExecutables: new Set(executables),
+    });
+  }
+
+  test("registers an agent whose CLI is installed", () => {
+    const registry = buildWithInstalled(["gemini"]);
+
+    expect(registry.gemini.label).toBe("Gemini CLI");
+    expect(registry.gemini.enabled).toBe(true);
+    expect(registry.gemini.configuration?.runtimeSettings?.command).toEqual({
+      mode: "replace",
+      argv: ["gemini", "--acp"],
+    });
+  });
+
+  test("skips an agent whose CLI is not installed", () => {
+    const registry = buildWithInstalled(["gemini"]);
+
+    expect(registry["qwen-code"]).toBeUndefined();
+    expect(registry.grok).toBeUndefined();
+  });
+
+  test("routes a bundled cursor through the Cursor ACP shim", () => {
+    const registry = buildWithInstalled(["cursor-agent"]);
+
+    expect(registry.cursor.createClient(logger).provider).toBe("cursor");
+    expect(mockState.constructorArgs.cursor[0]?.command).toEqual(["cursor-agent", "acp"]);
+  });
+
+  test("a configured provider with the same id replaces the bundled one", () => {
+    const registry = buildWithInstalled(["gemini"], {
+      gemini: {
+        extends: "acp",
+        label: "Gemini (pinned)",
+        command: ["npx", "-y", "@google/gemini-cli@0.65.0", "--acp"],
+      },
+    });
+
+    expect(registry.gemini.label).toBe("Gemini (pinned)");
+    expect(registry.gemini.configuration?.runtimeSettings?.command).toEqual({
+      mode: "replace",
+      argv: ["npx", "-y", "@google/gemini-cli@0.65.0", "--acp"],
+    });
+  });
+
+  test("a partial override layers over the bundled agent and merges env", () => {
+    const registry = buildWithInstalled(["droid"], {
+      "factory-droid": { env: { FACTORY_API_KEY: "secret" } },
+    });
+
+    expect(registry["factory-droid"].label).toBe("Factory Droid");
+    expect(registry["factory-droid"].configuration?.runtimeSettings?.env).toEqual({
+      DROID_DISABLE_AUTO_UPDATE: "true",
+      FACTORY_DROID_AUTO_UPDATE_ENABLED: "false",
+      FACTORY_API_KEY: "secret",
+    });
+    expect(registry["factory-droid"].configuration?.providerOptions).toEqual({
+      supportsMcpServers: false,
+    });
+  });
+
+  test("a custom command registers the agent without the default CLI", () => {
+    const registry = buildWithInstalled([], {
+      grok: { command: ["/opt/grok/bin/grok", "agent", "stdio"] },
+    });
+
+    expect(registry.grok.configuration?.runtimeSettings?.command).toEqual({
+      mode: "replace",
+      argv: ["/opt/grok/bin/grok", "agent", "stdio"],
+    });
+  });
+
+  test("enabled: false keeps the bundled agent listed but disabled", () => {
+    const registry = buildWithInstalled(["kimi"], { kimi: { enabled: false } });
+
+    expect(registry.kimi.enabled).toBe(false);
   });
 });

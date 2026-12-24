@@ -183,6 +183,8 @@ export interface ProviderSnapshotManagerOptions {
   catalogCachePath?: string;
   /** Refreshes enabled providers in the background; omitted, catalogues refresh only on request. */
   backgroundRefresh?: ProviderBackgroundRefreshOptions;
+  /** Bundled ACP agent executables found on PATH at startup. */
+  bundledAcpExecutables?: ReadonlySet<string>;
 }
 
 export interface ProviderBackgroundRefreshOptions {
@@ -370,6 +372,7 @@ export class ProviderSnapshotManager {
   >();
   private readonly signInCommands = new LatestReading<ProviderInstancePort, string>();
   private readonly isDev: boolean;
+  private readonly bundledAcpExecutables: ReadonlySet<string> | undefined;
   private readonly extraClients: Partial<Record<AgentProvider, AgentClient>>;
   private runtimeSettings: AgentProviderRuntimeSettingsMap | undefined;
   private providerOverrides: Record<string, ProviderOverride> | undefined;
@@ -404,6 +407,7 @@ export class ProviderSnapshotManager {
     this.instanceStorage = options.instanceStorage;
     this.builtinInstanceHooks = options.builtinInstanceHooks;
     this.isDev = options.isDev === true;
+    this.bundledAcpExecutables = options.bundledAcpExecutables;
     this.extraClients = options.extraClients ?? {};
     this.runtimeSettings = options.runtimeSettings;
     this.providerOverrides = options.providerOverrides;
@@ -1465,6 +1469,7 @@ export class ProviderSnapshotManager {
       instanceStorage: this.instanceStorage,
       builtinInstanceHooks: this.builtinInstanceHooks,
       isDev: this.isDev,
+      bundledAcpExecutables: this.bundledAcpExecutables,
     });
 
     for (const [provider, client] of Object.entries(this.extraClients) as Array<

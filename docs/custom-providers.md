@@ -526,7 +526,7 @@ Set `enabled: false` to hide a provider from the provider list. The provider wil
 }
 ```
 
-This works for both built-in and custom providers. To re-enable, set `enabled: true` or remove the `enabled` field entirely. Most providers are enabled by default; OMP is intentionally disabled by default and requires `enabled: true`.
+This works for built-in, bundled ACP, and custom providers. To re-enable, set `enabled: true` or remove the `enabled` field entirely. Most providers are enabled by default; OMP is intentionally disabled by default and requires `enabled: true`.
 
 ---
 
@@ -536,7 +536,22 @@ The [Agent Client Protocol (ACP)](https://agentclientprotocol.com) is an open st
 
 ACP agents communicate over JSON-RPC 2.0 on stdio. Corso spawns the agent process and talks to it through stdin/stdout.
 
-Corso also ships an in-app ACP provider catalog for common agents, including CodeWhale, Cursor, DeepAgents, DimCode, Gemini CLI, Hermes, Qwen Code, and Kimi Code. Most catalog entries create the same `extends: "acp"` provider config shown below. Goose, Hermes, and Hoplite activate their [bundled providers](plugins.md#built-in-plugins) instead. An existing `extends: "acp"` entry for goose or Hermes migrates to the bundled provider on load and keeps a custom command. Hermes agents saved with the old adapter resume with their mode translated (`plugins/hermes-provider/server/legacy-modes.ts`).
+Corso registers common ACP agents on its own when their CLI is installed: Gemini CLI (`gemini`), Qwen Code (`qwen`), Grok (`grok`), Kimi Code (`kimi`), Cursor (`cursor-agent`), Kiro (`kiro-cli`), Factory Droid (`droid`), Amp (`amp-acp`), TRAE (`traecli`), Codebuddy (`codebuddy`), Devin (`devin`), Junie (`junie`), CodeWhale (`codewhale`) and VT Code (`vtcode`). Their models come from the CLI over ACP, so a CLI update brings its new models with it. Corso looks for these CLIs when the daemon starts, so restart the daemon after installing one. A `command` you set for one of these ids registers it even when the default binary is missing.
+
+An entry in `agents.providers` with the same id changes a bundled agent. Without `extends`, it layers over the bundled settings: set `enabled: false` to hide it, `command` to point at another binary, or `env` to add variables (merged with the bundled ones). With `extends: "acp"`, it replaces the bundled agent entirely.
+
+```json
+{
+  "agents": {
+    "providers": {
+      "grok": { "enabled": false },
+      "gemini": { "env": { "GEMINI_API_KEY": "..." } }
+    }
+  }
+}
+```
+
+The in-app ACP provider catalog covers more agents, including the ones run through `npx` or `uvx` (DeepAgents, DimCode, Cline and others). Most catalog entries create the same `extends: "acp"` provider config shown below. Goose, Hermes, and Hoplite activate their [bundled providers](plugins.md#built-in-plugins) instead. An existing `extends: "acp"` entry for goose or Hermes migrates to the bundled provider on load and keeps a custom command. Hermes agents saved with the old adapter resume with their mode translated (`plugins/hermes-provider/server/legacy-modes.ts`).
 
 ### Adding a generic ACP provider
 

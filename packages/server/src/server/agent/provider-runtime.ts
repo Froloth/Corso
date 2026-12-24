@@ -7,6 +7,7 @@ import {
   type ProviderSnapshotManagerOptions,
 } from "./provider-snapshot-manager.js";
 import { createProviderInstanceStorage } from "./provider-instances/index.js";
+import { detectBundledAcpExecutables } from "./providers/bundled-acp-providers.js";
 import { claudeInstanceHooks } from "./providers/claude/instance-hooks.js";
 import { codexInstanceHooks } from "./providers/codex/instance-hooks.js";
 import { OpenCodeBridge } from "./providers/opencode/bridge.js";
@@ -36,6 +37,8 @@ export async function createAgentProviderRuntime(
   const bridge = new OpenCodeBridge({ corsoHome: options.corsoHome, logger: options.logger, port });
   try {
     await bridge.start();
+    const bundledAcpExecutables =
+      options.snapshotManager.bundledAcpExecutables ?? (await detectBundledAcpExecutables());
     const snapshotManager = new ProviderSnapshotManager({
       catalogCachePath: join(options.corsoHome, "cache", "provider-catalogs.json"),
       instanceStorage: createProviderInstanceStorage({
@@ -44,6 +47,7 @@ export async function createAgentProviderRuntime(
       }),
       builtinInstanceHooks: { claude: claudeInstanceHooks, codex: codexInstanceHooks },
       ...options.snapshotManager,
+      bundledAcpExecutables,
       logger: options.logger.child({ module: "provider-snapshot-manager" }),
       openCodeBridge: bridge,
     });

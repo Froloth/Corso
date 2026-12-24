@@ -47,6 +47,7 @@ import type {
 import { ClaudeAgentClient } from "./providers/claude/agent.js";
 import { CodexAppServerAgentClient } from "./providers/codex-app-server-agent.js";
 import { CopilotACPAgentClient } from "./providers/copilot-acp-agent.js";
+import { withBundledAcpProviders } from "./providers/bundled-acp-providers.js";
 import { CursorACPAgentClient } from "./providers/cursor-acp-agent.js";
 import { GenericACPAgentClient } from "./providers/generic-acp-agent.js";
 import { KimiACPAgentClient } from "./providers/kimi-acp-agent.js";
@@ -181,6 +182,8 @@ export interface BuildProviderRegistryOptions {
   builtinInstanceHooks?: Record<string, ProviderInstanceHooks>;
   /** Where instance directories and secrets live. Without it, instances are not configurable. */
   instanceStorage?: ProviderInstanceStorage;
+  /** Bundled ACP agent executables found on PATH. Without it, no bundled agent registers. */
+  bundledAcpExecutables?: ReadonlySet<string>;
 }
 
 interface ProviderClientFactoryOptions extends Pick<
@@ -1276,7 +1279,7 @@ export function buildProviderRegistry(
   options?: BuildProviderRegistryOptions,
 ): Record<AgentProvider, ProviderDefinition> {
   const runtimeSettings = options?.runtimeSettings;
-  const providerOverrides = options?.providerOverrides ?? {};
+  const userOverrides = options?.providerOverrides ?? {};
   const registeredBases = registerBuiltinProviders({
     workspaceGitService: options?.workspaceGitService,
     managedProcesses: options?.managedProcesses,
@@ -1290,7 +1293,13 @@ export function buildProviderRegistry(
     logger,
     registeredBases,
     pluginProviders: options?.pluginProviders ?? {},
-    providerOverrides,
+    providerOverrides: userOverrides,
+  });
+
+  const providerOverrides = withBundledAcpProviders({
+    overrides: userOverrides,
+    reservedIds: new Set([...registeredBases.keys(), ...BUILTIN_PROVIDER_IDS]),
+    installedExecutables: options?.bundledAcpExecutables ?? new Set(),
   });
 
   const resolvedProviders = new Map<string, ResolvedProvider>();
