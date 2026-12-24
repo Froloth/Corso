@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Corso is a mobile app for monitoring and controlling your local AI coding agents from anywhere. Your dev environment, in your pocket. Connects directly to your actual development environment — your code stays on your machine.
+Corso is a mobile app for monitoring and controlling your local AI coding agents from anywhere. It is a fork of Paseo (see NOTICE) and uses no services hosted by the Paseo project. Connects directly to your development environment; your code stays on your machine.
 
 **Supported agents:** Claude Code, Codex, GitHub Copilot, OpenCode, Pi, Antigravity, and Muse Code.
 
@@ -117,7 +117,7 @@ npm run format:check                 # Check formatting without writing
 
 Repo dev commands use checkout-local state by default. In this checkout, `CORSO_HOME` resolves to `.dev/corso-home`, and `npm run cli -- ...` targets that same dev home automatically. The packaged desktop app and production-style daemon keep using `~/.corso` on port `7373`.
 
-When Mo requests an APK, use `npm run build:apk:arm64` for an ARM64 build: writes `artifacts/corso-dogfood-arm64.apk` with diagnostics without starting a device; `npm run build:apk` builds all four Android architectures.
+For an APK, use `npm run build:apk:arm64` for an ARM64 build: writes `artifacts/corso-dogfood-arm64.apk` with diagnostics without starting a device; `npm run build:apk` builds all four Android architectures.
 
 See [docs/development.md](docs/development.md) for full setup, build sync requirements, and debugging.
 

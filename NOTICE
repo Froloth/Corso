@@ -1,0 +1,20 @@
+Corso
+Copyright (c) 2026 bbdyno
+
+This product is a modified version of Paseo
+(https://github.com/getpaseo/paseo), Copyright (c) 2025-present Mohamed Boudra,
+licensed under the Apache License, Version 2.0. See LICENSE.
+
+Changes from Paseo, starting at upstream commit
+54d8ec4c2c9aefa8ea2fc57ad0ace0ceb41e896f (Paseo 0.22.4):
+
+- Renamed the product, packages, bundle identifiers, binaries, environment
+  variables and data directory from Paseo to Corso.
+- Moved the default daemon port from 6767 to 7373.
+- Removed the dependency on services hosted by the Paseo project (relay,
+  hosted web app, plugin registry, Hub, push and update channels). Corso runs
+  on local and LAN connections, or against infrastructure you host yourself.
+- Registers ACP coding agent CLIs found on PATH (such as Gemini CLI, Qwen Code,
+  Grok, Kimi, Cursor) as built-in providers.
+
+Third-party components keep the licenses of their respective copyright holders.

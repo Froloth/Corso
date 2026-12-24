@@ -1,190 +1,99 @@
-<p align="center">
-  <img src="packages/website/public/logo.svg" width="64" height="64" alt="Corso 로고">
-</p>
-
 <h1 align="center">Corso</h1>
 
 <p align="center">
   <a href="README.md">English</a> ·
-  <a href="README.zh-CN.md">简体中文</a> ·
-  <a href="README.ja.md">日本語</a> ·
   <a href="README.ko.md">한국어</a>
 </p>
 
-<p align="center">
-  <a href="https://github.com/bbdyno/Corso/stargazers">
-    <img src="https://img.shields.io/github/stars/bbdyno/Corso?style=flat&logo=github" alt="GitHub stars">
-  </a>
-  <a href="https://github.com/bbdyno/Corso/releases">
-    <img src="https://img.shields.io/github/v/release/bbdyno/Corso?style=flat&logo=github" alt="GitHub release">
-  </a>
-  <a href="https://x.com/moboudra">
-    <img src="https://img.shields.io/badge/%40moboudra-555?logo=x" alt="X">
-  </a>
-  <a href="https://discord.gg/jz8T2uahpH">
-    <img src="https://img.shields.io/badge/Discord-555?logo=discord" alt="Discord">
-  </a>
-  <a href="https://www.reddit.com/r/CorsoAI/">
-    <img src="https://img.shields.io/badge/Reddit-555?logo=reddit" alt="Reddit">
-  </a>
-</p>
+<p align="center">Claude Code, Codex, Copilot, OpenCode, Pi, Gemini CLI, Qwen Code, Grok, Kimi, Cursor 등 ACP 에이전트를 위한 하나의 인터페이스</p>
 
-<p align="center">Claude Code, Codex, Copilot, OpenCode, Pi 에이전트를 위한 하나의 인터페이스</p>
+내 컴퓨터에서 코딩 에이전트를 여러 개 함께 돌리고, 데스크톱·휴대폰·브라우저·터미널에서 지켜보고 지시합니다.
 
-<p align="center">
-  <img src="https://corso.invalid/hero-mockup.png" alt="Corso app screenshot" width="100%">
-</p>
+Corso는 [Paseo](https://github.com/getpaseo/paseo)(Apache-2.0)를 바탕으로 만들었습니다. 바뀐 점은 [NOTICE](NOTICE)에 있습니다.
 
-<p align="center">
-  <img src="https://corso.invalid/mobile-mockup.png" alt="Corso mobile app" width="100%">
-</p>
-
-내 컴퓨터에서 에이전트를 병렬로 실행하세요. 데스크톱이나 휴대폰에서 배포하세요.
-
-- **셀프 호스팅:** 에이전트는 완전한 개발 환경이 갖춰진 내 컴퓨터에서 실행됩니다. 평소 쓰던 도구, 설정, 스킬을 그대로 쓸 수 있습니다.
-- **여러 제공자 지원:** Claude Code, Codex, Copilot, OpenCode, Pi를 하나의 인터페이스에서 사용할 수 있습니다. 작업마다 알맞은 모델을 고를 수 있습니다.
-- **음성 제어:** 음성 모드에서 작업을 말로 지시하거나 문제를 음성으로 함께 검토할 수 있습니다. 손을 쓰지 않고 작업해야 할 때 유용합니다.
-- **여러 기기 지원:** iOS, Android, 데스크톱, 웹, CLI를 지원합니다. 데스크톱에서 시작해 휴대폰으로 확인하고 터미널에서 자동화할 수 있습니다.
-- **개인정보 보호 우선:** Corso는 텔레메트리, 추적, 강제 로그인을 사용하지 않습니다.
-
-## 스폰서
-
-<!-- Sponsors: one cell per sponsor in the order of packages/website/src/data/sponsors.ts, two to a row, then "become a sponsor" cells up to three. -->
-<table>
-  <tr valign="top">
-    <td align="center" width="50%"><a href="https://hoplite.sh/?utm_source=corso&utm_medium=readme&utm_campaign=sponsor"><picture><source media="(prefers-color-scheme: dark)" srcset="packages/website/public/sponsors/hoplite-on-dark.svg"><img src="packages/website/public/sponsors/hoplite-on-light.svg" alt="Hoplite" height="40"></picture></a><br><sub>Hoplite runs swarms of coding agents in the cloud.</sub></td>
-    <td align="center" width="50%"><a href="https://encore.dev/?utm_source=corso&utm_medium=readme&utm_campaign=sponsor"><picture><source media="(prefers-color-scheme: dark)" srcset="packages/website/public/sponsors/encore-on-dark.svg"><img src="packages/website/public/sponsors/encore-on-light.svg" alt="Encore" height="40"></picture></a><br><sub>Encore lets AI agents ship to production safely, at scale, in your own cloud.</sub></td>
-  </tr>
-  <tr valign="top">
-    <td align="center" width="50%"><a href="https://logits.com/?utm_source=corso&utm_medium=readme&utm_campaign=sponsor"><picture><source media="(prefers-color-scheme: dark)" srcset="packages/website/public/sponsors/logits-on-dark.svg"><img src="packages/website/public/sponsors/logits-on-light.svg" alt="Logits" height="40"></picture></a><br><sub>Logits is a neolab that trains custom models and offers optimized inference for enterprises.</sub></td>
-    <td align="center" width="50%"><a href="https://my.host/?utm_source=corso&utm_medium=readme&utm_campaign=sponsor"><picture><source media="(prefers-color-scheme: dark)" srcset="packages/website/public/sponsors/myhost-on-dark.svg"><img src="packages/website/public/sponsors/myhost-on-light.svg" alt="my.host" height="40"></picture></a><br><sub>my.host offers fast, affordable VPS servers, ready for your AI agents via MCP.</sub></td>
-  </tr>
-</table>
+- **셀프 호스팅:** 에이전트는 평소 쓰는 도구, 설정, 스킬이 있는 내 컴퓨터에서 돌아갑니다.
+- **최신 모델 전부:** Claude(Fable 5.2, Opus 5.6, Sonnet 5.6, Haiku 5.5), Codex 모델 목록, 그리고 설치된 각 에이전트 CLI가 알려 주는 모델을 그대로 씁니다. `PATH`에 있는 ACP 에이전트는 설정 없이 바로 나타납니다.
+- **외부 서비스 없음:** Paseo 프로젝트가 운영하는 서버를 부르지 않습니다. 같은 네트워크, Tailscale 같은 VPN, 또는 직접 띄운 relay로 연결합니다.
+- **여러 기기:** iOS, Android, 데스크톱, 웹, CLI.
+- **음성:** 음성 모드에서 작업을 말로 지시하거나 문제를 함께 짚어 볼 수 있습니다.
 
 ## 시작하기
 
-Corso는 코딩 에이전트를 관리하는 로컬 서버인 데몬을 실행합니다. 데스크톱 앱, 모바일 앱, 웹 앱, CLI 같은 클라이언트가 이 데몬에 연결합니다.
+Corso는 에이전트를 관리하는 로컬 서버(데몬)를 띄우고, 데스크톱 앱·모바일 앱·웹 앱·CLI가 여기에 붙습니다.
 
-### 준비 사항
+### 준비
 
-아래 에이전트 CLI 중 하나 이상을 설치하고 인증 정보를 설정해야 합니다.
+- Node.js 22.16 이상, npm 11
+- 로그인까지 마친 에이전트 CLI 하나 이상
+  - [Claude Code](https://docs.anthropic.com/en/docs/claude-code), [Codex](https://github.com/openai/codex), [GitHub Copilot](https://github.com/features/copilot/cli/), [OpenCode](https://github.com/anomalyco/opencode), [Pi](https://pi.dev)
+  - 실행 파일이 `PATH`에 있으면 자동으로 잡히는 ACP 에이전트: Gemini CLI(`gemini`), Qwen Code(`qwen`), Grok(`grok`), Kimi(`kimi`), Cursor(`cursor-agent`), Kiro(`kiro-cli`) 등. [docs/custom-providers.md](docs/custom-providers.md#acp-providers) 참고.
 
-- [Claude Code](https://docs.anthropic.com/en/docs/claude-code)
-- [Codex](https://github.com/openai/codex)
-- [GitHub Copilot](https://github.com/features/copilot/cli/)
-- [OpenCode](https://github.com/anomalyco/opencode)
-- [Pi](https://pi.dev)
-
-### 데스크톱 앱(권장)
-
-[corso.invalid/download](https://corso.invalid/download) 또는 [GitHub 릴리스 페이지](https://github.com/bbdyno/Corso/releases)에서 다운로드하세요. 앱을 열면 데몬이 자동으로 시작됩니다. 별도로 설치할 것은 없습니다.
-
-휴대폰에서 연결하려면 **설정 → 호스트 → 기기 페어링**을 여세요.
-
-### CLI / 헤드리스 환경
-
-CLI를 설치하고 Corso를 시작하세요.
+### 소스에서 빌드
 
 ```bash
-npm install -g @corso/cli
-corso
+git clone https://github.com/bbdyno/Corso.git
+cd Corso
+npm ci
+npm run build:server
 ```
 
-Corso가 로컬에서 시작된 뒤 기기 페어링을 위한 종단 간 암호화 릴레이를 켤지 묻습니다. 거절하면 TCP, Tailscale 또는 다른 VPN으로 직접 연결할 수 있습니다. 이 방식은 서버나 원격 머신에서 유용합니다.
+데몬과 클라이언트 실행:
 
-자세한 설치와 설정은 아래 문서를 참고하세요.
+```bash
+npm run dev             # 127.0.0.1:7374 에 개발용 데몬 (홈은 .dev/corso-home)
+npm run dev:app         # 개발용 데몬에 붙는 Expo 웹/모바일 클라이언트
+npm run dev:desktop     # Electron 데스크톱 앱
+```
 
-- [문서](https://corso.invalid/docs)
-- [연결 가이드](https://corso.invalid/docs/connectivity)
-- [설정 레퍼런스](https://corso.invalid/docs/configuration)
+일반 데몬은 `~/.corso` 와 포트 `7373`을 씁니다. 6767을 쓰는 Paseo와 함께 띄워도 부딪히지 않습니다.
 
 ### Docker
 
-Docker에서 Corso 데몬과 셀프 호스팅 웹 UI를 실행하세요:
-
 ```bash
+docker build -f docker/base/Dockerfile -t corso .
 docker run -d --name corso \
   -p 7373:7373 \
   -e CORSO_PASSWORD=change-me \
   -v "$PWD/corso-home:/home/corso" \
   -v "$PWD:/workspace" \
-  ghcr.io/bbdyno/Corso:latest
+  corso
 ```
 
-컨테이너가 시작되면 `http://localhost:7373`을 여세요. 사용하는 에이전트 CLI를 기본 이미지에 추가한 뒤, 환경 변수나 영구 `/home/corso` 볼륨으로 인증 정보를 설정하세요. 자세한 내용은 [Docker 문서](docs/docker.md)를 참고하세요.
+[docs/docker.md](docs/docker.md) 참고.
 
 ## CLI
 
-앱에서 할 수 있는 모든 작업은 터미널에서도 할 수 있습니다.
-
 ```bash
-corso run --provider claude/opus-4.6 "implement user authentication"
-corso run --provider codex/gpt-5.4 --worktree feature-x "implement feature X"
+corso run --provider claude/opus-5.6 "implement user authentication"
+corso run --provider codex --worktree feature-x "implement feature X"
+corso run --provider gemini "summarize the open TODOs"
 
 corso ls                           # 실행 중인 에이전트 목록
-corso attach abc123                # 실시간 출력 스트리밍
-corso send abc123 "also add tests" # 후속 작업 전송
+corso attach abc123                # 실시간 출력 보기
+corso send abc123 "also add tests" # 후속 지시 보내기
 
-# 원격 데몬에서 실행
 corso --host workstation.local:7373 run "run the full test suite"
 ```
 
-자세한 내용은 [전체 CLI 레퍼런스](https://corso.invalid/docs/cli)를 참고하세요.
-
-## 스킬
-
-스킬은 에이전트가 Corso를 통해 다른 에이전트를 오케스트레이션하는 방법을 알려 줍니다.
-
-```bash
-npx skills add bbdyno/Corso
-```
-
-그런 다음 어떤 에이전트 대화에서든 아래 명령을 사용할 수 있습니다.
-
-- `/corso-handoff` — 에이전트 간에 작업을 넘깁니다. Claude로 계획을 세운 뒤 Codex에 구현을 넘길 때 이 기능을 씁니다.
-- `/corso-advisor` — 작업 자체를 넘기지 않고, 에이전트 하나를 조언자로 띄워 두 번째 의견을 받습니다.
-- `/corso-committee` — 서로 다른 관점의 에이전트 두 개로 위원회를 구성해, 한 발 물러나 근본 원인을 분석하고 계획을 세웁니다.
+[public-docs/cli.md](public-docs/cli.md) 참고.
 
 ## 개발
 
-모노레포 패키지 구성은 다음과 같습니다.
-
-- `packages/server`: Corso 데몬(에이전트 프로세스 오케스트레이션, WebSocket API, MCP 서버 제공)
+- `packages/server`: 데몬(에이전트 프로세스, WebSocket API, MCP 서버)
 - `packages/app`: Expo 클라이언트(iOS, Android, 웹)
-- `packages/cli`: `corso` CLI(데몬과 에이전트 워크플로)
+- `packages/cli`: `corso` CLI
 - `packages/desktop`: Electron 데스크톱 앱
-- `packages/relay`: 데몬과 클라이언트가 쓰는 릴레이 전송 및 암호화 패키지
-- `packages/website`: 마케팅 사이트 및 문서(`corso.invalid`)
-
-자주 쓰는 명령:
+- `packages/relay`: 직접 띄우는 relay용 전송·암호화 패키지
+- `packages/website`: 웹사이트와 문서
 
 ```bash
-# 모든 로컬 개발 서비스 실행
-npm run dev
-
-# 개별 환경 실행
-npm run dev:server
-npm run dev:app
-npm run dev:desktop
-npm run dev:website
-
-# 서버 스택 빌드
-npm run build:server
-
-# 레포 전체 검사 실행
+npm run build:server   # protocol, client, server, CLI
 npm run typecheck
+npm run lint
 ```
 
-## Corso 후원하기
-
-Corso는 커뮤니티와 함께 만들어지며, 사용하는 분들의 후원으로 운영됩니다. [GitHub Sponsors](https://github.com/sponsors/boudra)로 후원할 수 있습니다. 회사는 매월 [Corso를 후원](https://corso.invalid/sponsor#spot)하고 로고를 이 README 상단과 corso.invalid 홈페이지 및 문서에 게재할 수 있습니다.
-
-## 관련 프로젝트
-
-- [bbdyno/corso-relay](https://github.com/bbdyno/corso-relay) — Elixir로 작성한 공식 분산형 릴레이
-- [corso-skins](https://github.com/huangguang1999/corso-skins) — 커뮤니티 테마와 Agent Skill을 제공하고, 코드 수정 없이 쓸 수 있는 데스크톱 테마 로더
-- [corso-vscode](https://marketplace.visualstudio.com/items?itemName=hinnes.corso-vscode) — VS Code 확장 프로그램
+기여자 문서는 [docs/](docs/)에 있습니다. [docs/development.md](docs/development.md)부터 보세요.
 
 ## 라이선스
 
-Apache-2.0
+Apache-2.0. Paseo의 코드(Copyright (c) 2025-present Mohamed Boudra)를 포함합니다. [LICENSE](LICENSE)와 [NOTICE](NOTICE)를 보세요.
