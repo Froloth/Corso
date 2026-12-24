@@ -1134,7 +1134,7 @@ describe("OMP history mapper", () => {
     expect(events[1]).toMatchObject({ type: "timeline", timestamp: "2026-10-05T04:31:19.537Z" });
   });
 
-  // repro: bbdyno/Corso#6854 — OMP writes credential_pin between messages for OAuth account affinity
+  // repro: froloth/corso#6854 — OMP writes credential_pin between messages for OAuth account affinity
   test("ignores credential_pin control entries during history replay", async () => {
     const dir = await mkdtemp(join(tmpdir(), "omp-credential-pin-history-"));
     const sessionFile = join(dir, "session.jsonl");

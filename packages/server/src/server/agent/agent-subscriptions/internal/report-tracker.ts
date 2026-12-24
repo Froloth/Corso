@@ -1,7 +1,4 @@
-import {
-  getCorsoToolLeafName,
-  normalizeToolName,
-} from "@corso/protocol/tool-name-normalization";
+import { getCorsoToolLeafName, normalizeToolName } from "@corso/protocol/tool-name-normalization";
 import type { ToolCallTimelineItem } from "../../agent-sdk-types.js";
 
 export type SubscriptionActivityEvent =

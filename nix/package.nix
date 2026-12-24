@@ -157,7 +157,7 @@ buildNpmPackage rec {
 
   meta = {
     description = "Self-hosted daemon for Claude Code, Codex, and OpenCode";
-    homepage = "https://github.com/bbdyno/Corso";
+    homepage = "https://github.com/froloth/corso";
     license = lib.licenses.asl20;
     mainProgram = "corso";
     platforms = lib.platforms.linux ++ lib.platforms.darwin;

@@ -33,7 +33,7 @@ With a custom root, Corso keeps the same hashed directory layout underneath it:
 }
 ```
 
-Plugins can place worktrees anywhere on disk with [`worktree.create.before`](/docs/reference/plugins#worktreecreatebefore). The [worktree-placement example](https://github.com/bbdyno/Corso/tree/main/plugin-examples/worktree-placement) places worktrees beside the source checkout. Corso validates the path, refuses an existing destination, and manages listing, archiving, and removal at that path. Recovery uses the recorded path without running creation hooks.
+Plugins can place worktrees anywhere on disk with [`worktree.create.before`](/docs/reference/plugins#worktreecreatebefore). The [worktree-placement example](https://github.com/Froloth/Corso/tree/main/plugin-examples/worktree-placement) places worktrees beside the source checkout. Corso validates the path, refuses an existing destination, and manages listing, archiving, and removal at that path. Recovery uses the recorded path without running creation hooks.
 
 Typical worktree lifecycle:
 

@@ -38,7 +38,7 @@ Daemon A connects to daemon B using any standard Corso daemon endpoint:
 | Unix socket / Windows pipe | `/run/corso/daemon.sock` or `\\.\pipe\corso`    |
 | `ssh://`                   | `ssh://dev@buildbox:2222?daemonPort=7373`       |
 | `relay://`                 | `relay://...` (from `corso daemon pair --json`) |
-| Pairing URL                | `https://app.corso.invalid/#offer=...`               |
+| Pairing URL                | `https://app.corso.invalid/#offer=...`          |
 
 Credentials supplied in a connection URI are stored inside `$CORSO_HOME/hosts.json` and are never returned by read APIs. Keep `$CORSO_HOME/hosts.json` private when backing up daemon state or collecting diagnostics.
 

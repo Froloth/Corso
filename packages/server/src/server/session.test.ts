@@ -1224,11 +1224,11 @@ describe("project command-center RPCs", () => {
       {
         id: "R_corso",
         name: "corso",
-        nameWithOwner: "bbdyno/Corso",
+        nameWithOwner: "froloth/corso",
         description: "Development environment in your pocket",
         visibility: "public",
         updatedAt: "2026-07-15T10:00:00Z",
-        cloneUrl: "git@github.com:bbdyno/Corso.git",
+        cloneUrl: "git@github.com:froloth/corso.git",
       },
     ]);
     const session = createSessionForTest({ messages, github: { searchRepositories } });
@@ -1255,11 +1255,11 @@ describe("project command-center RPCs", () => {
             {
               id: "R_corso",
               name: "corso",
-              nameWithOwner: "bbdyno/Corso",
+              nameWithOwner: "froloth/corso",
               description: "Development environment in your pocket",
               visibility: "public",
               updatedAt: "2026-07-15T10:00:00Z",
-              cloneUrl: "git@github.com:bbdyno/Corso.git",
+              cloneUrl: "git@github.com:froloth/corso.git",
             },
           ],
           available: true,
@@ -2607,7 +2607,7 @@ function createWorkspaceGitSnapshot(
       repoRoot: cwd,
       mainRepoRoot: null,
       currentBranch: "feature/service",
-      remoteUrl: "https://github.com/bbdyno/Corso.git",
+      remoteUrl: "https://github.com/froloth/corso.git",
       isCorsoOwnedWorktree: false,
       isDirty: true,
       baseRef: "main",
@@ -3380,7 +3380,7 @@ diff --git a/file.txt b/file.txt
       body: "Updates file.",
     });
     checkoutGitMocks.createPullRequest.mockResolvedValue({
-      url: "https://github.com/bbdyno/Corso/pull/1",
+      url: "https://github.com/getpaseo/paseo/pull/1",
       number: 1,
     });
     const session = createSessionForTest({ workspaceGitService });
@@ -3425,7 +3425,7 @@ diff --git a/file.txt b/file.txt
       body: "Updates file.",
     });
     checkoutGitMocks.createPullRequest.mockResolvedValue({
-      url: "https://github.com/bbdyno/Corso/pull/1",
+      url: "https://github.com/getpaseo/paseo/pull/1",
       number: 1,
     });
     const session = createSessionForTest({ workspaceGitService, messages });
@@ -3468,7 +3468,7 @@ diff --git a/file.txt b/file.txt
       type: "checkout_pr_create_response",
       payload: {
         cwd: "/tmp/request-worktree",
-        url: "https://github.com/bbdyno/Corso/pull/1",
+        url: "https://github.com/getpaseo/paseo/pull/1",
         number: 1,
         error: null,
         requestId: "request-generated-pr",
@@ -3565,7 +3565,7 @@ diff --git a/file.txt b/file.txt
       new StructuredAgentFallbackError([]),
     );
     checkoutGitMocks.createPullRequest.mockResolvedValue({
-      url: "https://github.com/bbdyno/Corso/pull/9",
+      url: "https://github.com/getpaseo/paseo/pull/9",
       number: 9,
     });
     const session = createSessionForTest({ workspaceGitService, messages });
@@ -3593,7 +3593,7 @@ diff --git a/file.txt b/file.txt
       type: "checkout_pr_create_response",
       payload: {
         cwd: "/tmp/request-worktree",
-        url: "https://github.com/bbdyno/Corso/pull/9",
+        url: "https://github.com/getpaseo/paseo/pull/9",
         number: 9,
         error: null,
         requestId: "request-generated-pr-fallback",
@@ -3608,7 +3608,7 @@ diff --git a/file.txt b/file.txt
       getSnapshot: vi.fn().mockResolvedValue({}),
     };
     checkoutGitMocks.createPullRequest.mockResolvedValue({
-      url: "https://github.com/bbdyno/Corso/pull/2",
+      url: "https://github.com/getpaseo/paseo/pull/2",
       number: 2,
     });
     const session = createSessionForTest({ github, workspaceGitService, messages });
@@ -3632,7 +3632,7 @@ diff --git a/file.txt b/file.txt
       type: "checkout_pr_create_response",
       payload: {
         cwd: "/tmp/request-worktree",
-        url: "https://github.com/bbdyno/Corso/pull/2",
+        url: "https://github.com/getpaseo/paseo/pull/2",
         number: 2,
         error: null,
         requestId: "request-pr-create",
@@ -4480,7 +4480,7 @@ describe("session checkout status handling", () => {
         behindOfOrigin: 1,
         upstreamRef: null,
         hasRemote: true,
-        remoteUrl: "https://github.com/bbdyno/Corso.git",
+        remoteUrl: "https://github.com/froloth/corso.git",
         isCorsoOwnedWorktree: false,
         error: null,
         requestId: "request-status",
@@ -5397,7 +5397,7 @@ describe("session workspace script handling", () => {
     const snapshot = createWorkspaceGitSnapshot("/tmp/repo", {
       git: {
         currentBranch: "feature/service-scripts",
-        remoteUrl: "https://github.com/bbdyno/Corso.git",
+        remoteUrl: "https://github.com/froloth/corso.git",
       },
     });
     const workspaceRuntimeStore = { ...createWorkspaceRuntimeStore(), get: vi.fn(() => snapshot) };
@@ -5470,7 +5470,7 @@ describe("session pull request timeline handling", () => {
             forge: "github",
             number: 42,
             title: "Ship search",
-            url: "https://github.com/bbdyno/Corso/pull/42",
+            url: "https://github.com/getpaseo/paseo/pull/42",
             state: "OPEN",
             body: null,
             labels: [],
@@ -5518,7 +5518,7 @@ describe("session pull request timeline handling", () => {
             forge: "github",
             number: 42,
             title: "Ship search",
-            url: "https://github.com/bbdyno/Corso/pull/42",
+            url: "https://github.com/getpaseo/paseo/pull/42",
             state: "OPEN",
             body: null,
             labels: [],
@@ -5575,7 +5575,7 @@ describe("session pull request timeline handling", () => {
       isAuthenticated: vi.fn().mockResolvedValue(true),
       getPullRequestTimeline: vi.fn().mockResolvedValue({
         prNumber: 42,
-        repoOwner: "bbdyno",
+        repoOwner: "froloth",
         repoName: "corso",
         items: [
           {
@@ -5586,7 +5586,7 @@ describe("session pull request timeline handling", () => {
             avatarUrl: "https://avatars.githubusercontent.com/u/1?v=4",
             body: "Looks good",
             createdAt: 1710000000000,
-            url: "https://github.com/bbdyno/Corso/pull/42#pullrequestreview-1",
+            url: "https://github.com/getpaseo/paseo/pull/42#pullrequestreview-1",
             reviewState: "approved",
           },
         ],
@@ -5600,7 +5600,7 @@ describe("session pull request timeline handling", () => {
       type: "pull_request_timeline_request",
       cwd: "/tmp/repo",
       prNumber: 42,
-      repoOwner: "bbdyno",
+      repoOwner: "froloth",
       repoName: "corso",
       requestId: "request-1",
     });
@@ -5608,7 +5608,7 @@ describe("session pull request timeline handling", () => {
     expect(github.getPullRequestTimeline).toHaveBeenCalledWith({
       cwd: "/tmp/repo",
       prNumber: 42,
-      repoOwner: "bbdyno",
+      repoOwner: "froloth",
       repoName: "corso",
     });
     expect(messages).toContainEqual({
@@ -5625,7 +5625,7 @@ describe("session pull request timeline handling", () => {
             avatarUrl: "https://avatars.githubusercontent.com/u/1?v=4",
             body: "Looks good",
             createdAt: 1710000000000,
-            url: "https://github.com/bbdyno/Corso/pull/42#pullrequestreview-1",
+            url: "https://github.com/getpaseo/paseo/pull/42#pullrequestreview-1",
             reviewState: "approved",
           },
         ],
@@ -5638,14 +5638,14 @@ describe("session pull request timeline handling", () => {
   });
 
   test.each([
-    { prNumber: 0, repoOwner: "bbdyno", repoName: "corso" },
-    { prNumber: -1, repoOwner: "bbdyno", repoName: "corso" },
+    { prNumber: 0, repoOwner: "froloth", repoName: "corso" },
+    { prNumber: -1, repoOwner: "froloth", repoName: "corso" },
     { prNumber: 42, repoOwner: "get corso", repoName: "corso" },
-    { prNumber: 42, repoOwner: "bbdyno/cli", repoName: "corso" },
+    { prNumber: 42, repoOwner: "froloth/cli", repoName: "corso" },
     { prNumber: 42, repoOwner: "get$corso", repoName: "corso" },
-    { prNumber: 42, repoOwner: "bbdyno", repoName: "pa seo" },
-    { prNumber: 42, repoOwner: "bbdyno", repoName: "corso/app" },
-    { prNumber: 42, repoOwner: "bbdyno", repoName: "corso!" },
+    { prNumber: 42, repoOwner: "froloth", repoName: "pa seo" },
+    { prNumber: 42, repoOwner: "froloth", repoName: "corso/app" },
+    { prNumber: 42, repoOwner: "froloth", repoName: "corso!" },
   ])("returns an unknown error when request identity is invalid: %j", async (identity) => {
     const messages: unknown[] = [];
     const github = {
@@ -5694,7 +5694,7 @@ describe("session pull request timeline handling", () => {
       type: "pull_request_timeline_request",
       cwd: "/tmp/repo",
       prNumber: 42,
-      repoOwner: "bbdyno",
+      repoOwner: "froloth",
       repoName: "corso",
       requestId: "request-3",
     });
@@ -5732,8 +5732,8 @@ describe("session pull request timeline handling", () => {
       name: "server-tests",
       status: "completed",
       conclusion: "failure",
-      url: "https://github.com/bbdyno/Corso/actions/runs/456/job/789",
-      detailsUrl: "https://github.com/bbdyno/Corso/actions/runs/456/job/789",
+      url: "https://github.com/froloth/corso/actions/runs/456/job/789",
+      detailsUrl: "https://github.com/froloth/corso/actions/runs/456/job/789",
       output: { title: "Tests failed", summary: "1 failure", text: "Assertion failed" },
       annotations: [],
       failedJobs: [],
@@ -5760,7 +5760,7 @@ describe("session pull request timeline handling", () => {
     await session.handleMessage({
       type: "checkout.forge.get_check_details.request",
       cwd: "/tmp/repo",
-      repoOwner: "bbdyno",
+      repoOwner: "froloth",
       repoName: "corso",
       checkRunId: 12345,
       workflowRunId: 456,
@@ -5770,7 +5770,7 @@ describe("session pull request timeline handling", () => {
     expect(checkDetailRequests).toEqual([
       {
         cwd: "/tmp/repo",
-        repoOwner: "bbdyno",
+        repoOwner: "froloth",
         repoName: "corso",
         checkRunId: 12345,
         workflowRunId: 456,
@@ -5788,8 +5788,8 @@ describe("session pull request timeline handling", () => {
           name: "server-tests",
           status: "completed",
           conclusion: "failure",
-          url: "https://github.com/bbdyno/Corso/actions/runs/456/job/789",
-          detailsUrl: "https://github.com/bbdyno/Corso/actions/runs/456/job/789",
+          url: "https://github.com/froloth/corso/actions/runs/456/job/789",
+          detailsUrl: "https://github.com/froloth/corso/actions/runs/456/job/789",
           output: { title: "Tests failed", summary: "1 failure", text: "Assertion failed" },
           annotations: [],
           failedJobs: [],

@@ -39,9 +39,9 @@ describe("path equivalence", () => {
   });
 
   test("checks Windows root containment case-insensitively", () => {
-    expect(
-      isPathInsideRoot("C:\\Corso\\node_modules", "c:/corso/node_modules/@corso/server"),
-    ).toBe(true);
+    expect(isPathInsideRoot("C:\\Corso\\node_modules", "c:/corso/node_modules/@corso/server")).toBe(
+      true,
+    );
     expect(isPathInsideRoot("C:\\Corso\\node_modules", "C:\\Corso\\node_modules-other")).toBe(
       false,
     );

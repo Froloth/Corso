@@ -8,7 +8,7 @@ nav: Docker
 
 官方 Corso Docker 镜像运行 daemon，并在同一个 HTTP 源上提供内置的浏览器界面。它适用于服务器、开发机、NAS 设备和家庭实验室主机，适合不需要桌面应用的部署环境。
 
-Docker 镜像跟随 Corso 稳定版的发布节奏。`ghcr.io/bbdyno/Corso:latest` 指向最新的稳定版，而不是任意的 `main` 构建。
+Docker 镜像跟随 Corso 稳定版的发布节奏。`ghcr.io/froloth/corso:latest` 指向最新的稳定版，而不是任意的 `main` 构建。
 
 ```bash
 docker run -d --name corso \
@@ -16,7 +16,7 @@ docker run -d --name corso \
   -e CORSO_PASSWORD=change-me \
   -v "$PWD/corso-home:/home/corso" \
   -v "$PWD:/workspace" \
-  ghcr.io/bbdyno/Corso:latest
+  ghcr.io/froloth/corso:latest
 ```
 
 然后打开：
@@ -46,7 +46,7 @@ http://localhost:7373
 ```yaml
 services:
   corso:
-    image: ghcr.io/bbdyno/Corso:latest
+    image: ghcr.io/froloth/corso:latest
     container_name: corso
     restart: unless-stopped
     ports:
@@ -70,7 +70,7 @@ docker compose up -d
 为你想使用的 Provider 创建一个子镜像：
 
 ```Dockerfile
-FROM ghcr.io/bbdyno/Corso:latest
+FROM ghcr.io/froloth/corso:latest
 
 USER root
 RUN npm install -g @openai/codex @anthropic-ai/claude-code opencode-ai

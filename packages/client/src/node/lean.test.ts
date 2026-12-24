@@ -456,7 +456,7 @@ describe("leanProtocolCodec", () => {
             githubFeaturesEnabled: true,
             status: {
               number: 42,
-              url: "https://github.com/bbdyno/Corso/pull/42",
+              url: "https://github.com/getpaseo/paseo/pull/42",
               title: "Test PR",
               state: "OPEN",
               isMerged: false,

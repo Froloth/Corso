@@ -18,7 +18,7 @@ Oh My Pi is built into Corso and off by default.
 2. In Corso, open **Settings → Host → Providers** and turn on **Oh My Pi**.
 3. Choose **Oh My Pi** when you start an agent.
 
-If `omp` is outside your daemon PATH, use a [command override](/docs/providers/custom#custom-binary). You can also enable `omp` in `~/.corso/config.json` under `agents.providers.omp`. To run a second OMP profile with its own settings, see [OMP profiles](https://github.com/bbdyno/Corso/blob/main/docs/custom-providers.md#omp-profiles-and-pi-compatible-forks) on GitHub.
+If `omp` is outside your daemon PATH, use a [command override](/docs/providers/custom#custom-binary). You can also enable `omp` in `~/.corso/config.json` under `agents.providers.omp`. To run a second OMP profile with its own settings, see [OMP profiles](https://github.com/Froloth/Corso/blob/main/docs/custom-providers.md#omp-profiles-and-pi-compatible-forks) on GitHub.
 
 ## Permission modes
 

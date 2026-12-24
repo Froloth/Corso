@@ -3100,7 +3100,7 @@ describe("create_agent MCP tool", () => {
         metadata:
           index === 3
             ? {
-                issues: ["https://github.com/bbdyno/Corso/issues/42"],
+                issues: ["https://github.com/getpaseo/paseo/issues/42"],
                 body: "Track issue context",
               }
             : undefined,
@@ -3420,7 +3420,7 @@ describe("create_agent MCP tool", () => {
         path: process.cwd(),
         title: "Issue triage",
         metadata: {
-          issues: ["https://github.com/bbdyno/Corso/issues/10"],
+          issues: ["https://github.com/getpaseo/paseo/issues/10"],
           body: "Initial notes",
           cleared: null,
         },
@@ -3431,7 +3431,7 @@ describe("create_agent MCP tool", () => {
         cwd: process.cwd(),
         context: expect.objectContaining({
           metadata: {
-            issues: ["https://github.com/bbdyno/Corso/issues/10"],
+            issues: ["https://github.com/getpaseo/paseo/issues/10"],
             body: "Initial notes",
           },
         }),
@@ -3441,7 +3441,7 @@ describe("create_agent MCP tool", () => {
       workspaceId: "ws-local-meta",
       title: "Issue triage",
       metadata: {
-        issues: ["https://github.com/bbdyno/Corso/issues/10"],
+        issues: ["https://github.com/getpaseo/paseo/issues/10"],
         body: "Initial notes",
       },
     });
@@ -3453,7 +3453,7 @@ describe("create_agent MCP tool", () => {
         path: REPO_CWD,
         branchName: "feat/meta",
         metadata: {
-          issues: ["https://github.com/bbdyno/Corso/issues/11"],
+          issues: ["https://github.com/getpaseo/paseo/issues/11"],
           notes: "Worktree notes",
         },
       },
@@ -3461,7 +3461,7 @@ describe("create_agent MCP tool", () => {
     expect(worktreeInputs).toEqual([
       expect.objectContaining({
         metadata: {
-          issues: ["https://github.com/bbdyno/Corso/issues/11"],
+          issues: ["https://github.com/getpaseo/paseo/issues/11"],
           notes: "Worktree notes",
         },
       }),
@@ -3469,7 +3469,7 @@ describe("create_agent MCP tool", () => {
     expect(worktreeCreated.structuredContent).toMatchObject({
       workspaceId: "ws-worktree-meta",
       metadata: {
-        issues: ["https://github.com/bbdyno/Corso/issues/11"],
+        issues: ["https://github.com/getpaseo/paseo/issues/11"],
         notes: "Worktree notes",
       },
     });
@@ -7177,8 +7177,8 @@ describe("update_workspace MCP tool", () => {
     const response = await invokeToolWithParsedInput(tool, {
       metadata: {
         issues: [
-          "https://github.com/bbdyno/Corso/issues/101",
-          "https://github.com/bbdyno/Corso/issues/102",
+          "https://github.com/getpaseo/paseo/issues/101",
+          "https://github.com/getpaseo/paseo/issues/102",
         ],
         body: "Investigation notes",
         obsolete: null,
@@ -7196,8 +7196,8 @@ describe("update_workspace MCP tool", () => {
       metadata: {
         existing: "keep",
         issues: [
-          "https://github.com/bbdyno/Corso/issues/101",
-          "https://github.com/bbdyno/Corso/issues/102",
+          "https://github.com/getpaseo/paseo/issues/101",
+          "https://github.com/getpaseo/paseo/issues/102",
         ],
         body: "Investigation notes",
       },

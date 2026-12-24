@@ -304,7 +304,7 @@ describe("createBranchFromBase", () => {
     });
   });
 
-  // https://github.com/bbdyno/Corso/issues/5213 — a branch that tracks origin/main sends the
+  // https://github.com/getpaseo/paseo/issues/5213 — a branch that tracks origin/main sends the
   // next push to main: `git push` under push.default=tracking and Corso's own push both read
   // branch.<name>.merge. A branch Corso creates must carry no upstream, exactly as the worktree
   // path already guarantees with `git worktree add -b <branch> --no-track <base>`.

@@ -61,9 +61,9 @@ describe("createMarkdownParser", () => {
   });
 
   it("linkifies bare URLs only when asked", () => {
-    expect(createMarkdownParser({ linkify: true }).render("see https://corso.invalid now")).toContain(
-      'href="https://corso.invalid"',
-    );
+    expect(
+      createMarkdownParser({ linkify: true }).render("see https://corso.invalid now"),
+    ).toContain('href="https://corso.invalid"');
     expect(
       createMarkdownParser({ linkify: false }).render("see https://corso.invalid now"),
     ).not.toContain("href");

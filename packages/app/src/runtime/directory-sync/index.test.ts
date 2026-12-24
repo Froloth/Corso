@@ -6,14 +6,8 @@ import {
   type SqliteValue,
 } from "@/runtime/replica-cache/row-store-sqlite";
 import { afterEach, describe, expect, it } from "vitest";
-import type {
-  DaemonClient,
-  WorkspaceLabelListPayload,
-} from "@corso/client/internal/daemon-client";
-import type {
-  SessionOutboundMessage,
-  WorkspaceDescriptorPayload,
-} from "@corso/protocol/messages";
+import type { DaemonClient, WorkspaceLabelListPayload } from "@corso/client/internal/daemon-client";
+import type { SessionOutboundMessage, WorkspaceDescriptorPayload } from "@corso/protocol/messages";
 import {
   normalizeProjectDescriptor,
   normalizeWorkspaceDescriptor,

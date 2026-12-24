@@ -37,7 +37,7 @@ export function assertPluginCompatibility(input: PluginCompatibilityInput): void
   if (satisfies(version, range) || satisfies(stableCore, range)) return;
   const action =
     appRange === undefined && input.requirements?.corso === undefined
-      ? "This plugin has no requirements.corso and targets Corso before 0.8. Ask its author to migrate it: https://github.com/bbdyno/Corso/blob/main/public-docs/plugins/index.md"
+      ? "This plugin has no requirements.corso and targets Corso before 0.8. Ask its author to migrate it: https://github.com/froloth/corso/blob/main/public-docs/plugins/index.md"
       : `Use a compatible plugin version or update the ${input.runtime}.`;
   const subject = appRange === undefined ? "Corso" : "Corso app";
   throw new Error(

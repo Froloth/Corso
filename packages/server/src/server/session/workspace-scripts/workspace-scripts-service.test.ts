@@ -51,7 +51,7 @@ function fakeRuntimeStore() {
     isGit: true,
     repoRoot: "/tmp/repo",
     currentBranch: "feature/scripts",
-    remoteUrl: "https://github.com/bbdyno/Corso.git",
+    remoteUrl: "https://github.com/froloth/corso.git",
     hasRemote: true,
   };
 

@@ -80,7 +80,7 @@ describe("install steps", () => {
     const filledIn = runWithFakeDocker(docker.replace("<your-password>", "correct-horse"));
     expect(filledIn.status).toBe(0);
     expect(filledIn.args).toContain("CORSO_PASSWORD=correct-horse");
-    expect(filledIn.args.at(-1)).toBe("ghcr.io/bbdyno/Corso:latest");
+    expect(filledIn.args.at(-1)).toBe("ghcr.io/froloth/corso:latest");
   });
 
   it("downloads on a computer and gives a phone the address to open elsewhere", () => {
@@ -88,7 +88,7 @@ describe("install steps", () => {
       installSteps("desktop", { canScan, onPhone })[0].detail;
     const address = {
       kind: "copy",
-      text: "github.com/bbdyno/Corso/releases",
+      text: "github.com/froloth/corso/releases",
       copies: DOWNLOAD_URL,
     };
     expect(install(false, false)).toEqual({ kind: "download" });

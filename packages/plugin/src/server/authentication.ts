@@ -1,11 +1,7 @@
 import type { JsonValue } from "@corso/protocol/agent-types";
 import type { ZodType } from "zod";
 import type { PluginCleanup } from "../contracts.js";
-import type {
-  AuthStatus,
-  AuthProblem,
-  AuthStep as WireAuthStep,
-} from "@corso/protocol/messages";
+import type { AuthStatus, AuthProblem, AuthStep as WireAuthStep } from "@corso/protocol/messages";
 export type { AuthStatus, AuthProblem };
 export interface CredentialType<T extends JsonValue> {
   id: string;

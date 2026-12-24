@@ -157,7 +157,7 @@ test("chat Markdown links show destination and title tooltips on hover and keybo
     title: "Markdown link tooltips",
     featureValues: {
       mockStreamingAssistantResponse: [
-        "Visit [Corso Docs](https://github.com/bbdyno/Corso/tree/main/public-docs),",
+        "Visit [Corso Docs](https://github.com/froloth/corso/tree/main/public-docs),",
         '[API](https://corso.invalid/api "API Reference"),',
         "[editor](vscode://file/tmp/a.ts),",
         "[worker](corso://h/srv-1/agent/agent-2),",
@@ -176,7 +176,7 @@ test("chat Markdown links show destination and title tooltips on hover and keybo
 
     await test.step("aliased external, titled, custom-scheme, corso://, and file links show tooltips on hover", async () => {
       await expectLinkTooltipOnHover(page, "Corso Docs", [
-        "https://github.com/bbdyno/Corso/tree/main/public-docs",
+        "https://github.com/froloth/corso/tree/main/public-docs",
       ]);
       await leaveFileLink(page);
 
@@ -204,7 +204,7 @@ test("chat Markdown links show destination and title tooltips on hover and keybo
 
     await test.step("keyboard Tab focus opens and closes destination tooltips", async () => {
       await tabToLink(page, "Corso Docs");
-      await expectOnlyTooltip(page, "https://github.com/bbdyno/Corso/tree/main/public-docs");
+      await expectOnlyTooltip(page, "https://github.com/froloth/corso/tree/main/public-docs");
 
       await page.keyboard.press("Tab");
       await expect(page.getByRole("link", { name: "API", exact: true })).toBeFocused();

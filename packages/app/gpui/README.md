@@ -8,7 +8,7 @@ build remains Electron. The native app connects to a separately running daemon.
 ## Nightly experimental downloads
 
 Experimental GPUI tester builds (`Corso-GPUI-NATIVE-EXPERIMENTAL-*`) are published inside each
-[Corso Nightly prerelease](https://github.com/bbdyno/Corso/releases); see the
+[Corso Nightly prerelease](https://github.com/Froloth/Corso/releases); see the
 [Nightly release notes](../../../docs/release.md#nightly) for build details and asset names.
 
 Both macOS (15+, Apple silicon) and Linux (x64, graphical desktop with Vulkan) builds require a

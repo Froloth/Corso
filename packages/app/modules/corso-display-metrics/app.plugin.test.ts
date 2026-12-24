@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 const { configureDisplayMetricsActivity } = require("./app.plugin");
 
-const SYNC = "dev.bbdyno.corso.displaymetrics.CorsoDisplayMetrics.syncWithWindow(this)";
+const SYNC = "dev.froloth.corso.displaymetrics.CorsoDisplayMetrics.syncWithWindow(this)";
 
 describe("Android display metrics", () => {
   it("restores the window's density after React Native reads the display", () => {

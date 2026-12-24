@@ -275,10 +275,10 @@ describe("Hub HTTP client", () => {
           daemons: [{ id: "a50e05af-4f20-4c8f-8dcc-58e5ea360663", slug: "macbook" }],
           github: [
             {
-              slug: "bbdyno",
-              accountLogin: "bbdyno",
+              slug: "froloth",
+              accountLogin: "froloth",
               accountType: "Organization",
-              repositories: ["bbdyno/Corso"],
+              repositories: ["froloth/corso"],
             },
           ],
           discord: [{ slug: "corso", guildName: "Corso" }],

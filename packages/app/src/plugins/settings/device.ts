@@ -1,9 +1,4 @@
-import {
-  settingsRpc,
-  type SettingsDefinition,
-  type RpcOutput,
-  type RpcInput,
-} from "@corso/plugin";
+import { settingsRpc, type SettingsDefinition, type RpcOutput, type RpcInput } from "@corso/plugin";
 import { z } from "zod";
 
 interface DeviceStorage {

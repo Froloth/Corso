@@ -2021,7 +2021,7 @@ export default function contribute(server: { registerProvider(provider: Provider
     const runtime = createTestRuntime();
 
     await expect(runtime.startPlugin("legacy", directory)).rejects.toThrow(
-      "This plugin was made for an older version of Corso and cannot run on Corso v0.8. Ask its author to update it. Plugin authors can follow the migration guide: https://github.com/bbdyno/Corso/blob/main/public-docs/plugins/index.md",
+      "This plugin was made for an older version of Corso and cannot run on Corso v0.8. Ask its author to update it. Plugin authors can follow the migration guide: https://github.com/froloth/corso/blob/main/public-docs/plugins/index.md",
     );
   });
 

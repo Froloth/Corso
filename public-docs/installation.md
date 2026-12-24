@@ -11,7 +11,7 @@ Choose the Corso installation that matches how you run your development environm
 
 ## Desktop app
 
-Download the desktop app for macOS, Windows, or Linux from [corso.invalid/download](https://corso.invalid/download) or the [GitHub releases page](https://github.com/bbdyno/Corso/releases).
+Download the desktop app for macOS, Windows, or Linux from [corso.invalid/download](https://corso.invalid/download) or the [GitHub releases page](https://github.com/Froloth/Corso/releases).
 
 The desktop app bundles its own Corso daemon and starts it automatically, so no separate daemon install is required. On first launch, a brief startup screen appears while the daemon initializes.
 
@@ -46,7 +46,7 @@ docker run -d --name corso \
   -e CORSO_PASSWORD=change-me \
   -v "$PWD/corso-home:/home/corso" \
   -v "$PWD:/workspace" \
-  ghcr.io/bbdyno/Corso:latest
+  ghcr.io/froloth/corso:latest
 ```
 
 Open `http://localhost:7373` in your browser.
@@ -70,8 +70,8 @@ Nightly builds are published on days when `main` changes. Nightly builds skip bo
 | Platform | How to get Nightly                                                                                                                                                                                                                                                                                                      |
 | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Desktop  | Open **Settings → About**, select **Nightly** under **Release channel**, and confirm.                                                                                                                                                                                                                                   |
-| CLI      | Run `npm install -g @corso/cli@nightly`. Plain `npm install -g @corso/cli` stays on Stable.                                                                                                                                                                                                                       |
-| Android  | Download the Nightly APK from [corso.invalid/download?channel=nightly](https://corso.invalid/download?channel=nightly). It installs side-by-side as **Corso Nightly** (`dev.bbdyno.corso.nightly`) alongside Stable **Corso** (`dev.bbdyno.corso`).                                                                                               |
+| CLI      | Run `npm install -g @corso/cli@nightly`. Plain `npm install -g @corso/cli` stays on Stable.                                                                                                                                                                                                                             |
+| Android  | Download the Nightly APK from [corso.invalid/download?channel=nightly](https://corso.invalid/download?channel=nightly). It installs side-by-side as **Corso Nightly** (`dev.bbdyno.corso.nightly`) alongside Stable **Corso** (`dev.bbdyno.corso`).                                                                     |
 | iOS      | Join the [Corso Beta TestFlight group](https://testflight.apple.com/join/Y5HpSQjJ). TestFlight builds replace App Store Corso in place and appear under version `0.999.0` with a daily build number (such as `2026121501`). Check **Settings → About** or **What to Test** in TestFlight for the exact Nightly version. |
 
 The App Store and Google Play carry Stable builds only. The TestFlight group receives both Nightly builds and Stable releases.

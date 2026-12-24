@@ -94,4 +94,4 @@ Logging out of the CLI does not silently remove daemon enrollment unless you exp
 
 ## Reporting vulnerabilities
 
-If you discover a security vulnerability in Corso, report it privately by emailing `hello@moboudra.com`. Do not open a public GitHub issue.
+If you discover a security vulnerability in Corso, report it privately through [GitHub private vulnerability reporting](https://github.com/Froloth/Corso/security/advisories/new). Do not open a public GitHub issue.

@@ -3,10 +3,7 @@ import {
   type AcpToolCallSnapshot,
   type AcpTransformer,
 } from "@corso/plugin/server/acp";
-import type {
-  ProviderTimelineItem,
-  ProviderToolCallDetail,
-} from "@corso/plugin/server/provider";
+import type { ProviderTimelineItem, ProviderToolCallDetail } from "@corso/plugin/server/provider";
 import { z } from "zod";
 
 export type JsonValue = AcpToolCallSnapshot["input"];

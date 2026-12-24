@@ -87,6 +87,6 @@ Offer to fix the PATH or symlink; do not change shell configuration silently.
 
 If the current docs and diagnostics do not resolve the problem, collect the app and daemon versions, OS, install method, connection method, exact error, minimal reproduction, and a small redacted log excerpt.
 
-- Bugs: [GitHub Issues](https://github.com/bbdyno/Corso/issues)
-- Questions and quick help: [Corso Discord](https://discord.gg/jz8T2uahpH)
-- Product workflow discussions: [GitHub Discussions](https://github.com/bbdyno/Corso/discussions) or `#product` in Discord
+- Bugs: [GitHub Issues](https://github.com/Froloth/Corso/issues)
+- Questions: [GitHub Discussions](https://github.com/Froloth/Corso/discussions)
+- Product workflow discussions: [GitHub Discussions](https://github.com/Froloth/Corso/discussions) or `#product` in Discord

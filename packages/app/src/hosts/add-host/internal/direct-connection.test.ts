@@ -530,7 +530,9 @@ describe("typing in Host", () => {
       mode: "uri",
       uri: RELAY_LINK,
     });
-    expect(editHost(openDirectConnection(), "https://app.corso.invalid/#connect=abc")).toMatchObject({
+    expect(
+      editHost(openDirectConnection(), "https://app.corso.invalid/#connect=abc"),
+    ).toMatchObject({
       mode: "uri",
     });
     expect(editHost(openDirectConnection(), OFFER_LINK)).toMatchObject({

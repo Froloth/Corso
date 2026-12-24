@@ -12,5 +12,5 @@ if not exist "%APP_EXECUTABLE%" (
 set "ELECTRON_RUN_AS_NODE=1"
 set "CORSO_NODE_ENV=production"
 set "CORSO_CLI=%~f0"
-"%APP_EXECUTABLE%" --disable-warning=DEP0040 "%RESOURCES_DIR%\app.asar.unpacked\dist\daemon\node-entrypoint-runner.js" node-script "%RESOURCES_DIR%\app.asar\node_modules\@bbdyno\cli\dist\index.js" %*
+"%APP_EXECUTABLE%" --disable-warning=DEP0040 "%RESOURCES_DIR%\app.asar.unpacked\dist\daemon\node-entrypoint-runner.js" node-script "%RESOURCES_DIR%\app.asar\node_modules\@corso\cli\dist\index.js" %*
 exit /b %errorlevel%

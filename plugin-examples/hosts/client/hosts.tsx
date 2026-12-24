@@ -1,9 +1,4 @@
-import {
-  getCorsoClient,
-  useHosts,
-  useCorso,
-  type PluginSurfaceProps,
-} from "@corso/plugin/client";
+import { getCorsoClient, useHosts, useCorso, type PluginSurfaceProps } from "@corso/plugin/client";
 import { useCallback, useMemo, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 

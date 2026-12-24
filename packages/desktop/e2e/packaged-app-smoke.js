@@ -322,7 +322,7 @@ function findBundledDarwinPtyAddon(appPath, arch = process.arch) {
   const expectedSuffix = path.join("node-pty", "prebuilds", `darwin-${arch}`, "pty.node");
   const directCandidates = [
     path.join(unpackedRoot, "node_modules", expectedSuffix),
-    path.join(unpackedRoot, "node_modules", "@bbdyno", "server", "node_modules", expectedSuffix),
+    path.join(unpackedRoot, "node_modules", "@corso", "server", "node_modules", expectedSuffix),
   ];
   for (const candidate of directCandidates) {
     if (fs.existsSync(candidate)) {

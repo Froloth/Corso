@@ -116,5 +116,5 @@ Restart the daemon only when `corso reload` asks for it. Run `corso daemon resta
 - [Configuration](/docs/configuration): `config.json`, environment variables, and reload behavior.
 - [Custom providers](/docs/providers/custom): endpoints, aliases, custom binaries, and ACP agents.
 - [Remote access](/docs/server/remote-access): connecting devices directly or through the relay.
-- [How Corso resolves your login shell](https://github.com/bbdyno/Corso/blob/main/packages/desktop/src/login-shell-env.ts): source code for the desktop startup environment loader.
-- [Report an issue](https://github.com/bbdyno/Corso/issues) on GitHub.
+- [How Corso resolves your login shell](https://github.com/Froloth/Corso/blob/main/packages/desktop/src/login-shell-env.ts): source code for the desktop startup environment loader.
+- [Report an issue](https://github.com/Froloth/Corso/issues) on GitHub.

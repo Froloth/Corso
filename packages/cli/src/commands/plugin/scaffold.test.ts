@@ -169,7 +169,7 @@ export async function hashFile(filePath: string) {
       );
       await expect(
         readFile(path.join(directory, "client/greeting.tsx"), "utf8"),
-      ).resolves.toContain(`openExternal("https://github.com/bbdyno/Corso")`);
+      ).resolves.toContain(`openExternal("https://github.com/froloth/corso")`);
       await expect(readFile(path.join(directory, "server/greeting.ts"), "utf8")).resolves.toContain(
         '"Hello, " + name + "!"',
       );

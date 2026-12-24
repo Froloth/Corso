@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it } from "vitest";
 // electron-builder's NSIS installer asks PowerShell whether the app is still running before it
 // installs. In Windows PowerShell 5.1 `.Count` on a single CimInstance is `$null`, so one
 // running process looked like none, and a silent update installed over a running app and
-// failed (bbdyno/Corso#13138, electron-userland/electron-builder#10454). patches/ wraps the
+// failed (froloth/corso#13138, electron-userland/electron-builder#10454). patches/ wraps the
 // pipeline in `@(...)`.
 const requireFromTest = createRequire(import.meta.url);
 const templatePath = join(

@@ -1,7 +1,7 @@
 import { resolveAppVersion } from "@/utils/app-version";
 import { openExternalUrl } from "@/utils/open-external-url";
 
-const BUG_REPORT_FORM = "https://github.com/bbdyno/Corso/issues/new";
+const BUG_REPORT_FORM = "https://github.com/froloth/corso/issues/new";
 
 /**
  * The bug report form, with the version field filled in so a Nightly or a Stable build names

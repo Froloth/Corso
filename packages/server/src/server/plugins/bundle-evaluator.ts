@@ -22,8 +22,7 @@ function runtimeRequire(name: string): unknown {
   if (name === "@corso/plugin/server/authentication") return pluginAuthenticationRuntime;
   if (name === "@corso/plugin/server/usage") return pluginUsageRuntime;
   if (name === "zod") return zod;
-  if (name === "@corso/plugin/client/host")
-    throw new Error(`${name} is private to the app host`);
+  if (name === "@corso/plugin/client/host") throw new Error(`${name} is private to the app host`);
   return nodeRequire(name);
 }
 

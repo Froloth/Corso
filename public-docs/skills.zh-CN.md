@@ -22,7 +22,7 @@ Agent 技能为你的编程 Agent 提供可复用的指令，用于委派、任�
 在运行 Agent 的主机上通过以下任一方式安装技能：
 
 - **在 Corso 中**：打开 **设置 → 主机 → 工具与提示词 → Corso skills**，选择要在该主机上安装的技能。
-- **在终端中**：在运行 Agent 的机器上执行 `npx skills add bbdyno/Corso`。
+- **在终端中**：在运行 Agent 的机器上执行 `npx skills add Froloth/Corso`。
 
 你可以在同一张 **Corso skills** 设置卡片中更新或卸载技能。每次 daemon 启动时，主机会自动刷新已选择安装的 Corso 技能。
 

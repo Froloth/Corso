@@ -19,9 +19,9 @@ Provider 插件把一个编程 Agent 接入 Corso，而无需把它加入 Corso 
 
 示例有：
 
-- [`provider-direct`](https://github.com/bbdyno/Corso/tree/main/plugin-examples/provider-direct)：会话、选项控件、提示词、持久化、子会话，以及一个由 Provider 拥有的时间线渲染器；
-- [`provider-acp-transformer`](https://github.com/bbdyno/Corso/tree/main/plugin-examples/provider-acp-transformer)：一个 ACP 命令模板，带有一个用 Zod 校验的厂商编辑转换器。加载之前，请把 `example-acp --stdio` 替换为一个已安装的 ACP Agent；
-- [`inline-thinking`](https://github.com/bbdyno/Corso/tree/main/plugin-examples/inline-thinking)：一个只包含渲染器、不实现 Provider 的插件。
+- [`provider-direct`](https://github.com/Froloth/Corso/tree/main/plugin-examples/provider-direct)：会话、选项控件、提示词、持久化、子会话，以及一个由 Provider 拥有的时间线渲染器；
+- [`provider-acp-transformer`](https://github.com/Froloth/Corso/tree/main/plugin-examples/provider-acp-transformer)：一个 ACP 命令模板，带有一个用 Zod 校验的厂商编辑转换器。加载之前，请把 `example-acp --stdio` 替换为一个已安装的 ACP Agent；
+- [`inline-thinking`](https://github.com/Froloth/Corso/tree/main/plugin-examples/inline-thinking)：一个只包含渲染器、不实现 Provider 的插件。
 
 ## 注册直接实现的 Provider {#register-a-direct-provider}
 
@@ -602,7 +602,7 @@ export default function contribute(server: PluginServerContext) {
 适配层负责 ACP 进程、能力映射、会话生命周期、提示词、权限和时间线转换。不要把这些机制复制到插件中。
 
 使用 `transformers` 处理 ACP 无法描述的厂商差异。
-[goose 模型转换器](https://github.com/bbdyno/Corso/blob/main/plugins/goose-provider/server/models.ts)
+[goose 模型转换器](https://github.com/Froloth/Corso/blob/main/plugins/goose-provider/server/models.ts)
 使用 `context.request` 读取 Agent 的模型列表，并使用 `config` 为会话的模型 ID 添加当前 Provider 前缀。
 参见 [ACP 适配器参考](/docs/reference/plugins#providers)。
 
@@ -640,9 +640,9 @@ Corso 根据每个调用的 ACP `kind` 生成标准工具卡片：`execute` 显�
 
 在返回的工具调用上设置 `detail` 可以替换标准卡片。例如，Agent 可能把新建文件报告为 ACP 编辑，而插件返回带有文件路径和内容的 `write` detail。返回 `{ type: "unknown", input, output }` 可以显示原始值。
 
-`toolCall` 会在调用的每次更新时运行，参数是到目前为止合并后的调用。按照 ACP 的定义，发送了 `content` 的更新会替换之前的内容。如果 Agent 只在较早的更新中发送某个值，请从 `context.previous` 读取，它是 Corso 上一次展示的调用。[Hermes 终端转换器](https://github.com/bbdyno/Corso/blob/main/plugins/hermes-provider/server/terminal-command.ts)就是这样保留 Hermes 第一次更新中的命令。
+`toolCall` 会在调用的每次更新时运行，参数是到目前为止合并后的调用。按照 ACP 的定义，发送了 `content` 的更新会替换之前的内容。如果 Agent 只在较早的更新中发送某个值，请从 `context.previous` 读取，它是 Corso 上一次展示的调用。[Hermes 终端转换器](https://github.com/Froloth/Corso/blob/main/plugins/hermes-provider/server/terminal-command.ts)就是这样保留 Hermes 第一次更新中的命令。
 
-当 Agent 把非工具的时间线概念（例如任务清单）表示为 ACP 工具调用时，使用 `toolCallTimeline`。它会在所有 `toolCall` 重写之后运行，第一个返回非 `undefined` 结果（包括 `{ items: [] }`）的转换器生效。返回包含标准 `ProviderTimelineItem` 的 `{ items }` 来替换工具行，返回 `{ items: [] }` 以抑制中间更新而不输出任何行，或返回 `undefined` 以保留标准工具卡片。[Antigravity 工具转换器](https://github.com/bbdyno/Corso/blob/main/plugins/antigravity-provider/server/tool-calls.ts)就是这样将 `update_steps` 调用映射为 `todo` 项的。
+当 Agent 把非工具的时间线概念（例如任务清单）表示为 ACP 工具调用时，使用 `toolCallTimeline`。它会在所有 `toolCall` 重写之后运行，第一个返回非 `undefined` 结果（包括 `{ items: [] }`）的转换器生效。返回包含标准 `ProviderTimelineItem` 的 `{ items }` 来替换工具行，返回 `{ items: [] }` 以抑制中间更新而不输出任何行，或返回 `undefined` 以保留标准工具卡片。[Antigravity 工具转换器](https://github.com/Froloth/Corso/blob/main/plugins/antigravity-provider/server/tool-calls.ts)就是这样将 `update_steps` 调用映射为 `todo` 项的。
 
 当 ACP Agent 需要在 `session/new` 或 `session/load` 上接收扩展元数据时，使用 `sessionOpen`。该钩子接收系统提示词以及来自 `initialize` 的 Agent 能力 `_meta`。返回 `metadata` 可向会话请求的 `_meta` 添加字段。如果你的插件此前保存了不同的持久化格式，请返回其原生的 `sessionId`。Corso 会优先使用自己保存的会话 ID，并在打开后写入 ACP 持久化格式。
 
@@ -660,7 +660,7 @@ export const vendorFailures: AcpTransformer = {
 };
 ```
 
-返回 `{ state: "failed", error }` 会让这个回合失败而不是完成。`error` 包含 `message`，还可以包含 `code` 和 `diagnostic`。Corso 会对每一个未被取消的回复调用 `turnEnd`，包括对后续提示词的回复，所以它在一个回合中可能运行多次。如果某条后续提示词失败时后面还有排队的提示词，Corso 会用通知显示这次失败，继续发送排队的提示词，并由最后一个回复决定回合的结果。[Antigravity 转换器](https://github.com/bbdyno/Corso/blob/main/plugins/antigravity-provider/server/provider.ts)用它处理执行器错误。
+返回 `{ state: "failed", error }` 会让这个回合失败而不是完成。`error` 包含 `message`，还可以包含 `code` 和 `diagnostic`。Corso 会对每一个未被取消的回复调用 `turnEnd`，包括对后续提示词的回复，所以它在一个回合中可能运行多次。如果某条后续提示词失败时后面还有排队的提示词，Corso 会用通知显示这次失败，继续发送排队的提示词，并由最后一个回复决定回合的结果。[Antigravity 转换器](https://github.com/Froloth/Corso/blob/main/plugins/antigravity-provider/server/provider.ts)用它处理执行器错误。
 
 `configure` 转换器可以用 `catalog()` 检查 Agent 当前的选项，并把转换后的改动传给 `apply(change)`。以这种方式应用改动会使用共享的 ACP 配置映射，并跳过本次改动的转换器。
 

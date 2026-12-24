@@ -207,7 +207,7 @@ Set `enabled` to `false` to hide a built-in provider from the app:
 
 ## Full reference
 
-- See [docs/custom-providers.md](https://github.com/bbdyno/Corso/blob/main/docs/custom-providers.md) on GitHub for the complete field reference (`extends`, `label`, `command`, `env`, `options`, `models`, `additionalModels`, `disallowedTools`, `corsoTools`, `enabled`, `order`), model and thinking-option schemas, and deeper examples for each plan.
+- See [docs/custom-providers.md](https://github.com/Froloth/Corso/blob/main/docs/custom-providers.md) on GitHub for the complete field reference (`extends`, `label`, `command`, `env`, `options`, `models`, `additionalModels`, `disallowedTools`, `corsoTools`, `enabled`, `order`), model and thinking-option schemas, and deeper examples for each plan.
 - See [Limit Corso tools by provider](/docs/mcp#limit-corso-tools-by-provider) for `corsoTools` configuration.
 - See [`config.json` reference](/docs/reference/configuration#configjson) for top-level daemon configuration and reload behavior.
 - See [Provider plugins](/docs/plugins/providers) to package a provider integration as an installable plugin.

@@ -8,7 +8,7 @@ nav: 中继加密
 
 当 Corso 客户端无法通过局域网、VPN 或 SSH 隧道直连 daemon 时，双方会通过[远程访问](/docs/server/remote-access)中继服务器会合。中继在设计上是不受信任的。客户端与 daemon 之间的每条应用消息都经过端到端加密与认证，即使中继被攻破，攻击者也无法读取你的代码、篡改命令、伪造回复或重放历史流量。
 
-官方中继服务器是开源的 Elixir 服务 [bbdyno/corso-relay](https://github.com/bbdyno/corso-relay)。本地 daemon 信任边界、`$CORSO_HOME` 密钥保护和 DNS 重绑定防护见[安全概览](/docs/security)。
+官方中继服务器是开源的 Elixir 服务 [getpaseo/paseo-relay](https://github.com/getpaseo/paseo-relay)。本地 daemon 信任边界、`$CORSO_HOME` 密钥保护和 DNS 重绑定防护见[安全概览](/docs/security)。
 
 ## 密码学原语 {#cryptographic-primitives}
 

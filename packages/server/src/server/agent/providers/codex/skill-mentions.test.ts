@@ -61,7 +61,7 @@ describe("hasCodexSkillMentionCandidate", () => {
           mimeType: "application/github-issue",
           number: 5008,
           title: "Fix /marker-skill",
-          url: "https://github.com/bbdyno/Corso/issues/5008",
+          url: "https://github.com/getpaseo/paseo/issues/5008",
         },
       ]),
     ).toBe(false);

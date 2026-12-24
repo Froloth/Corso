@@ -8,10 +8,10 @@ describe("starter trigger connections", () => {
         {
           github: [
             {
-              slug: "github-bbdyno",
-              accountLogin: "bbdyno",
+              slug: "github-froloth",
+              accountLogin: "froloth",
               accountType: "Organization",
-              repositories: ["bbdyno/Corso"],
+              repositories: ["froloth/corso"],
             },
           ],
           slack: [{ slug: "corso", teamName: "Corso" }],
@@ -19,14 +19,14 @@ describe("starter trigger connections", () => {
           daemons: [],
           linear: [],
         },
-        "bbdyno/Corso",
+        "froloth/corso",
       ),
     ).toEqual([
       {
-        id: "github:bbdyno/Corso",
-        label: "GitHub — bbdyno/Corso",
+        id: "github:froloth/corso",
+        label: "GitHub — froloth/corso",
         provider: "github",
-        filters: { connection: "github-bbdyno", repo: "bbdyno/Corso" },
+        filters: { connection: "github-froloth", repo: "froloth/corso" },
       },
       {
         id: "slack:corso",
@@ -49,8 +49,8 @@ describe("starter trigger connections", () => {
         {
           github: [
             {
-              slug: "github-bbdyno",
-              accountLogin: "bbdyno",
+              slug: "github-froloth",
+              accountLogin: "froloth",
               accountType: "Organization",
               repositories: ["getpaseo/hub"],
             },
@@ -60,7 +60,7 @@ describe("starter trigger connections", () => {
           daemons: [],
           linear: [],
         },
-        "bbdyno/Corso",
+        "froloth/corso",
       ),
     ).toEqual([]);
   });

@@ -1292,7 +1292,9 @@ describe("HostRuntimeController", () => {
       status: "available",
       latencyMs: 14,
     });
-    expect(controller.getSnapshot().probeByConnectionId.get("relay:relay.corso.invalid:443")).toEqual({
+    expect(
+      controller.getSnapshot().probeByConnectionId.get("relay:relay.corso.invalid:443"),
+    ).toEqual({
       status: "available",
       latencyMs: 90,
     });
@@ -1673,7 +1675,9 @@ describe("HostRuntimeController", () => {
       status: "available",
       latencyMs: 12,
     });
-    expect(snapshot.probeByConnectionId.get("relay:relay.corso.invalid:443")).toEqual(initialRelayProbe);
+    expect(snapshot.probeByConnectionId.get("relay:relay.corso.invalid:443")).toEqual(
+      initialRelayProbe,
+    );
   });
 
   it("switches only after the faster alternative wins consecutive probes", async () => {
@@ -1927,7 +1931,9 @@ describe("HostRuntimeController", () => {
     latencies["relay:relay.corso.invalid:443"] = new Error("relay unreachable");
     await vi.advanceTimersByTimeAsync(120_000);
     await controller.runProbeCycleNow();
-    expect(controller.getSnapshot().probeByConnectionId.get("relay:relay.corso.invalid:443")).toEqual({
+    expect(
+      controller.getSnapshot().probeByConnectionId.get("relay:relay.corso.invalid:443"),
+    ).toEqual({
       status: "unavailable",
       latencyMs: null,
     });

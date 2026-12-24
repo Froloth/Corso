@@ -2449,7 +2449,7 @@ describe("queued send_agent_prompt closure notifications", () => {
       env.daemon.agentManager.setDaemonBackgroundWork({
         agentId: prChildId,
         namespace: "change-request-watch",
-        id: "https://github.com/bbdyno/Corso/pull/99999",
+        id: "https://github.com/getpaseo/paseo/pull/99999",
         kind: "change-request-watch",
         description: "PR #99999",
         startedAt: new Date().toISOString(),
@@ -2470,7 +2470,7 @@ describe("queued send_agent_prompt closure notifications", () => {
       env.daemon.agentManager.removeDaemonBackgroundWork({
         agentId: prChildId,
         namespace: "change-request-watch",
-        id: "https://github.com/bbdyno/Corso/pull/99999",
+        id: "https://github.com/getpaseo/paseo/pull/99999",
       });
       expect(env.daemon.agentManager.getAgentWaitingOn(prChildId)).toBe(0);
 

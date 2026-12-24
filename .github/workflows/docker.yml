@@ -21,7 +21,7 @@ on:
           - "false"
           - "true"
       publish_latest:
-        description: "Also publish ghcr.io/bbdyno/Corso:latest. Ignored for prereleases."
+        description: "Also publish ghcr.io/froloth/corso:latest. Ignored for prereleases."
         required: false
         default: "false"
         type: choice

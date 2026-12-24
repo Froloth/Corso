@@ -9,7 +9,7 @@
 
 내 컴퓨터에서 코딩 에이전트를 여러 개 함께 돌리고, 데스크톱·휴대폰·브라우저·터미널에서 지켜보고 지시합니다.
 
-Corso는 [Paseo](https://github.com/getpaseo/paseo)(Apache-2.0)를 바탕으로 만들었습니다. 바뀐 점은 [NOTICE](NOTICE)에 있습니다.
+Corso는 Mohamed Boudra가 만든 [Paseo](https://github.com/getpaseo/paseo)(Apache-2.0)의 포크이고, 코드 대부분은 Paseo의 것입니다. Paseo 프로젝트와 관계가 없고 Paseo의 승인을 받은 것도 아닙니다. 바뀐 점은 [NOTICE](NOTICE)에 있습니다.
 
 - **셀프 호스팅:** 에이전트는 평소 쓰는 도구, 설정, 스킬이 있는 내 컴퓨터에서 돌아갑니다.
 - **최신 모델 전부:** Claude(Fable 5.2, Opus 5.6, Sonnet 5.6, Haiku 5.5), Codex 모델 목록, 그리고 설치된 각 에이전트 CLI가 알려 주는 모델을 그대로 씁니다. `PATH`에 있는 ACP 에이전트는 설정 없이 바로 나타납니다.
@@ -31,7 +31,7 @@ Corso는 에이전트를 관리하는 로컬 서버(데몬)를 띄우고, 데스
 ### 소스에서 빌드
 
 ```bash
-git clone https://github.com/bbdyno/Corso.git
+git clone https://github.com/Froloth/Corso.git
 cd Corso
 npm ci
 npm run build:server
@@ -84,7 +84,6 @@ corso --host workstation.local:7373 run "run the full test suite"
 - `packages/cli`: `corso` CLI
 - `packages/desktop`: Electron 데스크톱 앱
 - `packages/relay`: 직접 띄우는 relay용 전송·암호화 패키지
-- `packages/website`: 웹사이트와 문서
 
 ```bash
 npm run build:server   # protocol, client, server, CLI

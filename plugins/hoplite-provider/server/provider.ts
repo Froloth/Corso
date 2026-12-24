@@ -15,7 +15,7 @@ export function createHopliteProvider(): ProviderRegistration {
       acpOptions: { workspaceOnlyCatalog: true },
       transformers: [runPhaseTransformer],
     }),
-    docsUrl: "https://github.com/bbdyno/Corso/blob/main/public-docs/providers/hoplite.md",
+    docsUrl: "https://github.com/froloth/corso/blob/main/public-docs/providers/hoplite.md",
     installation: createHopliteInstallation(),
   };
 }

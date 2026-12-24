@@ -17,10 +17,7 @@ import { build } from "esbuild";
 import { z } from "zod";
 import { DirectoryFieldValueSchema } from "@corso/plugin/server/provider";
 import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
-import type {
-  ProviderInstanceContext,
-  ProviderInstanceHooks,
-} from "@corso/plugin/server/provider";
+import type { ProviderInstanceContext, ProviderInstanceHooks } from "@corso/plugin/server/provider";
 import {
   createInProcessInstancePort,
   createInstancePort,

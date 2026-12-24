@@ -43,7 +43,7 @@ function runAndWait({ polls, conclusion }) {
         SIM: sim,
         CONCLUSION: conclusion,
         GITHUB_SERVER_URL: "https://github.com",
-        GITHUB_REPOSITORY: "bbdyno/Corso",
+        GITHUB_REPOSITORY: "froloth/corso",
       },
     });
   } finally {

@@ -3,11 +3,7 @@ import { expandUserPath } from "../../classify.js";
 import { createInterface } from "node:readline/promises";
 import { reviewPluginUpdates, type UpdateOutcome } from "./update.js";
 import { Command } from "commander";
-import {
-  PluginIdSchema,
-  type PluginListItem,
-  type PluginLogEntry,
-} from "@corso/protocol/messages";
+import { PluginIdSchema, type PluginListItem, type PluginLogEntry } from "@corso/protocol/messages";
 import { readDaemonInstance } from "@corso/server/daemon-control";
 import { readPersistedConfig, savePersistedConfig } from "@corso/server/configuration";
 import {

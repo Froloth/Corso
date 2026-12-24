@@ -51,9 +51,9 @@ export function createMuseProvider(
     command: ["muse"],
     // Each session starts its own `muse serve`, so it can run behind that session's wrap.
     launchWrap: true,
-    docsUrl: "https://github.com/bbdyno/Corso/blob/main/public-docs/providers/muse-code.md",
+    docsUrl: "https://github.com/froloth/corso/blob/main/public-docs/providers/muse-code.md",
     installation: {
-      installUrl: "https://github.com/bbdyno/Corso/blob/main/public-docs/providers/muse-code.md",
+      installUrl: "https://github.com/froloth/corso/blob/main/public-docs/providers/muse-code.md",
       async inspect({ launch, signal }) {
         if (!launch?.resolved) return { status: "not_installed" };
         const version = await readVersion(launch, signal);

@@ -267,7 +267,7 @@ buildNpmPackage {
 
   meta = {
     description = "Corso desktop app (Electron wrapper)";
-    homepage = "https://github.com/bbdyno/Corso";
+    homepage = "https://github.com/froloth/corso";
     license = lib.licenses.asl20;
     mainProgram = "corso-desktop";
     platforms = lib.platforms.linux ++ lib.platforms.darwin;

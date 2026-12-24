@@ -26,7 +26,7 @@ describe("prompt attachments", () => {
       mimeType: "application/github-issue",
       number: 55,
       title: "Issue",
-      url: "https://github.com/bbdyno/Corso/issues/55",
+      url: "https://github.com/getpaseo/paseo/issues/55",
     };
 
     expect(
@@ -60,14 +60,14 @@ describe("prompt attachments", () => {
             mimeType: "application/github-pr",
             number: 123,
             title: "Fix worktree naming",
-            url: "https://github.com/bbdyno/Corso/pull/123",
+            url: "https://github.com/getpaseo/paseo/pull/123",
             baseRefName: "main",
             headRefName: "fix/worktree-naming",
           },
         ],
       }),
     ).toBe(
-      "<user-prompt>\nInvestigate flaky test\n</user-prompt>\n\n<attachments>\nGitHub PR #123: Fix worktree naming\nhttps://github.com/bbdyno/Corso/pull/123\nBase: main\nHead: fix/worktree-naming\n</attachments>",
+      "<user-prompt>\nInvestigate flaky test\n</user-prompt>\n\n<attachments>\nGitHub PR #123: Fix worktree naming\nhttps://github.com/getpaseo/paseo/pull/123\nBase: main\nHead: fix/worktree-naming\n</attachments>",
     );
   });
 });

@@ -61,5 +61,5 @@ Follow the [profile instructions](/docs/agent-profiles#use-a-custom-mode) to kee
 
 ## See also
 
-- [OpenCode with an existing v2 server](https://github.com/bbdyno/Corso/blob/main/docs/custom-providers.md#opencode-with-an-existing-v2-server) on GitHub, to make Corso use an OpenCode server that is already running.
+- [OpenCode with an existing v2 server](https://github.com/Froloth/Corso/blob/main/docs/custom-providers.md#opencode-with-an-existing-v2-server) on GitHub, to make Corso use an OpenCode server that is already running.
 - [Provider options](/docs/reference/sdk#opencode), to set OpenCode permission rules for agents created from the SDK.

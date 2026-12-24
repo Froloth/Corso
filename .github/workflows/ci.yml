@@ -46,7 +46,6 @@ jobs:
       browser: ${{ steps.filter.outputs.browser }}
       relay: ${{ steps.filter.outputs.relay }}
       cli: ${{ steps.filter.outputs.cli }}
-      website: ${{ steps.filter.outputs.website }}
       nix_hash: ${{ steps.filter.outputs.nix_hash }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -255,67 +254,6 @@ jobs:
           npm pack --dry-run --ignore-scripts --workspace=@corso/protocol
           npm pack --dry-run --ignore-scripts --workspace=@corso/client
           npm pack --dry-run --ignore-scripts --workspace=@corso/server
-
-  # The locked Playwright installers do not support ubuntu-latest's Ubuntu 26.04.
-  website-tests:
-    name: website-tests
-    needs: changes
-    if: ${{ !cancelled() && (needs.changes.outputs.full != 'false' || needs.changes.outputs.website != 'false') }}
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
-        with:
-          node-version: "22"
-          cache: "npm"
-
-      - name: Install dependencies
-        run: node scripts/npm-retry.mjs ci
-
-      - name: Build protocol
-        run: npm run build:protocol
-
-      - name: Run website tests
-        run: npx vitest run packages/website/src --bail=1
-
-      # WebKit needs about 180 system packages (125 MB) from the Ubuntu mirror. The mirror
-      # sometimes serves them at under 100 kB/s, which turns a 1-minute step into 25 minutes.
-      # Keep the downloaded .deb files in the Actions cache so apt installs them without the mirror.
-      - name: Restore website browser system packages
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
-        with:
-          path: ~/website-browser-debs
-          key: website-browser-debs-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
-          restore-keys: website-browser-debs-${{ runner.os }}-
-
-      - name: Install website test browsers
-        run: |
-          mkdir -p ~/website-browser-debs
-          shopt -s nullglob
-          cached_debs=(~/website-browser-debs/*.deb)
-          if (( ${#cached_debs[@]} > 0 )); then
-            sudo cp "${cached_debs[@]}" /var/cache/apt/archives/
-          fi
-          npx playwright install --with-deps chromium webkit
-          archive_debs=(/var/cache/apt/archives/*.deb)
-          if (( ${#archive_debs[@]} > 0 )); then
-            cp "${archive_debs[@]}" ~/website-browser-debs/
-          fi
-
-      - name: Run website E2E tests
-        run: npm run test:e2e --workspace=@corso/website
-
-      - name: Upload website test artifacts
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: failure()
-        with:
-          name: website-playwright-results
-          path: |
-            packages/website/test-results/
-            packages/website/playwright-report/
-          if-no-files-found: ignore
-          retention-days: 7
 
   server-tests-ubuntu:
     name: server-tests (ubuntu-latest)

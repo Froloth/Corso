@@ -16,7 +16,7 @@ Oh My Pi 内置于 Corso，默认关闭。
 2. 在 Corso 中打开 **设置 → 主机 → Providers**，然后启用 **Oh My Pi**。
 3. 启动 Agent 时选择 **Oh My Pi**。
 
-如果 `omp` 不在 daemon 的 PATH 中，请使用[命令覆盖](/docs/providers/custom#custom-binary)。你也可以在 `~/.corso/config.json` 的 `agents.providers.omp` 下启用 `omp`。如需运行带有独立设置的第二个 OMP 配置，请参见 GitHub 上的 [OMP profiles](https://github.com/bbdyno/Corso/blob/main/docs/custom-providers.md#omp-profiles-and-pi-compatible-forks)。
+如果 `omp` 不在 daemon 的 PATH 中，请使用[命令覆盖](/docs/providers/custom#custom-binary)。你也可以在 `~/.corso/config.json` 的 `agents.providers.omp` 下启用 `omp`。如需运行带有独立设置的第二个 OMP 配置，请参见 GitHub 上的 [OMP profiles](https://github.com/Froloth/Corso/blob/main/docs/custom-providers.md#omp-profiles-and-pi-compatible-forks)。
 
 ## 权限模式 {#permission-modes}
 

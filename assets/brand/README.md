@@ -5,8 +5,8 @@ Canonical marks, lockups, and wordmark font for **Corso** and **Corso Hub**. The
 ## Brand architecture
 
 - **Corso** (lane mark): the local client, daemon, CLI, SDK, and small account features (sign-in, share links, tunnels).
-- **Corso Hub** (flower mark): the software factory, team features, hosted service, and paid plans (`Hub Free`, `Hub Solo`, `Hub Team`).
-- **Hub** (flower mark + `Hub`): used only where Corso is already on screen, such as inside the Hub dashboard header.
+- **Corso Hub** (hub mark): the software factory, team features, hosted service, and paid plans (`Hub Free`, `Hub Solo`, `Hub Team`).
+- **Hub** (hub mark + `Hub`): used only where Corso is already on screen, such as inside the Hub dashboard header.
 
 ## Specifications
 
@@ -15,7 +15,7 @@ Canonical marks, lockups, and wordmark font for **Corso** and **Corso Hub**. The
 Both marks are single-line stroked paths on a `700 × 700` viewBox with `stroke-width="50"`, `stroke-linecap="round"`, and `stroke-linejoin="round"`. Both are optically centered to a `527`-unit ink footprint:
 
 - **Corso (`marks/corso-*.svg`)**: an open "C" (radius 238, 80° opening on the right) around a half arc (radius 128) that reads as a lane. Generated as cubic Bézier arcs, uniform `50` stroke.
-- **Corso Hub (`marks/corso-hub-*.svg`)**: five-petal looped flower (variant A) with a `12°` clockwise petal lean, sized up to match the Corso mark's `527` footprint with the same `50` stroke.
+- **Corso Hub (`marks/corso-hub-*.svg`)**: the Corso C around a closed circle (radius 92), same `50` stroke.
 
 Colors:
 

@@ -32,7 +32,7 @@ docker run -d --name corso \
   -e CORSO_PASSWORD=change-me \
   -v "$PWD/corso-home:/home/corso" \
   -v "$PWD:/workspace" \
-  ghcr.io/bbdyno/Corso:latest
+  ghcr.io/froloth/corso:latest
 ```
 
 Then open:
@@ -59,7 +59,7 @@ Minimal example:
 ```yaml
 services:
   corso:
-    image: ghcr.io/bbdyno/Corso:latest
+    image: ghcr.io/froloth/corso:latest
     restart: unless-stopped
     ports:
       - "7373:7373"
@@ -79,7 +79,7 @@ releases to third-party agent release cycles.
 Create a child image for the agents you use:
 
 ```Dockerfile
-FROM ghcr.io/bbdyno/Corso:latest
+FROM ghcr.io/froloth/corso:latest
 
 USER root
 RUN npm install -g @openai/codex @anthropic-ai/claude-code opencode-ai
@@ -178,7 +178,7 @@ IPs and `localhost` are allowed by default.
 
 - Set `CORSO_PASSWORD` for any published port or network-reachable deployment.
 - Prefer HTTPS at the reverse proxy for direct browser access.
-- Use the [official Corso relay](https://github.com/bbdyno/corso-relay) for
+- Use the [official Corso relay](https://github.com/getpaseo/paseo-relay) for
   untrusted networks or mobile access when you do not want to expose the daemon
   port directly.
 - The container is the isolation boundary for agents. Agents can read and write
@@ -206,9 +206,9 @@ docker build \
 ```
 
 The Docker workflow builds the image on `main` as a non-publishing check.
-Stable `vX.Y.Z` tag pushes publish `ghcr.io/bbdyno/Corso:X.Y.Z` and
-`ghcr.io/bbdyno/Corso:latest`. Beta tags publish only the exact prerelease tag, such as
-`ghcr.io/bbdyno/Corso:0.1.102-beta.1`, and do not update `latest`.
+Stable `vX.Y.Z` tag pushes publish `ghcr.io/froloth/corso:X.Y.Z` and
+`ghcr.io/froloth/corso:latest`. Beta tags publish only the exact prerelease tag, such as
+`ghcr.io/froloth/corso:0.1.102-beta.1`, and do not update `latest`.
 
 To replace a Docker image in place without rebuilding desktop, APK, or EAS
 mobile release artifacts, dispatch the Docker workflow manually instead of

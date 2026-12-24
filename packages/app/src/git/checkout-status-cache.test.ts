@@ -51,7 +51,7 @@ function checkoutStatus(overrides: Partial<CheckoutStatusPayload> = {}): Checkou
     aheadOfOrigin: 0,
     behindOfOrigin: 0,
     hasRemote: true,
-    remoteUrl: "git@github.com:bbdyno/Corso.git",
+    remoteUrl: "git@github.com:froloth/corso.git",
     ...overrides,
   } as CheckoutStatusPayload;
 }
@@ -61,7 +61,7 @@ function prStatus(overrides: Partial<CheckoutPrStatusPayload> = {}): CheckoutPrS
     cwd,
     status: {
       forge: "github",
-      url: "https://github.com/bbdyno/Corso/pull/42",
+      url: "https://github.com/getpaseo/paseo/pull/42",
       title: "My PR",
       state: "open",
       baseRefName: "main",

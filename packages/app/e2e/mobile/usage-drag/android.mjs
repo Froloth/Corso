@@ -28,7 +28,7 @@ function touch(kind, x, y) {
   adb("shell", "input", "motionevent", kind, String(Math.round(x)), String(Math.round(y)));
 }
 try {
-  ad("open", process.env.CORSO_MOBILE_APP_ID ?? "dev.bbdyno.corso.debug");
+  ad("open", process.env.CORSO_MOBILE_APP_ID ?? "dev.froloth.corso.debug");
   const nodes = snapshot();
   writeFileSync(resolve(artifacts, "before.json"), JSON.stringify(nodes));
   const handle = nodes.find((node) => node.identifier === "usage-card-drag-handle");

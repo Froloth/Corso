@@ -1,8 +1,5 @@
 import { useWorkspace } from "@corso/plugin/client";
-import type {
-  PluginClientContext,
-  PluginWorkspaceRowBadgeItemProps,
-} from "@corso/plugin/client";
+import type { PluginClientContext, PluginWorkspaceRowBadgeItemProps } from "@corso/plugin/client";
 import { WorkspaceRowBadge } from "@corso/plugin/client/ui";
 
 function WorkspaceAttention({ workspaceId }: PluginWorkspaceRowBadgeItemProps) {

@@ -92,4 +92,4 @@ Corso Hub 将 CLI 登录与 daemon 注册拆分为 `$CORSO_HOME` 下的两个独
 
 ## 报告安全漏洞 {#reporting-vulnerabilities}
 
-如果你发现 Corso 的安全漏洞，请发送邮件至 `hello@moboudra.com` 私下报告，不要创建公开的 GitHub Issue。
+如果你发现 Corso 的安全漏洞，请通过 [GitHub 私密漏洞报告](https://github.com/Froloth/Corso/security/advisories/new) 私下报告，不要创建公开的 GitHub Issue。

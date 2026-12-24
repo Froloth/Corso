@@ -1,5 +1,0 @@
-Fixed
-- Fixed tall agent question cards scrolling the question text out of view by making the card scroll internally with Dismiss and Submit pinned
-- Fixed notices or plugin items arriving mid-stream splitting a streamed assistant reply into separate messages
-
-Full notes: https://corso.invalid/changelog

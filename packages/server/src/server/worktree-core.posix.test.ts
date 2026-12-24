@@ -828,7 +828,7 @@ describe.skipIf(isPlatform("win32"))("worktree-core POSIX-only", () => {
           number: 1790,
           baseRefName: "main",
           headRefName: "daemon-shutdown-diagnostics",
-          headOwnerLogin: "bbdyno",
+          headOwnerLogin: "froloth",
           headRepositorySshUrl: remoteDir,
           headRepositoryUrl: remoteDir,
           isCrossRepository: false,
@@ -1071,7 +1071,7 @@ describe.skipIf(isPlatform("win32"))("worktree-core POSIX-only", () => {
           number: 1790,
           baseRefName: "main",
           headRefName: "daemon-shutdown-diagnostics",
-          headOwnerLogin: "bbdyno",
+          headOwnerLogin: "froloth",
           headRepositorySshUrl: remoteDir,
           headRepositoryUrl: remoteDir,
           isCrossRepository: false,
@@ -1116,7 +1116,7 @@ describe.skipIf(isPlatform("win32"))("worktree-core POSIX-only", () => {
           number: 1790,
           baseRefName: "main",
           headRefName: "daemon-shutdown-diagnostics",
-          headOwnerLogin: "bbdyno",
+          headOwnerLogin: "froloth",
           headRepositorySshUrl: remoteDir,
           headRepositoryUrl: remoteDir,
           isCrossRepository: false,
@@ -1279,7 +1279,7 @@ printf 'setup' > "$repo-pr-checkout/.worktrunk-setup"
           number: 1790,
           baseRefName: "main",
           headRefName: "daemon-shutdown-diagnostics",
-          headOwnerLogin: "bbdyno",
+          headOwnerLogin: "froloth",
           headRepositorySshUrl: remoteDir,
           headRepositoryUrl: remoteDir,
           isCrossRepository: false,
@@ -1398,7 +1398,7 @@ printf 'setup' > "$repo-pr-checkout/.worktrunk-setup"
           number: 1790,
           baseRefName: "main",
           headRefName: "daemon-shutdown-diagnostics",
-          headOwnerLogin: "bbdyno",
+          headOwnerLogin: "froloth",
           headRepositorySshUrl: remoteDir,
           headRepositoryUrl: remoteDir,
           isCrossRepository: false,
@@ -2259,7 +2259,7 @@ exit 1
           number: 1790,
           baseRefName: "main",
           headRefName: "daemon-shutdown-diagnostics",
-          headOwnerLogin: "bbdyno",
+          headOwnerLogin: "froloth",
           headRepositorySshUrl: remoteDir,
           headRepositoryUrl: remoteDir,
           isCrossRepository: false,
@@ -2324,7 +2324,7 @@ exit 1
           number: 1790,
           baseRefName: "main",
           headRefName: "daemon-shutdown-diagnostics",
-          headOwnerLogin: "bbdyno",
+          headOwnerLogin: "froloth",
           headRepositorySshUrl: remoteDir,
           headRepositoryUrl: remoteDir,
           isCrossRepository: false,
@@ -2404,7 +2404,7 @@ exit 1
       }
       const remotes = [
         { name: "origin", url: "https://github.com/someone/corso.git", dir: "fork.git" },
-        { name: "upstream", url: "git@github.com:bbdyno/Corso.git", dir: "base.git" },
+        { name: "upstream", url: "git@github.com:froloth/corso.git", dir: "base.git" },
       ];
       for (const remote of remotes) {
         execFileSync("git", ["remote", "add", remote.name, remote.url], { cwd: repoDir });
@@ -2416,7 +2416,7 @@ exit 1
       }
       // gh resolves the base repository for a clone with an upstream remote.
       const ghReplies = [
-        JSON.stringify({ owner: { login: "bbdyno" }, name: "corso", parent: null }),
+        JSON.stringify({ owner: { login: "froloth" }, name: "corso", parent: null }),
         JSON.stringify({
           data: {
             repository: {
@@ -2425,10 +2425,10 @@ exit 1
                 baseRefName: "main",
                 headRefName: "feature/base-pr",
                 isCrossRepository: false,
-                headRepositoryOwner: { login: "bbdyno" },
+                headRepositoryOwner: { login: "froloth" },
                 headRepository: {
-                  sshUrl: "git@github.com:bbdyno/Corso.git",
-                  url: "https://github.com/bbdyno/Corso",
+                  sshUrl: "git@github.com:froloth/corso.git",
+                  url: "https://github.com/froloth/corso",
                 },
               },
             },
@@ -3154,7 +3154,7 @@ exit 1
           number: 1790,
           baseRefName: "main",
           headRefName: "daemon-shutdown-diagnostics",
-          headOwnerLogin: "bbdyno",
+          headOwnerLogin: "froloth",
           headRepositorySshUrl: remoteDir,
           headRepositoryUrl: remoteDir,
           isCrossRepository: false,

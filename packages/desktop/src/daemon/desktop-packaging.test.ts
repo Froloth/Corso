@@ -411,7 +411,7 @@ describe("desktop packaging", () => {
         "Resources",
         "app.asar.unpacked",
         "node_modules",
-        "@bbdyno",
+        "@corso",
         "server",
         "node_modules",
         "node-pty",
@@ -609,7 +609,7 @@ it("prunes bundled Claude Agent SDK binaries whether hoisted or nested under @co
     );
     const roots = [
       unpackedNodeModules,
-      join(unpackedNodeModules, "@bbdyno", "server", "node_modules"),
+      join(unpackedNodeModules, "@corso", "server", "node_modules"),
     ];
 
     const fixtures = roots.map((moduleRoot) => {

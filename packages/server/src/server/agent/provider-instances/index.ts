@@ -1,9 +1,6 @@
 import { expandTilde } from "../../../utils/path.js";
 import path from "node:path";
-import {
-  DirectoryFieldValueSchema,
-  publicProviderSettings,
-} from "@corso/protocol/provider-config";
+import { DirectoryFieldValueSchema, publicProviderSettings } from "@corso/protocol/provider-config";
 import type {
   ProviderInstanceContext,
   ProviderInstanceHooks,

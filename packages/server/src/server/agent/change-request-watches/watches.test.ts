@@ -1,9 +1,6 @@
 import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import {
-  countedBackgroundWork,
-  deriveAgentStateBucket,
-} from "@corso/protocol/agent-state-bucket";
+import { countedBackgroundWork, deriveAgentStateBucket } from "@corso/protocol/agent-state-bucket";
 import pino from "pino";
 import { afterEach, expect, test, vi } from "vitest";
 import { createChangeRequestWatches } from "./index.js";

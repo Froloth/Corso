@@ -46,7 +46,7 @@ export function resolveDaemonRunnerEntrypoint(): NodeEntrypointSpec {
         filePath: path.join(
           resolvePackagedAsarPath(),
           "node_modules",
-          "@bbdyno",
+          "@corso",
           "server",
           "dist",
           "scripts",

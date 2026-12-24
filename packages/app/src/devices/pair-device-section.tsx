@@ -14,9 +14,9 @@ import { CopyableLink } from "./copyable-link";
 import { PairingQrTile } from "./pairing-qr-tile";
 import { useRelayPairing, type RelayOfferState } from "./use-relay-pairing";
 
-const RELAY_DOCS_URL = "https://github.com/bbdyno/Corso/blob/main/public-docs/security/index.md";
+const RELAY_DOCS_URL = "https://github.com/froloth/corso/blob/main/public-docs/security/index.md";
 export const CONNECTIVITY_DOCS_URL =
-  "https://github.com/bbdyno/Corso/blob/main/public-docs/server/remote-access.md";
+  "https://github.com/froloth/corso/blob/main/public-docs/server/remote-access.md";
 const TAILSCALE_DOCS_URL = `${CONNECTIVITY_DOCS_URL}#tailscale`;
 const FLEX_ONE_STYLE = { flex: 1 } as const;
 const ThemedShieldCheck = withUnistyles(ShieldCheck);

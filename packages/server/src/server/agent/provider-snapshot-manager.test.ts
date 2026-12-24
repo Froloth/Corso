@@ -357,7 +357,8 @@ describe("ProviderSnapshotManager public surface", () => {
       expect(manager.getSnapshot("/tmp/project").records.map(({ entry }) => entry)).toContainEqual(
         expect.objectContaining({
           provider: "claude",
-          docsUrl: "https://github.com/bbdyno/Corso/blob/main/public-docs/providers/claude-code.md",
+          docsUrl:
+            "https://github.com/froloth/corso/blob/main/public-docs/providers/claude-code.md",
         }),
       );
     } finally {

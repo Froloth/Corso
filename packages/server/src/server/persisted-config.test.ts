@@ -720,7 +720,8 @@ describe("loadPersistedConfig", () => {
         configPath,
         `${JSON.stringify(
           {
-            $schema: "https://corso.invalid/schemas/corso.config.v1.json",
+            $schema:
+              "https://raw.githubusercontent.com/Froloth/Corso/main/schemas/corso.config.v1.json",
             version: 1,
             daemon: {
               listen: "127.0.0.1:7373",

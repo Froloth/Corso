@@ -299,7 +299,7 @@ corso project delete prj_0123456789abcdef --force
 | `--protocol <https\|ssh>` | 使用 `owner/repo` 简写时的传输协议。 |
 
 ```bash
-corso clone bbdyno/Corso --dir ~/dev --protocol ssh
+corso clone Froloth/Corso --dir ~/dev --protocol ssh
 ```
 
 :::

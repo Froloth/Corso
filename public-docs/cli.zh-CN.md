@@ -44,7 +44,7 @@ corso status                                    # Check local daemon status
 | `ws://` 或 `wss://`         | `wss://corso.example.com/ws`                 |
 | Unix socket 或 Windows 管道 | `/run/corso/daemon.sock` 或 `\\.\pipe\corso` |
 | `ssh://`                    | `ssh://deploy@build-box?daemonPort=7373`     |
-| 中继配对邀请 URL            | `https://app.corso.invalid/#offer=...`            |
+| 中继配对邀请 URL            | `https://app.corso.invalid/#offer=...`       |
 
 中继配对连接的初始握手最长等待 90 秒。如果目标 daemon 在[访问控制与权限](/docs/server/access-and-permissions)配置中要求身份验证，请在环境中设置 `CORSO_PASSWORD`，或在 `ssh://` URI 中添加 `?password=...`。通过 `--home` 连接本地 daemon 时，CLI 使用仅限当前用户的本地 IPC socket，不需要 `CORSO_PASSWORD`。
 

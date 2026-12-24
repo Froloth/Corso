@@ -91,7 +91,7 @@ const METADATA_PROMPT_FIELDS: Record<MetadataPromptKey, MetadataPromptField> = {
   },
 };
 
-const WORKTREE_DOCS_URL = "https://github.com/bbdyno/Corso/blob/main/public-docs/worktrees.md";
+const WORKTREE_DOCS_URL = "https://github.com/froloth/corso/blob/main/public-docs/worktrees.md";
 
 type ReadProjectConfigData = Awaited<ReturnType<DaemonClient["readProjectConfig"]>>;
 

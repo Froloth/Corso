@@ -621,7 +621,7 @@ async function sendWhileBusy() {
       fileURLToPath(new URL("./stall-hermes.mjs", import.meta.url)),
       env("METRO_PORT", "8082"),
       "1200",
-      env("APP_ID", "dev.bbdyno.corso.debug"),
+      env("APP_ID", "dev.froloth.corso.debug"),
     ],
     { stdio: ["ignore", "pipe", "inherit"] },
   );

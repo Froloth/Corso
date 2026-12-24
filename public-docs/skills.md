@@ -24,7 +24,7 @@ Built-in skills pair with Corso's [built-in tools](/docs/mcp#built-in-corso-tool
 Install skills on the host where your agents run using either method:
 
 - **In Corso:** open **Settings → Host → Tools & prompts → Corso skills** and choose which skills to install on that host.
-- **From the terminal:** run `npx skills add bbdyno/Corso` on the machine where your agents run.
+- **From the terminal:** run `npx skills add Froloth/Corso` on the machine where your agents run.
 
 Use the same **Corso skills** settings card to update or uninstall skills. The host automatically refreshes selected installed Corso skills each time the daemon starts.
 

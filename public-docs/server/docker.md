@@ -10,7 +10,7 @@ category: Server
 
 The official Corso Docker image runs the daemon and serves the bundled browser UI from the same HTTP origin. Use it on servers, dev boxes, NAS devices, and homelab hosts where you want Corso running without the desktop app.
 
-Docker images follow the stable Corso release cadence. `ghcr.io/bbdyno/Corso:latest` points at the latest stable release, not an arbitrary `main` build.
+Docker images follow the stable Corso release cadence. `ghcr.io/froloth/corso:latest` points at the latest stable release, not an arbitrary `main` build.
 
 ```bash
 docker run -d --name corso \
@@ -18,7 +18,7 @@ docker run -d --name corso \
   -e CORSO_PASSWORD=change-me \
   -v "$PWD/corso-home:/home/corso" \
   -v "$PWD:/workspace" \
-  ghcr.io/bbdyno/Corso:latest
+  ghcr.io/froloth/corso:latest
 ```
 
 Then open:
@@ -48,7 +48,7 @@ Host-side CLI commands must target the container explicitly over TCP and pass `C
 ```yaml
 services:
   corso:
-    image: ghcr.io/bbdyno/Corso:latest
+    image: ghcr.io/froloth/corso:latest
     container_name: corso
     restart: unless-stopped
     ports:
@@ -72,7 +72,7 @@ docker compose up -d
 Create a child image for the providers you want available:
 
 ```Dockerfile
-FROM ghcr.io/bbdyno/Corso:latest
+FROM ghcr.io/froloth/corso:latest
 
 USER root
 RUN npm install -g @openai/codex @anthropic-ai/claude-code opencode-ai

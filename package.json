@@ -2,7 +2,7 @@
   "name": "corso",
   "version": "0.22.4",
   "private": true,
-  "description": "Corso: voice-controlled development environment for local AI coding agents",
+  "description": "Corso: a self-hosted interface for local AI coding agents (fork of Paseo)",
   "keywords": [
     "development",
     "mcp",
@@ -10,15 +10,21 @@
     "voice",
     "voice-assistant"
   ],
-  "homepage": "https://corso.invalid",
+  "homepage": "https://github.com/Froloth/Corso",
   "license": "Apache-2.0",
   "author": {
-    "name": "Mohamed Boudra",
-    "email": "hello@moboudra.com"
+    "name": "bbdyno",
+    "email": "della.kimko@gmail.com"
   },
+  "contributors": [
+    {
+      "name": "Mohamed Boudra",
+      "url": "https://github.com/getpaseo/paseo"
+    }
+  ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/bbdyno/Corso.git"
+    "url": "https://github.com/froloth/corso.git"
   },
   "workspaces": [
     "plugins",
@@ -32,7 +38,6 @@
     "packages/server",
     "packages/app",
     "packages/relay",
-    "packages/website",
     "packages/desktop",
     "packages/cli"
   ],
@@ -47,7 +52,6 @@
     "dev:ios": "npm run dev:ios --workspace=@corso/app",
     "test:e2e:mobile": "./scripts/test-mobile-agent-device.sh",
     "test:e2e:composer-keyboard:android": "./packages/app/e2e/mobile/composer-keyboard/android.sh",
-    "dev:website": "npm run dev --workspace=@corso/website",
     "postinstall": "node scripts/postinstall-patches.mjs",
     "prepare": "lefthook install --force",
     "build": "npm run build --workspaces --if-present",
@@ -195,6 +199,7 @@
     "@shopify/react-native-skia@2.6.2": true,
     "workerd@1.20260507.1": true,
     "workerd@1.20260625.1": true,
-    "lefthook@2.1.6": true
+    "lefthook@2.1.6": true,
+    "electron@44.12.2": true
   }
 }

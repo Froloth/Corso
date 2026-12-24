@@ -37,7 +37,7 @@ extraResources:
     to: editor-target-icons
 publish:
   provider: github
-  owner: bbdyno
+  owner: Froloth
   repo: Corso
 mac:
   artifactName: "Corso-${version}-${arch}.${ext}"

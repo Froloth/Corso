@@ -10,7 +10,7 @@ category: References
 
 Complete schema for daemon configuration (`config.json`), per-project configuration (`corso.json`), live-reload behavior, and environment variables. For setup workflows and CLI editing commands, see [Configuration](/docs/configuration).
 
-For editor autocompletion and validation in `config.json`, set `$schema` to `https://corso.invalid/schemas/corso.config.v1.json`.
+For editor autocompletion and validation in `config.json`, set `$schema` to `https://raw.githubusercontent.com/Froloth/Corso/main/schemas/corso.config.v1.json`.
 
 ## config.json {#configjson}
 
@@ -18,15 +18,15 @@ Stored at `$CORSO_HOME/config.json` (`~/.corso/config.json` by default). The dae
 
 ### Top-level fields {#top-level-fields}
 
-| Key                         | Type                                                                                           | Default                  | Description                                                                                                                         |
-| --------------------------- | ---------------------------------------------------------------------------------------------- | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `$schema`                   | `string`                                                                                       | —                        | Optional JSON Schema URL for editor validation.                                                                                     |
-| `version`                   | `1`                                                                                            | `1`                      | Schema version marker.                                                                                                              |
+| Key                         | Type                                                                                           | Default                       | Description                                                                                                                         |
+| --------------------------- | ---------------------------------------------------------------------------------------------- | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `$schema`                   | `string`                                                                                       | —                             | Optional JSON Schema URL for editor validation.                                                                                     |
+| `version`                   | `1`                                                                                            | `1`                           | Schema version marker.                                                                                                              |
 | `app.baseUrl`               | `string`                                                                                       | `"https://app.corso.invalid"` | Base URL used for pairing links and app redirects.                                                                                  |
-| `providers.local.modelsDir` | `string`                                                                                       | `$CORSO_HOME/models`     | Directory where local speech models are stored.                                                                                     |
-| `pluginRegistries`          | `Record<string, { authorization: string }>`                                                    | —                        | Authentication headers keyed by custom plugin registry origin.                                                                      |
-| `pluginsEnabled`            | `boolean`                                                                                      | `false`                  | Master switch that enables or disables plugins on the host. Cannot be set to `false` while any enabled plugin has `required: true`. |
-| `plugins`                   | `Record<string, { source: "directory", path: string, enabled?: boolean, required?: boolean }>` | `{}`                     | Installed plugin sources keyed by plugin ID (`^[a-z][a-z0-9-]*$`).                                                                  |
+| `providers.local.modelsDir` | `string`                                                                                       | `$CORSO_HOME/models`          | Directory where local speech models are stored.                                                                                     |
+| `pluginRegistries`          | `Record<string, { authorization: string }>`                                                    | —                             | Authentication headers keyed by custom plugin registry origin.                                                                      |
+| `pluginsEnabled`            | `boolean`                                                                                      | `false`                       | Master switch that enables or disables plugins on the host. Cannot be set to `false` while any enabled plugin has `required: true`. |
+| `plugins`                   | `Record<string, { source: "directory", path: string, enabled?: boolean, required?: boolean }>` | `{}`                          | Installed plugin sources keyed by plugin ID (`^[a-z][a-z0-9-]*$`).                                                                  |
 
 ### daemon {#daemon}
 
@@ -48,10 +48,10 @@ Stored at `$CORSO_HOME/config.json` (`~/.corso/config.json` by default). The dae
 | `daemon.appendSystemPrompt`                | `string`             | `""`                                           | Extra text appended to the system prompt of launched agents.                                                                                                  |
 | `daemon.terminalProfiles`                  | `TerminalProfile[]`  | Built-in defaults                              | Named terminal launch commands. Each item accepts `{ id, name, command, args?, icon? }`. An explicit `[]` removes built-in defaults.                          |
 | `daemon.agentProfiles`                     | `AgentProfile[]`     | —                                              | Named agent launch bundles. Each item accepts `{ id, name, provider, icon?, color?, model?, modeId?, thinkingOptionId?, options?, systemPrompt?, notes? }`.   |
-| `daemon.cors.allowedOrigins`               | `string[]`           | `["https://app.corso.invalid"]`                     | Allowed CORS origins for browser requests.                                                                                                                    |
+| `daemon.cors.allowedOrigins`               | `string[]`           | `["https://app.corso.invalid"]`                | Allowed CORS origins for browser requests.                                                                                                                    |
 | `daemon.relay.enabled`                     | `boolean`            | `false` (new homes)                            | Enable outbound connection to the Corso relay. Older homes that omitted this field at startup retain legacy enabled-by-default behavior until set explicitly. |
 | `daemon.relay.requireProtectedSecurity`    | `boolean`            | `true`                                         | Admit only relay clients that negotiate protected endpoint security (replay protection). Set `false` only for legacy relay clients.                           |
-| `daemon.relay.endpoint`                    | `string`             | `"relay.corso.invalid:443"`                         | Relay server `host:port` used by the daemon.                                                                                                                  |
+| `daemon.relay.endpoint`                    | `string`             | `"relay.corso.invalid:443"`                    | Relay server `host:port` used by the daemon.                                                                                                                  |
 | `daemon.relay.publicEndpoint`              | `string`             | `daemon.relay.endpoint`                        | Relay `host:port` advertised to connecting clients in pairing data.                                                                                           |
 | `daemon.relay.useTls`                      | `boolean`            | `true` for default endpoint, `false` otherwise | Use TLS when the daemon connects to `daemon.relay.endpoint`.                                                                                                  |
 | `daemon.relay.publicUseTls`                | `boolean`            | `daemon.relay.useTls`                          | Advertise TLS for `daemon.relay.publicEndpoint` to connecting clients.                                                                                        |
@@ -222,7 +222,7 @@ Active under foreground `corso daemon run`, Docker, and direct supervisor launch
 | `CORSO_RELAY_PUBLIC_USE_TLS`         | Overrides `daemon.relay.publicUseTls`. Non-boolean values fail startup.                                                    |
 | `CORSO_WEB_UI_ENABLED`               | Overrides `features.webUi.enabled`.                                                                                        |
 | `CORSO_WEB_UI_DIST_DIR`              | Overrides `features.webUi.distDir`.                                                                                        |
-| `CORSO_PLUGIN_REGISTRY`              | Overrides the default plugin registry URL (`https://plugins.corso.invalid`).                                                    |
+| `CORSO_PLUGIN_REGISTRY`              | Overrides the default plugin registry URL (`https://plugins.corso.invalid`).                                               |
 | `CORSO_GIT_MAX_PROCESSES_PER_SECOND` | Overrides `daemon.git.maxProcessesPerSecond`.                                                                              |
 | `CORSO_GIT_MAX_PROCESS_CONCURRENCY`  | Overrides `daemon.git.maxProcessConcurrency`. Replaces deprecated `CORSO_GIT_CONCURRENCY`.                                 |
 | `CORSO_LOG_CONSOLE_LEVEL`            | Overrides `log.console.level`.                                                                                             |
@@ -266,10 +266,10 @@ Active under foreground `corso daemon run`, Docker, and direct supervisor launch
 
 ### Hub CLI {#hub-cli}
 
-| Variable            | Description                                                                                                                                         |
-| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Variable            | Description                                                                                                                                              |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `CORSO_HUB_URL`     | Hub origin for `corso hub` commands when no command origin or `--hub` flag is passed (default `https://hub.corso.invalid` if no stored login is active). |
-| `CORSO_HUB_API_KEY` | API key for `corso hub` commands when `--api-key` is not passed (overrides stored login credentials).                                               |
+| `CORSO_HUB_API_KEY` | API key for `corso hub` commands when `--api-key` is not passed (overrides stored login credentials).                                                    |
 
 ### Injected runtime context {#injected-runtime-context}
 

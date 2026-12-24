@@ -1,7 +1,4 @@
-import {
-  ProjectRemoveBlockedError,
-  type DaemonClient,
-} from "@corso/client/internal/daemon-client";
+import { ProjectRemoveBlockedError, type DaemonClient } from "@corso/client/internal/daemon-client";
 import type { ProjectRemoveBlockedWorkspace } from "@corso/protocol/messages";
 import { selectHostFeature } from "@/runtime/host-features";
 import { useSessionStore } from "@/stores/session-store";

@@ -35,7 +35,7 @@ describe("loopback URL classification", () => {
     expect(isLoopbackBrowserUrl("http://127.0.0.1:3000/api")).toBe(true);
     expect(isLoopbackBrowserUrl("http://[::1]:8080")).toBe(true);
 
-    expect(isLoopbackBrowserUrl("https://github.com/bbdyno/Corso")).toBe(false);
+    expect(isLoopbackBrowserUrl("https://github.com/froloth/corso")).toBe(false);
     expect(isLoopbackBrowserUrl("http://10.0.0.5:3000")).toBe(false);
     expect(isLoopbackBrowserUrl("ws://localhost:3000")).toBe(false);
     expect(isLoopbackBrowserUrl("not-a-url")).toBe(false);
@@ -213,7 +213,7 @@ describe("classifyHostBrowserRouting", () => {
     expect(
       shouldOpenUrlInProxiedWorkspaceBrowser({
         isElectron: true,
-        url: "https://github.com/bbdyno/Corso",
+        url: "https://github.com/froloth/corso",
         routing: supportedRemote,
       }),
     ).toBe(false);

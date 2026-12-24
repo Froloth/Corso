@@ -121,7 +121,7 @@ test.describe("Add project sheet", () => {
     await page.keyboard.press(`${MOD}+2`);
     await expectAddProjectTab(page, "clone");
     await expect(addProjectFlowInput(page)).toBeFocused();
-    await page.keyboard.type("bbdyno/");
+    await page.keyboard.type("froloth/");
     await page.keyboard.press(`${MOD}+3`);
     await expectAddProjectTab(page, "new-folder");
     await expect(addProjectFlowSubmit(page)).toBeDisabled();
@@ -130,7 +130,7 @@ test.describe("Add project sheet", () => {
     await expectAddProjectTab(page, "existing");
     await expect(addProjectFlowInput(page)).toHaveValue("corso");
     await chooseAddProjectTab(page, "clone");
-    await expect(addProjectFlowInput(page)).toHaveValue("bbdyno/");
+    await expect(addProjectFlowInput(page)).toHaveValue("froloth/");
 
     await navigateAndDismissAddProject(page);
     await expect(addProjectFlow(page)).not.toBeVisible();

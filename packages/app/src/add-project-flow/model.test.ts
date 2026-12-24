@@ -57,13 +57,13 @@ describe("Add Project flow", () => {
     let state = openAddProjectFlow({ hosts: [HOST] });
     state = setAddProjectQuery(state, "corso");
     state = selectAddProjectTab(state, "clone");
-    state = setAddProjectQuery(state, "bbdyno/");
+    state = setAddProjectQuery(state, "froloth/");
     state = selectAddProjectTab(state, "new-folder");
     state = setNewFolderName(state, "acme-api");
     state = selectAddProjectTab(state, "existing");
 
     expect(state.existing.query).toBe("corso");
-    expect(state.clone.query).toBe("bbdyno/");
+    expect(state.clone.query).toBe("froloth/");
     expect(state.newFolder.name).toBe("acme-api");
   });
 
@@ -190,16 +190,16 @@ describe("Add Project keys", () => {
 
 describe("Add Project options", () => {
   it("offers manual URL and protocol-specific owner/repo clone choices", () => {
-    expect(buildManualGithubRepositoryChoices("git@github.com:bbdyno/Corso.git")).toEqual([
+    expect(buildManualGithubRepositoryChoices("git@github.com:froloth/corso.git")).toEqual([
       expect.objectContaining({
-        id: "manual:git@github.com:bbdyno/Corso.git",
-        nameWithOwner: "bbdyno/Corso",
-        cloneUrl: "git@github.com:bbdyno/Corso.git",
+        id: "manual:git@github.com:froloth/corso.git",
+        nameWithOwner: "froloth/corso",
+        cloneUrl: "git@github.com:froloth/corso.git",
       }),
     ]);
-    expect(buildManualGithubRepositoryChoices("bbdyno/Corso")).toEqual([
-      expect.objectContaining({ cloneProtocol: "https", cloneUrl: "bbdyno/Corso" }),
-      expect.objectContaining({ cloneProtocol: "ssh", cloneUrl: "bbdyno/Corso" }),
+    expect(buildManualGithubRepositoryChoices("froloth/corso")).toEqual([
+      expect.objectContaining({ cloneProtocol: "https", cloneUrl: "froloth/corso" }),
+      expect.objectContaining({ cloneProtocol: "ssh", cloneUrl: "froloth/corso" }),
     ]);
     expect(buildManualGithubRepositoryChoices("corso")).toEqual([]);
   });

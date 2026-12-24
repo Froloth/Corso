@@ -815,7 +815,7 @@ describe("createSqliteAgentMessageQueueStore persistence & schema", () => {
       makeInput({
         id: "m1",
         text: largeText,
-        source: { kind: "change-request-update", url: "https://github.com/bbdyno/Corso/pull/1" },
+        source: { kind: "change-request-update", url: "https://github.com/getpaseo/paseo/pull/1" },
         sessionMode: "plan",
         fingerprint: "fp-1",
       }),

@@ -18,7 +18,7 @@ import { setTimeout } from "node:timers/promises";
 // The client used to be sized after the replay arrived, so the shell's redraw landed on the
 // wrong rows in most trials. TRIALS sets how many reattaches to check.
 const platform = process.env.PLATFORM ?? "android";
-const appId = process.env.CORSO_TERMINAL_RENDERING_APP_ID ?? "dev.bbdyno.corso.debug";
+const appId = process.env.CORSO_TERMINAL_RENDERING_APP_ID ?? "dev.froloth.corso.debug";
 const appUrl = process.env.CORSO_TERMINAL_RENDERING_APP_URL;
 const terminalId = process.env.TERMINAL_ID;
 const host = process.env.CORSO_HOST;

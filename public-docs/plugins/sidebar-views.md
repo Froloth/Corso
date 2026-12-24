@@ -10,7 +10,7 @@ category: Extend
 
 A sidebar view replaces the content between Corso's header and footer. You receive theme tokens,
 active entity refs and navigation methods, then render your own React Native UI. Install the
-[sidebar-views example](https://github.com/bbdyno/Corso/tree/main/plugin-examples/sidebar-views)
+[sidebar-views example](https://github.com/Froloth/Corso/tree/main/plugin-examples/sidebar-views)
 to try projects, task-based agents, nested agents and label folders.
 
 ## Register a view

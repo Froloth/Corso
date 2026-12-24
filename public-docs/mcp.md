@@ -38,7 +38,7 @@ Use `agents.providers.<id>.corsoTools` when different provider configurations sh
 
 ```json
 {
-  "$schema": "https://corso.invalid/schemas/corso.config.v1.json",
+  "$schema": "https://raw.githubusercontent.com/Froloth/Corso/main/schemas/corso.config.v1.json",
   "version": 1,
   "daemon": {
     "tools": {

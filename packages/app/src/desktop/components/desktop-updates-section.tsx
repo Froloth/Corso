@@ -479,7 +479,7 @@ export function LocalDaemonSection() {
 }
 
 const ADVANCED_DAEMON_SETTINGS_URL =
-  "https://github.com/bbdyno/Corso/blob/main/public-docs/configuration.md";
+  "https://github.com/froloth/corso/blob/main/public-docs/configuration.md";
 
 const styles = StyleSheet.create((theme) => ({
   actionGroup: {

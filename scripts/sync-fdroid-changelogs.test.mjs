@@ -134,7 +134,7 @@ test("stays inside the 500 character limit and keeps the full-notes link", () =>
         contents.length <= CHANGELOG_CHARACTER_LIMIT,
         `expected <= ${CHANGELOG_CHARACTER_LIMIT}, got ${contents.length}`,
       );
-      assert.match(contents, /Full notes: https:\/\/corso\.sh\/changelog\n$/);
+      assert.match(contents, /Full notes: https:\/\/corso\.invalid\/changelog\n$/);
       // Truncation happens at a bullet boundary, never mid-sentence.
       assert.equal(contents.includes("Shipped improvement number 0."), true);
       assert.equal(/- Shipped improvement number \d+\.\.\.$/m.test(contents), false);
@@ -247,7 +247,7 @@ test("renders the real 0.1.109 notice, which is the entry's whole point", () => 
     "",
     "### Fixed",
     "",
-    "- Corso Desktop no longer gets stuck connecting or loses native window controls after updating ([#2111](https://github.com/bbdyno/Corso/pull/2111) by [@cleiter](https://github.com/cleiter))",
+    "- Corso Desktop no longer gets stuck connecting or loses native window controls after updating ([#2111](https://github.com/getpaseo/paseo/pull/2111) by [@cleiter](https://github.com/cleiter))",
     "",
   ].join("\n");
 
@@ -277,7 +277,7 @@ test("preserves the standalone 0.1.96 Android notice", () => {
 
 test("leads with an entry's highlights and spends the budget on them first", () => {
   const highlight = (name) =>
-    `- **${name}:** ${"A highlight a user would name first. ".repeat(4).trim()} ([#1](https://github.com/bbdyno/Corso/pull/1))`;
+    `- **${name}:** ${"A highlight a user would name first. ".repeat(4).trim()} ([#1](https://github.com/getpaseo/paseo/pull/1))`;
   const contents = formatFdroidChangelog(
     [
       highlight("First"),

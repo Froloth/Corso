@@ -37,7 +37,7 @@ import {
 
 const scriptPath = fileURLToPath(new URL("./nightly-release.mjs", import.meta.url));
 
-/** A throwaway repository shaped like bbdyno/Corso: squash merges on main, Stable on release branches. */
+/** A throwaway repository shaped like froloth/corso: squash merges on main, Stable on release branches. */
 function createRepository() {
   const directory = mkdtempSync(path.join(tmpdir(), "corso-nightly-"));
   const git = createGit(directory);
@@ -170,7 +170,7 @@ test("one release cycle: versions, notes since Nightly and Stable, and a cherry-
     ]);
     assert.match(
       renderNightlyNotes(recordAll(wednesday.state, wednesday.version, 16), {
-        repository: "bbdyno/Corso",
+        repository: "froloth/corso",
       }),
       /Move workspaces into a collapsible sidebar \(\[#201\]\(.*\)\) · first in Nightly Mon, Dec 14/,
     );
@@ -183,8 +183,8 @@ test("notes render the same text for the same record", () => {
   const { repository, tuesday } = runReleaseCycle();
   try {
     const state = recordAll(tuesday.state, tuesday.version, 15);
-    const first = renderNightlyNotes(state, { repository: "bbdyno/Corso" });
-    const second = renderNightlyNotes(structuredClone(state), { repository: "bbdyno/Corso" });
+    const first = renderNightlyNotes(state, { repository: "froloth/corso" });
+    const second = renderNightlyNotes(structuredClone(state), { repository: "froloth/corso" });
     assert.equal(first, second);
     assert.match(
       first,
@@ -280,7 +280,7 @@ test("a Nightly that published nowhere is not a baseline and does not block the 
     // Monday's run records its plan, then every platform fails.
     const monday = plan(repository, emptyNightlyState(), { stable: "0.21.2", day: 14 });
     assert.equal(
-      renderNightlyNotes(monday.state, { repository: "bbdyno/Corso" }),
+      renderNightlyNotes(monday.state, { repository: "froloth/corso" }),
       "No Nightly has been published yet.",
     );
 
@@ -293,7 +293,7 @@ test("a Nightly that published nowhere is not a baseline and does not block the 
     assert.equal(tuesdayEntry.notes.sinceNightly, null);
 
     const tuesdayState = recordAll(tuesday.state, tuesday.version, 15);
-    const notes = renderNightlyNotes(tuesdayState, { repository: "bbdyno/Corso" });
+    const notes = renderNightlyNotes(tuesdayState, { repository: "froloth/corso" });
     assert.match(notes, /\*\*v0\.21\.3-nightly\.20261215\.1\*\*/);
     assert.match(notes, /collapsible sidebar \(\[#201\]\(.*\)\) · first in Nightly Tue, Dec 15/);
     assert.doesNotMatch(notes, /Since last Nightly/);
@@ -327,7 +327,7 @@ test("a change is first in Nightly when a platform first offered it, not when it
       at: new Date("2026-12-15T02:00:00.000Z"),
     }).state;
     assert.match(
-      renderNightlyNotes(state, { repository: "bbdyno/Corso" }),
+      renderNightlyNotes(state, { repository: "froloth/corso" }),
       /collapsible sidebar \(\[#201\]\(.*\)\) · first in Nightly Tue, Dec 15/,
     );
   } finally {
@@ -340,9 +340,9 @@ test("notes link the exact source commit without any rolling-release archive war
   try {
     const commit = tuesday.state.nightlies[0].commit;
     const notes = renderNightlyNotes(recordAll(tuesday.state, tuesday.version, 15), {
-      repository: "bbdyno/Corso",
+      repository: "froloth/corso",
     });
-    assert.ok(notes.includes(`https://github.com/bbdyno/Corso/commit/${commit}`));
+    assert.ok(notes.includes(`https://github.com/froloth/corso/commit/${commit}`));
     assert.doesNotMatch(notes, /Source code archives below are not this Nightly/);
   } finally {
     repository.cleanup();
@@ -421,7 +421,7 @@ test("selectLatestStateRelease picks the newest Nightly release holding nightly.
       tag_name: "v0.21.5-nightly.20261215.1",
       draft: true,
       prerelease: true,
-      html_url: "https://github.com/bbdyno/Corso/releases/tag/untagged-abc123",
+      html_url: "https://github.com/froloth/corso/releases/tag/untagged-abc123",
       assets: [{ name: "nightly.json" }],
     },
     {
@@ -429,7 +429,7 @@ test("selectLatestStateRelease picks the newest Nightly release holding nightly.
       tag_name: "v0.21.5-nightly.20261215.2",
       draft: true,
       prerelease: true,
-      html_url: "https://github.com/bbdyno/Corso/releases/tag/untagged-empty",
+      html_url: "https://github.com/froloth/corso/releases/tag/untagged-empty",
       assets: [],
     },
   ];
@@ -481,7 +481,7 @@ test("the command line plans, retries and renders from nightly.json with v<versi
         "--state",
         statePath,
         "--repository",
-        "bbdyno/Corso",
+        "froloth/corso",
         "--version",
         "0.21.3-nightly.20261214.1",
       ]),
@@ -499,7 +499,7 @@ test("the command line plans, retries and renders from nightly.json with v<versi
       run(["plan", "--state", statePath, "--source", source, "--stable-tag", "v0.21.2"]),
       `action=skip\nreason=main is still at ${source.slice(0, 12)}, published as 0.21.3-nightly.20261214.1.\ntarget_version=0.21.3-nightly.20261214.1\n`,
     );
-    const notes = run(["notes", "--state", statePath, "--repository", "bbdyno/Corso"]);
+    const notes = run(["notes", "--state", statePath, "--repository", "froloth/corso"]);
     assert.match(notes, /\| Linux \| 0\.21\.3-nightly\.20261214\.1 \|/);
     assert.match(notes, /\| npm \| Not included \| \|/);
     assert.equal(JSON.parse(readFileSync(statePath, "utf8")).nightlies.length, 1);
@@ -692,7 +692,7 @@ test("pendingPlatforms.ios counts as zero exposure until backfilled or approved"
     // Zero exposure everywhere: not published, no platformHead, no firstAvailability, still eligible on retry.
     assert.equal(platformHead(pendingState, "ios"), null);
     assert.equal(
-      renderNightlyNotes(pendingState, { repository: "bbdyno/Corso" }),
+      renderNightlyNotes(pendingState, { repository: "froloth/corso" }),
       "No Nightly has been published yet.",
     );
     assert.ok(retryNightly(pendingState, planned.version).platforms.includes("ios"));
@@ -716,7 +716,7 @@ test("pendingPlatforms.ios counts as zero exposure until backfilled or approved"
     });
     assert.equal(entry.pendingPlatforms, undefined);
     assert.equal(platformHead(backfilled.state, "ios").version, planned.version);
-    const notes = renderNightlyNotes(backfilled.state, { repository: "bbdyno/Corso" });
+    const notes = renderNightlyNotes(backfilled.state, { repository: "froloth/corso" });
     assert.match(notes, /\| iOS \| 0\.21\.4-nightly\.20261214\.1 \| 2026-12-15T05:10:00\.000Z \|/);
     assert.match(notes, /first in Nightly Tue, Dec 15/);
   } finally {
@@ -1078,7 +1078,7 @@ test("notes render exact GPUI NATIVE-EXPERIMENTAL assets when attached and hones
       "linux",
       "npm",
     ]);
-    const notesWithoutGpui = renderNightlyNotes(withoutGpui, { repository: "bbdyno/Corso" });
+    const notesWithoutGpui = renderNightlyNotes(withoutGpui, { repository: "froloth/corso" });
     assert.match(
       notesWithoutGpui,
       /GPUI Native \(`NATIVE-EXPERIMENTAL`\) builds were not included in this Nightly\./,
@@ -1093,7 +1093,7 @@ test("notes render exact GPUI NATIVE-EXPERIMENTAL assets when attached and hones
       "gpui-linux",
     ]);
     const snapshotBefore = serializeNightlyState(withGpui);
-    const notes = renderNightlyNotes(withGpui, { repository: "bbdyno/Corso" });
+    const notes = renderNightlyNotes(withGpui, { repository: "froloth/corso" });
     const names = gpuiNightlyAssetNames(tuesday.version);
 
     assert.equal(serializeNightlyState(withGpui), snapshotBefore);
@@ -1113,7 +1113,7 @@ test("notes render exact GPUI NATIVE-EXPERIMENTAL assets when attached and hones
 
     // Re-rendering never duplicates the warning section.
     const rerendered = renderNightlyNotes(parseNightlyState(snapshotBefore), {
-      repository: "bbdyno/Corso",
+      repository: "froloth/corso",
     });
     assert.equal(rerendered, notes);
     assert.equal(rerendered.split("### ⚠️ GPUI Native — NATIVE-EXPERIMENTAL").length - 1, 1);
@@ -1153,7 +1153,7 @@ test("notes show Pending review for the first-ever iOS Nightly submission", () =
       },
     ).state;
 
-    const notes = renderNightlyNotes(withPendingIos, { repository: "bbdyno/Corso" });
+    const notes = renderNightlyNotes(withPendingIos, { repository: "froloth/corso" });
     assert.match(notes, /\| iOS \| Pending review \| \|/);
   } finally {
     repository.cleanup();
@@ -1221,7 +1221,7 @@ test("find-release and find-state-release CLIs locate drafts and published relea
         tag_name: "v0.21.5-nightly.20261215.1",
         draft: true,
         prerelease: true,
-        html_url: "https://github.com/bbdyno/Corso/releases/tag/untagged-abc123",
+        html_url: "https://github.com/froloth/corso/releases/tag/untagged-abc123",
         assets: [{ name: "nightly.json" }],
       },
       {
@@ -1229,7 +1229,7 @@ test("find-release and find-state-release CLIs locate drafts and published relea
         tag_name: "v0.21.5-nightly.20261214.1",
         draft: false,
         prerelease: true,
-        html_url: "https://github.com/bbdyno/Corso/releases/tag/v0.21.5-nightly.20261214.1",
+        html_url: "https://github.com/froloth/corso/releases/tag/v0.21.5-nightly.20261214.1",
         assets: [{ name: "nightly.json" }],
       },
     ];

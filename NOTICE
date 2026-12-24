@@ -16,5 +16,15 @@ Changes from Paseo, starting at upstream commit
   on local and LAN connections, or against infrastructure you host yourself.
 - Registers ACP coding agent CLIs found on PATH (such as Gemini CLI, Qwen Code,
   Grok, Kimi, Cursor) as built-in providers.
+- Replaced the Paseo and Paseo Hub marks with new Corso marks. "Paseo" and its
+  logos remain the marks of their owner; Corso is not affiliated with or
+  endorsed by the Paseo project.
+- Removed the Paseo website, legal pages, blog, sponsor listings, store
+  screenshots and listing text, community channel links and the security
+  contact address, none of which describe Corso.
+
+Git history before the fork point is the Paseo history, kept so every upstream
+contributor stays credited. Links to Paseo issues, pull requests and commits
+point at https://github.com/getpaseo/paseo.
 
 Third-party components keep the licenses of their respective copyright holders.

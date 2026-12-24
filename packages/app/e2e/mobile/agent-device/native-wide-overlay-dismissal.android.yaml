@@ -1,4 +1,4 @@
-appId: dev.bbdyno.corso.debug
+appId: dev.froloth.corso.debug
 ---
 - launchApp
 - extendedWaitUntil:

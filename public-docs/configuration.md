@@ -18,7 +18,7 @@ By default, Corso stores its home directory at `~/.corso`, and its main configur
 ~/.corso/config.json
 ```
 
-Override the home directory with `CORSO_HOME` or by passing `--home <dir>` to a CLI command. Add `"$schema": "https://corso.invalid/schemas/corso.config.v1.json"` for editor autocompletion and validation, or browse every key in the [`config.json` schema](/docs/reference/configuration#configjson).
+Override the home directory with `CORSO_HOME` or by passing `--home <dir>` to a CLI command. Add `"$schema": "https://raw.githubusercontent.com/Froloth/Corso/main/schemas/corso.config.v1.json"` for editor autocompletion and validation, or browse every key in the [`config.json` schema](/docs/reference/configuration#configjson).
 
 ## Precedence
 
@@ -32,7 +32,7 @@ Configure the listen address, allowed hostnames, and built-in agent tools in `co
 
 ```json
 {
-  "$schema": "https://corso.invalid/schemas/corso.config.v1.json",
+  "$schema": "https://raw.githubusercontent.com/Froloth/Corso/main/schemas/corso.config.v1.json",
   "version": 1,
   "daemon": {
     "listen": "127.0.0.1:7373",

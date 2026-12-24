@@ -4,8 +4,8 @@
 
 Controlled by `APP_VARIANT` and `CORSO_ANDROID_NIGHTLY` in `packages/app/app.config.js` (vanilla Expo, no custom Gradle plugin):
 
-| Variant       | App name      | Package ID         | Firebase config secret         |
-| ------------- | ------------- | ------------------ | ------------------------------ |
+| Variant       | App name      | Package ID                 | Firebase config secret         |
+| ------------- | ------------- | -------------------------- | ------------------------------ |
 | `production`  | Corso         | `dev.bbdyno.corso`         | `GOOGLE_SERVICES_FILE_PROD`    |
 | `development` | Corso Debug   | `dev.bbdyno.corso.debug`   | `GOOGLE_SERVICES_FILE_DEBUG`   |
 | `nightly`     | Corso Nightly | `dev.bbdyno.corso.nightly` | `GOOGLE_SERVICES_FILE_NIGHTLY` |

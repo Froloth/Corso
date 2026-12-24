@@ -24,7 +24,7 @@ function candidate(input: {
     },
     project: {
       projectKey: "key",
-      projectName: input.projectName ?? "bbdyno/Corso",
+      projectName: input.projectName ?? "froloth/corso",
       workspaceName: input.workspaceName ?? null,
       checkout: {
         cwd: "/tmp/repo",
@@ -75,7 +75,7 @@ describe("matchesAgentHistoryQuery", () => {
   });
 
   it("matches the project name", () => {
-    expect(matchesAgentHistoryQuery("corso", candidate({ projectName: "bbdyno/Corso" }))).toBe(
+    expect(matchesAgentHistoryQuery("corso", candidate({ projectName: "froloth/corso" }))).toBe(
       true,
     );
   });

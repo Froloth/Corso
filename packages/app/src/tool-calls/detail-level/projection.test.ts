@@ -312,7 +312,7 @@ describe("tool call detail-level projection", () => {
         { name: "mcp__corso__list_worktrees" },
       ),
       toolCall("3", { type: "fetch", url: "https://corso.invalid" }),
-      toolCall("4", { type: "fetch", url: "https://github.com/bbdyno" }),
+      toolCall("4", { type: "fetch", url: "https://github.com/froloth" }),
     ];
 
     const result = project({ level: "overview", head: calls });

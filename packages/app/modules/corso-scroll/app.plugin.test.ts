@@ -7,7 +7,7 @@ describe("Android scroll registration", () => {
     const source = "PackageList(this).packages.apply {\n}";
     const result = configureScrollPackage(source);
     expect(result).toBe(
-      "PackageList(this).packages.apply {\n              add(0, dev.bbdyno.corso.scroll.CorsoScrollPackage())\n}",
+      "PackageList(this).packages.apply {\n              add(0, dev.froloth.corso.scroll.CorsoScrollPackage())\n}",
     );
     expect(configureScrollPackage(result)).toBe(result);
   });

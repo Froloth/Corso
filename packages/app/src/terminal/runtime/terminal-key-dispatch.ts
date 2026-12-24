@@ -1,7 +1,4 @@
-import {
-  encodeTerminalKeyInput,
-  type TerminalKeyInput,
-} from "@corso/protocol/terminal-key-input";
+import { encodeTerminalKeyInput, type TerminalKeyInput } from "@corso/protocol/terminal-key-input";
 import type { TerminalInputModeState } from "@corso/protocol/terminal-input-mode";
 import { normalizeTerminalTransportKey } from "@/utils/terminal-keys";
 

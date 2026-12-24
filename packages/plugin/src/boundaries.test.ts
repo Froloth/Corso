@@ -70,9 +70,9 @@ function boundaryViolations(entry: string, runtime: "shared" | "server" | "clien
         )
           violations.push(label);
       } else if (runtime === "server") {
-        if (uiDependency.test(specifier) || /^@bbdyno\/plugin\/client(\/|$)/.test(specifier))
+        if (uiDependency.test(specifier) || /^@corso\/plugin\/client(\/|$)/.test(specifier))
           violations.push(label);
-      } else if (isBuiltin(specifier) || /^@bbdyno\/plugin\/server(\/|$)/.test(specifier)) {
+      } else if (isBuiltin(specifier) || /^@corso\/plugin\/server(\/|$)/.test(specifier)) {
         violations.push(label);
       }
     }
@@ -1127,7 +1127,7 @@ describe("sidebar data SDK boundary", () => {
         const corso = useCorso();
         void corso.workspaces.ref(workspace).setPinned(true);
         void corso.workspaces.ref(workspace).setLabel("Later", { assigned: true });
-        void corso.workspaces.ref(workspace).setMetadata({ issues: ["https://github.com/bbdyno/Corso/issues/1"], body: null });
+        void corso.workspaces.ref(workspace).setMetadata({ issues: ["https://github.com/getpaseo/paseo/issues/1"], body: null });
         void corso.workspaces.ref("old-id").setTitle("Title");
         if (projects[0]) { corso.projects.ref(projects[0]).open(); void corso.projects.ref(projects[0]).createWorkspace(); }
         if (terminals[0]) { corso.terminals.ref(terminals[0]).focus(); void corso.terminals.ref(terminals[0]).kill(); }

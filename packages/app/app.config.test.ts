@@ -172,7 +172,7 @@ describe("Android Bold text opt-out", () => {
     configureDisplayMetricsActivity,
   } = require("./modules/corso-display-metrics/app.plugin.js");
   const mainActivity = [
-    "package dev.bbdyno.corso",
+    "package dev.froloth.corso",
     "import expo.modules.splashscreen.SplashScreenManager",
     "",
     "import android.os.Build",
@@ -220,7 +220,7 @@ describe("Android Bold text opt-out", () => {
         "override fun onConfigurationChanged(newConfig: android.content.res.Configuration)",
       );
       expect(configured).toContain(
-        "dev.bbdyno.corso.displaymetrics.CorsoDisplayMetrics.syncWithWindow(this)",
+        "dev.froloth.corso.displaymetrics.CorsoDisplayMetrics.syncWithWindow(this)",
       );
       expect(configureIgnoreBoldTextMainActivity(configured)).toBe(configured);
       expect(configureDisplayMetricsActivity(configured)).toBe(configured);
@@ -228,7 +228,7 @@ describe("Android Bold text opt-out", () => {
   });
 
   it("fails the prebuild when the MainActivity template changes shape", () => {
-    expect(() => configureIgnoreBoldTextMainActivity("package dev.bbdyno.corso\n")).toThrow(
+    expect(() => configureIgnoreBoldTextMainActivity("package dev.froloth.corso\n")).toThrow(
       /MainActivity class declaration/,
     );
   });
@@ -300,15 +300,15 @@ describe("app icons", () => {
     try {
       symlinkSync(resolve(__dirname, "assets"), join(root, "assets"));
       mkdirSync(join(root, "android/app/src/main/res/values"), { recursive: true });
-      mkdirSync(join(root, "android/app/src/main/java/dev/bbdyno/corso"), { recursive: true });
+      mkdirSync(join(root, "android/app/src/main/java/dev/froloth/corso"), { recursive: true });
       writeFileSync(
         join(root, "android/app/src/main/res/values/colors.xml"),
         "<resources></resources>\n",
       );
       writeFileSync(join(root, "android/app/proguard-rules.pro"), "");
       writeFileSync(
-        join(root, "android/app/src/main/java/dev/bbdyno/corso/MainApplication.kt"),
-        "package dev.bbdyno.corso\nclass MainApplication\n",
+        join(root, "android/app/src/main/java/dev/froloth/corso/MainApplication.kt"),
+        "package dev.froloth.corso\nclass MainApplication\n",
       );
 
       const { exp } = await getPrebuildConfigAsync(__dirname, { platforms: ["android"] });
@@ -382,7 +382,7 @@ describe("F-Droid shared-root Android autolinking", () => {
 
   const APP_BUILD_GRADLE_TEMPLATE = [
     "android {",
-    '    namespace "dev.bbdyno.corso"',
+    '    namespace "dev.froloth.corso"',
     "    defaultConfig {",
     "        versionCode 21003",
     "    }",
@@ -408,7 +408,7 @@ describe("F-Droid shared-root Android autolinking", () => {
     const appDir = join(workspaceRoot, "packages/app");
     const androidDir = join(appDir, "android");
     mkdirSync(join(androidDir, "app/src/main/res/values"), { recursive: true });
-    mkdirSync(join(androidDir, "app/src/main/java/dev/bbdyno/corso"), { recursive: true });
+    mkdirSync(join(androidDir, "app/src/main/java/dev/froloth/corso"), { recursive: true });
 
     symlinkSync(resolve(__dirname, "../../node_modules"), join(workspaceRoot, "node_modules"));
     symlinkSync(resolve(__dirname, "node_modules"), join(appDir, "node_modules"));
@@ -429,8 +429,8 @@ describe("F-Droid shared-root Android autolinking", () => {
       "<resources></resources>\n",
     );
     writeFileSync(
-      join(androidDir, "app/src/main/java/dev/bbdyno/corso/MainApplication.kt"),
-      "package dev.bbdyno.corso\nclass MainApplication\n",
+      join(androidDir, "app/src/main/java/dev/froloth/corso/MainApplication.kt"),
+      "package dev.froloth.corso\nclass MainApplication\n",
     );
 
     return { workspaceRoot, appDir, androidDir };

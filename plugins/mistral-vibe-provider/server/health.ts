@@ -12,7 +12,7 @@ import type {
 import { z } from "zod";
 
 export const VIBE_DOCS_URL =
-  "https://github.com/bbdyno/Corso/blob/main/public-docs/providers/mistral-vibe.md";
+  "https://github.com/froloth/corso/blob/main/public-docs/providers/mistral-vibe.md";
 export const VIBE_INSTALL_URL = "https://docs.mistral.ai/mistral-vibe/introduction/install";
 
 const MIN_VIBE_VERSION = [3, 2, 5] as const;

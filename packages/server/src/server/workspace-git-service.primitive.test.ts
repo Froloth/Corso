@@ -1257,7 +1257,7 @@ describe("WorkspaceGitServiceImpl primitive refresh entrypoint", () => {
     const getCheckoutStatus = vi.fn(async (cwd: string) =>
       createCheckoutStatus(cwd, {
         currentBranch: "fork-owner/open-button-targets-active-file",
-        remoteUrl: "git@github.com:bbdyno/Corso.git",
+        remoteUrl: "git@github.com:froloth/corso.git",
       }),
     );
     const service = createService({
@@ -2316,7 +2316,7 @@ describe("WorkspaceGitServiceImpl D2 read methods", () => {
         repoRoot: cwd,
         mainRepoRoot: null,
         currentBranch: "main",
-        remoteUrl: "https://github.com/bbdyno/Corso.git",
+        remoteUrl: "https://github.com/froloth/corso.git",
         isCorsoOwnedWorktree: false,
       }),
     );
@@ -2327,11 +2327,11 @@ describe("WorkspaceGitServiceImpl D2 read methods", () => {
     });
 
     await expect(service.resolveRepoRemoteUrl(REPO_CWD)).resolves.toBe(
-      "https://github.com/bbdyno/Corso.git",
+      "https://github.com/froloth/corso.git",
     );
     nowMs = 1_000;
     await expect(service.resolveRepoRemoteUrl(join(REPO_CWD, "."))).resolves.toBe(
-      "https://github.com/bbdyno/Corso.git",
+      "https://github.com/froloth/corso.git",
     );
 
     expect(getCheckoutIdentity).toHaveBeenCalledTimes(1);
@@ -2350,7 +2350,7 @@ describe("WorkspaceGitServiceImpl D2 read methods", () => {
         repoRoot: REPO_CWD,
         mainRepoRoot: null,
         currentBranch: "feature/service-metadata",
-        remoteUrl: "https://github.com/bbdyno/Corso.git",
+        remoteUrl: "https://github.com/froloth/corso.git",
         isCorsoOwnedWorktree: false,
       }),
     );

@@ -178,7 +178,7 @@ describe("parseDirectConnectionPaste", () => {
     "fe80:abcd",
     "my host:7374",
     "line1\nlocalhost:7374",
-    "bbdyno/Corso",
+    "froloth/corso",
     "alice@example.com",
     "alice@example.com/",
     "relay://relay.corso.test:443/srv_abc?key=k",

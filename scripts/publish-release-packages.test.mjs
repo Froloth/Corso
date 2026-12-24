@@ -306,7 +306,7 @@ test("published workspaces identify their repository and directory", () => {
     const pkg = JSON.parse(readFileSync(new URL(`../${directory}/package.json`, import.meta.url)));
     assert.deepEqual(pkg.repository, {
       type: "git",
-      url: "git+https://github.com/bbdyno/Corso.git",
+      url: "git+https://github.com/froloth/corso.git",
       directory,
     });
   }

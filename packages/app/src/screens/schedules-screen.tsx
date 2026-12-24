@@ -335,7 +335,7 @@ function SchedulesEmptyState({
         <Text style={styles.emptyTitle}>{t("schedules.empty")}</Text>
         <Text style={styles.emptyDescription}>{t("schedules.emptyHint")}</Text>
         <ExternalLink
-          href="https://github.com/bbdyno/Corso/blob/main/public-docs/schedules.md"
+          href="https://github.com/froloth/corso/blob/main/public-docs/schedules.md"
           label={t("schedules.docs")}
         />
       </View>

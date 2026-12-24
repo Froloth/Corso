@@ -69,7 +69,7 @@ export interface LocalDaemonVersionResult {
   error: string | null;
 }
 
-const RELEASES_BASE_URL = "https://github.com/bbdyno/Corso/releases";
+const RELEASES_BASE_URL = "https://github.com/froloth/corso/releases";
 const RELEASE_DOWNLOAD_BASE_URL = `${RELEASES_BASE_URL}/download`;
 
 function isRecord(value: unknown): value is Record<string, unknown> {

@@ -47,7 +47,6 @@ const gatedCiJobs = new Map([
   ["quality", { name: "quality", contracts: ["format", "quality", "relay", "sdk", "nix_hash"] }],
   ["sdk-tests-windows", { name: "sdk-tests (windows-latest)", contract: "sdk" }],
   ["typecheck", { name: "typecheck", contract: "quality" }],
-  ["website-tests", { name: "website-tests", contract: "website" }],
   ["server-tests-ubuntu", { name: "server-tests (ubuntu-latest)", contracts: ["server", "hub"] }],
   ["server-tests-windows", { name: "server-tests (windows-latest)", contracts: ["server", "hub"] }],
   [
@@ -247,14 +246,14 @@ test("focused contracts stay inside existing required checks", () => {
   assert.doesNotMatch(changes, /Install dependencies|npm run build/);
 
   assert.match(server, /test:hub-cli-contract/);
-  assert.match(server, /npm run test --workspace=@bbdyno\/server/);
+  assert.match(server, /npm run test --workspace=@corso\/server/);
   assert.ok(!jobs.has("hub-cli-contract"));
 
   assert.match(desktop, /CORSO_WEB_PLATFORM=electron npx expo export --platform web/);
   assert.match(desktop, /E2E_WEB_DIST_DIR: packages\/app\/dist/);
   assert.match(desktop, /test:e2e:renderer/);
   assert.match(desktop, /test:e2e:browser-tabs/);
-  assert.match(desktop, /npm run test --workspace=@bbdyno\/desktop/);
+  assert.match(desktop, /npm run test --workspace=@corso\/desktop/);
   assert.ok(!jobs.has("desktop-browser-bridge"));
   assert.ok(!jobs.has("playwright-desktop"));
 });
@@ -263,7 +262,7 @@ test("ordinary CI keeps app tests without prebuilding Android modules", () => {
   const source = readFileSync(ciWorkflowPath, "utf8");
   const app = jobBlocks(source).get("app-tests").join("\n");
   assert.match(app, /npm run build:app-deps/);
-  assert.match(app, /npm run test --workspace=@bbdyno\/app/);
+  assert.match(app, /npm run test --workspace=@corso\/app/);
   assert.doesNotMatch(source, /test:android|expo prebuild|gradlew|actions\/setup-java/);
 });
 
@@ -353,16 +352,6 @@ test("PR routing declares stable behavior ownership", () => {
       "packages/react-native-enriched-markdown/**",
     ],
     relay: ["packages/relay/**"],
-    website: [
-      "packages/website/**",
-      "packages/protocol/**",
-      "public-docs/**",
-      "CHANGELOG.md",
-      "CHANGELOG.zh-CN.md",
-      "README*.md",
-      "assets/brand/**",
-      "packages/app/assets/images/editor-apps/finder.png",
-    ],
     cli: ["packages/cli/**", "packages/server/**", "packages/plugin/**", "plugins/**"],
   });
 });
@@ -655,26 +644,10 @@ test("iOS App Store review queue EAS workflows and Fastlane lanes stay wired and
   assert.equal(unitTests.status, 0, `${unitTests.stdout}\n${unitTests.stderr}`);
 });
 
-test("website tests run in their own website-gated job without blocking typecheck", () => {
-  const jobs = jobBlocks(readFileSync(ciWorkflowPath, "utf8"));
-  const typecheck = jobs.get("typecheck").join("\n");
-  const website = jobs.get("website-tests").join("\n");
-
-  assert.match(typecheck, /^    runs-on: ubuntu-latest$/m);
-  assert.doesNotMatch(typecheck, /playwright|website-browser-debs|packages\/website/);
-
-  assert.match(website, /^    runs-on: ubuntu-24\.04$/m);
-  assert.match(website, /run: npm run build:protocol$/m);
-  assert.match(website, /run: npx vitest run packages\/website\/src --bail=1$/m);
-  assert.match(website, /npx playwright install --with-deps chromium webkit/);
-  assert.match(website, /run: npm run test:e2e --workspace=@bbdyno\/website$/m);
-  assert.match(website, /name: website-playwright-results/);
-});
-
 test("eight Playwright shards share three-worker coverage", () => {
   const source = readFileSync(ciWorkflowPath, "utf8");
   const jobs = jobBlocks(source);
-  assert.equal(jobs.size, 24);
+  assert.equal(jobs.size, 23);
   const webBundle = jobs.get("web-bundle")?.join("\n") ?? "";
   assert.match(webBundle, /^    needs: changes$/m);
   assert.match(
@@ -704,7 +677,7 @@ test("eight Playwright shards share three-worker coverage", () => {
   const weights = /PWTEST_SHARD_WEIGHTS: "([\d:]+)"/.exec(shared)[1].split(":").map(Number);
   assert.equal(weights.length, 8);
   assert.ok(weights.every((weight) => weight > 0));
-  assert.match(shared, /npm run test:e2e --workspace=@bbdyno\/app -- --shard=/);
+  assert.match(shared, /npm run test:e2e --workspace=@corso\/app -- --shard=/);
 
   // No fan-in result job: a gate needs its own runner and under contention it
   // queued 8m08s behind the last shard. Required checks name the shards directly.
@@ -775,7 +748,7 @@ test("quality preserves commands and routes each domain independently after fail
 test("plugin SDK tests run on real Windows", () => {
   const sdk = jobBlocks(readFileSync(ciWorkflowPath, "utf8")).get("sdk-tests-windows").join("\n");
   assert.match(sdk, /^    runs-on: windows-latest$/m);
-  assert.match(sdk, /run: npm run test --workspace=@bbdyno\/plugin$/m);
+  assert.match(sdk, /run: npm run test --workspace=@corso\/plugin$/m);
   assert.doesNotMatch(sdk, /continue-on-error/);
 });
 
@@ -785,11 +758,11 @@ test("Windows units and integration run independently with complete routed cover
   const ubuntu = jobs.get("server-tests-ubuntu").join("\n");
   const windows = jobs.get("server-tests-windows").join("\n");
   const integration = jobs.get("server-integration-windows").join("\n");
-  assert.match(ubuntu, /run: npm run test --workspace=@bbdyno\/server/);
-  assert.match(windows, /run: npm run test:unit --workspace=@bbdyno\/server -- --shard=2\/2/);
+  assert.match(ubuntu, /run: npm run test --workspace=@corso\/server/);
+  assert.match(windows, /run: npm run test:unit --workspace=@corso\/server -- --shard=2\/2/);
   assert.doesNotMatch(windows, /run: npm run test(?: |:integration)/);
-  assert.match(integration, /run: npm run test:unit --workspace=@bbdyno\/server -- --shard=1\/2/);
-  assert.match(integration, /run: npm run test:integration --workspace=@bbdyno\/server/);
+  assert.match(integration, /run: npm run test:unit --workspace=@corso\/server -- --shard=1\/2/);
+  assert.match(integration, /run: npm run test:integration --workspace=@corso\/server/);
   assert.doesNotMatch(integration, /server_plugin_tests|server_hub_contract/);
   for (const job of [windows, integration]) {
     assert.match(job, /^    needs: changes$/m, "both phases become eligible independently");
@@ -811,8 +784,8 @@ test("Windows units and integration run independently with complete routed cover
   }
   assert.match(windows, /- \*server_plugin_tests/);
   assert.match(windows, /- \*server_hub_contract/);
-  assert.match(ubuntu, /run: npm run test --workspace=@bbdyno\/builtin-plugins/);
-  assert.match(ubuntu, /run: npm run test:hub-cli-contract --workspace=@bbdyno\/server/);
+  assert.match(ubuntu, /run: npm run test --workspace=@corso\/builtin-plugins/);
+  assert.match(ubuntu, /run: npm run test:hub-cli-contract --workspace=@corso\/server/);
 
   const scripts = JSON.parse(
     readFileSync(new URL("packages/server/package.json", repoRoot), "utf8"),
@@ -1395,7 +1368,7 @@ test("npm release offers a main-only canary with trusted publishing", () => {
     workflow,
     /if: github\.event_name == 'workflow_dispatch'[\s\S]*?REF: \${{ github\.ref }}[\s\S]*?run: test "\$REF" = refs\/heads\/main/,
   );
-  assert.match(workflow, /default: "@bbdyno\/highlight"/);
+  assert.match(workflow, /default: "@corso\/highlight"/);
   assert.match(workflow, /dry_run:[\s\S]*?default: false/);
   assert.match(workflow, /--tag canary/);
   assert.match(workflow, /id-token: write/);

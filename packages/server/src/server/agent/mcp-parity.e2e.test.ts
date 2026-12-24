@@ -1455,13 +1455,13 @@ describe("Suite E: Workspace Tools", () => {
       path: worktreeRepoCwd,
       title: "Metadata flow",
       metadata: {
-        issues: ["https://github.com/bbdyno/Corso/issues/10"],
+        issues: ["https://github.com/getpaseo/paseo/issues/10"],
         body: "Initial body",
       },
     });
     const workspaceId = str(created.workspaceId);
     expect(created.metadata).toEqual({
-      issues: ["https://github.com/bbdyno/Corso/issues/10"],
+      issues: ["https://github.com/getpaseo/paseo/issues/10"],
       body: "Initial body",
     });
 
@@ -1488,7 +1488,7 @@ describe("Suite E: Workspace Tools", () => {
         workspaceId,
         title: "Metadata flow",
         metadata: {
-          issues: ["https://github.com/bbdyno/Corso/issues/10"],
+          issues: ["https://github.com/getpaseo/paseo/issues/10"],
           body: "Initial body",
         },
       });
@@ -1508,8 +1508,8 @@ describe("Suite E: Workspace Tools", () => {
       const patched = await callToolStructured(scoped, "update_workspace", {
         metadata: {
           issues: [
-            "https://github.com/bbdyno/Corso/issues/10",
-            "https://github.com/bbdyno/Corso/issues/20",
+            "https://github.com/getpaseo/paseo/issues/10",
+            "https://github.com/getpaseo/paseo/issues/20",
           ],
           notes: "Added second issue",
           body: null,
@@ -1520,8 +1520,8 @@ describe("Suite E: Workspace Tools", () => {
         title: "Metadata flow",
         metadata: {
           issues: [
-            "https://github.com/bbdyno/Corso/issues/10",
-            "https://github.com/bbdyno/Corso/issues/20",
+            "https://github.com/getpaseo/paseo/issues/10",
+            "https://github.com/getpaseo/paseo/issues/20",
           ],
           notes: "Added second issue",
         },
@@ -1533,8 +1533,8 @@ describe("Suite E: Workspace Tools", () => {
         title: "Metadata flow",
         metadata: {
           issues: [
-            "https://github.com/bbdyno/Corso/issues/10",
-            "https://github.com/bbdyno/Corso/issues/20",
+            "https://github.com/getpaseo/paseo/issues/10",
+            "https://github.com/getpaseo/paseo/issues/20",
           ],
           notes: "Added second issue",
         },
@@ -1555,8 +1555,8 @@ describe("Suite E: Workspace Tools", () => {
           id: workspaceId,
           metadata: {
             issues: [
-              "https://github.com/bbdyno/Corso/issues/10",
-              "https://github.com/bbdyno/Corso/issues/20",
+              "https://github.com/getpaseo/paseo/issues/10",
+              "https://github.com/getpaseo/paseo/issues/20",
             ],
             notes: "Added second issue",
           },

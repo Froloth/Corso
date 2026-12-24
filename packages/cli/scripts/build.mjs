@@ -14,7 +14,7 @@ const defaultOutDir = path.join(packageRoot, "dist");
 const externalServerExceptDaemonFiles = {
   name: "external-server-except-daemon-files",
   setup(buildContext) {
-    buildContext.onResolve({ filter: /^@bbdyno\/server(\/.*)?$/ }, (args) => {
+    buildContext.onResolve({ filter: /^@corso\/server(\/.*)?$/ }, (args) => {
       if (args.path === "@corso/server/daemon-files") {
         return null;
       }

@@ -63,7 +63,7 @@ function createFakeMacosApp(
 
   const info = {
     CFBundleExecutable: "react-native-gpui-corso-gpui",
-    CFBundleIdentifier: "dev.bbdyno.corso.gpui",
+    CFBundleIdentifier: "dev.froloth.corso.gpui",
     LSMinimumSystemVersion: "15.0",
     ...(plistIconFile !== null ? { CFBundleIconFile: plistIconFile } : {}),
     ...(iconName !== null ? { CFBundleIconName: iconName } : {}),
@@ -73,7 +73,7 @@ function createFakeMacosApp(
     "  <key>CFBundleExecutable</key>",
     "  <string>react-native-gpui-corso-gpui</string>",
     "  <key>CFBundleIdentifier</key>",
-    "  <string>dev.bbdyno.corso.gpui</string>",
+    "  <string>dev.froloth.corso.gpui</string>",
     "  <key>LSMinimumSystemVersion</key>",
     "  <string>15.0</string>",
   ];
@@ -160,7 +160,7 @@ test("GPUI desktop config resolves canonical Corso icons on macOS and Linux via 
     writeFileSync(path.join(brokenProject, "package.json"), '{"name":"corso-gpui"}\n');
     writeFileSync(
       path.join(brokenProject, "desktop/desktop.json"),
-      JSON.stringify({ identifier: "dev.bbdyno.corso.gpui", icon: "missing-icon.png" }),
+      JSON.stringify({ identifier: "dev.froloth.corso.gpui", icon: "missing-icon.png" }),
     );
     await assert.rejects(() => resolveConfiguredAppIcon(brokenProject, "linux"), /does not exist/);
   } finally {
@@ -219,7 +219,7 @@ test(
       const info = readBundleInfoPlist(app.appPath);
       const configured = (await loadGpuiDesktopConfig("darwin")).bundle.macos.infoPlist;
       assert.equal(info.NSMicrophoneUsageDescription, configured.NSMicrophoneUsageDescription);
-      assert.equal(info.CFBundleIdentifier, "dev.bbdyno.corso.gpui");
+      assert.equal(info.CFBundleIdentifier, "dev.froloth.corso.gpui");
     } finally {
       rmSync(tempDir, { recursive: true, force: true });
     }
@@ -392,7 +392,7 @@ test("stageLinuxDesktopAssets, verifyLinuxDesktopAssets, and symlinked Linux lau
     assert.equal(output.trim(), "launched:--probe-arg");
 
     writeFileSync(
-      path.join(pkgDir, "share/icons/hicolor/512x512/apps/dev.bbdyno.corso.gpui.png"),
+      path.join(pkgDir, "share/icons/hicolor/512x512/apps/dev.froloth.corso.gpui.png"),
       Buffer.from("corrupted"),
     );
     assert.throws(() => verifyLinuxDesktopAssets(pkgDir, binaryName, repoRoot), /does not match/);

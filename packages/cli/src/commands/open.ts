@@ -76,7 +76,7 @@ function launchDesktop(args: string[]): void {
   const desktopApp = findDesktopApp();
   if (!desktopApp) {
     throw new Error(
-      "Corso desktop app not found. Install it from https://github.com/bbdyno/Corso/releases",
+      "Corso desktop app not found. Install it from https://github.com/froloth/corso/releases",
     );
   }
 

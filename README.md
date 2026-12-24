@@ -9,7 +9,7 @@
 
 Run coding agents in parallel on your own machine. Watch and steer them from the desktop, your phone, a browser or the terminal.
 
-Corso is a fork of [Paseo](https://github.com/getpaseo/paseo) (Apache-2.0). See [NOTICE](NOTICE) for what changed.
+Corso is a fork of [Paseo](https://github.com/getpaseo/paseo) by Mohamed Boudra (Apache-2.0), and most of its code is theirs. It is not affiliated with or endorsed by the Paseo project. See [NOTICE](NOTICE) for what changed.
 
 - **Self-hosted:** agents run on your machine with your tools, config and skills.
 - **Every current model:** Claude (Fable 5.2, Opus 5.6, Sonnet 5.6, Haiku 5.5), the Codex catalog, and whatever models each installed agent CLI reports. ACP agents found on `PATH` show up without configuration.
@@ -31,7 +31,7 @@ Corso runs a local server called the daemon that manages your agents. The deskto
 ### Build from source
 
 ```bash
-git clone https://github.com/bbdyno/Corso.git
+git clone https://github.com/Froloth/Corso.git
 cd Corso
 npm ci
 npm run build:server
@@ -84,7 +84,6 @@ See [public-docs/cli.md](public-docs/cli.md).
 - `packages/cli`: `corso` CLI
 - `packages/desktop`: Electron desktop app
 - `packages/relay`: relay transport and encryption, for a relay you host yourself
-- `packages/website`: website and docs
 
 ```bash
 npm run build:server   # protocol, client, server, CLI

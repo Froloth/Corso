@@ -14,7 +14,7 @@ import {
   serializeNightlyState,
 } from "./nightly-release.mjs";
 
-const REPO = "bbdyno/Corso";
+const REPO = "froloth/corso";
 const VERSION = "0.21.5-nightly.20261215.1";
 const TAG = nightlyReleaseTag(VERSION);
 const COMMIT = "1".repeat(40);

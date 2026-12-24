@@ -2,11 +2,7 @@ import { PluginTranslationRuntime } from "@corso/plugin/client/host";
 import { QueryClient } from "@tanstack/react-query";
 import { createCorsoApi, type CorsoApi } from "@corso/client";
 import { DaemonClient } from "@corso/client/internal/daemon-client";
-import {
-  defineRpc,
-  type PluginAgentSnapshot,
-  type PluginWorkspaceSnapshot,
-} from "@corso/plugin";
+import { defineRpc, type PluginAgentSnapshot, type PluginWorkspaceSnapshot } from "@corso/plugin";
 import { type PluginCommandCenterItemContribution } from "@corso/plugin/client";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";

@@ -124,4 +124,4 @@ Enable **Settings → Notifications → Hide notification previews** on mobile t
 
 ## Reporting vulnerabilities
 
-If you discover a security vulnerability, please report it privately by emailing hello@moboudra.com. Do not open a public issue.
+If you discover a security vulnerability, please report it privately through [GitHub private vulnerability reporting](https://github.com/Froloth/Corso/security/advisories/new). Do not open a public issue.

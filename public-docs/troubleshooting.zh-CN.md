@@ -114,5 +114,5 @@ corso reload
 - [配置](/docs/configuration)：`config.json`、环境变量和重载行为。
 - [自定义 Provider](/docs/providers/custom)：端点、别名、自定义二进制文件和 ACP Agent。
 - [远程访问](/docs/server/remote-access)：直接连接设备或通过中继连接。
-- [Corso 如何解析登录 shell](https://github.com/bbdyno/Corso/blob/main/packages/desktop/src/login-shell-env.ts)：桌面应用启动环境加载器的源代码。
-- 在 GitHub 上[报告问题](https://github.com/bbdyno/Corso/issues)。
+- [Corso 如何解析登录 shell](https://github.com/Froloth/Corso/blob/main/packages/desktop/src/login-shell-env.ts)：桌面应用启动环境加载器的源代码。
+- 在 GitHub 上[报告问题](https://github.com/Froloth/Corso/issues)。

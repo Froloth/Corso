@@ -59,5 +59,5 @@ Summarize findings and delegate edits instead of modifying files directly.
 
 ## 另请参阅 {#see-also}
 
-- GitHub 上的[使用现有的 OpenCode v2 服务器](https://github.com/bbdyno/Corso/blob/main/docs/custom-providers.md#opencode-with-an-existing-v2-server)：让 Corso 使用已经在运行的 OpenCode 服务器。
+- GitHub 上的[使用现有的 OpenCode v2 服务器](https://github.com/Froloth/Corso/blob/main/docs/custom-providers.md#opencode-with-an-existing-v2-server)：让 Corso 使用已经在运行的 OpenCode 服务器。
 - [Provider 选项](/docs/reference/sdk#opencode)：为通过 SDK 创建的 Agent 设置 OpenCode 权限规则。

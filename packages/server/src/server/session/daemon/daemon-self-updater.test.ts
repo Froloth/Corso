@@ -111,7 +111,7 @@ describe("DaemonSelfUpdater", () => {
     const prefix = mkdtempSync(path.join(tmpdir(), "custom npm prefix "));
     onTestFinished(() => rmSync(prefix, { recursive: true, force: true }));
     const root = process.platform === "win32" ? prefix : path.join(prefix, "lib");
-    const packagePath = path.join(root, "node_modules", "@bbdyno", "cli");
+    const packagePath = path.join(root, "node_modules", "@corso", "cli");
     mkdirSync(packagePath, { recursive: true });
     const commands: string[][] = [];
     let version = "0.1.15";
@@ -135,7 +135,7 @@ describe("DaemonSelfUpdater", () => {
         npm,
         installOrigin: {
           resolveCurrentServerPackageRoot: () =>
-            path.join(packagePath, "node_modules", "@bbdyno", "server"),
+            path.join(packagePath, "node_modules", "@corso", "server"),
         },
       },
     });
@@ -152,7 +152,7 @@ describe("DaemonSelfUpdater", () => {
     const prefix = mkdtempSync(path.join(tmpdir(), "corso-npm-prefix-"));
     onTestFinished(() => rmSync(prefix, { recursive: true, force: true }));
     const root = process.platform === "win32" ? prefix : path.join(prefix, "lib");
-    const packagePath = path.join(root, "node_modules", "@bbdyno", "cli");
+    const packagePath = path.join(root, "node_modules", "@corso", "cli");
     mkdirSync(packagePath, { recursive: true });
     const installs: string[] = [];
     for (const version of ["0.21.4-nightly.20261214.1", "0.21.3"]) {
@@ -174,7 +174,7 @@ describe("DaemonSelfUpdater", () => {
           npm,
           installOrigin: {
             resolveCurrentServerPackageRoot: () =>
-              path.join(packagePath, "node_modules", "@bbdyno", "server"),
+              path.join(packagePath, "node_modules", "@corso", "server"),
           },
         },
         daemonVersion: version,

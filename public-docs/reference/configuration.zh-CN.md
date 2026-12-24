@@ -8,7 +8,7 @@ nav: 配置
 
 本页列出 daemon 配置（`config.json`）、项目级配置（`corso.json`）、热重载行为与环境变量的完整架构。实用配置步骤和 CLI 编辑命令见[配置](/docs/configuration)。
 
-要在编辑器中为 `config.json` 启用自动补全与校验，可将 `$schema` 设为 `https://corso.invalid/schemas/corso.config.v1.json`。
+要在编辑器中为 `config.json` 启用自动补全与校验，可将 `$schema` 设为 `https://raw.githubusercontent.com/Froloth/Corso/main/schemas/corso.config.v1.json`。
 
 ## config.json {#configjson}
 
@@ -16,15 +16,15 @@ nav: 配置
 
 ### 顶层字段 {#top-level-fields}
 
-| 键                          | 类型                                                                                           | 默认值                   | 说明                                                                                         |
-| --------------------------- | ---------------------------------------------------------------------------------------------- | ------------------------ | -------------------------------------------------------------------------------------------- |
-| `$schema`                   | `string`                                                                                       | —                        | 可选的 JSON Schema URL，用于编辑器校验。                                                     |
-| `version`                   | `1`                                                                                            | `1`                      | Schema 版本标记。                                                                            |
+| 键                          | 类型                                                                                           | 默认值                        | 说明                                                                                         |
+| --------------------------- | ---------------------------------------------------------------------------------------------- | ----------------------------- | -------------------------------------------------------------------------------------------- |
+| `$schema`                   | `string`                                                                                       | —                             | 可选的 JSON Schema URL，用于编辑器校验。                                                     |
+| `version`                   | `1`                                                                                            | `1`                           | Schema 版本标记。                                                                            |
 | `app.baseUrl`               | `string`                                                                                       | `"https://app.corso.invalid"` | 用于配对链接和应用跳转的基础 URL。                                                           |
-| `providers.local.modelsDir` | `string`                                                                                       | `$CORSO_HOME/models`     | 本地语音模型的存放目录。                                                                     |
-| `pluginRegistries`          | `Record<string, { authorization: string }>`                                                    | —                        | 按自定义插件仓库源（origin）索引的认证请求头。                                               |
-| `pluginsEnabled`            | `boolean`                                                                                      | `false`                  | 控制主机是否启用插件的总开关。当任意已启用插件设置了 `required: true` 时，不能设为 `false`。 |
-| `plugins`                   | `Record<string, { source: "directory", path: string, enabled?: boolean, required?: boolean }>` | `{}`                     | 按插件 ID（`^[a-z][a-z0-9-]*$`）索引的已安装插件来源。                                       |
+| `providers.local.modelsDir` | `string`                                                                                       | `$CORSO_HOME/models`          | 本地语音模型的存放目录。                                                                     |
+| `pluginRegistries`          | `Record<string, { authorization: string }>`                                                    | —                             | 按自定义插件仓库源（origin）索引的认证请求头。                                               |
+| `pluginsEnabled`            | `boolean`                                                                                      | `false`                       | 控制主机是否启用插件的总开关。当任意已启用插件设置了 `required: true` 时，不能设为 `false`。 |
+| `plugins`                   | `Record<string, { source: "directory", path: string, enabled?: boolean, required?: boolean }>` | `{}`                          | 按插件 ID（`^[a-z][a-z0-9-]*$`）索引的已安装插件来源。                                       |
 
 ### daemon {#daemon}
 
@@ -46,10 +46,10 @@ nav: 配置
 | `daemon.appendSystemPrompt`                | `string`             | `""`                              | 追加到所启动 Agent 系统提示词末尾的额外文本。                                                                                                      |
 | `daemon.terminalProfiles`                  | `TerminalProfile[]`  | 内置默认值                        | 命名的终端启动命令。每项接受 `{ id, name, command, args?, icon? }`。显式设为 `[]` 会移除内置默认值。                                               |
 | `daemon.agentProfiles`                     | `AgentProfile[]`     | —                                 | 命名的 Agent 启动配置组合。每项接受 `{ id, name, provider, icon?, color?, model?, modeId?, thinkingOptionId?, options?, systemPrompt?, notes? }`。 |
-| `daemon.cors.allowedOrigins`               | `string[]`           | `["https://app.corso.invalid"]`        | 允许浏览器访问的 CORS 来源列表。                                                                                                                   |
+| `daemon.cors.allowedOrigins`               | `string[]`           | `["https://app.corso.invalid"]`   | 允许浏览器访问的 CORS 来源列表。                                                                                                                   |
 | `daemon.relay.enabled`                     | `boolean`            | `false`（新建主目录）             | 启用到 Corso 中继的出站连接。启动时未设置该字段的旧主目录在显式配置前保持旧版默认开启行为。                                                        |
 | `daemon.relay.requireProtectedSecurity`    | `boolean`            | `true`                            | 仅允许协商受保护端点安全模式（防重放保护）的中继客户端连接。仅在需要兼容旧版中继客户端时设为 `false`。                                             |
-| `daemon.relay.endpoint`                    | `string`             | `"relay.corso.invalid:443"`            | daemon 连接的中继服务器 `host:port`。                                                                                                              |
+| `daemon.relay.endpoint`                    | `string`             | `"relay.corso.invalid:443"`       | daemon 连接的中继服务器 `host:port`。                                                                                                              |
 | `daemon.relay.publicEndpoint`              | `string`             | `daemon.relay.endpoint`           | 在配对数据中向客户端通告的中继 `host:port`。                                                                                                       |
 | `daemon.relay.useTls`                      | `boolean`            | 默认端点为 `true`，其余为 `false` | daemon 连接 `daemon.relay.endpoint` 时是否使用 TLS。                                                                                               |
 | `daemon.relay.publicUseTls`                | `boolean`            | `daemon.relay.useTls`             | 在配对数据中是否向客户端通告 `daemon.relay.publicEndpoint` 使用 TLS。                                                                              |
@@ -220,7 +220,7 @@ nav: 配置
 | `CORSO_RELAY_PUBLIC_USE_TLS`         | 覆盖 `daemon.relay.publicUseTls`。非布尔值会导致启动失败。                                             |
 | `CORSO_WEB_UI_ENABLED`               | 覆盖 `features.webUi.enabled`。                                                                        |
 | `CORSO_WEB_UI_DIST_DIR`              | 覆盖 `features.webUi.distDir`。                                                                        |
-| `CORSO_PLUGIN_REGISTRY`              | 覆盖默认插件仓库 URL（`https://plugins.corso.invalid`）。                                                   |
+| `CORSO_PLUGIN_REGISTRY`              | 覆盖默认插件仓库 URL（`https://plugins.corso.invalid`）。                                              |
 | `CORSO_GIT_MAX_PROCESSES_PER_SECOND` | 覆盖 `daemon.git.maxProcessesPerSecond`。                                                              |
 | `CORSO_GIT_MAX_PROCESS_CONCURRENCY`  | 覆盖 `daemon.git.maxProcessConcurrency`。替代已弃用的 `CORSO_GIT_CONCURRENCY`。                        |
 | `CORSO_LOG_CONSOLE_LEVEL`            | 覆盖 `log.console.level`。                                                                             |
@@ -264,10 +264,10 @@ nav: 配置
 
 ### Hub CLI {#hub-cli}
 
-| 变量                | 说明                                                                                                           |
-| ------------------- | -------------------------------------------------------------------------------------------------------------- |
+| 变量                | 说明                                                                                                                |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | `CORSO_HUB_URL`     | 未传入命令源或 `--hub` 时供 `corso hub` 命令使用的 Hub 地址（无活跃存储登录时默认为 `https://hub.corso.invalid`）。 |
-| `CORSO_HUB_API_KEY` | 未传入 `--api-key` 时供 `corso hub` 命令使用的 API 密钥（优先于已保存的登录凭据）。                            |
+| `CORSO_HUB_API_KEY` | 未传入 `--api-key` 时供 `corso hub` 命令使用的 API 密钥（优先于已保存的登录凭据）。                                 |
 
 ### 注入的运行时上下文 {#injected-runtime-context}
 

@@ -25,10 +25,7 @@ import {
   type DaemonCaller,
 } from "../authorization/index.js";
 import { applyRecordPatch } from "../record-patch.js";
-import type {
-  PluginSessionOpenCapabilities,
-  PluginSessionOpenRequest,
-} from "@corso/plugin/server";
+import type { PluginSessionOpenCapabilities, PluginSessionOpenRequest } from "@corso/plugin/server";
 import { randomUUID } from "node:crypto";
 import { basename, resolve } from "node:path";
 import { stat } from "node:fs/promises";

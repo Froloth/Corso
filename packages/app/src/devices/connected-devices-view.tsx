@@ -33,7 +33,7 @@ import { StatusDot, type StatusDotTone } from "./status-dot";
 import { DaemonPasswordSheet } from "./daemon-password-sheet";
 import { CHANGE_PASSWORD, SET_PASSWORD } from "./daemon-password-form-model";
 
-const UPDATES_DOCS_URL = "https://github.com/bbdyno/Corso/blob/main/public-docs/installation.md";
+const UPDATES_DOCS_URL = "https://github.com/froloth/corso/blob/main/public-docs/installation.md";
 const RELATIVE_TIME_REFRESH_MS = 60_000;
 
 const STATUS_DOTS: Record<StatusDotTone, React.ReactNode> = {

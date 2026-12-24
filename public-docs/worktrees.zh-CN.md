@@ -31,7 +31,7 @@ Git worktree 为[工作区](/docs/workspaces)提供独立的工作目录和分�
 }
 ```
 
-插件可以通过 [`worktree.create.before`](/docs/reference/plugins#worktreecreatebefore) 将 worktree 放到磁盘上的任意位置。[worktree-placement 示例](https://github.com/bbdyno/Corso/tree/main/plugin-examples/worktree-placement) 会把 worktree 放在源检出目录旁边。Corso 会验证该路径，拒绝已存在的目标目录，并在该位置管理列表、归档和删除。恢复时直接使用已记录的路径，不运行创建钩子。
+插件可以通过 [`worktree.create.before`](/docs/reference/plugins#worktreecreatebefore) 将 worktree 放到磁盘上的任意位置。[worktree-placement 示例](https://github.com/Froloth/Corso/tree/main/plugin-examples/worktree-placement) 会把 worktree 放在源检出目录旁边。Corso 会验证该路径，拒绝已存在的目标目录，并在该位置管理列表、归档和删除。恢复时直接使用已记录的路径，不运行创建钩子。
 
 典型的 worktree 生命周期如下：
 

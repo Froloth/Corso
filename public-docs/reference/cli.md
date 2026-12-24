@@ -299,7 +299,7 @@ Clones a GitHub `owner/repo` shorthand or full git remote URL into a target pare
 | `--protocol <https\|ssh>` | Transport protocol for `owner/repo` shorthand repositories. |
 
 ```bash
-corso clone bbdyno/Corso --dir ~/dev --protocol ssh
+corso clone Froloth/Corso --dir ~/dev --protocol ssh
 ```
 
 :::

@@ -72,9 +72,7 @@ export interface PluginServerContext extends PluginLifecycleRegistration {
    * so requests run with the calling account's identity and permissions.
    */
   readonly corso: CorsoApi;
-  registerAuthenticationSource<
-    T extends import("@corso/protocol/agent-types").JsonValue = never,
-  >(
+  registerAuthenticationSource<T extends import("@corso/protocol/agent-types").JsonValue = never>(
     source: import("./authentication.js").AuthenticationSource<T>,
   ): { changed(): void };
   authentication: import("./authentication.js").PluginAuthentication;

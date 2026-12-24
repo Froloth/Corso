@@ -16,7 +16,7 @@ nav: 配置
 ~/.corso/config.json
 ```
 
-你可以通过环境变量 `CORSO_HOME` 或 CLI 的 `--home <dir>` 参数更改主目录。添加 `"$schema": "https://corso.invalid/schemas/corso.config.v1.json"` 即可在编辑器中获得自动补全与校验，也可以在 [`config.json` 架构](/docs/reference/configuration#configjson)中查看全部配置项。
+你可以通过环境变量 `CORSO_HOME` 或 CLI 的 `--home <dir>` 参数更改主目录。添加 `"$schema": "https://raw.githubusercontent.com/Froloth/Corso/main/schemas/corso.config.v1.json"` 即可在编辑器中获得自动补全与校验，也可以在 [`config.json` 架构](/docs/reference/configuration#configjson)中查看全部配置项。
 
 ## 优先级 {#precedence}
 
@@ -30,7 +30,7 @@ nav: 配置
 
 ```json
 {
-  "$schema": "https://corso.invalid/schemas/corso.config.v1.json",
+  "$schema": "https://raw.githubusercontent.com/Froloth/Corso/main/schemas/corso.config.v1.json",
   "version": 1,
   "daemon": {
     "listen": "127.0.0.1:7373",

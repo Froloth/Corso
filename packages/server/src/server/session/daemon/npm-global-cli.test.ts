@@ -33,7 +33,7 @@ describe("DefaultNpmGlobalCorsoCli", () => {
     const dir = mkdtempSync(path.join(tmpdir(), "corso-npm-global-"));
     tempDirs.push(dir);
     const root = path.join(dir, "prefix", "lib");
-    const packagePath = path.join(root, "node_modules", "@bbdyno", "cli");
+    const packagePath = path.join(root, "node_modules", "@corso", "cli");
     const checkoutCli = path.join(dir, "checkout", "packages", "cli");
     if (options.linked) {
       mkdirSync(checkoutCli, { recursive: true });

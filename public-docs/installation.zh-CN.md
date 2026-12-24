@@ -10,7 +10,7 @@ nav: 安装
 
 ## 桌面应用 {#desktop-app}
 
-从 [corso.invalid/download](https://corso.invalid/download) 或 [GitHub releases 页面](https://github.com/bbdyno/Corso/releases)下载适用于 macOS、Windows 或 Linux 的桌面应用。
+从 [corso.invalid/download](https://corso.invalid/download) 或 [GitHub releases 页面](https://github.com/Froloth/Corso/releases)下载适用于 macOS、Windows 或 Linux 的桌面应用。
 
 桌面应用自带 Corso daemon 并会自动启动，无需单独安装 daemon。首次启动时，应用会显示简短的启动画面以完成 daemon 初始化。
 
@@ -45,7 +45,7 @@ docker run -d --name corso \
   -e CORSO_PASSWORD=change-me \
   -v "$PWD/corso-home:/home/corso" \
   -v "$PWD:/workspace" \
-  ghcr.io/bbdyno/Corso:latest
+  ghcr.io/froloth/corso:latest
 ```
 
 在浏览器中打开 `http://localhost:7373`。
@@ -69,8 +69,8 @@ Corso 通过两个发布通道分发：**稳定版**（默认）和 **Nightly**�
 | 平台    | 获取 Nightly 的方式                                                                                                                                                                                                                                                                    |
 | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 桌面端  | 打开 **设置 → 关于**，在 **发布通道** 下选择 **Nightly** 并确认。                                                                                                                                                                                                                      |
-| CLI     | 运行 `npm install -g @corso/cli@nightly`。直接运行 `npm install -g @corso/cli` 会保持在稳定版。                                                                                                                                                                                  |
-| Android | 从 [corso.invalid/download?channel=nightly](https://corso.invalid/download?channel=nightly) 下载 Nightly APK。它会作为 **Corso Nightly**（`dev.bbdyno.corso.nightly`）与稳定版 **Corso**（`dev.bbdyno.corso`）并行安装。                                                                                         |
+| CLI     | 运行 `npm install -g @corso/cli@nightly`。直接运行 `npm install -g @corso/cli` 会保持在稳定版。                                                                                                                                                                                        |
+| Android | 从 [corso.invalid/download?channel=nightly](https://corso.invalid/download?channel=nightly) 下载 Nightly APK。它会作为 **Corso Nightly**（`dev.bbdyno.corso.nightly`）与稳定版 **Corso**（`dev.bbdyno.corso`）并行安装。                                                               |
 | iOS     | 加入 [Corso Beta TestFlight 群组](https://testflight.apple.com/join/Y5HpSQjJ)。TestFlight 构建会直接覆盖 App Store 版 Corso，并以 `0.999.0` 版本号加每日构建号（例如 `2026121501`）显示。可在 **设置 → 关于** 或 TestFlight 的 **测试内容**（What to Test）中查看确切的 Nightly 版本。 |
 
 App Store 和 Google Play 仅提供稳定版构建。TestFlight 群组会同时接收 Nightly 构建和稳定版。

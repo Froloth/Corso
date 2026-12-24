@@ -46,7 +46,7 @@ The `--host` option and `CORSO_HOST` accept any standard Corso daemon endpoint:
 | `ws://` or `wss://`         | `wss://corso.example.com/ws`                 |
 | Unix socket or Windows pipe | `/run/corso/daemon.sock` or `\\.\pipe\corso` |
 | `ssh://`                    | `ssh://deploy@build-box?daemonPort=7373`     |
-| Relay pairing offer URL     | `https://app.corso.invalid/#offer=...`            |
+| Relay pairing offer URL     | `https://app.corso.invalid/#offer=...`       |
 
 Relay pairing connections allow up to 90 seconds for the initial handshake. If the target daemon requires authentication under its [access and permissions](/docs/server/access-and-permissions) configuration, set `CORSO_PASSWORD` in your environment or add `?password=...` to an `ssh://` URI. Local commands targeting `--home` connect over the user-private owner IPC socket and do not require `CORSO_PASSWORD`.
 

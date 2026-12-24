@@ -1,8 +1,4 @@
-import {
-  toneFromUsedPct,
-  windowFromUsedPct,
-  type UsageWindow,
-} from "@corso/plugin/server/usage";
+import { toneFromUsedPct, windowFromUsedPct, type UsageWindow } from "@corso/plugin/server/usage";
 import { z } from "zod";
 
 /** The usage source id the built-in `plugins/claude-usage-source` registers. */

@@ -35,7 +35,7 @@ describe("shared external protocol policy", () => {
       prompt,
     });
 
-    expect(await policy.authorize("https://github.com/bbdyno/Corso/tree/main/public-docs")).toBe(
+    expect(await policy.authorize("https://github.com/froloth/corso/tree/main/public-docs")).toBe(
       true,
     );
     expect(await policy.authorize("http://localhost:3000")).toBe(true);

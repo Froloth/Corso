@@ -19,7 +19,7 @@ import { RULER_CELLS } from "./fixture.mjs";
 //   PLATFORM=android ANDROID_SERIAL=emulator-5554 node e2e/mobile/terminal-rendering/overhang.mjs
 //   PLATFORM=ios IOS_DEVICE="iPhone 17" node e2e/mobile/terminal-rendering/overhang.mjs
 const platform = process.env.PLATFORM ?? "android";
-const appId = process.env.CORSO_TERMINAL_RENDERING_APP_ID ?? "dev.bbdyno.corso.debug";
+const appId = process.env.CORSO_TERMINAL_RENDERING_APP_ID ?? "dev.froloth.corso.debug";
 const label = process.env.CORSO_TERMINAL_RENDERING_LABEL ?? "overhang";
 const session = process.env.AGENT_DEVICE_SESSION ?? `terminal-rendering-${platform}`;
 const artifacts = resolve(

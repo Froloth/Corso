@@ -594,7 +594,7 @@ function createConformanceDeps(options?: {
 
   const changeRequestWatches = {
     subscribe: async () => ({
-      url: "https://github.com/bbdyno/Corso/pull/1",
+      url: "https://github.com/getpaseo/paseo/pull/1",
       state: "open",
       headSha: "deadbeef",
       checksState: "passed",
@@ -604,7 +604,7 @@ function createConformanceDeps(options?: {
       stale: false,
     }),
     unsubscribe: async () => ({
-      url: "https://github.com/bbdyno/Corso/pull/1",
+      url: "https://github.com/getpaseo/paseo/pull/1",
       removed: true,
     }),
   } satisfies Pick<
@@ -776,8 +776,8 @@ const TOOL_INPUTS: Record<string, Record<string, unknown>> = {
   update_schedule: { id: "sch-1", name: "Updated check" },
   schedule_logs: { id: "sch-1" },
   run_schedule_once: { id: "sch-1" },
-  subscribe_change_request: { url: "https://github.com/bbdyno/Corso/pull/1" },
-  unsubscribe_change_request: { url: "https://github.com/bbdyno/Corso/pull/1" },
+  subscribe_change_request: { url: "https://github.com/getpaseo/paseo/pull/1" },
+  unsubscribe_change_request: { url: "https://github.com/getpaseo/paseo/pull/1" },
 };
 
 const EXPECTED_TOOL_NAMES = Object.entries(BUILTIN_TOOL_METADATA)

@@ -10,7 +10,7 @@ category: Security & Privacy
 
 When a Corso client cannot reach your daemon directly over a LAN, VPN, or SSH tunnel, both sides meet through the [remote access](/docs/server/remote-access) relay server. The relay is designed to be untrusted. Every application message between your client and daemon is encrypted and authenticated end to end, so a compromised relay cannot read your code, modify commands, forge replies, or replay old traffic.
 
-The official relay is the open-source Elixir service at [bbdyno/corso-relay](https://github.com/bbdyno/corso-relay). Local daemon trust boundaries, `$CORSO_HOME` secret protection, and DNS rebinding checks are covered in the [Security overview](/docs/security).
+The official relay is the open-source Elixir service at [getpaseo/paseo-relay](https://github.com/getpaseo/paseo-relay). Local daemon trust boundaries, `$CORSO_HOME` secret protection, and DNS rebinding checks are covered in the [Security overview](/docs/security).
 
 ## Cryptographic primitives
 

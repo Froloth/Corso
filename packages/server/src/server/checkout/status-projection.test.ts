@@ -134,7 +134,7 @@ describe("checkout status projection", () => {
         number: 123,
         repoOwner: "internal-owner",
         repoName: "internal-repo",
-        url: "https://github.com/bbdyno/Corso/pull/123",
+        url: "https://github.com/getpaseo/paseo/pull/123",
         title: "Ship PR pane",
         state: "open",
         baseRefName: "main",
@@ -146,7 +146,7 @@ describe("checkout status projection", () => {
           {
             name: "typecheck",
             status: "success",
-            url: "https://github.com/bbdyno/Corso/actions/runs/1",
+            url: "https://github.com/froloth/corso/actions/runs/1",
             workflow: "CI",
             duration: "1m 20s",
           },
@@ -169,9 +169,9 @@ describe("checkout status projection", () => {
     const payload = normalizeCheckoutPrStatusPayload(
       {
         number: 993,
-        repoOwner: "bbdyno",
+        repoOwner: "froloth",
         repoName: "corso",
-        url: "https://github.com/bbdyno/Corso/pull/993",
+        url: "https://github.com/getpaseo/paseo/pull/993",
         title: "Auto-merge UX",
         state: "open",
         baseRefName: "main",
@@ -183,7 +183,7 @@ describe("checkout status projection", () => {
           {
             name: "server tests",
             status: "pending",
-            url: "https://github.com/bbdyno/Corso/actions/runs/993",
+            url: "https://github.com/froloth/corso/actions/runs/993",
             workflow: "CI",
           },
         ],
@@ -213,7 +213,7 @@ describe("checkout status projection", () => {
 
     expect(payload).toMatchObject({
       forge: "github",
-      projectPath: "bbdyno/Corso",
+      projectPath: "froloth/corso",
       number: 993,
       mergeable: "MERGEABLE",
       checksStatus: "pending",

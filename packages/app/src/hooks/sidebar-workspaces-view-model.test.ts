@@ -346,18 +346,18 @@ describe("shared sidebar workspace model", () => {
       serverIds: [],
       projects: [
         project({
-          projectKey: "bbdyno/Corso",
-          projectName: "bbdyno/Corso",
-          iconWorkingDir: "/repo/bbdyno/Corso",
+          projectKey: "froloth/corso",
+          projectName: "froloth/corso",
+          iconWorkingDir: "/repo/froloth/corso",
           hosts: [
             {
               serverId: "host-a",
-              iconWorkingDir: "/repo/bbdyno/Corso",
+              iconWorkingDir: "/repo/froloth/corso",
               worktreeSupport: "supported" as const,
             },
             {
               serverId: "host-b",
-              iconWorkingDir: "/repo/bbdyno/Corso",
+              iconWorkingDir: "/repo/froloth/corso",
               worktreeSupport: "supported" as const,
             },
           ],
@@ -377,8 +377,8 @@ describe("shared sidebar workspace model", () => {
               workspace({
                 id: "main",
                 name: "main",
-                projectId: "bbdyno/Corso",
-                projectDisplayName: "bbdyno/Corso",
+                projectId: "froloth/corso",
+                projectDisplayName: "froloth/corso",
                 status: "done",
               }),
             ],
@@ -393,8 +393,8 @@ describe("shared sidebar workspace model", () => {
               workspace({
                 id: "feature",
                 name: "feature/status-flow",
-                projectId: "bbdyno/Corso",
-                projectDisplayName: "bbdyno/Corso",
+                projectId: "froloth/corso",
+                projectDisplayName: "froloth/corso",
                 status: "running",
                 statusEnteredAt: new Date("2026-06-10T00:00:00.000Z"),
               }),
@@ -410,18 +410,18 @@ describe("shared sidebar workspace model", () => {
     ]);
     expect(model.projects).toEqual([
       expect.objectContaining({
-        viewKey: "bbdyno/Corso",
+        viewKey: "froloth/corso",
         hosts: [
           {
             serverId: "host-a",
-            projectId: "bbdyno/Corso",
-            iconWorkingDir: "/repo/bbdyno/Corso",
+            projectId: "froloth/corso",
+            iconWorkingDir: "/repo/froloth/corso",
             worktreeSupport: "supported" as const,
           },
           {
             serverId: "host-b",
-            projectId: "bbdyno/Corso",
-            iconWorkingDir: "/repo/bbdyno/Corso",
+            projectId: "froloth/corso",
+            iconWorkingDir: "/repo/froloth/corso",
             worktreeSupport: "supported" as const,
           },
         ],
@@ -449,7 +449,7 @@ describe("shared sidebar workspace model", () => {
       ["host-a:main", "done", "main"],
       ["host-b:feature", "running", "feature/status-flow"],
     ]);
-    expect(model.projectNamesByViewKey).toEqual(new Map([["bbdyno/Corso", "bbdyno/Corso"]]));
+    expect(model.projectNamesByViewKey).toEqual(new Map([["froloth/corso", "froloth/corso"]]));
   });
 
   it("preserves the collection when a retained sidebar reconnects to unchanged entries", () => {
@@ -891,7 +891,7 @@ describe("shouldShowSidebarHostLabels", () => {
     const projects = buildSidebarProjectsFromStructure({
       projects: [
         project({
-          projectKey: "bbdyno/Corso",
+          projectKey: "froloth/corso",
           hosts: [
             {
               serverId: "host-a",

@@ -1,8 +1,4 @@
-import type {
-  ProviderCatalog,
-  ProviderLaunch,
-  ProviderMode,
-} from "@corso/plugin/server/provider";
+import type { ProviderCatalog, ProviderLaunch, ProviderMode } from "@corso/plugin/server/provider";
 import type { z } from "zod";
 import { createHash } from "node:crypto";
 import { MspConnection } from "./connection.js";

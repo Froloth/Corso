@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 const { configureSavedStateActivity } = require("./app.plugin");
 
-const DISCARD = "dev.bbdyno.corso.savedstate.CorsoSavedState.discard(outState)";
+const DISCARD = "dev.froloth.corso.savedstate.CorsoSavedState.discard(outState)";
 
 describe("Android saved instance state", () => {
   it("discards the state the activity saves after the framework writes it", () => {

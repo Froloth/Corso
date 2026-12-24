@@ -36,7 +36,7 @@ Corso 通过两个入口提供自动化能力：面向 Corso 内部 Agent 的内
 
 ```json
 {
-  "$schema": "https://corso.invalid/schemas/corso.config.v1.json",
+  "$schema": "https://raw.githubusercontent.com/Froloth/Corso/main/schemas/corso.config.v1.json",
   "version": 1,
   "daemon": {
     "tools": {

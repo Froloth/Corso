@@ -11,7 +11,7 @@ docker run -d --name corso \
   -e CORSO_PASSWORD=change-me \
   -v "$PWD/corso-home:/home/corso" \
   -v "$PWD:/workspace" \
-  ghcr.io/bbdyno/Corso:latest
+  ghcr.io/froloth/corso:latest
 ```
 
 Then open `http://localhost:7373`.
@@ -20,7 +20,7 @@ The base image intentionally does not bundle agent CLIs. Extend it with the
 agents you use:
 
 ```Dockerfile
-FROM ghcr.io/bbdyno/Corso:latest
+FROM ghcr.io/froloth/corso:latest
 
 USER root
 RUN npm install -g @openai/codex @anthropic-ai/claude-code

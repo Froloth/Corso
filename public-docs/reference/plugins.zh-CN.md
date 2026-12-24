@@ -133,7 +133,7 @@ daemon 会在安装、运行准备命令或加载插件之前检查自己的版�
 
 ## 运行时翻译 {#runtime-translations}
 
-**尚未发布的 API。** 发布插件前，请将 `requirements.corso` 设置为首次包含这些 API 的版本。[翻译示例](https://github.com/bbdyno/Corso/tree/main/plugin-examples/translations) 暂用 `>=0.12.1`，实际引入版本尚未确定。
+**尚未发布的 API。** 发布插件前，请将 `requirements.corso` 设置为首次包含这些 API 的版本。[翻译示例](https://github.com/Froloth/Corso/tree/main/plugin-examples/translations) 暂用 `>=0.12.1`，实际引入版本尚未确定。
 
 将 JSON 资源随客户端代码一起打包。必须提供英语（`en`）；其他语言使用规范语言标签，例如 `zh-CN`。资源由嵌套对象和字符串叶节点组成。其他语言可省略键，缺失时回退到英语。定义翻译时会拒绝未知键、无效资源、非规范语言标签，以及与英语不一致的插值占位符。
 
@@ -214,16 +214,16 @@ SDK 根入口（`@corso/plugin`）只包含共享数据、schema 和与运行时
 
 Corso 为客户端代码提供以下模块：
 
-| 模块                         | 用于                                                                                         |
-| ---------------------------- | -------------------------------------------------------------------------------------------- |
+| 模块                      | 用于                                                                                         |
+| ------------------------- | -------------------------------------------------------------------------------------------- |
 | `@corso/plugin`           | 共享数据、`defineRpc`、`defineSettings`、`defineAttachmentSource`、`RpcInput` 和 `RpcOutput` |
 | `@corso/plugin/client/ui` | Corso UI 组件和 UI hook                                                                      |
 | `@corso/plugin/client`    | 客户端贡献 context、`useCorso`、`useRpc`、`useSettings` 和数据 hook                          |
-| `@tanstack/react-query`      | 请求状态和缓存                                                                               |
-| `react`                      | 组件和 hook                                                                                  |
-| `react/jsx-runtime`          | 编译后的 JSX                                                                                 |
-| `react-native`               | 跨平台 UI                                                                                    |
-| `zod`                        | 共享 schema                                                                                  |
+| `@tanstack/react-query`   | 请求状态和缓存                                                                               |
+| `react`                   | 组件和 hook                                                                                  |
+| `react/jsx-runtime`       | 编译后的 JSX                                                                                 |
+| `react-native`            | 跨平台 UI                                                                                    |
+| `zod`                     | 共享 schema                                                                                  |
 
 宿主拥有与之配套的 React 和渲染器版本。SDK 的 React peer 范围允许补丁版本差异，以便工具链和 Node 使用者使用；它不会改变应用固定的 React 版本，也不保证与其他宿主的渲染器兼容。
 
@@ -235,12 +235,12 @@ Corso 为客户端代码提供以下模块：
 
 客户端代码通过 React Native Web 在 iOS、Android 和浏览器中运行。在浏览器中正常、在手机上崩溃的组件是最常见的插件 bug。规则如下：
 
-| 应该                                                                                                                                 | 不应该                                                                     |
-| ------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------- |
+| 应该                                                                                                                              | 不应该                                                                     |
+| --------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
 | 使用 `react-native` 中的 `View`、`Text`、`Pressable`、`TextInput`，以及 `@corso/plugin/client/ui` 中的 `ScrollView` 和 `FlatList` | 使用 `<div>`、`<span>`、`<button>` 或任何 HTML 元素                        |
-| 使用由 `theme.colors` 和 `layout.compact` 构建的 `style` 对象                                                                        | 使用 `className`、CSS 字符串或写死的颜色                                   |
-| 使用 `onPress`                                                                                                                       | 使用 `onClick`、`onMouseEnter` 或其他 DOM 处理函数                         |
-| 使用 `Linking`、`Clipboard` 之类的 React Native API                                                                                  | 在组件中使用 `window`、`document`、`localStorage`、`navigator`、`location` |
+| 使用由 `theme.colors` 和 `layout.compact` 构建的 `style` 对象                                                                     | 使用 `className`、CSS 字符串或写死的颜色                                   |
+| 使用 `onPress`                                                                                                                    | 使用 `onClick`、`onMouseEnter` 或其他 DOM 处理函数                         |
+| 使用 `Linking`、`Clipboard` 之类的 React Native API                                                                               | 在组件中使用 `window`、`document`、`localStorage`、`navigator`、`location` |
 
 脚手架的 `tsconfig.json` 省略了 DOM 库。请让跨平台组件远离 DOM 全局对象；不要添加 `/// <reference lib="dom" />`，也不要在 `lib` 中加入 `"DOM"`。`layout.platform` 携带与 React Native 的 `Platform.OS` 相同的值，用于渲染决策。
 
@@ -695,7 +695,7 @@ export default function contribute(server: PluginServerContext) {
 - **Remove**：可选。在工作区归档和创建回滚时运行，位于 Corso 执行 `corso.json` 清理并保存 `refs/corso/kept-commits/<sha>` 之后。删除目录后返回 `{ type: "removed" }`，或返回 `undefined` 回退到 Git。当 `untrusted` 为 `true`（例如来自 fork 变更请求）或 `repoRoot` 为 `null` 时，请跳过仓库内定义的钩子，并在可用时从 `repoRoot` 运行。Corso 会将移除路由到创建该 worktree 的插件；若该插件已停用或移除，则回退到内置 Git。
 - **Restore**：可选。在取消归档且 worktree 目录已被删除时运行，接收必须恢复到的原路径 `path`、目标 `target`（`branch`、`commit` 或 `from-base`）以及 `untrusted`。返回 `{ type: "restored", path }`，或返回 `undefined` 回退到 Git。Corso 会验证检出结果是否为指定的分支、分离 HEAD 的提交，或位于指定基准提交的新分支。清理规则与 Create 相同。当 `restore` 回退到 Git 时，Corso 会清除该工作区的管理器归属，后续归档也会使用 Git。
 
-完整插件见 [worktrunk 示例](https://github.com/bbdyno/Corso/tree/main/plugin-examples/worktrunk)。
+完整插件见 [worktrunk 示例](https://github.com/Froloth/Corso/tree/main/plugin-examples/worktrunk)。
 
 ## 隧道 Provider {#tunnel-providers}
 
@@ -772,7 +772,7 @@ export default function contribute(server: PluginServerContext) {
   - `{ type: "closed", reason? }`
 - 隧道保持连接期间，`open()` 应保持挂起。`signal` 中止时，停止子进程或移除远程规则，报告 `{ type: "closed" }`，然后返回。如果 `open()` 抛出错误，或在报告 `ready` 之前退出，Corso 会将该暴露标记为失败并将其完整移除。
 
-完整插件见 [tunnel-provider 示例](https://github.com/bbdyno/Corso/tree/main/plugin-examples/tunnel-provider)。
+完整插件见 [tunnel-provider 示例](https://github.com/Froloth/Corso/tree/main/plugin-examples/tunnel-provider)。
 
 ## 认证来源 {#authentication-sources}
 
@@ -1320,7 +1320,7 @@ server.addHook("worktree.create.before", async ({ request }) => ({
 }));
 ```
 
-源检出目录为 `/home/me/src/corso`、分支为 `feature/x` 时，目标为 `/home/me/src/corso.feature-x`。完整插件见 [worktree-placement 示例](https://github.com/bbdyno/Corso/tree/main/plugin-examples/worktree-placement)。
+源检出目录为 `/home/me/src/corso`、分支为 `feature/x` 时，目标为 `/home/me/src/corso.feature-x`。完整插件见 [worktree-placement 示例](https://github.com/Froloth/Corso/tree/main/plugin-examples/worktree-placement)。
 
 | 请求字段                                  | 含义                                                                                                                   |
 | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
@@ -1719,7 +1719,7 @@ Corso 通过 Agent 工具传输提供附加的工具，按 Provider 的支持情
 | 读取当前快照                                          | 调用 `await corso.agents.ref(id).refresh()`。这只读取状态，不会重新打开会话。                                                                                                                                                                                         |
 
 如果自动重新打开失败，触发它的提示词会返回该错误。参阅
-[完整 agent-tools 示例](https://github.com/bbdyno/Corso/tree/main/plugin-examples/agent-tools)。
+[完整 agent-tools 示例](https://github.com/Froloth/Corso/tree/main/plugin-examples/agent-tools)。
 
 ### agent.close.after {#agentcloseafter}
 
@@ -1757,7 +1757,7 @@ server.addHook("agent.turn.before", async ({ agent, turnId }) => {
 
 #### 在轮次结束时发送后续消息 {#send-a-follow-up-when-a-turn-ends}
 
-把 [server/inspect.ts](https://github.com/bbdyno/Corso/blob/main/plugin-examples/lifecycle-actions/server/inspect.ts) 复制到你的插件中。该辅助文件从 `@corso/protocol/agent-types` 导入类型；请把与 daemon 版本相同的 `@corso/protocol` 加入开发依赖，并在加载插件之前安装它们。`latestOutputText` 会拼接最近一条用户消息之后的文本片段。
+把 [server/inspect.ts](https://github.com/Froloth/Corso/blob/main/plugin-examples/lifecycle-actions/server/inspect.ts) 复制到你的插件中。该辅助文件从 `@corso/protocol/agent-types` 导入类型；请把与 daemon 版本相同的 `@corso/protocol` 加入开发依赖，并在加载插件之前安装它们。`latestOutputText` 会拼接最近一条用户消息之后的文本片段。
 
 ```ts
 import type { PluginServerContext } from "@corso/plugin/server";
@@ -1796,7 +1796,7 @@ Turn ends: "out of credits"
 
 #### 回应权限请求 {#answer-a-permission-request}
 
-使用同一个[辅助文件](https://github.com/bbdyno/Corso/blob/main/plugin-examples/lifecycle-actions/server/inspect.ts)中的 `shellCommand`：
+使用同一个[辅助文件](https://github.com/Froloth/Corso/blob/main/plugin-examples/lifecycle-actions/server/inspect.ts)中的 `shellCommand`：
 
 ```ts
 import type { PluginServerContext } from "@corso/plugin/server";
@@ -1903,13 +1903,13 @@ Creation request
 
 ### 完整示例 {#complete-examples}
 
-| 插件                                                                                                   | 包含                                                                |
-| ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------- |
-| [lifecycle-logger](https://github.com/bbdyno/Corso/tree/main/plugin-examples/lifecycle-logger)       | Agent、工作区、worktree、终端和命令钩子；隐去环境变量值的 JSON 日志 |
-| [lifecycle-actions](https://github.com/bbdyno/Corso/tree/main/plugin-examples/lifecycle-actions)     | 后续消息、权限、环境变量、切换 Provider、选择 worktree              |
-| [agent-configuration](https://github.com/bbdyno/Corso/tree/main/plugin-examples/agent-configuration) | MCP 注入以及 Codex 沙盒/批准选项                                    |
-| [agent-tools](https://github.com/bbdyno/Corso/tree/main/plugin-examples/agent-tools)                 | 按标签选择 Agent，并在插件进程中执行文件操作的工具                  |
-| [worktrunk](https://github.com/bbdyno/Corso/tree/main/plugin-examples/worktrunk)                     | worktree 管理器（`create`、`remove`、`restore`）与 Agent 活动标记   |
+| 插件                                                                                                  | 包含                                                                |
+| ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| [lifecycle-logger](https://github.com/Froloth/Corso/tree/main/plugin-examples/lifecycle-logger)       | Agent、工作区、worktree、终端和命令钩子；隐去环境变量值的 JSON 日志 |
+| [lifecycle-actions](https://github.com/Froloth/Corso/tree/main/plugin-examples/lifecycle-actions)     | 后续消息、权限、环境变量、切换 Provider、选择 worktree              |
+| [agent-configuration](https://github.com/Froloth/Corso/tree/main/plugin-examples/agent-configuration) | MCP 注入以及 Codex 沙盒/批准选项                                    |
+| [agent-tools](https://github.com/Froloth/Corso/tree/main/plugin-examples/agent-tools)                 | 按标签选择 Agent，并在插件进程中执行文件操作的工具                  |
+| [worktrunk](https://github.com/Froloth/Corso/tree/main/plugin-examples/worktrunk)                     | worktree 管理器（`create`、`remove`、`restore`）与 Agent 活动标记   |
 
 用 `corso plugin logs lifecycle-logger` 或主机的 `daemon.log` 读取 logger 的输出。
 
@@ -2217,7 +2217,7 @@ client.addWorkspaceRowBadgeItem({
 
 早于此 API 的应用没有 `addWorkspaceRowBadgeItem`；调用前请先检查它是否存在。
 
-参见[工作区行徽章示例](https://github.com/bbdyno/Corso/tree/main/plugin-examples/workspace-row-badges)。
+参见[工作区行徽章示例](https://github.com/Froloth/Corso/tree/main/plugin-examples/workspace-row-badges)。
 
 ## 宿主 UI {#host-ui}
 
@@ -2350,7 +2350,7 @@ export function Overseer() {
 }
 ```
 
-可运行的 [Agent 对话示例](https://github.com/bbdyno/Corso/tree/main/plugin-examples/agent-chat)
+可运行的 [Agent 对话示例](https://github.com/Froloth/Corso/tree/main/plugin-examples/agent-chat)
 可在消息框、标签页的 composer 和不带 composer 的对话之间切换。
 
 ### Modal {#modal}
@@ -2439,7 +2439,7 @@ async function copyResult() {
 
 以编程方式复制和原生文本选择是两种不同的交互。使用 `<Text selectable>` 支持长按选择和系统的复制。弹窗表单请从 `@corso/plugin/client/ui` 导入 `TextInput`。它接受 React Native 的输入属性和 ref，支持系统粘贴，并向原生底部面板注册焦点，以便键盘能把表单顶上来。在底部面板之外，它使用普通的输入框。普通的 React Native 输入框也支持粘贴，但不会向底部面板注册焦点；键盘可能会遮住它。系统粘贴不需要任何读取剪贴板的 API。不要在原生插件中使用 DOM 剪贴板代码，也不要使用 `react-native` 中已弃用的 `Clipboard` 导出。
 
-可运行的[弹窗 UI 示例](https://github.com/bbdyno/Corso/tree/main/plugin-examples/modal-ui)包含一个带内边距的表单、全宽的行、一个虚拟化列表、水平标签页和一个支持复制/粘贴的输入框。
+可运行的[弹窗 UI 示例](https://github.com/Froloth/Corso/tree/main/plugin-examples/modal-ui)包含一个带内边距的表单、全宽的行、一个虚拟化列表、水平标签页和一个支持复制/粘贴的输入框。
 
 ### Toast {#toasts}
 
@@ -2928,7 +2928,7 @@ if (current.status === "ready") {
 悄悄重置文件。成功的迁移只会持久化一次新版本。这些文档是普通的主机端 JSON，而不是凭据保险库。
 设置相关的 RPC 使用现有的 `daemon.manage` 权限来执行插件。
 
-完整的[设置示例](https://github.com/bbdyno/Corso/tree/main/plugin-examples/settings)
+完整的[设置示例](https://github.com/Froloth/Corso/tree/main/plugin-examples/settings)
 包含即时生效的控件、带校验的草稿编辑器、自定义内容以及 Command Center 导航。
 
 ## 工作区面板 {#workspace-panels}
@@ -3151,7 +3151,7 @@ client.addCommandCenterItem({
 });
 ```
 
-[工作区布局示例](https://github.com/bbdyno/Corso/tree/main/plugin-examples/workspace-layout)
+[工作区布局示例](https://github.com/Froloth/Corso/tree/main/plugin-examples/workspace-layout)
 包含这个命令、一个 `/aside` 斜杠命令，以及一个跟随当前焦点文件的大纲面板。
 
 ### 打开和编排标签页 {#open-and-arrange-tabs}
@@ -3383,7 +3383,7 @@ hook 的重新读取会采用磁盘上的版本，因此下一次写入会覆盖
 5. 遇到 `PluginFileConflictError` 时，显示同样的冲突。
 6. 收到 `{ type: "deleted" }` 或遇到 `PluginFileDeletedError` 时，告诉用户文件已不存在。
 
-请在组件卸载之前写入待保存的编辑：用其他面板打开标签页或关闭标签页都会卸载它。如果面板报告有未保存的更改，Corso 会在关闭标签页之前询问。[Markdown 面板](https://github.com/bbdyno/Corso/tree/main/plugin-examples/markdown-panel)示例实现了这些步骤。
+请在组件卸载之前写入待保存的编辑：用其他面板打开标签页或关闭标签页都会卸载它。如果面板报告有未保存的更改，Corso 会在关闭标签页之前询问。[Markdown 面板](https://github.com/Froloth/Corso/tree/main/plugin-examples/markdown-panel)示例实现了这些步骤。
 
 ### 选择与打开方式 {#selection-and-open-with}
 
@@ -3414,8 +3414,8 @@ hook 的重新读取会采用磁盘上的版本，因此下一次写入会覆盖
 
 完整的目录示例：
 
-- [PDF 面板](https://github.com/bbdyno/Corso/tree/main/plugin-examples/pdf-panel)：`useFileUrl` 搭配 `Loading` 和 `DocumentFrame`。
-- [Markdown 面板](https://github.com/bbdyno/Corso/tree/main/plugin-examples/markdown-panel)：打包的 CodeMirror 编辑器，只读取一次、用 `writeText` 保存并处理冲突，在原生平台上显示只读文本。
+- [PDF 面板](https://github.com/Froloth/Corso/tree/main/plugin-examples/pdf-panel)：`useFileUrl` 搭配 `Loading` 和 `DocumentFrame`。
+- [Markdown 面板](https://github.com/Froloth/Corso/tree/main/plugin-examples/markdown-panel)：打包的 CodeMirror 编辑器，只读取一次、用 `writeText` 保存并处理冲突，在原生平台上显示只读文本。
 
 ## HtmlFrame {#htmlframe}
 
@@ -3521,11 +3521,7 @@ client.addCommandCenterItem({
 [`requirements.app`](#requirements) 设置为 `>0.19.2`。
 
 ```tsx
-import {
-  type PluginClientContext,
-  useActionHandler,
-  useActionScope,
-} from "@corso/plugin/client";
+import { type PluginClientContext, useActionHandler, useActionScope } from "@corso/plugin/client";
 import { Shortcut } from "@corso/plugin/client/ui";
 
 export default function contribute(client: PluginClientContext) {
@@ -3573,7 +3569,7 @@ function DecisionList({ decisions, active }: { decisions: string[]; active: bool
 }
 ```
 
-[快捷键示例](https://github.com/bbdyno/Corso/tree/main/plugin-examples/shortcuts)包含一个带有两个列表和一个搜索框的界面、一个带有自己列表的弹出框，以及一个可在两个窗格中打开的面板。
+[快捷键示例](https://github.com/Froloth/Corso/tree/main/plugin-examples/shortcuts)包含一个带有两个列表和一个搜索框的界面、一个带有自己列表的弹出框，以及一个可在两个窗格中打开的面板。
 
 ### 添加操作 {#add-an-action}
 
@@ -3674,7 +3670,7 @@ Corso 负责。它不会等待 `onSubmit`，也不会显示进行中的状态；
 
 ## 标题栏按钮 {#header-buttons}
 
-试试[按钮示例](https://github.com/bbdyno/Corso/tree/main/plugin-examples/buttons)，它在标题栏和
+试试[按钮示例](https://github.com/Froloth/Corso/tree/main/plugin-examples/buttons)，它在标题栏和
 Composer 中演示了操作、菜单、自定义图标和内容以及可见性更新。它会在几种模式之间切换一个标题栏按钮；
 其他操作放在一个名为 Tools 的菜单中。
 
@@ -3772,7 +3768,7 @@ export default function contribute(client: PluginClientContext) {
 
 在 Corso 知道渲染结果之前，composer 项就已计入可容纳的数量。不渲染任何内容的项仍可能在窄 composer 上留下空的溢出面板，所以请始终渲染一个控件。
 
-[Composer 控件示例](https://github.com/bbdyno/Corso/tree/main/plugin-examples/composer-controls)注册了一个 `Select`、两个 `Toggle`（其中一个写入 Provider 选项）和一个 `Action`，还有一个资源管理器面板和一个 Command Center 条目，它们按引用访问 composer。
+[Composer 控件示例](https://github.com/Froloth/Corso/tree/main/plugin-examples/composer-controls)注册了一个 `Select`、两个 `Toggle`（其中一个写入 Provider 选项）和一个 `Action`，还有一个资源管理器面板和一个 Command Center 条目，它们按引用访问 composer。
 
 ### 聚焦 composer {#focus-a-composer}
 
@@ -3901,7 +3897,7 @@ export default function contribute(client: PluginClientContext) {
 
 搜索进行时 Corso 显示 “Searching…”，搜索被拒绝时显示 “Search failed” 和错误信息，没有结果时显示空状态。新搜索进行期间会保留之前的结果，并忽略已被更新搜索取代的结果，所以 `search` 不需要自己处理取消。`Combobox` 接收与其他控件相同的 `title`、`icon` 和 `disabled`。
 
-[新建工作区 Issue 示例](https://github.com/bbdyno/Corso/tree/main/plugin-examples/new-workspace-issues)通过守护进程处理器搜索一个固定的 Issue 列表，并根据所选项设置分支和元数据。
+[新建工作区 Issue 示例](https://github.com/Froloth/Corso/tree/main/plugin-examples/new-workspace-issues)通过守护进程处理器搜索一个固定的 Issue 列表，并根据所选项设置分支和元数据。
 
 ## Composer 胶囊 {#composer-pills}
 
@@ -4022,7 +4018,7 @@ const pill = client.addComposerPill({
 ```
 
 对于随 Agent 目录变化的胶囊，请使用显式的[自有列表订阅](/docs/sdk/providers-and-events#follow-one-agents-status)。
-[本地插件示例](https://github.com/bbdyno/Corso/blob/main/plugin-examples/local-plugin/client/main.tsx)
+[本地插件示例](https://github.com/Froloth/Corso/blob/main/plugin-examples/local-plugin/client/main.tsx)
 会在每次快照时替换注册，并在入口清理时中止观察，包括尚未完成的引导过程。
 
 ## 按钮描述符 {#button-descriptor}
@@ -4248,7 +4244,7 @@ export function HostAgents({ theme }: Pick<PluginSurfaceProps, "theme">): ReactE
 你也可以通过普通的 SDK API 释放单个订阅。
 
 插件是受信任的应用代码；跨主机访问是有意设计的。摘要中不包含连接 URL 或凭据，借用的 API 也不提供连接
-生命周期控制。请参阅[主机 Agent 示例](https://github.com/bbdyno/Corso/tree/main/plugin-examples/hosts)。
+生命周期控制。请参阅[主机 Agent 示例](https://github.com/Froloth/Corso/tree/main/plugin-examples/hosts)。
 
 ## 添加插件特有的后端行为 {#add-plugin-specific-backend-behavior}
 

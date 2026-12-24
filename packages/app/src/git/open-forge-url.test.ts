@@ -8,7 +8,7 @@ describe("openForgeUrl", () => {
       opened.push(url);
     });
 
-    await openForgeUrl("https://github.com/bbdyno/Corso/actions/runs/1", opener);
+    await openForgeUrl("https://github.com/froloth/corso/actions/runs/1", opener);
     await openForgeUrl("http://gitea.local/org/repo/pulls/2", opener);
     await openForgeUrl("vscode://file/tmp/a.ts", opener);
     await openForgeUrl("corso://h/s1/agent/a1", opener);
@@ -17,7 +17,7 @@ describe("openForgeUrl", () => {
     await openForgeUrl(undefined, opener);
 
     expect(opened).toEqual([
-      "https://github.com/bbdyno/Corso/actions/runs/1",
+      "https://github.com/froloth/corso/actions/runs/1",
       "http://gitea.local/org/repo/pulls/2",
     ]);
   });

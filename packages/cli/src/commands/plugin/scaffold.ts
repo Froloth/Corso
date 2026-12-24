@@ -191,7 +191,7 @@ export function GreetingScreen({ theme, layout }: PluginScreenProps) {
         accessibilityRole="link"
         accessibilityLabel="Open the Corso website"
         style={styles.button}
-        onPress={() => openExternal("https://github.com/bbdyno/Corso")}
+        onPress={() => openExternal("https://github.com/froloth/corso")}
       >
         <Text style={styles.buttonText}>Open Corso on GitHub</Text>
       </Pressable>

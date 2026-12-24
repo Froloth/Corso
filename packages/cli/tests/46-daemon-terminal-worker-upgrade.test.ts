@@ -88,11 +88,11 @@ function linkEntries(source: string, target: string, taken: Set<string>): void {
 function createInstallation(name: string, version: string): Installation {
   const dir = join(root, `install-${name}`);
   const modules = join(dir, "node_modules");
-  mkdirSync(join(modules, "@bbdyno"), { recursive: true });
+  mkdirSync(join(modules, "@corso"), { recursive: true });
 
   // Real copies: the server (its version marks the installation), the CLI (so it resolves this
   // installation's server), and node-pty (so moving it away breaks only this installation).
-  const serverDir = join(modules, "@bbdyno", "server");
+  const serverDir = join(modules, "@corso", "server");
   const serverPackage = JSON.parse(
     readFileSync(join(repoRoot, "packages/server/package.json"), "utf8"),
   ) as Record<string, unknown>;
@@ -106,7 +106,7 @@ function createInstallation(name: string, version: string): Installation {
       recursive: true,
     });
   }
-  const cliDir = join(modules, "@bbdyno", "cli");
+  const cliDir = join(modules, "@corso", "cli");
   mkdirSync(cliDir, { recursive: true });
   cpSync(join(repoRoot, "packages/cli/package.json"), join(cliDir, "package.json"));
   cpSync(join(repoRoot, "packages/cli/dist"), join(cliDir, "dist"), { recursive: true });

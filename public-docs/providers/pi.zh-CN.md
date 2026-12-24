@@ -30,4 +30,4 @@ Corso 等待 Pi 响应控制请求（例如获取模型列表）的时间上限�
 ## 另请参阅 {#see-also}
 
 - [Oh My Pi](/docs/providers/omp)：独立的 Provider，有自己的权限模式。
-- GitHub 上的 [Pi 兼容分支](https://github.com/bbdyno/Corso/blob/main/docs/custom-providers.md#omp-profiles-and-pi-compatible-forks)：适用于保留 Pi 的 RPC 模式但使用其他命令的 Provider。
+- GitHub 上的 [Pi 兼容分支](https://github.com/Froloth/Corso/blob/main/docs/custom-providers.md#omp-profiles-and-pi-compatible-forks)：适用于保留 Pi 的 RPC 模式但使用其他命令的 Provider。

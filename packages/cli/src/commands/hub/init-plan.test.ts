@@ -46,7 +46,7 @@ describe("Hub init planning", () => {
 
 describe("Hub init scaffold", () => {
   it.each([
-    ["github", { connection: "github-bbdyno", repo: "bbdyno/Corso", user: "boudra" }],
+    ["github", { connection: "github-froloth", repo: "froloth/corso", user: "boudra" }],
     ["slack", { connection: "slack-corso", user: "U123456" }],
     ["discord", { connection: "discord-corso", user: "987654321" }],
   ] satisfies readonly [HubInitProvider, Record<string, string>][])(
@@ -89,7 +89,7 @@ describe("Hub init scaffold", () => {
       ]);
       const event = Object.values(parsed.on)[0]!;
       expect(event.filters.from_users).toEqual([providerFilters.user]);
-      if (provider === "github") expect(event.connection).toBe("github-bbdyno");
+      if (provider === "github") expect(event.connection).toBe("github-froloth");
       if (provider === "slack") expect(event.connection).toBe("slack-corso");
       if (provider === "discord") expect(event.connection).toBe("discord-corso");
       expect(event.filters.channels).toBeUndefined();
@@ -111,10 +111,10 @@ describe("Hub init scaffold", () => {
 
 describe("GitHub origin detection", () => {
   it.each([
-    ["git@github.com:bbdyno/Corso.git", "bbdyno/Corso"],
-    ["ssh://git@github.com/bbdyno/Corso.git", "bbdyno/Corso"],
-    ["https://github.com/bbdyno/Corso.git", "bbdyno/Corso"],
-    ["https://gitlab.com/bbdyno/Corso.git", undefined],
+    ["git@github.com:froloth/corso.git", "froloth/corso"],
+    ["ssh://git@github.com/froloth/corso.git", "froloth/corso"],
+    ["https://github.com/froloth/corso.git", "froloth/corso"],
+    ["https://gitlab.com/froloth/corso.git", undefined],
   ])("resolves %s", (remote, expected) => {
     expect(githubRepositoryFromRemote(remote)).toBe(expected);
   });

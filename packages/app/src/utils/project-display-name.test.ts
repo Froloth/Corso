@@ -6,8 +6,8 @@ import {
 
 describe("projectDisplayNameFromProjectId", () => {
   it("shows owner and repo for GitHub remote ids", () => {
-    expect(projectDisplayNameFromProjectId("remote:github.com/bbdyno/Corso")).toBe(
-      "bbdyno/Corso",
+    expect(projectDisplayNameFromProjectId("remote:github.com/froloth/corso")).toBe(
+      "froloth/corso",
     );
   });
 
@@ -18,7 +18,7 @@ describe("projectDisplayNameFromProjectId", () => {
 
 describe("projectIconPlaceholderLabelFromDisplayName", () => {
   it("uses repo name instead of owner for GitHub-style display names", () => {
-    expect(projectIconPlaceholderLabelFromDisplayName("bbdyno/Corso")).toBe("corso");
+    expect(projectIconPlaceholderLabelFromDisplayName("froloth/corso")).toBe("corso");
   });
 
   it("returns the original display name when it has no path separator", () => {

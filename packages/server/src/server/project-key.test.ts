@@ -10,15 +10,15 @@ describe("deriveProjectKey", () => {
     deriveProjectKey({ rootPath, remoteUrl, worktreeRoot: rootPath, mainRepoRoot: null });
 
   test.each([
-    "https://github.com/bbdyno/Corso.git",
-    "ssh://git@github.com/bbdyno/Corso.git",
-    "git@github.com:bbdyno/Corso.git",
+    "https://github.com/froloth/corso.git",
+    "ssh://git@github.com/froloth/corso.git",
+    "git@github.com:froloth/corso.git",
   ])("normalizes common remote form %s", (remoteUrl) => {
-    expect(derive(remoteUrl)).toBe("remote:github.com/bbdyno/Corso");
+    expect(derive(remoteUrl)).toBe("remote:github.com/froloth/corso");
   });
 
   test("normalizes GitHub casing", () => {
-    expect(derive("git@github.com:GetCorso/Corso.git")).toBe("remote:github.com/bbdyno/Corso");
+    expect(derive("git@github.com:GetCorso/Corso.git")).toBe("remote:github.com/froloth/corso");
   });
 
   test("preserves self-hosted paths and explicit ports", () => {
@@ -28,8 +28,8 @@ describe("deriveProjectKey", () => {
   });
 
   test("groups an SSH remote whether or not its default port is spelled out", () => {
-    expect(derive("ssh://git@github.com:22/bbdyno/Corso.git")).toBe(
-      derive("ssh://git@github.com/bbdyno/Corso.git"),
+    expect(derive("ssh://git@github.com:22/froloth/corso.git")).toBe(
+      derive("ssh://git@github.com/froloth/corso.git"),
     );
   });
 
@@ -75,11 +75,11 @@ describe("deriveProjectKey", () => {
 
   test("keeps a repository root distinct from one of its subprojects", () => {
     const worktreeRoot = path.resolve("host-a", "repo");
-    const remoteUrl = "git@github.com:bbdyno/Corso.git";
+    const remoteUrl = "git@github.com:froloth/corso.git";
 
     expect(
       deriveProjectKey({ rootPath: worktreeRoot, remoteUrl, worktreeRoot, mainRepoRoot: null }),
-    ).toBe("remote:github.com/bbdyno/Corso");
+    ).toBe("remote:github.com/froloth/corso");
     expect(
       deriveProjectKey({
         rootPath: path.join(worktreeRoot, "packages", "app"),
@@ -87,11 +87,11 @@ describe("deriveProjectKey", () => {
         worktreeRoot,
         mainRepoRoot: null,
       }),
-    ).toBe("remote:github.com/bbdyno/Corso#subdir:packages/app");
+    ).toBe("remote:github.com/froloth/corso#subdir:packages/app");
   });
 
   test("groups the same subproject across different absolute checkout roots", () => {
-    const remoteUrl = "git@github.com:bbdyno/Corso.git";
+    const remoteUrl = "git@github.com:froloth/corso.git";
     const deriveSubproject = (worktreeRoot: string) =>
       deriveProjectKey({
         rootPath: path.join(worktreeRoot, "packages", "app"),
@@ -111,10 +111,10 @@ describe("deriveProjectGroupingDisplayName", () => {
     expect(
       deriveProjectGroupingDisplayName({
         rootPath: path.resolve("repo"),
-        remoteUrl: "git@github.com:bbdyno/Corso.git",
+        remoteUrl: "git@github.com:froloth/corso.git",
         worktreeRoot: path.resolve("repo"),
       }),
-    ).toBe("bbdyno/Corso");
+    ).toBe("froloth/corso");
   });
 
   test("uses the selected directory name without a remote", () => {

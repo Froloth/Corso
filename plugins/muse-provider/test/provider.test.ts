@@ -231,7 +231,7 @@ test("installation links to the Muse guide and reports the installed version", a
   };
   const signal = new AbortController().signal;
   expect(provider.installation?.installUrl).toBe(
-    "https://github.com/bbdyno/Corso/blob/main/public-docs/providers/muse-code.md",
+    "https://github.com/froloth/corso/blob/main/public-docs/providers/muse-code.md",
   );
   await expect(
     provider.installation?.inspect?.({ launch: { ...launch, resolved: true }, signal }),

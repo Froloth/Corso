@@ -247,7 +247,7 @@ describe("server config", () => {
             packageRoot,
             "app.asar",
             "node_modules",
-            "@bbdyno",
+            "@corso",
             "server",
             "dist",
             "server",

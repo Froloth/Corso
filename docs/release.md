@@ -2,6 +2,8 @@
 
 All workspaces share one version and release together.
 
+This playbook comes from upstream Paseo. Corso has not published to the App Store, Google Play, npm or a website yet, and the store, EAS and signing accounts it names are not set up for the fork. Treat those steps as a template until Corso has its own accounts.
+
 ## Two steps
 
 A release has two steps. The agent runs Preparation before approval, and the user authorizes Ship.
@@ -54,7 +56,7 @@ Rules that apply to both steps:
 
 Before the first release using this workflow, configure each of `@corso/highlight`, `@corso/relay`, `@corso/protocol`, `@corso/client`, `@corso/plugin`, `@corso/server`, and `@corso/cli` on npmjs.com:
 
-1. Add a GitHub Actions trusted publisher with organization `bbdyno`, repository `corso`, and workflow filename `npm-release.yml`.
+1. Add a GitHub Actions trusted publisher with organization `Froloth`, repository `corso`, and workflow filename `npm-release.yml`.
 2. Enable **Allow npm dist-tag** for the publisher.
 3. Set publishing access to **Require two-factor authentication and disallow tokens**.
 4. Publish within two days of adding the publisher, or recreate it before the first publish.
@@ -307,9 +309,9 @@ The tag push triggers `NPM Release`, `Desktop Release`, `Android APK Release`, `
 
 Confirm that `npm view @corso/cli dist-tags` shows `latest` at the shipped version before considering the stable release complete.
 
-The Docker workflow builds images from the checked-out source tree on `main` as non-publishing checks (a running check finishes, and a newer merge replaces the pending one). Stable `vX.Y.Z` tag pushes publish `ghcr.io/bbdyno/Corso:X.Y.Z` and `ghcr.io/bbdyno/Corso:latest`; beta `vX.Y.Z-beta.N` tag pushes publish only `ghcr.io/bbdyno/Corso:X.Y.Z-beta.N` and never move `latest`.
+The Docker workflow builds images from the checked-out source tree on `main` as non-publishing checks (a running check finishes, and a newer merge replaces the pending one). Stable `vX.Y.Z` tag pushes publish `ghcr.io/froloth/corso:X.Y.Z` and `ghcr.io/froloth/corso:latest`; beta `vX.Y.Z-beta.N` tag pushes publish only `ghcr.io/froloth/corso:X.Y.Z-beta.N` and never move `latest`.
 
-The production relay is the Elixir service in [bbdyno/corso-relay](https://github.com/bbdyno/corso-relay), with its own deployment process. Corso releases and pushes to this repository do not deploy it. The Cloudflare relay code and workflow in this repository are legacy and are not used in production.
+The production relay is the Elixir service in [getpaseo/paseo-relay](https://github.com/getpaseo/paseo-relay), with its own deployment process. Corso releases and pushes to this repository do not deploy it. The Cloudflare relay code and workflow in this repository are legacy and are not used in production.
 
 **Stable means stable.** If the user says "stable" or "ship stable", do not ask whether they want a beta first. They picked stable; treat it as a direct stable release. Only run the beta flow when the user explicitly says "beta".
 
@@ -576,7 +578,7 @@ Stable installs and the download page follow the release that GitHub marks as la
 gh release edit v0.1.41 --latest
 
 # Prints v0.1.41 when the halt is in effect.
-gh api repos/bbdyno/Corso/releases/latest --jq .tag_name
+gh api repos/Froloth/Corso/releases/latest --jq .tag_name
 ```
 
 The halt applies to every stable install from its next check, including installs older than the staged rollout:
@@ -596,7 +598,7 @@ To resume a halted release, run `gh release edit v0.1.42 --latest` with its tag.
 3. After Desktop Release publishes the fix, make sure that GitHub marks it as latest:
 
    ```bash
-   gh api repos/bbdyno/Corso/releases/latest --jq .tag_name
+   gh api repos/Froloth/Corso/releases/latest --jq .tag_name
    ```
 
    If the command prints another tag, run `gh release edit <fix-tag> --latest`.
@@ -669,7 +671,7 @@ There is no mobile-release workflow under `.github/workflows`. The EAS GitHub ap
 
 ### Store screenshots
 
-Each stable release publishes the screenshots committed under `assets/store-screenshots/output/` (see [its README](../assets/store-screenshots/README.md) for how they are made). To change the store screenshots, re-render and commit them before you tag.
+Corso does not ship store screenshots yet. The upstream Paseo screenshots were removed with the fork. Commit your own under `assets/store-screenshots/output/` before the lanes below can upload anything.
 
 - **App Store:** `submit_review` uploads `output/apple/` and `output/apple-ipad/` to the version it submits, replacing that version's `en-US` screenshots. Apple ties screenshots to an app version, so a version that is already live keeps the ones it shipped with. `Resubmit iOS for App Store review` uploads them again.
   - When `submit_review` fails with `appStoreVersions … is not in valid state`, the reason is in the API error's `meta.associatedErrors`, which fastlane does not print. Read it with a `POST /v1/reviewSubmissionItems` against the version. A required age-rating question that Apple added, such as `socialMedia`, fails this way; answer it under App Information > Age Rating in App Store Connect, then resubmit.
@@ -788,11 +790,10 @@ The GitHub Release body is populated automatically by the `Release Notes Sync` w
 
 - The website download page defaults to GitHub's latest published **stable** release.
 - Nightly builds are offered behind the Stable/Nightly switch on `/download` (`?channel=nightly`), never as the default. The switch appears once a published `v*-nightly.*` GitHub prerelease has desktop or Android assets.
-- Desktop and Android Nightly links resolve directly from the published `v*-nightly.*` GitHub prereleases (`Corso-x86_64.AppImage` on Linux, versioned installers on macOS/Windows/Android), while `npm` and `ios` status is enriched from `nightly.json` on the newest published Nightly release (`pendingPlatforms.ios` counts as unavailable until approved). "View changes" links directly to `https://github.com/bbdyno/Corso/releases/tag/v<newest>`. Homebrew, Play Store, App Store, Nix, and the Web section stay Stable-only.
+- Desktop and Android Nightly links resolve directly from the published `v*-nightly.*` GitHub prereleases (`Corso-x86_64.AppImage` on Linux, versioned installers on macOS/Windows/Android), while `npm` and `ios` status is enriched from `nightly.json` on the newest published Nightly release (`pendingPlatforms.ios` counts as unavailable until approved). "View changes" links directly to `https://github.com/Froloth/Corso/releases/tag/v<newest>`. Homebrew, Play Store, App Store, Nix, and the Web section stay Stable-only.
 - The default download target only moves when you publish the final stable release tag like `v0.1.41`.
 - The public `/changelog` page renders `CHANGELOG.md` as-is, so the in-flight `-beta.N` entry shows there once it lands on `main` — that's intended, it's where beta users check what's coming. Only the **default download target** stays pinned to the latest stable; the download links read GitHub's releases API, not the changelog, so a `-beta.N` heading on top never affects them.
 - The download page's "What's new" link deep-links the **minor group** anchor (`/changelog#release-0.3`), not the exact entry: the beta entry is renamed on each beta and on promotion, so the minor group remains the durable target. A version with no entry in the bundled changelog — a tag whose changelog commit hasn't redeployed the site yet — links the plain `/changelog` instead of a dead anchor.
-- The website itself is deployed by `Deploy Website` (Cloudflare Workers), which redeploys on the `release: published` event emitted when a stable draft is published and on pushes to `main` that touch `CHANGELOG.md` or `packages/website/**`. Its job condition excludes beta prereleases.
 
 ## Fixing a failed release build
 
@@ -813,7 +814,7 @@ gh workflow run docker.yml \
   -f publish=true
 ```
 
-This replaces `ghcr.io/bbdyno/Corso:X.Y.Z-beta.N` in place without touching
+This replaces `ghcr.io/froloth/corso:X.Y.Z-beta.N` in place without touching
 desktop, APK, or EAS release builders. The Docker exception is safe because the
 dispatch runs from `--ref main` and uses the explicit `corso_version`; it does
 not check out or move the `v*` release tag.
@@ -860,12 +861,12 @@ If you decide to publish a release without working desktop builds, inspect its
 assets first, then publish it manually:
 
 ```bash
-RELEASE_LOOKUP=$(node scripts/github-release.mjs --repo bbdyno/Corso --tag vX.Y.Z)
+RELEASE_LOOKUP=$(node scripts/github-release.mjs --repo Froloth/Corso --tag vX.Y.Z)
 gh release view "$RELEASE_LOOKUP" --json isDraft,isPrerelease,assets
 gh release edit "$RELEASE_LOOKUP" --tag vX.Y.Z --draft=false
 
 # Keep a beta marked as a prerelease:
-RELEASE_LOOKUP=$(node scripts/github-release.mjs --repo bbdyno/Corso --tag vX.Y.Z-beta.N)
+RELEASE_LOOKUP=$(node scripts/github-release.mjs --repo Froloth/Corso --tag vX.Y.Z-beta.N)
 gh release edit "$RELEASE_LOOKUP" --tag vX.Y.Z-beta.N --draft=false --prerelease
 ```
 
@@ -994,7 +995,7 @@ reader who stops after the highlights should have missed nothing they would ask 
 ```markdown
 ## 0.16.0 - 2026-11-20
 
-- **Undo workspace archive:** Restore an archived workspace with Undo or Cmd/Ctrl+Z. ([#8904](https://github.com/bbdyno/Corso/pull/8904))
+- **Undo workspace archive:** Restore an archived workspace with Undo or Cmd/Ctrl+Z. ([#8904](https://github.com/getpaseo/paseo/pull/8904))
 
 ### Added
 ```
@@ -1041,15 +1042,15 @@ new?" without its description, and each must outrank the one below it.
 
 Every changelog bullet must credit contributors and link to the PR(s) that delivered the change. This is not one-PR-per-line — a single bullet describes a user-facing change and may reference multiple PRs.
 
-Format: append `([#123](https://github.com/bbdyno/Corso/pull/123) by [@user](https://github.com/user))` at the end of each bullet. For changes spanning multiple PRs or contributors:
+Format: append `([#123](https://github.com/getpaseo/paseo/pull/123) by [@user](https://github.com/user))` at the end of each bullet. For changes spanning multiple PRs or contributors:
 
 ```markdown
-- Voice mode now works on tablets with proper microphone permissions. ([#210](https://github.com/bbdyno/Corso/pull/210), [#215](https://github.com/bbdyno/Corso/pull/215) by [@alice](https://github.com/alice), [@bob](https://github.com/bob))
+- Voice mode now works on tablets with proper microphone permissions. ([#210](https://github.com/getpaseo/paseo/pull/210), [#215](https://github.com/getpaseo/paseo/pull/215) by [@alice](https://github.com/alice), [@bob](https://github.com/bob))
 ```
 
 Rules:
 
-- **Always link the PR number** as `[#N](https://github.com/bbdyno/Corso/pull/N)`.
+- **Always link the PR number** as `[#N](https://github.com/Froloth/Corso/pull/N)`.
 - **Always link the contributor's GitHub profile** as `[@user](https://github.com/user)`.
 - **One bullet = one user-facing change**, regardless of how many PRs went into it. Group related PRs on the same bullet.
 - **De-duplicate contributors.** If the same person authored multiple PRs in one bullet, list them once.

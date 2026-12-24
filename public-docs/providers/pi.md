@@ -32,4 +32,4 @@ Corso waits 60 seconds for Pi to answer a control request, such as a request for
 ## See also
 
 - [Oh My Pi](/docs/providers/omp), a separate provider with its own permission modes.
-- [Pi-compatible forks](https://github.com/bbdyno/Corso/blob/main/docs/custom-providers.md#omp-profiles-and-pi-compatible-forks) on GitHub, for a provider that keeps Pi's RPC mode under another command.
+- [Pi-compatible forks](https://github.com/Froloth/Corso/blob/main/docs/custom-providers.md#omp-profiles-and-pi-compatible-forks) on GitHub, for a provider that keeps Pi's RPC mode under another command.

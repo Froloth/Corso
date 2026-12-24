@@ -179,7 +179,7 @@ plugin root is a compile error.
 
 ## Runtime translations {#runtime-translations}
 
-**Unreleased API.** Set `requirements.corso` to the release that introduces these APIs before publishing your plugin. The [translation example](https://github.com/bbdyno/Corso/tree/main/plugin-examples/translations) uses `>=0.12.1` provisionally; the introducing release has not been assigned.
+**Unreleased API.** Set `requirements.corso` to the release that introduces these APIs before publishing your plugin. The [translation example](https://github.com/Froloth/Corso/tree/main/plugin-examples/translations) uses `>=0.12.1` provisionally; the introducing release has not been assigned.
 
 Ship JSON resources with your client bundle. English (`en`) is required; other keys use canonical language tags such as `zh-CN`. Resources contain nested objects with string leaves. Other languages may omit keys, which fall back to English. Unknown keys, malformed resources, noncanonical locale tags, and mismatched interpolation placeholders are rejected when defining translations.
 
@@ -266,16 +266,16 @@ dependencies. `/client/host` is private to the app host; plugins cannot import i
 
 Corso provides these modules to client code:
 
-| Module                       | Use it for                                                                                        |
-| ---------------------------- | ------------------------------------------------------------------------------------------------- |
+| Module                    | Use it for                                                                                        |
+| ------------------------- | ------------------------------------------------------------------------------------------------- |
 | `@corso/plugin`           | Shared data, `defineRpc`, `defineSettings`, `defineAttachmentSource`, `RpcInput`, and `RpcOutput` |
 | `@corso/plugin/client/ui` | Corso UI components and UI hooks                                                                  |
 | `@corso/plugin/client`    | Client contribution contexts, `useCorso`, `useRpc`, `useSettings`, and data hooks                 |
-| `@tanstack/react-query`      | Request state and caching                                                                         |
-| `react`                      | Components and hooks                                                                              |
-| `react/jsx-runtime`          | Compiled JSX                                                                                      |
-| `react-native`               | Cross-platform UI                                                                                 |
-| `zod`                        | Shared schemas                                                                                    |
+| `@tanstack/react-query`   | Request state and caching                                                                         |
+| `react`                   | Components and hooks                                                                              |
+| `react/jsx-runtime`       | Compiled JSX                                                                                      |
+| `react-native`            | Cross-platform UI                                                                                 |
+| `zod`                     | Shared schemas                                                                                    |
 
 The host owns its paired React and renderer versions. The SDK's React peer range permits patch
 versions for tooling and Node consumers; it does not change the app's pinned React version or
@@ -290,12 +290,12 @@ Do not import `lucide-react-native`, `react-native-svg`, or DOM libraries. Use t
 Client code runs on iOS, Android, and in browsers through React Native Web. A component that works
 in your browser and crashes on a phone is the most common plugin bug. The rules:
 
-| Do                                                                                                                          | Do not                                                                      |
-| --------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Do                                                                                                                       | Do not                                                                      |
+| ------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------- |
 | `View`, `Text`, `Pressable`, `TextInput` from `react-native`; `ScrollView` and `FlatList` from `@corso/plugin/client/ui` | `<div>`, `<span>`, `<button>`, or any HTML element                          |
-| `style` objects built from `theme.colors` and `layout.compact`                                                              | `className`, CSS strings, or hardcoded colors                               |
-| `onPress`                                                                                                                   | `onClick`, `onMouseEnter`, or other DOM handlers                            |
-| `Linking`, `Clipboard`-style React Native APIs                                                                              | `window`, `document`, `localStorage`, `navigator`, `location` in components |
+| `style` objects built from `theme.colors` and `layout.compact`                                                           | `className`, CSS strings, or hardcoded colors                               |
+| `onPress`                                                                                                                | `onClick`, `onMouseEnter`, or other DOM handlers                            |
+| `Linking`, `Clipboard`-style React Native APIs                                                                           | `window`, `document`, `localStorage`, `navigator`, `location` in components |
 
 The scaffold's `tsconfig.json` omits the DOM library. Keep DOM globals out of cross-platform
 components; do not add `/// <reference lib="dom" />` or `"DOM"` to `lib`.
@@ -953,7 +953,7 @@ export default function contribute(server: PluginServerContext) {
   `restore` falls back to Git, Corso clears the workspace's manager ownership
   so subsequent archives also use Git.
 
-See the complete [worktrunk example](https://github.com/bbdyno/Corso/tree/main/plugin-examples/worktrunk).
+See the complete [worktrunk example](https://github.com/Froloth/Corso/tree/main/plugin-examples/worktrunk).
 
 ## Tunnel providers {#tunnel-providers}
 
@@ -1037,7 +1037,7 @@ export default function contribute(server: PluginServerContext) {
   remote rules, report `{ type: "closed" }`, and resolve. If `open()` throws or exits before
   reporting `ready`, Corso fails the exposure and removes it cleanly.
 
-See the complete [tunnel-provider example](https://github.com/bbdyno/Corso/tree/main/plugin-examples/tunnel-provider).
+See the complete [tunnel-provider example](https://github.com/Froloth/Corso/tree/main/plugin-examples/tunnel-provider).
 
 ## Authentication sources {#authentication-sources}
 
@@ -1711,7 +1711,7 @@ server.addHook("worktree.create.before", async ({ request }) => ({
 }));
 ```
 
-For source `/home/me/src/corso` and branch `feature/x`, this creates `/home/me/src/corso.feature-x`. See the complete [worktree-placement example](https://github.com/bbdyno/Corso/tree/main/plugin-examples/worktree-placement).
+For source `/home/me/src/corso` and branch `feature/x`, this creates `/home/me/src/corso.feature-x`. See the complete [worktree-placement example](https://github.com/Froloth/Corso/tree/main/plugin-examples/worktree-placement).
 
 | Request field                             | Meaning                                                                                                                                           |
 | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -2153,7 +2153,7 @@ that attached it, and fail if that plugin no longer attaches it.
 
 If an automatic reopen fails, the triggering prompt fails with that error. The session keeps
 running with the tools it had, and each later idle prompt tries the reopen again. See the
-[complete agent-tools example](https://github.com/bbdyno/Corso/tree/main/plugin-examples/agent-tools).
+[complete agent-tools example](https://github.com/Froloth/Corso/tree/main/plugin-examples/agent-tools).
 
 ### agent.close.after
 
@@ -2191,7 +2191,7 @@ A live turn completes, fails, or is canceled. Receives `{ agent, turnId, outcome
 
 #### Send a follow-up when a turn ends
 
-Copy [server/inspect.ts](https://github.com/bbdyno/Corso/blob/main/plugin-examples/lifecycle-actions/server/inspect.ts)
+Copy [server/inspect.ts](https://github.com/Froloth/Corso/blob/main/plugin-examples/lifecycle-actions/server/inspect.ts)
 into your plugin. The helper imports types from `@corso/protocol/agent-types`; add
 `@corso/protocol` at the version matching your daemon to your development dependencies
 and install them before loading the plugin. `latestOutputText` joins text chunks after the latest user message.
@@ -2236,7 +2236,7 @@ While a plugin registers this hook, parents of the agent are told about the requ
 
 #### Answer a permission request
 
-Using `shellCommand` from the same [helper file](https://github.com/bbdyno/Corso/blob/main/plugin-examples/lifecycle-actions/server/inspect.ts):
+Using `shellCommand` from the same [helper file](https://github.com/Froloth/Corso/blob/main/plugin-examples/lifecycle-actions/server/inspect.ts):
 
 ```ts
 import type { PluginServerContext } from "@corso/plugin/server";
@@ -2345,13 +2345,13 @@ replaces that scope's prior value.
 
 ### Complete examples
 
-| Plugin                                                                                                 | Includes                                                                                            |
-| ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
-| [lifecycle-logger](https://github.com/bbdyno/Corso/tree/main/plugin-examples/lifecycle-logger)       | Agent, workspace, worktree, terminal, and command hooks; JSON logs with environment values redacted |
-| [lifecycle-actions](https://github.com/bbdyno/Corso/tree/main/plugin-examples/lifecycle-actions)     | Follow-ups, permissions, environment, provider switching, worktree selection                        |
-| [agent-configuration](https://github.com/bbdyno/Corso/tree/main/plugin-examples/agent-configuration) | MCP injection and Codex sandbox/approval options                                                    |
-| [agent-tools](https://github.com/bbdyno/Corso/tree/main/plugin-examples/agent-tools)                 | Label-targeted tools and file operations in the plugin process                                      |
-| [worktrunk](https://github.com/bbdyno/Corso/tree/main/plugin-examples/worktrunk)                     | Worktree manager (`create`, `remove`, `restore`) and agent activity markers                         |
+| Plugin                                                                                                | Includes                                                                                            |
+| ----------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| [lifecycle-logger](https://github.com/Froloth/Corso/tree/main/plugin-examples/lifecycle-logger)       | Agent, workspace, worktree, terminal, and command hooks; JSON logs with environment values redacted |
+| [lifecycle-actions](https://github.com/Froloth/Corso/tree/main/plugin-examples/lifecycle-actions)     | Follow-ups, permissions, environment, provider switching, worktree selection                        |
+| [agent-configuration](https://github.com/Froloth/Corso/tree/main/plugin-examples/agent-configuration) | MCP injection and Codex sandbox/approval options                                                    |
+| [agent-tools](https://github.com/Froloth/Corso/tree/main/plugin-examples/agent-tools)                 | Label-targeted tools and file operations in the plugin process                                      |
+| [worktrunk](https://github.com/Froloth/Corso/tree/main/plugin-examples/worktrunk)                     | Worktree manager (`create`, `remove`, `restore`) and agent activity markers                         |
 
 Read logger output with `corso plugin logs lifecycle-logger` or the host's `daemon.log`.
 
@@ -2719,7 +2719,7 @@ client.addWorkspaceRowBadgeItem({
 
 Apps older than this API have no `addWorkspaceRowBadgeItem`; check for it before calling.
 
-See the [workspace row badges example](https://github.com/bbdyno/Corso/tree/main/plugin-examples/workspace-row-badges).
+See the [workspace row badges example](https://github.com/Froloth/Corso/tree/main/plugin-examples/workspace-row-badges).
 
 ## Host UI
 
@@ -2863,7 +2863,7 @@ back to the agent's tab:
 }
 ```
 
-The runnable [agent chat example](https://github.com/bbdyno/Corso/tree/main/plugin-examples/agent-chat)
+The runnable [agent chat example](https://github.com/Froloth/Corso/tree/main/plugin-examples/agent-chat)
 switches between the message box, the tab's composer, and no composer.
 
 ### Modal
@@ -2983,7 +2983,7 @@ Paste too, but does not register focus with the sheet; the keyboard can cover it
 API is needed for OS Paste. Avoid DOM clipboard code in native plugins and the deprecated
 `Clipboard` export from `react-native`.
 
-The runnable [modal UI example](https://github.com/bbdyno/Corso/tree/main/plugin-examples/modal-ui)
+The runnable [modal UI example](https://github.com/Froloth/Corso/tree/main/plugin-examples/modal-ui)
 contains a padded form, full-width rows, a virtualized list, horizontal tabs, and a copy/paste input.
 
 ### Toasts
@@ -3551,7 +3551,7 @@ versions produce `invalid` without silently resetting the file. Successful migra
 the new version once. These documents are ordinary host-side JSON, not a credential vault.
 Settings RPCs use the existing `daemon.manage` permission for plugin execution.
 
-See the complete [settings example](https://github.com/bbdyno/Corso/tree/main/plugin-examples/settings)
+See the complete [settings example](https://github.com/Froloth/Corso/tree/main/plugin-examples/settings)
 for immediate controls, a draft editor with validation, custom content, and Command Center navigation.
 
 ## Workspace panels
@@ -3785,7 +3785,7 @@ client.addCommandCenterItem({
 });
 ```
 
-The [workspace layout example](https://github.com/bbdyno/Corso/tree/main/plugin-examples/workspace-layout)
+The [workspace layout example](https://github.com/Froloth/Corso/tree/main/plugin-examples/workspace-layout)
 has this command, a `/aside` slash command, and an outline panel that follows the focused file.
 
 ### Open and arrange tabs
@@ -4060,7 +4060,7 @@ A panel that holds unsaved edits reads with `readText()` once, then handles `wat
 
 Write pending edits before the component unmounts: opening the tab with another panel or closing
 the tab unmounts it. Corso asks before closing a tab whose panel reports unsaved changes. The
-[Markdown panel](https://github.com/bbdyno/Corso/tree/main/plugin-examples/markdown-panel)
+[Markdown panel](https://github.com/Froloth/Corso/tree/main/plugin-examples/markdown-panel)
 example implements these steps.
 
 ### Selection and Open with
@@ -4120,8 +4120,8 @@ Writing with `writeBytes` needs a daemon from Corso 0.13.0 or later.
 
 Complete directory examples:
 
-- [PDF panel](https://github.com/bbdyno/Corso/tree/main/plugin-examples/pdf-panel): `useFileUrl` with `Loading` and `DocumentFrame`.
-- [Markdown panel](https://github.com/bbdyno/Corso/tree/main/plugin-examples/markdown-panel): a bundled CodeMirror editor that reads once, saves with `writeText`, and resolves conflicts, with read-only native text.
+- [PDF panel](https://github.com/Froloth/Corso/tree/main/plugin-examples/pdf-panel): `useFileUrl` with `Loading` and `DocumentFrame`.
+- [Markdown panel](https://github.com/Froloth/Corso/tree/main/plugin-examples/markdown-panel): a bundled CodeMirror editor that reads once, saves with `writeText`, and resolves conflicts, with read-only native text.
 
 ## HtmlFrame {#htmlframe}
 
@@ -4242,11 +4242,7 @@ the user can change their keys there. Requires a Corso app newer than 0.19.2. Se
 [`requirements.app`](#requirements) to `>0.19.2`.
 
 ```tsx
-import {
-  type PluginClientContext,
-  useActionHandler,
-  useActionScope,
-} from "@corso/plugin/client";
+import { type PluginClientContext, useActionHandler, useActionScope } from "@corso/plugin/client";
 import { Shortcut } from "@corso/plugin/client/ui";
 
 export default function contribute(client: PluginClientContext) {
@@ -4294,7 +4290,7 @@ function DecisionList({ decisions, active }: { decisions: string[]; active: bool
 }
 ```
 
-The [shortcuts example](https://github.com/bbdyno/Corso/tree/main/plugin-examples/shortcuts)
+The [shortcuts example](https://github.com/Froloth/Corso/tree/main/plugin-examples/shortcuts)
 has a screen with two lists and a search field, a popover with its own list, and a panel that
 opens in two panes.
 
@@ -4422,7 +4418,7 @@ order wins a collision between plugins. Commands do not run while the composer h
 
 ## Header buttons
 
-Try the [button example](https://github.com/bbdyno/Corso/tree/main/plugin-examples/buttons) for
+Try the [button example](https://github.com/Froloth/Corso/tree/main/plugin-examples/buttons) for
 actions, menus, custom icons and content, and visibility updates in both the header and composer.
 It switches one header button between modes; additional actions use a named Tools menu.
 
@@ -4544,7 +4540,7 @@ nothing takes no room and adds no overflow button. On wide composers the item st
 it is in the overflow, and the overflow sheet mounts a second instance while it is open, so keep
 effects safe to run twice. On a phone an item mounts only while the overflow sheet is open.
 
-The [composer controls example](https://github.com/bbdyno/Corso/tree/main/plugin-examples/composer-controls)
+The [composer controls example](https://github.com/Froloth/Corso/tree/main/plugin-examples/composer-controls)
 registers a `Select`, two `Toggle`s (one writes a provider option) and an `Action`, plus an
 Explorer panel and a Command Center item that reach a composer by reference.
 
@@ -4714,7 +4710,7 @@ and ignores a search that a newer one replaced, so `search` needs no cancellatio
 `Combobox` takes the same `title`, `icon` and `disabled` as the other controls, and draws as a row
 with a list in the composer's overflow sheet too.
 
-The [New workspace issues example](https://github.com/bbdyno/Corso/tree/main/plugin-examples/new-workspace-issues)
+The [New workspace issues example](https://github.com/Froloth/Corso/tree/main/plugin-examples/new-workspace-issues)
 searches a fixed issue list from a daemon handler and sets the branch and metadata from the choice.
 
 ## Composer pills
@@ -4839,7 +4835,7 @@ const pill = client.addComposerPill({
 ```
 
 For pills that follow the agent directory, use an explicit [owned list subscription](/docs/sdk/providers-and-events#follow-one-agents-status).
-The [local plugin example](https://github.com/bbdyno/Corso/blob/main/plugin-examples/local-plugin/client/main.tsx)
+The [local plugin example](https://github.com/Froloth/Corso/blob/main/plugin-examples/local-plugin/client/main.tsx)
 replaces registrations on each snapshot and aborts the observation during entry cleanup, including pending bootstrap.
 
 ## Button descriptor
@@ -5082,7 +5078,7 @@ You can also release individual subscriptions through the normal SDK API.
 
 Plugins are trusted app code; cross-host access is intentional. Summaries contain no connection
 URLs or credentials, and borrowed APIs provide no connection lifecycle controls. See the
-[host agents example](https://github.com/bbdyno/Corso/tree/main/plugin-examples/hosts).
+[host agents example](https://github.com/Froloth/Corso/tree/main/plugin-examples/hosts).
 
 ## Add plugin-specific backend behavior
 

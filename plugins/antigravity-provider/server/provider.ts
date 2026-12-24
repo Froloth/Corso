@@ -206,7 +206,7 @@ function describeSignIn(env: Readonly<Record<string, string>>): string {
 
 // agy 1.5.21 relays a subagent's or workflow worker's approval-gated tool calls onto the parent
 // session as `<child-session-uuid>:<call-id>`, and leaves them out of session/load. The parent's
-// own calls are `call_<id>`. https://github.com/bbdyno/Corso/issues/11541
+// own calls are `call_<id>`. https://github.com/getpaseo/paseo/issues/11541
 const relayedSubagentToolCallId =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}:.+$/i;
 
@@ -266,7 +266,7 @@ export function createAntigravityProvider(): ProviderRegistration {
   return {
     ...provider,
     docsUrl:
-      "https://github.com/bbdyno/Corso/blob/main/public-docs/providers/antigravity.md#troubleshooting",
+      "https://github.com/froloth/corso/blob/main/public-docs/providers/antigravity.md#troubleshooting",
     // agy documents no update command and no release source, so there is nothing to check or run.
     installation: {
       installUrl: "https://antigravity.google/docs/getting-started?tab=cli",

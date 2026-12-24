@@ -1,8 +1,5 @@
 import type { JsonValue } from "@corso/protocol/agent-types";
-import {
-  DaemonPermissionSchema,
-  type DaemonPermission,
-} from "@corso/protocol/daemon-permissions";
+import { DaemonPermissionSchema, type DaemonPermission } from "@corso/protocol/daemon-permissions";
 import type {
   PluginAccessConnection,
   PluginAccount,

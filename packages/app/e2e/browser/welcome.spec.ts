@@ -38,9 +38,9 @@ test("a new user in the browser installs Corso and connects", async ({ page, con
     await expectConnectButtons(page, BROWSER_CONNECTIONS);
     const command = await copyInstallCommand(page, "docker", 1);
     expect(command).toContain("docker run -d --name corso \\\n");
-    expect(command).toContain("ghcr.io/bbdyno/Corso:latest");
+    expect(command).toContain("ghcr.io/froloth/corso:latest");
     expect(await followExternalLink(page, /Guide/)).toBe(
-      "https://github.com/bbdyno/Corso/blob/main/public-docs/server/docker.md",
+      "https://github.com/froloth/corso/blob/main/public-docs/server/docker.md",
     );
   });
 
@@ -54,7 +54,7 @@ test("a new user in the browser installs Corso and connects", async ({ page, con
     ]);
     await expectConnectButtons(page, BROWSER_CONNECTIONS);
     expect(await followExternalLink(page, "Download")).toBe(
-      "https://github.com/bbdyno/Corso/releases/latest",
+      "https://github.com/froloth/corso/releases/latest",
     );
   });
 

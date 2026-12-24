@@ -187,13 +187,13 @@ describe("sidebar entity snapshots", () => {
       archivingAt: null,
       scripts: [],
       metadata: {
-        issues: ["https://github.com/bbdyno/Corso/issues/42"],
+        issues: ["https://github.com/getpaseo/paseo/issues/42"],
         body: "Track progress",
       },
     });
     const snapshot = createPluginWorkspaceSnapshot(normalized, "host-1");
     expect(snapshot.metadata).toEqual({
-      issues: ["https://github.com/bbdyno/Corso/issues/42"],
+      issues: ["https://github.com/getpaseo/paseo/issues/42"],
       body: "Track progress",
     });
     expect(Object.isFrozen(snapshot.metadata)).toBe(true);

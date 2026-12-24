@@ -36,9 +36,9 @@ export function connectButtonRows({ scan, ssh }: AddHostCapabilities): ConnectBu
 export const INSTALL_METHODS = ["npm", "docker", "desktop"] as const;
 export type InstallMethod = (typeof INSTALL_METHODS)[number];
 
-export const DOWNLOAD_URL = "https://github.com/bbdyno/Corso/releases/latest";
+export const DOWNLOAD_URL = "https://github.com/froloth/corso/releases/latest";
 export const DOCKER_GUIDE_URL =
-  "https://github.com/bbdyno/Corso/blob/main/public-docs/server/docker.md";
+  "https://github.com/froloth/corso/blob/main/public-docs/server/docker.md";
 
 // A shell reads the angle brackets as redirections, so pasting this without filling in a password
 // starts nothing. A plain example value would publish a daemon anyone could sign in to.
@@ -47,7 +47,7 @@ const DOCKER_COMMAND = `docker run -d --name corso \\
   -e CORSO_PASSWORD=<your-password> \\
   -v "$PWD/corso-home:/home/corso" \\
   -v "$PWD:/workspace" \\
-  ghcr.io/bbdyno/Corso:latest`;
+  ghcr.io/froloth/corso:latest`;
 
 export type InstallStepDetail =
   /** Text to copy. `copies` is what lands on the clipboard when it is more than what is shown. */
@@ -104,7 +104,7 @@ export function installSteps(
         {
           textKey: "onboarding.install.desktop.install",
           detail: onPhone
-            ? { kind: "copy", text: "github.com/bbdyno/Corso/releases", copies: DOWNLOAD_URL }
+            ? { kind: "copy", text: "github.com/froloth/corso/releases", copies: DOWNLOAD_URL }
             : { kind: "download" },
         },
         { textKey: "onboarding.install.desktop.openSettings" },

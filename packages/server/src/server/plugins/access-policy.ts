@@ -1,9 +1,6 @@
 import type { IncomingHttpHeaders } from "node:http";
 import type { JsonValue } from "@corso/protocol/agent-types";
-import {
-  DaemonPermissionSchema,
-  type DaemonPermission,
-} from "@corso/protocol/daemon-permissions";
+import { DaemonPermissionSchema, type DaemonPermission } from "@corso/protocol/daemon-permissions";
 import {
   HelloRejectedOpenUrlActionSchema,
   SessionScopeSchema,

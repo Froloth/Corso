@@ -40,8 +40,8 @@ test.describe("Add Project GitHub flow", () => {
       await openAddProjectFlow(page);
       await chooseAddProjectTab(page, "clone");
 
-      await addProjectFlowInput(page).fill("bbdyno/Corso");
-      await expect(addProjectFlow(page).getByText("bbdyno/Corso", { exact: true })).toBeVisible({
+      await addProjectFlowInput(page).fill("froloth/corso");
+      await expect(addProjectFlow(page).getByText("froloth/corso", { exact: true })).toBeVisible({
         timeout: 30_000,
       });
       await addProjectFlowInput(page).fill(repository.fullName);

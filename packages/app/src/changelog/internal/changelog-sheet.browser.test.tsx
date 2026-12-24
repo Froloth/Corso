@@ -45,7 +45,7 @@ const CHANGELOG_FIXTURE_STATE: ChangelogState = {
       sections: [
         {
           title: "Added",
-          body: "Only sections ![DirectSectionLocal](/etc/passwd) [Docs](https://github.com/bbdyno/Corso/tree/main/public-docs) see #789",
+          body: "Only sections ![DirectSectionLocal](/etc/passwd) [Docs](https://github.com/froloth/corso/tree/main/public-docs) see #789",
         },
       ],
     },
@@ -127,7 +127,7 @@ describe("changelog Markdown safety", () => {
     expect(links).toContainEqual(
       expect.objectContaining({
         text: "Docs",
-        href: "https://github.com/bbdyno/Corso/tree/main/public-docs",
+        href: "https://github.com/froloth/corso/tree/main/public-docs",
       }),
     );
     expect(links.some((l) => l.text === "#123" || l.text === "#789" || l.text === "Local")).toBe(

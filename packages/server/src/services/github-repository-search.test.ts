@@ -28,12 +28,12 @@ describe("GitHub repository search", () => {
         {
           id: " R_recent ",
           name: " corso ",
-          nameWithOwner: " bbdyno/Corso ",
+          nameWithOwner: " froloth/corso ",
           description: null,
           isPrivate: false,
           updatedAt: "2026-07-15T12:00:00Z",
-          sshUrl: " git@github.com:bbdyno/Corso.git ",
-          url: "https://github.com/bbdyno/Corso",
+          sshUrl: " git@github.com:froloth/corso.git ",
+          url: "https://github.com/froloth/corso",
         },
       ]),
       "ssh\n",
@@ -49,11 +49,11 @@ describe("GitHub repository search", () => {
       {
         id: "R_recent",
         name: "corso",
-        nameWithOwner: "bbdyno/Corso",
+        nameWithOwner: "froloth/corso",
         description: null,
         visibility: "public",
         updatedAt: "2026-07-15T12:00:00Z",
-        cloneUrl: "git@github.com:bbdyno/Corso.git",
+        cloneUrl: "git@github.com:froloth/corso.git",
       },
     ]);
     expect(runner.calls).toEqual([

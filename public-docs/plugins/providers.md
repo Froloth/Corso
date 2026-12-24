@@ -22,9 +22,9 @@ Choose one implementation path:
 
 The examples are:
 
-- [`provider-direct`](https://github.com/bbdyno/Corso/tree/main/plugin-examples/provider-direct): sessions, option controls, prompts, persistence, child sessions, and a provider-owned timeline renderer;
-- [`provider-acp-transformer`](https://github.com/bbdyno/Corso/tree/main/plugin-examples/provider-acp-transformer): an ACP command template with a Zod-validated vendor edit transformer. Replace `example-acp --stdio` with an installed ACP agent before loading it;
-- [`inline-thinking`](https://github.com/bbdyno/Corso/tree/main/plugin-examples/inline-thinking): a renderer-only plugin that does not implement a provider.
+- [`provider-direct`](https://github.com/Froloth/Corso/tree/main/plugin-examples/provider-direct): sessions, option controls, prompts, persistence, child sessions, and a provider-owned timeline renderer;
+- [`provider-acp-transformer`](https://github.com/Froloth/Corso/tree/main/plugin-examples/provider-acp-transformer): an ACP command template with a Zod-validated vendor edit transformer. Replace `example-acp --stdio` with an installed ACP agent before loading it;
+- [`inline-thinking`](https://github.com/Froloth/Corso/tree/main/plugin-examples/inline-thinking): a renderer-only plugin that does not implement a provider.
 
 ## Register a direct provider
 
@@ -736,7 +736,7 @@ The shim owns the ACP process, capability mapping, session lifecycle, prompts, p
 timeline conversion. Do not copy that machinery into the plugin.
 
 Use `transformers` for vendor differences ACP cannot describe. The
-[goose model transformer](https://github.com/bbdyno/Corso/blob/main/plugins/goose-provider/server/models.ts)
+[goose model transformer](https://github.com/Froloth/Corso/blob/main/plugins/goose-provider/server/models.ts)
 uses `context.request` to read the agent's model inventory and `config` to prefix session model IDs
 with the active provider. See the [ACP adapter reference](/docs/reference/plugins#providers).
 
@@ -783,7 +783,7 @@ contents. Return `{ type: "unknown", input, output }` to show the raw values.
 `toolCall` runs on every update of a call, with the updates merged so far. An update that sends
 `content` replaces the earlier content, as ACP defines. When an agent sends a value only in an
 early update, read it from `context.previous`, the call as Corso last presented it. The
-[Hermes terminal transformer](https://github.com/bbdyno/Corso/blob/main/plugins/hermes-provider/server/terminal-command.ts)
+[Hermes terminal transformer](https://github.com/Froloth/Corso/blob/main/plugins/hermes-provider/server/terminal-command.ts)
 keeps the command from Hermes's first update this way.
 
 Use `toolCallTimeline` when an agent represents a non-tool timeline concept, such as a task
@@ -791,7 +791,7 @@ checklist, as an ACP tool call. It runs after all `toolCall` rewrites, and the f
 that returns a non-`undefined` result wins (including `{ items: [] }`). Return `{ items }` with
 canonical `ProviderTimelineItem` entries to replace the tool row, `{ items: [] }` to suppress an
 intermediate update without emitting anything, or `undefined` to keep the standard tool card. The
-[Antigravity tool transformer](https://github.com/bbdyno/Corso/blob/main/plugins/antigravity-provider/server/tool-calls.ts)
+[Antigravity tool transformer](https://github.com/Froloth/Corso/blob/main/plugins/antigravity-provider/server/tool-calls.ts)
 maps `update_steps` calls into `todo` items this way.
 
 Use `sessionOpen` when an ACP agent needs extension metadata on `session/new` or `session/load`.
@@ -822,7 +822,7 @@ Return `{ state: "failed", error }` to fail the turn instead of completing it. `
 canceled, including replies to follow-up prompts, so it can run more than once in a turn. When a
 follow-up fails while later ones are still queued, Corso shows the failure as a notice, sends the
 queued prompts, and lets the last reply decide the turn. The
-[Antigravity transformer](https://github.com/bbdyno/Corso/blob/main/plugins/antigravity-provider/server/provider.ts)
+[Antigravity transformer](https://github.com/Froloth/Corso/blob/main/plugins/antigravity-provider/server/provider.ts)
 uses this for executor errors.
 
 A `configure` transformer can inspect the agent's current choices with `catalog()` and pass a

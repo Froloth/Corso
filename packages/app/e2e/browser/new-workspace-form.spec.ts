@@ -88,7 +88,7 @@ const MANY_BRANCHES = Array.from(
 const PRIMARY_HOST_LABEL = "Primary host";
 const SECONDARY_HOST_LABEL = "Secondary host";
 const SHARED_PROJECT_NAME = "Corso";
-const SHARED_REMOTE_URL = "https://github.com/bbdyno/Corso.git";
+const SHARED_REMOTE_URL = "https://github.com/froloth/corso.git";
 
 interface CreatedProject {
   projectId: string;

@@ -2,7 +2,7 @@
 # corso://h/<serverId>/plugin/modal-ui-example/surface/main.
 # Gesture coordinates target a 1080x1920 Android emulator at density 420.
 context platform=android timeout=120000 retries=0
-env APP_ID=dev.bbdyno.corso.debug
+env APP_ID=dev.froloth.corso.debug
 
 open "${APP_ID}" "${EXAMPLES_URL}"
 wait "label=\"Open ScrollView\"" 20000

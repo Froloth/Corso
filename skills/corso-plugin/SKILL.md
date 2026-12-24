@@ -19,8 +19,8 @@ Before you write a contribution, read its section in the docs:
 - Elsewhere, fetch [https://corso.invalid/llms.txt](https://corso.invalid/llms.txt), then fetch the plugin pages that it lists.
 - If the network is not available, continue from this skill.
 
-| Page                                                            | Read it for                                                                                                                          |
-| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Page                                                                 | Read it for                                                                                                                          |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | [Quickstart](https://corso.invalid/docs/plugins.md)                  | A first plugin, installation, and reload                                                                                             |
 | [Plugin API](https://corso.invalid/docs/reference/plugins.md)        | Client contributions, hooks, agent tools, MCP servers, host UI, the Corso SDK, RPCs, usage sources, worktree managers, CLI, and load |
 | [Provider plugins](https://corso.invalid/docs/plugins/providers.md)  | Coding agents added as providers, direct or through ACP                                                                              |
@@ -61,7 +61,7 @@ Register these on `client` in `index.client.tsx`. Each returns a remover. `addHe
 | `addChatFooterItem`                             | Scrolling per-agent cards at the bottom of interactive chats, before turn status and approvals                               | Reference > Chat footer items                | `chat-footer-items`                 |
 | `addTimelineTransformer`, `addTimelineRenderer` | Replacing, splitting, or hiding a built-in timeline item, also while it streams                                              | Reference > Timeline items                   | `inline-thinking`, `timeline-items` |
 
-Examples live in [`plugin-examples/`](https://github.com/bbdyno/Corso/tree/main/plugin-examples).
+Examples live in [`plugin-examples/`](https://github.com/Froloth/Corso/tree/main/plugin-examples).
 
 The client context also has `corso`, `rpc`, `subscribe`, `openScreen`, `workspaceLayout`, `sidebarView`, `openSettings`, `composers`, `playAudio`, and `i18n`. Import hooks such as `useCorso`, `useRpc`, `useSubscription`, `useSettings`, `useWorkspace`, `useAgent`, `useTabState`, `useActionScope`, and `useActionHandler` from `@corso/plugin/client`.
 
@@ -770,7 +770,7 @@ If it fails, find the symptom:
 | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | A sidebar item is missing                                | The host, the `running` status, Settings > Sidebar, and whether the component throws. A `SidebarRow` with an unknown Lucide name throws.                         |
 | A sidebar view does not show                             | The user must select it in Settings > Sidebar. Installation does not select it.                                                                                  |
-| A client module is not available                         | Client bundles can import only `@corso/plugin`, its `/client` and `/client/ui` entries, `react`, `react-native`, `@tanstack/react-query`, and `zod`.          |
+| A client module is not available                         | Client bundles can import only `@corso/plugin`, its `/client` and `/client/ui` entries, `react`, `react-native`, `@tanstack/react-query`, and `zod`.             |
 | An RPC rejects                                           | The input or output failed its Zod schema, or the handler threw. Read `corso plugin logs <id>`.                                                                  |
 | A hook fails an operation                                | The handler threw, returned invalid data, or ran longer than 30 seconds. Read `corso plugin logs <id>`.                                                          |
 | The UI shows old code                                    | The source changed without `corso plugin reload <id>`.                                                                                                           |

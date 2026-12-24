@@ -18,10 +18,7 @@ import {
 } from "@corso/server/daemon-files";
 import { describeDaemonTarget, type DaemonTarget } from "./daemon-target.js";
 export type { DaemonTarget } from "./daemon-target.js";
-import {
-  normalizeLoopbackToLocalhost,
-  parseConnectionUri,
-} from "@corso/protocol/daemon-endpoints";
+import { normalizeLoopbackToLocalhost, parseConnectionUri } from "@corso/protocol/daemon-endpoints";
 import { getOrCreateCliClientId } from "./client-id.js";
 import { resolveCliVersion } from "../version.js";
 

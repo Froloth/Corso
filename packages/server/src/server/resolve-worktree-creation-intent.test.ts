@@ -166,9 +166,9 @@ describe("resolveWorktreeCreationIntent", () => {
       number: 1790,
       baseRefName: "main",
       headRefName: "daemon-shutdown-diagnostics",
-      headOwnerLogin: "bbdyno",
-      headRepositorySshUrl: "git@github.com:bbdyno/Corso.git",
-      headRepositoryUrl: "https://github.com/bbdyno/Corso",
+      headOwnerLogin: "froloth",
+      headRepositorySshUrl: "git@github.com:froloth/corso.git",
+      headRepositoryUrl: "https://github.com/froloth/corso",
       isCrossRepository: false,
       headTrust: { trusted: true },
     });

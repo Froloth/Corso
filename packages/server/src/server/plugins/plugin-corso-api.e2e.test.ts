@@ -123,7 +123,7 @@ export default function contribute(server: PluginServerContext) {
       source: { kind: "directory", path },
       title: "Plugin workspace",
       metadata: {
-        issues: ["https://github.com/bbdyno/Corso/issues/1"],
+        issues: ["https://github.com/getpaseo/paseo/issues/1"],
         draft: true,
       },
     });
@@ -152,8 +152,8 @@ export default function contribute(server: PluginServerContext) {
     const before = handle.metadata;
     await handle.setMetadata({
       issues: [
-        "https://github.com/bbdyno/Corso/issues/1",
-        "https://github.com/bbdyno/Corso/issues/2",
+        "https://github.com/getpaseo/paseo/issues/1",
+        "https://github.com/getpaseo/paseo/issues/2",
       ],
       body: "Updated via plugin handle",
       draft: null,
@@ -216,13 +216,13 @@ export default function contribute(server: PluginServerContext) {
       client.invokePluginRpc("corso-api", "patch-workspace-metadata", { workspaceId }),
     ).resolves.toEqual({
       before: {
-        issues: ["https://github.com/bbdyno/Corso/issues/1"],
+        issues: ["https://github.com/getpaseo/paseo/issues/1"],
         draft: true,
       },
       after: {
         issues: [
-          "https://github.com/bbdyno/Corso/issues/1",
-          "https://github.com/bbdyno/Corso/issues/2",
+          "https://github.com/getpaseo/paseo/issues/1",
+          "https://github.com/getpaseo/paseo/issues/2",
         ],
         body: "Updated via plugin handle",
       },
@@ -235,8 +235,8 @@ export default function contribute(server: PluginServerContext) {
         id: workspaceId,
         metadata: {
           issues: [
-            "https://github.com/bbdyno/Corso/issues/1",
-            "https://github.com/bbdyno/Corso/issues/2",
+            "https://github.com/getpaseo/paseo/issues/1",
+            "https://github.com/getpaseo/paseo/issues/2",
           ],
           body: "Updated via plugin handle",
         },

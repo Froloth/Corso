@@ -1,8 +1,5 @@
 import { validateBranchSlug } from "@corso/protocol/branch-slug";
-import {
-  createLifecycleRegistration,
-  pluginHookRegistry,
-} from "@corso/plugin/internal/lifecycle";
+import { createLifecycleRegistration, pluginHookRegistry } from "@corso/plugin/internal/lifecycle";
 import { isAbsolute } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import {

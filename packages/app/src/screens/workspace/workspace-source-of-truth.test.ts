@@ -17,8 +17,8 @@ function createWorkspaceDescriptor(input: Partial<WorkspaceDescriptor> = {}): Wo
     createdAt: null,
     lastUserMessageAt: null,
     id: "/repo/main",
-    projectId: "remote:github.com/bbdyno/Corso",
-    projectDisplayName: "bbdyno/Corso",
+    projectId: "remote:github.com/froloth/corso",
+    projectDisplayName: "froloth/corso",
     projectRootPath: "/repo/main",
     workspaceDirectory: "/repo/main",
     projectKind: "git",
@@ -44,7 +44,7 @@ describe("workspace source of truth consumption", () => {
     });
 
     expect(header.title).toBe("feat/workspace-sot");
-    expect(header.subtitle).toBe("bbdyno/Corso");
+    expect(header.subtitle).toBe("froloth/corso");
     expect(sidebarWorkspace.name).toBe(header.title);
     expect(sidebarWorkspace.statusBucket).toBe("running");
   });
@@ -106,7 +106,7 @@ describe("workspace source of truth consumption", () => {
     ).toEqual({
       kind: "ready",
       title: "feat/workspace-sot",
-      subtitle: "bbdyno/Corso",
+      subtitle: "froloth/corso",
       isSubtitleDistinct: true,
       isGitCheckout: false,
       currentBranchName: null,
@@ -170,7 +170,7 @@ describe("workspace source of truth consumption", () => {
     ).toEqual({
       kind: "ready",
       title: "feat/workspace-sot",
-      subtitle: "bbdyno/Corso",
+      subtitle: "froloth/corso",
       isSubtitleDistinct: true,
       isGitCheckout: true,
       currentBranchName: "feat/workspace-sot",
@@ -210,7 +210,7 @@ describe("workspace source of truth consumption", () => {
     ).toEqual({
       kind: "ready",
       title: "feat/workspace-sot",
-      subtitle: "bbdyno/Corso",
+      subtitle: "froloth/corso",
       isSubtitleDistinct: true,
       isGitCheckout: false,
       currentBranchName: null,
