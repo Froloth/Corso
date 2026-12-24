@@ -25,6 +25,8 @@ export interface StructuredGenerationProviderIdentifier {
 export const DEFAULT_STRUCTURED_GENERATION_PROVIDERS: readonly StructuredGenerationProviderIdentifier[] =
   [
     { modelSubstring: "haiku" },
+    // Codex's fast tier. The older mini stays as the fallback for Codex releases before GPT-6.
+    { modelSubstring: "gpt-6-luna", thinkingOptionId: "low" },
     { modelSubstring: "gpt-5.4-mini", thinkingOptionId: "low" },
     { modelSubstring: "minimax-m3" },
     { modelSubstring: "nemotron-3-super" },

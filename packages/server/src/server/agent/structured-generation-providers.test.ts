@@ -116,6 +116,42 @@ describe("resolveStructuredGenerationProviders", () => {
     expect(snapshots.calls).toEqual([{ cwd: "/tmp/repo", wait: true }]);
   });
 
+  test("prefers the current fast Codex model and keeps the older mini as a fallback", async () => {
+    const codexModel = (id: string, isDefault = false) => ({
+      provider: "codex",
+      id,
+      label: id,
+      ...(isDefault ? { isDefault: true } : {}),
+      thinkingOptions: [
+        { id: "low", label: "Low" },
+        { id: "medium", label: "Medium", isDefault: true },
+      ],
+      defaultThinkingOptionId: "medium",
+    });
+    const snapshots = new ProviderSnapshots([
+      {
+        provider: "codex",
+        status: READY,
+        enabled: true,
+        models: [
+          codexModel("gpt-6.3-astra", true),
+          codexModel("gpt-6-luna"),
+          codexModel("gpt-5.4-mini"),
+        ],
+      },
+    ]);
+
+    const providers = await resolveStructuredGenerationProviders({
+      cwd: "/tmp/repo",
+      providerSnapshotManager: snapshots,
+    });
+
+    expect(providers).toEqual([
+      { provider: "codex", model: "gpt-6-luna", thinkingOptionId: "low" },
+      { provider: "codex", model: "gpt-5.4-mini", thinkingOptionId: "low" },
+    ]);
+  });
+
   test("falls back to the current selection when defaults do not match", async () => {
     const snapshots = new ProviderSnapshots([
       {
