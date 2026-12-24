@@ -37,8 +37,20 @@ function registryHeaders(url: string, options: RegistryOptions): Record<string, 
   return authorization ? { Authorization: authorization } : {};
 }
 
+const NO_HOSTED_REGISTRY_MESSAGE =
+  "Corso has no hosted plugin registry. Set CORSO_PLUGIN_REGISTRY to a registry you run, or install from an npm:, github:, or local directory source.";
+
+/** The placeholder default is never reachable; refuse it before any request. */
+function assertRegistryConfigured(url: string): void {
+  if (url.replace(/\/+$/, "") === DEFAULT_PLUGIN_REGISTRY_URL) {
+    throw new Error(NO_HOSTED_REGISTRY_MESSAGE);
+  }
+}
+
 function defaultRegistryUrl(options: RegistryOptions): string {
-  return (options.defaultUrl ?? DEFAULT_PLUGIN_REGISTRY_URL).replace(/\/+$/, "");
+  const url = (options.defaultUrl ?? DEFAULT_PLUGIN_REGISTRY_URL).replace(/\/+$/, "");
+  assertRegistryConfigured(url);
+  return url;
 }
 
 /** Reads a display document from the default registry; never used to choose what installs. */
@@ -93,6 +105,7 @@ export async function resolveRegistryPlugin(
   options: RegistryOptions,
   install: boolean,
 ) {
+  assertRegistryConfigured(identity.url);
   const base = new URL(identity.url);
   const headers = registryHeaders(identity.url, options);
   if (install) headers["X-Corso-Install"] = "1";

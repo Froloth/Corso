@@ -38,7 +38,7 @@ extraResources:
 publish:
   provider: github
   owner: bbdyno
-  repo: corso
+  repo: Corso
 mac:
   artifactName: "Corso-${version}-${arch}.${ext}"
   minimumSystemVersion: "13.0.0"
@@ -65,7 +65,7 @@ linux:
   category: Development
   icon: assets
   artifactName: "Corso-${version}-${arch}.${ext}"
-  maintainer: "Mohamed Boudra <hello@moboudra.com>"
+  maintainer: "bbdyno <della.kimko@gmail.com>"
   vendor: "Corso"
   extraResources:
     - from: bin/corso

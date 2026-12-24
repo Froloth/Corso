@@ -37,7 +37,7 @@ export interface PairingOffer {
 }
 
 const PAIRING_DAEMON_RPC_TIMEOUT_MS = 1500;
-const RELAY_DOCS_URL = "https://corso.invalid/docs/security";
+const RELAY_DOCS_URL = "https://github.com/bbdyno/Corso/blob/main/public-docs/security/index.md";
 
 function createProcessOutput(): PairCommandOutput {
   return {

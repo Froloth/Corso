@@ -787,6 +787,31 @@ describe("DaemonConfigStore", () => {
     );
   });
 
+  test("rejects turning the relay on without a self-hosted endpoint", async () => {
+    const corsoHome = mkdtempSync(path.join(tmpdir(), "corso-daemon-config-store-"));
+    tempDirs.push(corsoHome);
+    const store = new DaemonConfigStore(
+      corsoHome,
+      {
+        relay: { enabled: false },
+        mcp: { injectIntoAgents: false },
+        browserTools: { enabled: false },
+        providers: {},
+        metadataGeneration: { providers: [] },
+        autoArchiveAfterMerge: false,
+        enableTerminalAgentHooks: false,
+        appendSystemPrompt: "",
+      },
+      undefined,
+      { relayConfigured: false },
+    );
+
+    await expect(store.patch({ relay: { enabled: true } })).rejects.toThrow(
+      "Corso has no hosted relay",
+    );
+    expect(store.get().relay.enabled).toBe(false);
+  });
+
   test("unrelated patches do not persist a one-launch relay override", async () => {
     const corsoHome = mkdtempSync(path.join(tmpdir(), "corso-daemon-config-store-"));
     tempDirs.push(corsoHome);

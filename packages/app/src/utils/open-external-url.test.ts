@@ -34,14 +34,14 @@ describe("unified link opening", () => {
       openInternalLink: (target) => internalOpened.push(target),
     });
 
-    await open("https://corso.invalid/docs");
+    await open("https://github.com/bbdyno/Corso/tree/main/public-docs");
     await open("vscode://vscode-remote/ssh-remote+box/repo");
     await open("corso://h/srv-1/agent/agent-2");
     await open("corso://pair#offer=secret");
     await open("javascript:alert(1)");
 
     expect(desktopOpened).toEqual([
-      "https://corso.invalid/docs",
+      "https://github.com/bbdyno/Corso/tree/main/public-docs",
       "vscode://vscode-remote/ssh-remote+box/repo",
     ]);
     expect(internalOpened).toEqual([{ kind: "agent", serverId: "srv-1", agentId: "agent-2" }]);
@@ -61,13 +61,16 @@ describe("unified link opening", () => {
       openInternalLink: (target) => internalOpened.push(target),
     });
 
-    await open("https://corso.invalid/docs");
+    await open("https://github.com/bbdyno/Corso/tree/main/public-docs");
     await open("vscode://file/tmp/a.ts");
     await open("corso://settings/general");
     await open("corso://app/chat");
     await open("ms-msdt:/id");
 
-    expect(browserOpened).toEqual(["https://corso.invalid/docs", "vscode://file/tmp/a.ts"]);
+    expect(browserOpened).toEqual([
+      "https://github.com/bbdyno/Corso/tree/main/public-docs",
+      "vscode://file/tmp/a.ts",
+    ]);
     expect(internalOpened).toEqual([{ kind: "route", route: "/settings/general" }]);
   });
 
@@ -91,7 +94,7 @@ describe("unified link opening", () => {
       openInternalLink: (target) => internalOpened.push(target),
     });
 
-    await open("https://corso.invalid/docs");
+    await open("https://github.com/bbdyno/Corso/tree/main/public-docs");
     await open("corso://h/srv-1/workspace/ws-1");
     await open("corso://pair#offer=secret");
     await open("intent://scan");
@@ -103,7 +106,10 @@ describe("unified link opening", () => {
       "mailto:person@example.com",
       "obsidian://open?vault=notes",
     ]);
-    expect(nativeOpened).toEqual(["https://corso.invalid/docs", "obsidian://open?vault=notes"]);
+    expect(nativeOpened).toEqual([
+      "https://github.com/bbdyno/Corso/tree/main/public-docs",
+      "obsidian://open?vault=notes",
+    ]);
   });
 
   it("propagates native open failures to callers such as plugins and ExternalLink", async () => {

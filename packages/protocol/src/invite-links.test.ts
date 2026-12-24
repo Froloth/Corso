@@ -16,7 +16,7 @@ describe("composeInviteLinks", () => {
     const links = composeInviteLinks({ token: "tok", relayPairingUrl, directEndpoint: null });
 
     expect(parseConnectionOfferFromUrl(links.app!)?.invite).toBe("tok");
-    expect(links.app).toMatch(/^https:\/\/app\.corso\.sh\/#offer=/);
+    expect(links.app).toMatch(/^https:\/\/app\.corso\.invalid\/#offer=/);
     expect(parseHostTarget(links.relay!)).toMatchObject({ kind: "socket", invite: "tok" });
     expect(links.relay).toMatch(/^relay:\/\/.*[?&]invite=tok(&|$)/);
     expect(links.direct).toBeUndefined();

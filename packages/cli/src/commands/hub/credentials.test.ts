@@ -3,7 +3,7 @@ import { chmodSync, mkdtempSync, readdirSync, statSync, writeFileSync } from "no
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, it, vi } from "vitest";
-import { DEFAULT_HUB_ORIGIN, resolveHubCredential, resolveHubOrigin } from "./authority.js";
+import { resolveHubCredential, resolveHubOrigin } from "./authority.js";
 import { PrivateHubCredentialStore, type HubCredentialStore } from "./credentials.js";
 
 const temporaryDirectories: string[] = [];
@@ -120,13 +120,14 @@ describe("Hub CLI credentials", () => {
       resolveHubOrigin({ options: {}, env: {}, credentials: store }),
       "https://stored.example.com",
     );
-    assert.equal(
-      resolveHubOrigin({
-        options: {},
-        env: {},
-        credentials: new PrivateHubCredentialStore({ CORSO_HOME: temporaryHome() }),
-      }),
-      DEFAULT_HUB_ORIGIN,
+    assert.throws(
+      () =>
+        resolveHubOrigin({
+          options: {},
+          env: {},
+          credentials: new PrivateHubCredentialStore({ CORSO_HOME: temporaryHome() }),
+        }),
+      { code: "HUB_ORIGIN_REQUIRED" },
     );
   });
 

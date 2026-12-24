@@ -93,7 +93,9 @@ it("marks pre-0.8 plugins failed on startup and recovers after migration and rel
   expect(await service.listPlugins()).toEqual([
     expect.objectContaining({
       status: "failed",
-      error: expect.stringContaining("https://corso.invalid/docs/plugins/migration"),
+      error: expect.stringContaining(
+        "https://github.com/bbdyno/Corso/blob/main/public-docs/plugins/index.md",
+      ),
     }),
   ]);
   await writePlugin(root, ">=0.8.0");
@@ -110,7 +112,7 @@ it("still requires entry migration when an old plugin adds a compatible requirem
   await writeFile(path.join(root, "index.ts"), "export default () => () => {};");
   const { service } = await host();
   await expect(service.installDirectory({ path: root })).rejects.toThrow(
-    "https://corso.invalid/docs/plugins/migration",
+    "https://github.com/bbdyno/Corso/blob/main/public-docs/plugins/index.md",
   );
 });
 

@@ -6,6 +6,7 @@ import { afterEach, describe, expect, test } from "vitest";
 import { loadConfig, resolveConfigFromPersisted } from "./config.js";
 
 const roots: string[] = [];
+const SELF_HOSTED = "relay.example.com:443";
 
 async function createCorsoHome(config: unknown): Promise<string> {
   const root = await mkdtemp(path.join(os.tmpdir(), "corso-config-relay-"));
@@ -22,8 +23,17 @@ describe("daemon relay config", () => {
   });
 
   test("preserves implicit relay-on for a legacy config without enabled", async () => {
-    const home = await createCorsoHome({ version: 1, daemon: { relay: {} } });
+    const home = await createCorsoHome({
+      version: 1,
+      daemon: { relay: { endpoint: SELF_HOSTED } },
+    });
     expect(loadConfig(home, { env: {} }).relayEnabled).toBe(true);
+  });
+
+  test("keeps the relay off without a self-hosted endpoint", async () => {
+    const home = await createCorsoHome({ version: 1, daemon: { relay: { enabled: true } } });
+    expect(loadConfig(home, { env: {} }).relayEnabled).toBe(false);
+    expect(loadConfig(home, { env: { CORSO_RELAY_ENABLED: "true" } }).relayEnabled).toBe(false);
   });
 
   test("keeps explicit persisted relay state and marks it mutable", async () => {
@@ -55,11 +65,14 @@ describe("daemon relay config", () => {
   });
 
   test("legacy configs retain relay-on compatibility when enabled remains absent", async () => {
-    const home = await createCorsoHome({ version: 1, daemon: { relay: {} } });
+    const home = await createCorsoHome({
+      version: 1,
+      daemon: { relay: { endpoint: SELF_HOSTED } },
+    });
     const startup = loadConfig(home, { env: {} });
     const reloaded = resolveConfigFromPersisted(
       home,
-      { version: 1, daemon: { relay: {} } },
+      { version: 1, daemon: { relay: { endpoint: SELF_HOSTED } } },
       {
         env: startup.configReload?.env,
         relayEnabledFallback: startup.configReload?.relayEnabledFallback,
@@ -72,7 +85,7 @@ describe("daemon relay config", () => {
   test("marks environment relay overrides immutable", async () => {
     const home = await createCorsoHome({
       version: 1,
-      daemon: { relay: { enabled: false } },
+      daemon: { relay: { enabled: false, endpoint: SELF_HOSTED } },
     });
     const config = loadConfig(home, { env: { CORSO_RELAY_ENABLED: "true" } });
     expect(config.relayEnabled).toBe(true);

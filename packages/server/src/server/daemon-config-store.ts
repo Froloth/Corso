@@ -617,6 +617,7 @@ export class DaemonConfigStore {
   private readonly applyListeners = new Set<ConfigApplyListener>();
   private readonly fieldChangeHandlers = new Map<string, Set<FieldChangeHandler>>();
   private readonly relayEnabledMutable: boolean;
+  private readonly relayConfigured: boolean;
   private readonly reloadSource: DaemonConfigReloadSource | undefined;
   private readonly startupPersisted: PersistedConfig;
   private readonly speechOwner: SpeechSettingsOwner | undefined;
@@ -630,6 +631,8 @@ export class DaemonConfigStore {
     logger?: LoggerLike,
     options: {
       relayEnabledMutable?: boolean;
+      /** False when no self-hosted relay endpoint is set, so the relay cannot be turned on. */
+      relayConfigured?: boolean;
       reloadSource?: DaemonConfigReloadSource;
       startupPersisted?: PersistedConfig;
       speech?: SpeechSettingsOwner;
@@ -638,6 +641,7 @@ export class DaemonConfigStore {
     this.corsoHome = corsoHome;
     this.logger = getLogger(logger);
     this.relayEnabledMutable = options.relayEnabledMutable ?? true;
+    this.relayConfigured = options.relayConfigured ?? true;
     this.reloadSource = options.reloadSource;
     this.speechOwner = options.speech;
     this.startupPersisted = options.startupPersisted ?? loadPersistedConfig(corsoHome, this.logger);
@@ -724,6 +728,11 @@ export class DaemonConfigStore {
     if (parsedPatch.relay?.enabled !== undefined && !this.relayEnabledMutable) {
       throw new Error(
         "Relay is controlled by a daemon launch override. Remove CORSO_RELAY_ENABLED or the relay CLI flag before changing it here.",
+      );
+    }
+    if (parsedPatch.relay?.enabled === true && !this.relayConfigured) {
+      throw new Error(
+        "Corso has no hosted relay. Set daemon.relay.endpoint in config.json (or CORSO_RELAY_ENDPOINT) to a relay you host, then restart the daemon.",
       );
     }
     const { removeProviders = [], ...submittedPatch } = parsedPatch;

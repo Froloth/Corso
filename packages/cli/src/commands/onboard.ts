@@ -117,10 +117,9 @@ function printNextSteps(pairingUrl: string | null, corsoHome: string, richUi: bo
     pairingUrl
       ? "1. Open Corso and scan the QR code above, or paste the pairing link."
       : "1. Open Corso and connect to your daemon.",
-    "2. Web app: https://app.corso.invalid",
-    "3. Desktop app: https://github.com/bbdyno/Corso/releases/latest",
-    "4. Docs: https://corso.invalid/docs",
-    `5. Example: corso run --home ${JSON.stringify(corsoHome)} --output-schema schema.json "extract fields"`,
+    "2. Desktop app: https://github.com/bbdyno/Corso/releases/latest",
+    "3. Docs: https://github.com/bbdyno/Corso/tree/main/public-docs",
+    `4. Example: corso run --home ${JSON.stringify(corsoHome)} --output-schema schema.json "extract fields"`,
   ];
   const quickReferenceLines = [
     "1. corso --help",

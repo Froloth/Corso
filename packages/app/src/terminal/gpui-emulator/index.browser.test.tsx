@@ -673,12 +673,17 @@ describe("GPUI terminal emulator", () => {
 
   it("links the URLs of a line, without the punctuation around them", async () => {
     const line = await hover(
-      "👉 see https://corso.invalid/docs?q=1#a, (http://localhost:8081/x) and http:// nothing.",
+      "👉 see https://github.com/bbdyno/Corso/tree/main/public-docs?q=1#a, (http://localhost:8081/x) and http:// nothing.",
     );
 
-    expect(line.links()).toEqual(["http://localhost:8081/x", "https://corso.invalid/docs?q=1#a"]);
+    expect(line.links()).toEqual([
+      "http://localhost:8081/x",
+      "https://github.com/bbdyno/Corso/tree/main/public-docs?q=1#a",
+    ]);
     await line.click("https://corso.invalid", true);
-    expect(line.opened).toEqual([["url", "https://corso.invalid/docs?q=1#a"]]);
+    expect(line.opened).toEqual([
+      ["url", "https://github.com/bbdyno/Corso/tree/main/public-docs?q=1#a"],
+    ]);
   });
 
   it("opens the target of an OSC 8 link, whatever its text says", async () => {

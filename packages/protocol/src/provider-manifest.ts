@@ -225,7 +225,7 @@ export const AGENT_PROVIDER_DEFINITIONS: AgentProviderDefinition[] = [
     id: "claude",
     label: "Claude",
     description: "Anthropic's multi-tool assistant with MCP support, streaming, and deep reasoning",
-    docsUrl: "https://corso.invalid/docs/supported-providers/claude-code",
+    docsUrl: "https://github.com/bbdyno/Corso/blob/main/public-docs/providers/claude-code.md",
     defaultModeId: "auto",
     modes: CLAUDE_MODES,
     voice: {
@@ -238,7 +238,7 @@ export const AGENT_PROVIDER_DEFINITIONS: AgentProviderDefinition[] = [
     id: "codex",
     label: "Codex",
     description: "OpenAI's Codex workspace agent with sandbox controls and optional network access",
-    docsUrl: "https://corso.invalid/docs/supported-providers/codex",
+    docsUrl: "https://github.com/bbdyno/Corso/blob/main/public-docs/providers/codex.md",
     defaultModeId: "auto-review",
     modes: CODEX_MODES,
     voice: {
@@ -251,7 +251,7 @@ export const AGENT_PROVIDER_DEFINITIONS: AgentProviderDefinition[] = [
     id: "copilot",
     label: "Copilot",
     description: "GitHub Copilot via Agent Client Protocol with dynamic modes and session support",
-    docsUrl: "https://corso.invalid/docs/supported-providers/github-copilot",
+    docsUrl: "https://github.com/bbdyno/Corso/blob/main/public-docs/providers/github-copilot.md",
     catalogRefresh: "on_demand",
     defaultModeId: "https://agentclientprotocol.com/protocol/session-modes#agent",
     modes: COPILOT_MODES,
@@ -260,7 +260,7 @@ export const AGENT_PROVIDER_DEFINITIONS: AgentProviderDefinition[] = [
     id: "opencode",
     label: "OpenCode",
     description: "Open-source coding assistant with multi-provider model support",
-    docsUrl: "https://corso.invalid/docs/supported-providers/opencode",
+    docsUrl: "https://github.com/bbdyno/Corso/blob/main/public-docs/providers/opencode.md",
     // No static default: OpenCode users can rename or delete any agent,
     // including "build". Leaving this unset means the daemon and OpenCode
     // itself decide (see normalizeOpenCodeModeId in opencode-agent.ts).
@@ -275,7 +275,7 @@ export const AGENT_PROVIDER_DEFINITIONS: AgentProviderDefinition[] = [
     id: "pi",
     label: "Pi",
     description: "Minimal terminal-based coding agent with multi-provider LLM support",
-    docsUrl: "https://corso.invalid/docs/supported-providers/pi",
+    docsUrl: "https://github.com/bbdyno/Corso/blob/main/public-docs/providers/pi.md",
     defaultModeId: null,
     modes: [],
   },
@@ -283,7 +283,7 @@ export const AGENT_PROVIDER_DEFINITIONS: AgentProviderDefinition[] = [
     id: "omp",
     label: "Oh My Pi",
     description: "Multi-provider coding agent with native approvals, host tools, and subagents",
-    docsUrl: "https://corso.invalid/docs/supported-providers/omp",
+    docsUrl: "https://github.com/bbdyno/Corso/blob/main/public-docs/providers/omp.md",
     enabledByDefault: false,
     defaultModeId: "full",
     modes: OMP_MODES,

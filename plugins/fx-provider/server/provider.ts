@@ -13,6 +13,6 @@ export function createFxProvider(): ProviderRegistration {
       command: ["fx", "acp"],
       transformers: [fileToolTransformer],
     }),
-    docsUrl: "https://corso.invalid/docs/supported-providers/fx",
+    docsUrl: "https://github.com/bbdyno/Corso/blob/main/public-docs/providers/fx.md",
   };
 }

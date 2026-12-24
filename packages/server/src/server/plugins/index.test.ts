@@ -1853,7 +1853,7 @@ export default function contribute(plugin: unknown) {
       "Plugin entry points are missing",
     );
     await expect(service.installDirectory({ path: legacy })).rejects.toThrow(
-      "This plugin was made for an older version of Corso and cannot run on Corso v0.8. Ask its author to update it. Plugin authors can follow the migration guide: https://corso.invalid/docs/plugins/migration",
+      "This plugin was made for an older version of Corso and cannot run on Corso v0.8. Ask its author to update it. Plugin authors can follow the migration guide: https://github.com/bbdyno/Corso/blob/main/public-docs/plugins/index.md",
     );
     await expect(service.installDirectory({ path: startupFailure })).rejects.toThrow(
       "startup exploded",
@@ -1863,7 +1863,7 @@ export default function contribute(plugin: unknown) {
         id: "legacy-plugin",
         status: "failed",
         error:
-          "This plugin was made for an older version of Corso and cannot run on Corso v0.8. Ask its author to update it. Plugin authors can follow the migration guide: https://corso.invalid/docs/plugins/migration",
+          "This plugin was made for an older version of Corso and cannot run on Corso v0.8. Ask its author to update it. Plugin authors can follow the migration guide: https://github.com/bbdyno/Corso/blob/main/public-docs/plugins/index.md",
       }),
       expect.objectContaining({
         id: "missing-entry",

@@ -36,8 +36,9 @@ export function connectButtonRows({ scan, ssh }: AddHostCapabilities): ConnectBu
 export const INSTALL_METHODS = ["npm", "docker", "desktop"] as const;
 export type InstallMethod = (typeof INSTALL_METHODS)[number];
 
-export const DOWNLOAD_URL = "https://corso.invalid/download";
-export const DOCKER_GUIDE_URL = "https://corso.invalid/docs/server/docker";
+export const DOWNLOAD_URL = "https://github.com/bbdyno/Corso/releases/latest";
+export const DOCKER_GUIDE_URL =
+  "https://github.com/bbdyno/Corso/blob/main/public-docs/server/docker.md";
 
 // A shell reads the angle brackets as redirections, so pasting this without filling in a password
 // starts nothing. A plain example value would publish a daemon anyone could sign in to.
@@ -103,7 +104,7 @@ export function installSteps(
         {
           textKey: "onboarding.install.desktop.install",
           detail: onPhone
-            ? { kind: "copy", text: "corso.invalid/download", copies: DOWNLOAD_URL }
+            ? { kind: "copy", text: "github.com/bbdyno/Corso/releases", copies: DOWNLOAD_URL }
             : { kind: "download" },
         },
         { textKey: "onboarding.install.desktop.openSettings" },

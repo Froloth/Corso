@@ -265,7 +265,8 @@ export function createAntigravityProvider(): ProviderRegistration {
   });
   return {
     ...provider,
-    docsUrl: "https://corso.invalid/docs/supported-providers/antigravity#troubleshooting",
+    docsUrl:
+      "https://github.com/bbdyno/Corso/blob/main/public-docs/providers/antigravity.md#troubleshooting",
     // agy documents no update command and no release source, so there is nothing to check or run.
     installation: {
       installUrl: "https://antigravity.google/docs/getting-started?tab=cli",

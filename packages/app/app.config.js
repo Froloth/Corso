@@ -38,6 +38,18 @@ function resolveSecretFile(params) {
   return undefined;
 }
 
+// Push notifications need an EAS project you own. Corso ships without one, so the app skips
+// Expo push tokens unless CORSO_EAS_PROJECT_ID is set at build time.
+function resolveEasExtra() {
+  const projectId = readTrimmedEnv("CORSO_EAS_PROJECT_ID");
+  return projectId ? { eas: { projectId } } : {};
+}
+
+function resolveEasOwner() {
+  const owner = readTrimmedEnv("CORSO_EAS_OWNER");
+  return owner ? { owner } : {};
+}
+
 function resolveBuildProfile(isFdroidBuild) {
   if (isFdroidBuild) {
     return {
@@ -262,10 +274,8 @@ module.exports = ({ config } = {}) => {
       diagnosticRevision: process.env.CORSO_DIAGNOSTIC_REVISION,
       diagnosticBuildTime: process.env.CORSO_DIAGNOSTIC_BUILD_TIME,
       router: {},
-      eas: {
-        projectId: "0e7f65ce-0367-46c8-a238-2b65963d235a",
-      },
+      ...resolveEasExtra(),
     },
-    owner: "bbdyno",
+    ...resolveEasOwner(),
   };
 };

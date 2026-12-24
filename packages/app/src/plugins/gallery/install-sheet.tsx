@@ -31,7 +31,8 @@ import { useFreshListings } from "./queries";
 import { createSourceInstall } from "./source-install";
 import type { PluginGallery } from "./use-plugin-gallery";
 
-const PLUGIN_SOURCE_DOCS_URL = "https://corso.invalid/docs/plugins/reference#plugin-sources";
+const PLUGIN_SOURCE_DOCS_URL =
+  "https://github.com/bbdyno/Corso/blob/main/public-docs/reference/plugins.md#plugin-sources";
 // Any host that installs from sources can take the one being typed.
 const TYPED_SOURCE = { source: "typed", subject: undefined, listingId: undefined };
 

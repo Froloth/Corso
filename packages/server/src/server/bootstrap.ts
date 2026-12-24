@@ -169,6 +169,7 @@ import {
   resolveListenAddress,
   type ResolvedDaemonSettings,
   type CliConfigOverrides,
+  isRelayEndpointConfigured,
 } from "./config.js";
 import { isCorsoToolPolicyEnabled, resolveCorsoToolPolicy } from "./agent/corso-tool-policy.js";
 import { BrowserToolsBroker } from "./browser-tools/broker.js";
@@ -753,6 +754,7 @@ async function assembleCorsoDaemon({
   logger.info({ elapsed: elapsed() }, "Speech service created");
   const daemonConfigStore = new DaemonConfigStore(config.corsoHome, initialMutableConfig, logger, {
     relayEnabledMutable: config.relayEnabledMutable ?? true,
+    relayConfigured: isRelayEndpointConfigured(config.relayEndpoint),
     startupPersisted: config.configReload?.startupPersisted,
     speech: createSpeechSettingsOwner({
       corsoHome: config.corsoHome,

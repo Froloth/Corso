@@ -188,14 +188,18 @@ describe("web Markdown link tooltips", () => {
   });
 
   it("shows destination URL tooltip on hover and keyboard focus for external aliased links", async () => {
-    renderMarkdownWithProviders("Read [Corso Docs](https://corso.invalid/docs).");
+    renderMarkdownWithProviders(
+      "Read [Corso Docs](https://github.com/bbdyno/Corso/tree/main/public-docs).",
+    );
 
     const link = page.getByRole("link", { name: "Corso Docs", exact: true });
     const tooltip = page.getByRole("tooltip");
 
     await link.hover();
     await expect.element(tooltip, { timeout: 2000 }).toBeVisible();
-    await expect.element(tooltip).toHaveTextContent("https://corso.invalid/docs");
+    await expect
+      .element(tooltip)
+      .toHaveTextContent("https://github.com/bbdyno/Corso/tree/main/public-docs");
 
     await page.getByRole("button", { name: "Before" }).hover();
     await expect.element(tooltip).not.toBeInTheDocument();
@@ -204,7 +208,9 @@ describe("web Markdown link tooltips", () => {
     await userEvent.keyboard("{Tab}");
     await expect.element(link).toHaveFocus();
     await expect.element(tooltip).toBeVisible();
-    await expect.element(tooltip).toHaveTextContent("https://corso.invalid/docs");
+    await expect
+      .element(tooltip)
+      .toHaveTextContent("https://github.com/bbdyno/Corso/tree/main/public-docs");
 
     await userEvent.keyboard("{Tab}");
     await expect.element(page.getByRole("button", { name: "After" })).toHaveFocus();
@@ -316,7 +322,7 @@ describe("web Markdown link tooltips", () => {
 
   it("renders Markdown link titles in TooltipContent and strips native anchor title", async () => {
     renderMarkdownWithProviders(
-      'See [Docs](https://corso.invalid/docs "Official documentation"), [Same](https://corso.invalid/same "https://corso.invalid/same"), and [https://example.com](https://example.com "Titled bare URL").',
+      'See [Docs](https://github.com/bbdyno/Corso/tree/main/public-docs "Official documentation"), [Same](https://corso.invalid/same "https://corso.invalid/same"), and [https://example.com](https://example.com "Titled bare URL").',
     );
 
     const tooltip = page.getByRole("tooltip");
@@ -326,7 +332,9 @@ describe("web Markdown link tooltips", () => {
     await docsLink.hover();
     await expect.element(tooltip, { timeout: 2000 }).toBeVisible();
     await expect.element(tooltip).toHaveTextContent("Official documentation");
-    await expect.element(tooltip).toHaveTextContent("https://corso.invalid/docs");
+    await expect
+      .element(tooltip)
+      .toHaveTextContent("https://github.com/bbdyno/Corso/tree/main/public-docs");
 
     await page.getByRole("button", { name: "Before" }).hover();
     await expect.element(tooltip).not.toBeInTheDocument();

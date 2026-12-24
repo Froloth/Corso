@@ -9,6 +9,7 @@ import { describe, expect, it } from "vitest";
 import { createTempDir } from "../../test-utils/temp-dir.js";
 import { runGitCommand } from "../../utils/run-git-command.js";
 import { ManagedPluginSources } from "./managed-source.js";
+import { listRegistryPlugins, resolveRegistryPlugin } from "./managed-source/registry.js";
 
 async function createRepository(): Promise<string> {
   const repository = await createTempDir("corso-plugin-git-repository-");
@@ -1159,3 +1160,12 @@ it("reports installed-newer when a registry npm pin is older than installed, and
     else process.env.npm_config_userconfig = previous;
   }
 }, 30_000);
+
+describe("plugin registry without a configured URL", () => {
+  it("refuses the placeholder default before any request", async () => {
+    await expect(listRegistryPlugins({})).rejects.toThrow("Corso has no hosted plugin registry");
+    await expect(
+      resolveRegistryPlugin({ url: "https://plugins.corso.invalid", id: "acme/tool" }, {}, true),
+    ).rejects.toThrow("Corso has no hosted plugin registry");
+  });
+});

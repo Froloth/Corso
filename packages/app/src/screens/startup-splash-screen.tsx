@@ -25,7 +25,7 @@ interface StartupSplashScreenProps {
   };
 }
 
-const DOCS_URL = "https://corso.invalid/docs";
+const DOCS_URL = "https://github.com/bbdyno/Corso/tree/main/public-docs";
 
 function openDocs(): void {
   void openExternalUrl(DOCS_URL);

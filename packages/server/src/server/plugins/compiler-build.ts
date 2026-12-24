@@ -450,7 +450,7 @@ async function resolveEntryPaths(directory: string): Promise<{
   const legacyEntry = await findEntry(directory, ["index.ts", "index.tsx"]);
   if (legacyEntry) {
     throw new Error(
-      "This plugin was made for an older version of Corso and cannot run on Corso v0.8. Ask its author to update it. Plugin authors can follow the migration guide: https://corso.invalid/docs/plugins/migration",
+      "This plugin was made for an older version of Corso and cannot run on Corso v0.8. Ask its author to update it. Plugin authors can follow the migration guide: https://github.com/bbdyno/Corso/blob/main/public-docs/plugins/index.md",
     );
   }
   throw new Error(

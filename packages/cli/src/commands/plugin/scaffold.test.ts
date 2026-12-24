@@ -169,7 +169,7 @@ export async function hashFile(filePath: string) {
       );
       await expect(
         readFile(path.join(directory, "client/greeting.tsx"), "utf8"),
-      ).resolves.toContain(`openExternal("https://corso.invalid")`);
+      ).resolves.toContain(`openExternal("https://github.com/bbdyno/Corso")`);
       await expect(readFile(path.join(directory, "server/greeting.ts"), "utf8")).resolves.toContain(
         '"Hello, " + name + "!"',
       );
@@ -395,9 +395,9 @@ export default function contribute(client: PluginClientContext) {
       expect(entries.sort()).toEqual([
         ".gitignore",
         "OVERVIEW.md",
+        "corso-plugin.json",
         "index.server.ts",
         "package.json",
-        "corso-plugin.json",
         "server",
         "tsconfig.json",
       ]);

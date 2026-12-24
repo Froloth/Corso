@@ -26,7 +26,7 @@ import {
   type ChangelogSection,
 } from "./parse-changelog";
 
-const WEBSITE_CHANGELOG_URL = "https://corso.invalid/changelog";
+const WEBSITE_CHANGELOG_URL = "https://github.com/bbdyno/Corso/blob/main/CHANGELOG.md";
 
 const ThemedGift = withUnistyles(Gift);
 const ThemedLoadingSpinner = withUnistyles(LoadingSpinner);

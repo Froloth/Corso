@@ -13,12 +13,15 @@ interface ResolveHubInput {
   credentials: HubCredentialStore;
 }
 
-export const DEFAULT_HUB_ORIGIN = "https://hub.corso.invalid";
+export const HUB_ORIGIN_REQUIRED_MESSAGE =
+  "Corso has no hosted Hub. Pass the URL of a Hub you run (for example `corso hub login <url>` or --hub <url>), or set CORSO_HUB_URL.";
 
 export function resolveHubOrigin(input: ResolveHubInput): string {
   const configuredOrigin = input.options.origin ?? input.env.CORSO_HUB_URL;
-  const selectedOrigin =
-    configuredOrigin ?? input.credentials.active()?.origin ?? DEFAULT_HUB_ORIGIN;
+  const selectedOrigin = configuredOrigin ?? input.credentials.active()?.origin;
+  if (selectedOrigin === undefined) {
+    throw new HubCommandError("HUB_ORIGIN_REQUIRED", HUB_ORIGIN_REQUIRED_MESSAGE);
+  }
   return normalizeHubOrigin(selectedOrigin);
 }
 

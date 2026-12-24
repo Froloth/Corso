@@ -564,7 +564,9 @@ describe("createMistralVibeProvider", () => {
 
   it("exposes docsUrl and inspects installed, outdated, and missing binaries", async () => {
     const provider = createMistralVibeProvider();
-    expect(provider.docsUrl).toBe("https://corso.invalid/docs/providers/mistral-vibe");
+    expect(provider.docsUrl).toBe(
+      "https://github.com/bbdyno/Corso/blob/main/public-docs/providers/mistral-vibe.md",
+    );
     expect(provider.installation?.installUrl).toBe(
       "https://docs.mistral.ai/mistral-vibe/introduction/install",
     );

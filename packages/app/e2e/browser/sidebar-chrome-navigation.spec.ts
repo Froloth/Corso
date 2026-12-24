@@ -103,7 +103,8 @@ const DISCORD_DESTINATION =
   /^https:\/\/(?:discord\.gg\/jz8T2uahpH|discord\.com\/invite\/jz8T2uahpH)(?:[/?#]|$)/;
 const GITHUB_ISSUE_DESTINATION =
   /^https:\/\/github\.com\/(?:bbdyno\/corso\/issues\/new\?template=bug-report\.yml&corso-version=\d+\.\d+\.\d+|login\?return_to=https%3A%2F%2Fgithub\.com%2Fgetcorso%2Fcorso%2Fissues%2Fnew%3Ftemplate%3Dbug-report\.yml%26corso-version%3D\d+\.\d+\.\d+)/;
-const CHANGELOG_DESTINATION = /^https:\/\/corso\.sh\/changelog(?:[/?#]|$)/;
+const CHANGELOG_DESTINATION =
+  /^https:\/\/github\.com\/bbdyno\/Corso\/blob\/main\/CHANGELOG\.md(?:[/?#]|$)/;
 const APP_VERSION = /^Corso\s*v\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
 
 const PHONE_PLACES = { width: 354, height: 760 };

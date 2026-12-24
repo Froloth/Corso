@@ -22,7 +22,8 @@ import { buildSelectableProviderSelectorProviders } from "@/provider-selection/p
 import { useHostFeature } from "@/runtime/host-features";
 import { settingsStyles } from "@/styles/settings";
 
-const METADATA_GENERATION_DOCS_URL = "https://corso.invalid/docs/metadata-generation";
+const METADATA_GENERATION_DOCS_URL =
+  "https://github.com/bbdyno/Corso/blob/main/public-docs/configuration.md";
 type SelectionMode = "automatic" | "preferred";
 
 function MetadataInstructionsSheet({

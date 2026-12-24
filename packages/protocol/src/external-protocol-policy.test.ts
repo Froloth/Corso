@@ -35,7 +35,9 @@ describe("shared external protocol policy", () => {
       prompt,
     });
 
-    expect(await policy.authorize("https://corso.invalid/docs")).toBe(true);
+    expect(await policy.authorize("https://github.com/bbdyno/Corso/tree/main/public-docs")).toBe(
+      true,
+    );
     expect(await policy.authorize("http://localhost:3000")).toBe(true);
     expect(await policy.authorize("corso://h/s1/agent/a1")).toBe(false);
     expect(await policy.authorize("corso://pair#offer=abc")).toBe(false);

@@ -529,7 +529,7 @@ test("provider installation reaches the client: version unchanged, Install link 
       provider: "muse",
       error: null,
       installation: {
-        installUrl: "https://corso.invalid/docs/muse-code",
+        installUrl: "https://github.com/bbdyno/Corso/blob/main/public-docs/providers/muse-code.md",
         inspection: { status: "not_installed" },
       },
     });

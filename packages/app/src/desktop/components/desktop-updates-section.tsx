@@ -478,7 +478,8 @@ export function LocalDaemonSection() {
   );
 }
 
-const ADVANCED_DAEMON_SETTINGS_URL = "https://corso.invalid/docs/configuration";
+const ADVANCED_DAEMON_SETTINGS_URL =
+  "https://github.com/bbdyno/Corso/blob/main/public-docs/configuration.md";
 
 const styles = StyleSheet.create((theme) => ({
   actionGroup: {

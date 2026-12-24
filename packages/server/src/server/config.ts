@@ -327,6 +327,11 @@ function parseTlsEnv(input: { name: string; value: string | undefined }): boolea
   return parsed;
 }
 
+/** The default endpoint is a reserved placeholder; only a relay you host counts as configured. */
+export function isRelayEndpointConfigured(endpoint: string | undefined): boolean {
+  return endpoint !== undefined && endpoint.trim() !== "" && endpoint !== DEFAULT_RELAY_ENDPOINT;
+}
+
 function resolveRelayEndpoints(input: ResolveRelayInput): {
   endpoint: string;
   publicEndpoint: string;
@@ -346,12 +351,14 @@ function resolveRelayConfig(input: ResolveRelayInput): ResolvedRelay {
   const environmentEnabled = parseBooleanEnv(input.env.CORSO_RELAY_ENABLED);
   // COMPAT(relayOptInDefault): daemons whose startup config omitted this field
   // retain relay-on removal semantics until 2027-01-31. Modern homes use false.
-  const enabled =
-    input.cliRelayEnabled ??
-    environmentEnabled ??
-    input.persisted.daemon?.relay?.enabled ??
-    input.enabledFallback;
   const { endpoint, publicEndpoint } = resolveRelayEndpoints(input);
+  // Corso has no hosted relay. Without an endpoint of your own the relay stays off.
+  const enabled =
+    isRelayEndpointConfigured(endpoint) &&
+    (input.cliRelayEnabled ??
+      environmentEnabled ??
+      input.persisted.daemon?.relay?.enabled ??
+      input.enabledFallback);
   const useTls =
     input.cliRelayUseTls ??
     resolveTlsFromEnv({

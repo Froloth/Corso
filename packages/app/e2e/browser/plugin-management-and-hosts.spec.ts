@@ -319,7 +319,8 @@ async function expectPluginSourceDocsOpen(page: Page): Promise<void> {
     .context()
     .waitForEvent(
       "request",
-      (request) => request.isNavigationRequest() && request.url().startsWith("https://corso.invalid/"),
+      (request) =>
+        request.isNavigationRequest() && request.url().startsWith("https://corso.invalid/"),
     );
   const docsPagePromise = page.context().waitForEvent("page");
   await page.getByRole("link", { name: "Docs", exact: true }).click();
@@ -573,7 +574,7 @@ function ModalBody({ onSaved }) {
   return <View>
     <Text>Plugin modal contexts ready</Text>
     <Markdown>{"## Plugin report"}</Markdown>
-    <Markdown>{"Checks **passed**. [Documentation](https://corso.invalid/docs/plugins)"}</Markdown>
+    <Markdown>{"Checks **passed**. [Documentation](https://github.com/bbdyno/Corso/blob/main/public-docs/plugins/index.md)"}</Markdown>
     <Markdown>{"![Modal preview](" + SCREENSHOT_PATH + ")"}</Markdown>
     <Markdown>{""}</Markdown>
     <Pressable accessibilityRole="button" onPress={save}>
@@ -659,7 +660,7 @@ async function expectPluginMarkdown(scope: Page | Locator): Promise<void> {
   await expect(scope.getByText("Checks passed.", { exact: false })).toBeVisible();
   await expect(scope.getByRole("link", { name: "Documentation", exact: true })).toHaveAttribute(
     "href",
-    "https://corso.invalid/docs/plugins",
+    "https://github.com/bbdyno/Corso/blob/main/public-docs/plugins/index.md",
   );
   await expectLoadedMarkdownImage(scope, "Modal preview");
   await expect(scope.getByText("Image unavailable")).toHaveCount(0);

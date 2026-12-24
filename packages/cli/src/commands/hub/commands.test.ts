@@ -43,7 +43,7 @@ describe("Hub commands", () => {
       },
     });
     connect?.outputHelp();
-    assert.match(help, /active stored login.*https:\/\/hub\.corso\.sh/u);
+    assert.match(help, /then the active stored login\. Corso has no hosted Hub/u);
   });
 
   it("login stores the durable credential and marks its normalized origin active", async () => {
@@ -68,32 +68,29 @@ describe("Hub commands", () => {
     assert.equal(JSON.stringify(result).includes("durable-secret"), false);
   });
 
-  it("login without an origin uses the hosted default and reports it before authorization", async () => {
+  it("login without an origin fails because Corso has no hosted Hub", async () => {
     const credentials = new MemoryCredentials();
     const events: string[] = [];
 
-    const result = await runHubLogin(
-      undefined,
-      {},
-      {
-        env: {},
-        credentials,
-        flow: {
-          authorize: async (origin) => {
-            events.push(`authorize:${origin}`);
-            return "corso_cli_prefix_durable-secret";
+    await assert.rejects(
+      runHubLogin(
+        undefined,
+        {},
+        {
+          env: {},
+          credentials,
+          flow: {
+            authorize: async (origin) => {
+              events.push(`authorize:${origin}`);
+              return "corso_cli_prefix_durable-secret";
+            },
           },
+          reporter: { progress: (message) => events.push(`progress:${message}`) },
         },
-        reporter: { progress: (message) => events.push(`progress:${message}`) },
-      },
+      ),
+      { code: "HUB_ORIGIN_REQUIRED" },
     );
-
-    assert.deepEqual(events, [
-      "progress:Logging in to https://hub.corso.invalid",
-      "authorize:https://hub.corso.invalid",
-      "progress:Logged in",
-    ]);
-    assert.equal(result.data.origin, "https://hub.corso.invalid");
+    assert.deepEqual(events, []);
   });
 
   it("interactive login continues through the injected daemon and Hub guidance coordinator", async () => {
@@ -137,7 +134,7 @@ describe("Hub commands", () => {
     ] as const) {
       const credentials = new MemoryCredentials();
       let continuationCount = 0;
-      await runHubLogin(undefined, options, {
+      await runHubLogin("https://hub.test", options, {
         env: {},
         credentials,
         flow: { authorize: async () => "corso_cli_prefix_durable-secret" },
@@ -313,10 +310,10 @@ describe("Hub commands", () => {
     assert.deepEqual(requests, ["https://active.test:active-secret"]);
   });
 
-  it("connect without authority reports the hosted destination and contacts nothing", async () => {
+  it("connect without authority fails before contacting anything", async () => {
     const progress: string[] = [];
     const credentials = new MemoryCredentials();
-    const daemon = new FakeDaemonConnection(new FakeDaemon("https://hub.corso.invalid"));
+    const daemon = new FakeDaemonConnection(new FakeDaemon("https://hub.test"));
     let hubRequests = 0;
 
     await assert.rejects(
@@ -336,14 +333,10 @@ describe("Hub commands", () => {
           reporter: { progress: (message) => progress.push(message) },
         },
       ),
-      {
-        code: "HUB_API_KEY_REQUIRED",
-        message:
-          "No stored Hub login matches https://hub.corso.invalid. Run `corso hub login https://hub.corso.invalid`, pass --api-key <secret>, or set CORSO_HUB_API_KEY.",
-      },
+      { code: "HUB_ORIGIN_REQUIRED" },
     );
 
-    assert.deepEqual(progress, ["Connecting this daemon to https://hub.corso.invalid"]);
+    assert.deepEqual(progress, []);
     assert.equal(hubRequests, 0);
     assert.equal(daemon.connectionCount, 0);
   });
