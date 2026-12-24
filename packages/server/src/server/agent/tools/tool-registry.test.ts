@@ -1,4 +1,4 @@
-import { DAEMON_PERMISSIONS } from "@getpaseo/protocol/messages";
+import { DAEMON_PERMISSIONS } from "@corso/protocol/messages";
 import pino from "pino";
 import { describe, expect, test } from "vitest";
 import { createAgentMcpServer } from "../mcp-server.js";
@@ -9,15 +9,15 @@ import type { BrowserToolsBroker } from "../../browser-tools/broker.js";
 import type { ChangeRequestWatches } from "../change-request-watches/index.js";
 import { createTestProjectConfigStore } from "../../../test-utils/project-config-store.js";
 import { BUILTIN_TOOL_METADATA, isToolAllowedInScope } from "./tool-metadata.js";
-import { createPaseoToolCatalog, type PaseoToolHostDependencies } from "./paseo-tools.js";
+import { createCorsoToolCatalog, type CorsoToolHostDependencies } from "./corso-tools.js";
 import {
-  serializePaseoToolInputParameters,
-  serializePaseoToolOutputSchema,
-} from "./paseo-tool-serialization.js";
+  serializeCorsoToolInputParameters,
+  serializeCorsoToolOutputSchema,
+} from "./corso-tool-serialization.js";
 
 function createMinimalDeps(
-  overrides: Partial<PaseoToolHostDependencies> = {},
-): PaseoToolHostDependencies {
+  overrides: Partial<CorsoToolHostDependencies> = {},
+): CorsoToolHostDependencies {
   const pluginTools = [
     {
       pluginId: "demo-plugin",
@@ -74,15 +74,15 @@ function createMinimalDeps(
   };
 }
 
-describe("Paseo Tool Registry grouping, scope, and permission metadata", () => {
+describe("Corso Tool Registry grouping, scope, and permission metadata", () => {
   test("create_agent describes only agent-scoped creation for agent callers", () => {
-    const catalog = createPaseoToolCatalog(createMinimalDeps({ callerAgentId: "agent-1" }));
+    const catalog = createCorsoToolCatalog(createMinimalDeps({ callerAgentId: "agent-1" }));
     const tool = catalog.getTool("create_agent")!;
     expect(tool.description).toContain("defaults to your workspace");
     expect(tool.description).toContain("detached=true");
     expect(tool.description).not.toContain("Top-level creation");
     expect(tool.description).not.toContain("new local workspace");
-    expect(serializePaseoToolInputParameters(tool)).toMatchObject({
+    expect(serializeCorsoToolInputParameters(tool)).toMatchObject({
       properties: {
         workspaceId: { description: "Existing workspace id. Defaults to your workspace." },
       },
@@ -90,12 +90,12 @@ describe("Paseo Tool Registry grouping, scope, and permission metadata", () => {
   });
 
   test("create_agent describes only top-level creation for top-level callers", () => {
-    const catalog = createPaseoToolCatalog(createMinimalDeps());
+    const catalog = createCorsoToolCatalog(createMinimalDeps());
     const tool = catalog.getTool("create_agent")!;
     expect(tool.description).toContain("without workspaceId creates a new local workspace");
     expect(tool.description).not.toContain("Agent-scoped creation");
     expect(tool.description).not.toContain("detached=true");
-    expect(serializePaseoToolInputParameters(tool)).toMatchObject({
+    expect(serializeCorsoToolInputParameters(tool)).toMatchObject({
       properties: {
         workspaceId: {
           description: "Existing workspace id. Creates a new local workspace when omitted.",
@@ -106,7 +106,7 @@ describe("Paseo Tool Registry grouping, scope, and permission metadata", () => {
 
   test("every registered tool declares a valid group, scope, and semantic permission", () => {
     const validPermissions = new Set<string>(DAEMON_PERMISSIONS);
-    const catalog = createPaseoToolCatalog(
+    const catalog = createCorsoToolCatalog(
       createMinimalDeps({
         callerAgentId: "agent-1",
         enableVoiceTools: true,
@@ -206,7 +206,7 @@ describe("Paseo Tool Registry grouping, scope, and permission metadata", () => {
         },
       },
     });
-    const catalog = createPaseoToolCatalog(deps);
+    const catalog = createCorsoToolCatalog(deps);
     const mcpServer = await createAgentMcpServer(deps);
     const mcpRegisteredNames = Object.keys(
       (mcpServer as unknown as { _registeredTools: Record<string, unknown> })._registeredTools,
@@ -222,7 +222,7 @@ describe("Paseo Tool Registry grouping, scope, and permission metadata", () => {
   });
 
   test("keeps voice speak tool and plugin tools available when all built-in groups are disabled", () => {
-    const catalog = createPaseoToolCatalog(
+    const catalog = createCorsoToolCatalog(
       createMinimalDeps({
         callerAgentId: "agent-1",
         enableVoiceTools: true,
@@ -242,7 +242,7 @@ describe("Paseo Tool Registry grouping, scope, and permission metadata", () => {
   });
 
   test("keeps only speak for an active voice session when master tools.enabled is false", () => {
-    const catalog = createPaseoToolCatalog(
+    const catalog = createCorsoToolCatalog(
       createMinimalDeps({
         callerAgentId: "agent-1",
         enableVoiceTools: true,
@@ -262,7 +262,7 @@ describe("Paseo Tool Registry grouping, scope, and permission metadata", () => {
   });
 
   test("top-level catalog excludes agent-only tools and supports permission filtering for external MCP", () => {
-    const fullTopLevel = createPaseoToolCatalog(
+    const fullTopLevel = createCorsoToolCatalog(
       createMinimalDeps({
         enableVoiceTools: true,
         toolsConfig: {
@@ -287,7 +287,7 @@ describe("Paseo Tool Registry grouping, scope, and permission metadata", () => {
     expect(fullTopLevel.getTool("speak")).toBeUndefined();
     expect(fullTopLevel.getTool("demo_plugin_tool")).toBeUndefined();
 
-    const readOnlyTopLevel = createPaseoToolCatalog(
+    const readOnlyTopLevel = createCorsoToolCatalog(
       createMinimalDeps({
         toolsConfig: {
           enabled: true,
@@ -313,7 +313,7 @@ describe("Paseo Tool Registry grouping, scope, and permission metadata", () => {
   });
 
   test("every built-in tool (including list_hosts and browser tools) declares a serializable outputSchema while plugin tools omit it", () => {
-    const catalog = createPaseoToolCatalog(
+    const catalog = createCorsoToolCatalog(
       createMinimalDeps({
         callerAgentId: "agent-1",
         enableVoiceTools: true,
@@ -343,13 +343,13 @@ describe("Paseo Tool Registry grouping, scope, and permission metadata", () => {
     expect(missingOutputSchema).toEqual([]);
 
     for (const tool of typedBuiltins) {
-      const serialized = serializePaseoToolOutputSchema(tool);
+      const serialized = serializeCorsoToolOutputSchema(tool);
       expect(serialized, `${tool.name} outputSchema`).toMatchObject({ type: "object" });
     }
 
     const pluginTool = catalog.getTool("demo_plugin_tool");
     expect(pluginTool).toBeDefined();
     expect(pluginTool?.outputSchema).toBeUndefined();
-    expect(serializePaseoToolOutputSchema(pluginTool!)).toBeUndefined();
+    expect(serializeCorsoToolOutputSchema(pluginTool!)).toBeUndefined();
   });
 });

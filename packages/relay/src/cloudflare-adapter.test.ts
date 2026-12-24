@@ -442,7 +442,7 @@ describe("relay worker endpoint routing", () => {
     );
 
     expect(response.status).toBe(403);
-    expect(response.headers.get("x-paseo-relay-error")).toBe("missing_auth");
+    expect(response.headers.get("x-corso-relay-error")).toBe("missing_auth");
     expect(idFromName).not.toHaveBeenCalled();
     expect(fetch).not.toHaveBeenCalled();
   });
@@ -461,7 +461,7 @@ describe("relay worker endpoint routing", () => {
     );
 
     expect(response.status).toBe(403);
-    expect(response.headers.get("x-paseo-relay-error")).toBe("invalid_auth");
+    expect(response.headers.get("x-corso-relay-error")).toBe("invalid_auth");
     expect(idFromName).not.toHaveBeenCalled();
     expect(fetch).not.toHaveBeenCalled();
   });
@@ -477,7 +477,7 @@ describe("relay worker endpoint routing", () => {
     );
 
     expect(response.status).toBe(403);
-    expect(response.headers.get("x-paseo-relay-error")).toBe("route_denied");
+    expect(response.headers.get("x-corso-relay-error")).toBe("route_denied");
     expect(idFromName).not.toHaveBeenCalled();
     expect(fetch).not.toHaveBeenCalled();
   });

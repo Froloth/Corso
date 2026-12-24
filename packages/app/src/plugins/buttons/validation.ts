@@ -1,9 +1,9 @@
-import type { PluginText } from "@getpaseo/plugin/client";
+import type { PluginText } from "@corso/plugin/client";
 import type {
   PluginButton as SDKPluginButton,
   PluginButtonBehavior as SDKPluginButtonBehavior,
   PluginButtonIcon,
-} from "@getpaseo/plugin/client";
+} from "@corso/plugin/client";
 
 type PluginButton = SDKPluginButton<PluginText>;
 type PluginButtonBehavior = SDKPluginButtonBehavior<PluginText>;

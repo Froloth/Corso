@@ -1,0 +1,5 @@
+{
+  "platforms": ["android", "ios"],
+  "android": { "modules": ["dev.bbdyno.corso.pressfeedback.CorsoPressFeedbackModule"] },
+  "ios": { "modules": ["CorsoPressFeedbackModule"] }
+}

@@ -22,7 +22,7 @@ const FORBIDDEN_PATTERNS = [
   /node_modules\/mime-db\//,
   /node_modules\/bcryptjs\//,
   /packages\/relay\//,
-  /@getpaseo\/relay/,
+  /@bbdyno\/relay/,
   /node_modules\/chalk\//,
   /node_modules\/@clack\//,
   /persisted-config\.[jt]s$/,
@@ -44,8 +44,8 @@ async function analyzeEntryStaticGraph(entryRelPath: string): Promise<string[]> 
       {
         name: "external-server-except-daemon-files",
         setup(buildContext) {
-          buildContext.onResolve({ filter: /^@getpaseo\/server(\/.*)?$/ }, (args) => {
-            if (args.path === "@getpaseo/server/daemon-files") return null;
+          buildContext.onResolve({ filter: /^@bbdyno\/server(\/.*)?$/ }, (args) => {
+            if (args.path === "@corso/server/daemon-files") return null;
             return { path: args.path, external: true };
           });
         },
@@ -100,7 +100,7 @@ describe("CLI startup import boundary", () => {
       });
 
       expect(run.status, run.stderr).toBe(0);
-      expect(run.stdout).toContain("Usage: paseo");
+      expect(run.stdout).toContain("Usage: corso");
     },
   );
 
@@ -122,7 +122,7 @@ describe("CLI startup import boundary", () => {
             writeSync(2, loaded.map((url) => "LOAD:" + url + "\\n").join(""));
           }
         });
-        process.argv = ["node", "paseo", "--version"];
+        process.argv = ["node", "corso", "--version"];
         await import(${JSON.stringify(distEntry)});
       `;
       const run = spawnSync(process.execPath, ["--input-type=module", "-e", script], {

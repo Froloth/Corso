@@ -1,6 +1,6 @@
 ---
 title: MCP tools
-description: Complete reference for all 71 built-in Paseo MCP tools, scopes, parameters, defaults, and browser error codes.
+description: Complete reference for all 71 built-in Corso MCP tools, scopes, parameters, defaults, and browser error codes.
 nav: MCP tools
 order: 71
 category: References
@@ -8,10 +8,10 @@ category: References
 
 # MCP tools
 
-Complete reference for Paseo's 71 built-in tools across two scopes:
+Complete reference for Corso's 71 built-in tools across two scopes:
 
-- **`both` (40 tools)**: available to internal Paseo agents and external `/mcp` clients (subject to client access presets and daemon tool group settings).
-- **`agent` (31 tools)**: available only to agents running inside Paseo (subscriptions, heartbeats, change-request watches, voice, and browser automation).
+- **`both` (40 tools)**: available to internal Corso agents and external `/mcp` clients (subject to client access presets and daemon tool group settings).
+- **`agent` (31 tools)**: available only to agents running inside Corso (subscriptions, heartbeats, change-request watches, voice, and browser automation).
 
 See [MCP server](/docs/mcp) for setup, provider policies, Bearer tokens, and OAuth, and [Browser](/docs/browser) for enabling browser automation.
 
@@ -76,7 +76,7 @@ Returns compact provider capabilities, modes, and draft feature controls for a p
 :::entry[`create_workspace` — Create a workspace {#create_workspace}]
 **Scope**: `both` · **Group**: `orchestration` · **Permission**: `workspace.manage`
 
-Creates a workspace backed by an existing local directory, a new Paseo-managed git worktree, or a standalone Paseo-managed directory without a project.
+Creates a workspace backed by an existing local directory, a new Corso-managed git worktree, or a standalone Corso-managed directory without a project.
 
 | Parameter      | Type                                                 | Required    | Description                                                                                                                                                                          |
 | -------------- | ---------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -359,7 +359,7 @@ Approves or denies a pending permission request. Agent callers can respond only 
 :::entry[`list_workspace_scripts` — List configured workspace scripts {#list_workspace_scripts}]
 **Scope**: `both` · **Group**: `orchestration` · **Permission**: `workspace.read`
 
-Lists scripts and services declared in a workspace's `paseo.json`, including lifecycle, supervised terminal ID, service port, active tunnel, and health.
+Lists scripts and services declared in a workspace's `corso.json`, including lifecycle, supervised terminal ID, service port, active tunnel, and health.
 
 | Parameter     | Type     | Required | Description                         |
 | ------------- | -------- | -------- | ----------------------------------- |
@@ -370,12 +370,12 @@ Lists scripts and services declared in a workspace's `paseo.json`, including lif
 :::entry[`start_workspace_script` — Start a workspace script {#start_workspace_script}]
 **Scope**: `both` · **Group**: `orchestration` · **Permission**: `workspace.write`
 
-Starts a configured `paseo.json` script through Paseo's managed launcher.
+Starts a configured `corso.json` script through Corso's managed launcher.
 
 | Parameter     | Type     | Required | Description                               |
 | ------------- | -------- | -------- | ----------------------------------------- |
 | `workspaceId` | `string` | Yes      | Workspace ID containing the script.       |
-| `scriptName`  | `string` | Yes      | Configured script name from `paseo.json`. |
+| `scriptName`  | `string` | Yes      | Configured script name from `corso.json`. |
 
 :::
 
@@ -387,7 +387,7 @@ Stops a running workspace script through its supervised terminal.
 | Parameter     | Type     | Required | Description                               |
 | ------------- | -------- | -------- | ----------------------------------------- |
 | `workspaceId` | `string` | Yes      | Workspace ID containing the script.       |
-| `scriptName`  | `string` | Yes      | Configured script name from `paseo.json`. |
+| `scriptName`  | `string` | Yes      | Configured script name from `corso.json`. |
 
 :::
 
@@ -629,7 +629,7 @@ Stops watching a change request and discards any unsent updates.
 :::entry[`speak` — Speak text through daemon voice output {#speak}]
 **Scope**: `agent` · **Group**: `voice` · **Permission**: `workspace.write`
 
-Speaks text to the user via daemon-managed TTS and blocks until playback completes. Available only in voice-enabled sessions; independent of `daemon.tools.enabled` and provider `paseoTools` policies.
+Speaks text to the user via daemon-managed TTS and blocks until playback completes. Available only in voice-enabled sessions; independent of `daemon.tools.enabled` and provider `corsoTools` policies.
 
 | Parameter | Type     | Required | Description                        |
 | --------- | -------- | -------- | ---------------------------------- |
@@ -659,7 +659,7 @@ All 23 `browser_*` tools are `agent`-scoped, bound to the calling agent's worksp
 :::entry[`browser_list_hosts` — List connected browser hosts {#browser_list_hosts}]
 **Scope**: `agent` · **Group**: `browser` · **Permission**: `workspace.read`
 
-Lists connected Paseo browser hosts by name and `browserHostId`, including hosts with no open tabs. Takes no parameters.
+Lists connected Corso browser hosts by name and `browserHostId`, including hosts with no open tabs. Takes no parameters.
 :::
 
 :::entry[`browser_list_tabs` — List workspace browser tabs {#browser_list_tabs}]

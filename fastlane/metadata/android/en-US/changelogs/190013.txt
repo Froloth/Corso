@@ -5,4 +5,4 @@ Fixed
 - Fixed direct steer and interrupt prompts clearing queued messages and finish notifications from the queue
 - Fixed queued message batches being dropped instead of held after transient dispatch errors or run-start timeouts
 
-Full notes: https://paseo.sh/changelog
+Full notes: https://corso.invalid/changelog

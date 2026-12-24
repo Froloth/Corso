@@ -1,5 +1,5 @@
 import { expect } from "vitest";
-import type { TerminalState } from "@getpaseo/protocol/messages";
+import type { TerminalState } from "@corso/protocol/messages";
 import type { LocalTerminalSession } from "../terminal.js";
 import { readXtermScreen, replayIntoXterm } from "./xterm-receiver.js";
 

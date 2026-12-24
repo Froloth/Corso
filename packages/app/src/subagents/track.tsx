@@ -1,4 +1,4 @@
-import type { AgentAddress } from "@getpaseo/protocol/addresses";
+import type { AgentAddress } from "@corso/protocol/addresses";
 import { useHosts } from "@/runtime/host-runtime";
 import { DEFAULT_HOST_ICON, type HostBadgeModel } from "@/hosts/appearance";
 import { useHostBadges } from "@/hosts/use-host-badges";
@@ -30,7 +30,7 @@ import { getPanelManifest } from "@/panels/panel-manifest";
 import { useSheetPanePage } from "@/screens/workspace/sheet-pane";
 import type { SheetTab } from "@/stores/workspace-layout-store";
 import { isFinishedSubagent } from "./archive-finished";
-import type { PaseoSubagentRow, SubagentRow } from "./select";
+import type { CorsoSubagentRow, SubagentRow } from "./select";
 import type { ArchiveFinishedStatus } from "./use-archive-finished";
 import { isInOtherWorkspace, selectSubagentMetaItems } from "./workspace-meta";
 import {
@@ -116,7 +116,7 @@ export function SubagentsTrack({
     <>
       {/* The panel mounts its rows on open; their catalogs load while the pill is on screen. */}
       {rows.map((row) =>
-        row.kind === "paseo" ? (
+        row.kind === "corso" ? (
           <AgentFactsCatalog
             key={`${row.address.serverId}:${row.id}`}
             serverId={row.address.serverId}
@@ -142,7 +142,7 @@ export function SubagentsTrack({
         ) : null}
         {rows.map((row, index) => (
           <SubagentsTrackRow
-            key={row.kind === "paseo" ? `${row.address.serverId}:${row.id}` : row.id}
+            key={row.kind === "corso" ? `${row.address.serverId}:${row.id}` : row.id}
             row={row}
             serverId={serverId}
             workspaceId={workspaceId}
@@ -252,7 +252,7 @@ function SubagentsTrackRow({
   const { t } = useTranslation();
   const isCompact = useIsCompactFormFactor();
   const revealsWithoutHover = useRevealsWithoutHover();
-  const rowServerId = row.kind === "paseo" ? row.address.serverId : serverId;
+  const rowServerId = row.kind === "corso" ? row.address.serverId : serverId;
   const hostLabel = useHosts().find((host) => host.serverId === rowServerId)?.label ?? rowServerId;
   const presentation = useRowPresentation(row, rowServerId);
   const displayLabel =
@@ -267,14 +267,14 @@ function SubagentsTrackRow({
     }
   }, [onOpenProviderSubagent, onOpenSubagent, row]);
   const handleArchivePress = useCallback(() => {
-    if (row.kind === "paseo") {
+    if (row.kind === "corso") {
       onArchiveSubagent(row.address);
     } else if (isFinishedSubagent(row)) {
       onArchiveProviderSubagent?.(row.parentAgentId, row.id);
     }
   }, [onArchiveProviderSubagent, onArchiveSubagent, row]);
   const handleDetachPress = useCallback(() => {
-    if (row.kind === "paseo") onDetachSubagent?.(row.address);
+    if (row.kind === "corso") onDetachSubagent?.(row.address);
   }, [onDetachSubagent, row]);
   const actionsAlwaysVisible = revealsWithoutHover;
 
@@ -286,7 +286,7 @@ function SubagentsTrackRow({
           <Text style={styles.rowTitle} numberOfLines={1}>
             {displayLabel}
           </Text>
-          {row.kind === "paseo" ? (
+          {row.kind === "corso" ? (
             <>
               <SubagentLocation
                 row={row}
@@ -297,19 +297,19 @@ function SubagentsTrackRow({
                 hostLabel={hostLabel}
                 compact={isCompact}
               />
-              <PaseoSubagentFacts serverId={rowServerId} agentId={row.id} />
+              <CorsoSubagentFacts serverId={rowServerId} agentId={row.id} />
             </>
           ) : (
             <SubagentFacts rowId={row.id} text={presentation.subtitle} />
           )}
         </View>
-        {row.kind === "paseo" || showProviderArchive ? (
+        {row.kind === "corso" || showProviderArchive ? (
           <SubagentRowActions
             rowId={row.id}
             displayLabel={displayLabel}
             compact={isCompact}
             visible={actionsAlwaysVisible || active}
-            onDetachPress={row.kind === "paseo" && onDetachSubagent ? handleDetachPress : undefined}
+            onDetachPress={row.kind === "corso" && onDetachSubagent ? handleDetachPress : undefined}
             onArchivePress={handleArchivePress}
           />
         ) : null}
@@ -361,7 +361,7 @@ function SubagentLocation({
   hostLabel,
   compact,
 }: {
-  row: PaseoSubagentRow;
+  row: CorsoSubagentRow;
   serverId: string;
   workspaceId: string;
   currentProjectId: string | null;
@@ -425,7 +425,7 @@ function selectProjectId(workspace: { projectId: string | null }): string | null
 }
 
 /** The same facts line the agent's sheet shows when it opens without its composer. */
-function PaseoSubagentFacts({ serverId, agentId }: { serverId: string; agentId: string }) {
+function CorsoSubagentFacts({ serverId, agentId }: { serverId: string; agentId: string }) {
   const text = useAgentFactsLine(serverId, agentId);
   return <SubagentFacts rowId={agentId} text={text} />;
 }

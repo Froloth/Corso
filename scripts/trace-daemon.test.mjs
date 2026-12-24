@@ -22,7 +22,7 @@ async function createWorkspaceFixture() {
     JSON.stringify({ name: "fixture-root", private: true }),
   );
 
-  // Server workspace with package exports (mirrors @getpaseo/server).
+  // Server workspace with package exports (mirrors @corso/server).
   await writeFixtureFile(
     root,
     "packages/server/package.json",
@@ -64,8 +64,8 @@ async function createWorkspaceFixture() {
     root,
     "packages/cli/dist/index.js",
     [
-      'import { createRequire as __paseoCliCreateRequire } from "node:module";',
-      "const require = __paseoCliCreateRequire(import.meta.url);",
+      'import { createRequire as __corsoCliCreateRequire } from "node:module";',
+      "const require = __corsoCliCreateRequire(import.meta.url);",
       'export const resolveServer = () => require.resolve("@fixture/server");',
       "",
     ].join("\n"),

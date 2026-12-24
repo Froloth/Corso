@@ -1,6 +1,6 @@
 ---
 title: Browser
-description: Give agents access to real browser tabs inside the Paseo desktop app to navigate, interact, inspect logs, and verify web changes.
+description: Give agents access to real browser tabs inside the Corso desktop app to navigate, interact, inspect logs, and verify web changes.
 nav: Browser
 order: 15
 category: Features
@@ -8,7 +8,7 @@ category: Features
 
 # Browser
 
-Agents in Paseo can drive real browser tabs inside the Paseo desktop app. An agent can open your local dev server, read the page, click through a flow, fill forms, inspect console and network logs, and take screenshots while you watch and step in at any point.
+Agents in Corso can drive real browser tabs inside the Corso desktop app. An agent can open your local dev server, read the page, click through a flow, fill forms, inspect console and network logs, and take screenshots while you watch and step in at any point.
 
 Typical uses:
 
@@ -19,12 +19,12 @@ Typical uses:
 
 ## Enabling {#enabling}
 
-Browser tools allow agents to read and control Paseo browser tabs, including logged-in session state. Enable them only for agents you trust.
+Browser tools allow agents to read and control Corso browser tabs, including logged-in session state. Enable them only for agents you trust.
 
 Browser tools are off by default and configured per host:
 
 - **In the app:** open **Settings → Host → Tools & prompts**, turn on **Enable tools**, expand it, and turn on **Browser**.
-- **In `config.json`** (`~/.paseo/config.json`):
+- **In `config.json`** (`~/.corso/config.json`):
 
 ```json
 {
@@ -39,11 +39,11 @@ Browser tools are off by default and configured per host:
 }
 ```
 
-Run `paseo reload` after editing `config.json` directly. Start a new agent session or reload an existing session so it picks up the enabled tools.
+Run `corso reload` after editing `config.json` directly. Start a new agent session or reload an existing session so it picks up the enabled tools.
 
 ## Desktop-only architecture
 
-Browser tabs run inside the Paseo desktop app's embedded webview. When an agent invokes a browser tool over MCP, the daemon brokers that call to a connected desktop app and forwards it to the target webview. The daemon does not run a browser itself and returns an error when no desktop browser host is connected. The wire contract is host-neutral so other hosts can support the same tools later.
+Browser tabs run inside the Corso desktop app's embedded webview. When an agent invokes a browser tool over MCP, the daemon brokers that call to a connected desktop app and forwards it to the target webview. The daemon does not run a browser itself and returns an error when no desktop browser host is connected. The wire contract is host-neutral so other hosts can support the same tools later.
 
 Key runtime behavior:
 
@@ -72,14 +72,14 @@ For visual details that the accessibility tree does not capture, agents use `bro
 
 - **Allowed URLs:** navigation accepts `http://` and `https://` URLs, as well as scheme-less host URLs (such as `localhost:3000`, `example.com/path`, or `[::1]:5173`), which normalize to `http://`. Non-HTTP schemes such as `file://` are rejected.
 - **Workspace-scoped uploads:** file uploads can reference only files inside the agent's workspace.
-- **Shared Paseo browser profile:** tabs share the browser profile you use in Paseo, including cookies and logins. This enables testing behind authentication and is why browser tools are opt-in per host.
+- **Shared Corso browser profile:** tabs share the browser profile you use in Corso, including cookies and logins. This enables testing behind authentication and is why browser tools are opt-in per host.
 
-## When to use the Paseo browser {#when-to-use-the-paseo-browser}
+## When to use the Corso browser {#when-to-use-the-corso-browser}
 
-Use Paseo's built-in browser when:
+Use Corso's built-in browser when:
 
-- **You want to watch a local or remote agent work:** you see the live tab inside the Paseo desktop app instead of a hidden headless browser on another machine.
+- **You want to watch a local or remote agent work:** you see the live tab inside the Corso desktop app instead of a hidden headless browser on another machine.
 - **You want the browser inside your workspace:** the browser stays a tab beside your agent session, terminal, and diffs.
-- **You want zero extra setup:** browser tools are built into Paseo with no separate MCP server or CLI to install.
+- **You want zero extra setup:** browser tools are built into Corso with no separate MCP server or CLI to install.
 
-Choose standalone tools such as Playwright or `agent-browser` when browser work runs on its own, such as headless CI runs, an existing automated test suite, or browser automation not tied to a desktop Paseo session.
+Choose standalone tools such as Playwright or `agent-browser` when browser work runs on its own, such as headless CI runs, an existing automated test suite, or browser automation not tied to a desktop Corso session.

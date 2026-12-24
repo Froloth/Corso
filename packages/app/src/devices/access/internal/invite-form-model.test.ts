@@ -4,8 +4,8 @@ import {
   type AccessAccountEntry,
   type AccessInvitationRequest,
   type AccessInvitationSummary,
-} from "@getpaseo/protocol/access";
-import { composeInviteLinks } from "@getpaseo/protocol/invite-links";
+} from "@corso/protocol/access";
+import { composeInviteLinks } from "@corso/protocol/invite-links";
 import {
   INVITE_EXPIRES_IN_MS,
   openInviteForm,
@@ -16,11 +16,11 @@ import {
 import { account, credential } from "./test-fixtures";
 
 const OFFER_URL =
-  "https://app.paseo.sh/#offer=eyJ2IjoyLCJzZXJ2ZXJJZCI6InNydl90ZXN0IiwiZGFlbW9uUHVibGljS2V5QjY0IjoiYWFhYSIsInJlbGF5Ijp7ImVuZHBvaW50IjoicmVsYXkucGFzZW8uc2g6NDQzIn19";
+  "https://app.corso.invalid/#offer=eyJ2IjoyLCJzZXJ2ZXJJZCI6InNydl90ZXN0IiwiZGFlbW9uUHVibGljS2V5QjY0IjoiYWFhYSIsInJlbGF5Ijp7ImVuZHBvaW50IjoicmVsYXkucGFzZW8uc2g6NDQzIn19";
 const START_MS = Date.parse("2026-12-19T10:00:00.000Z");
 const TOKEN = "inv_token_1";
-const LAN = { hostPort: "192.168.1.20:6767", useTls: false };
-const TAILNET = { hostPort: "100.101.102.103:6767", useTls: false };
+const LAN = { hostPort: "192.168.1.20:7373", useTls: false };
+const TAILNET = { hostPort: "100.101.102.103:7373", useTls: false };
 
 const RELAY_ONLY: InviteEndpoints = {
   admission: null,
@@ -355,8 +355,8 @@ describe("connections", () => {
   });
 
   it("hides an address a teammate could not reach", () => {
-    const loopback = { hostPort: "127.0.0.1:6767", useTls: false };
-    const unspecified = { hostPort: "0.0.0.0:6767", useTls: false };
+    const loopback = { hostPort: "127.0.0.1:7373", useTls: false };
+    const unspecified = { hostPort: "0.0.0.0:7373", useTls: false };
     const { model } = openForm({
       endpoints: { ...RELAY_ONLY, directEndpoints: [loopback, unspecified] },
     });
@@ -367,7 +367,7 @@ describe("connections", () => {
     const harness = openForm({
       endpoints: {
         ...RELAY_ONLY,
-        directEndpoints: [{ hostPort: "127.0.0.1:6767", useTls: false }, LAN],
+        directEndpoints: [{ hostPort: "127.0.0.1:7373", useTls: false }, LAN],
       },
     });
     harness.model.setConnection("direct");

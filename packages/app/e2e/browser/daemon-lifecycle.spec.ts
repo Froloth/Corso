@@ -78,7 +78,7 @@ test("settings restart and close terminals shows the processes it could not clos
   const daemon = await startIsolatedHostDaemon(randomUUID());
   let program: Awaited<ReturnType<typeof plantUnclosableTerminalProgram>> | null = null;
   try {
-    program = await plantUnclosableTerminalProgram(daemon.paseoHome);
+    program = await plantUnclosableTerminalProgram(daemon.corsoHome);
     await openDaemonOverview(page, daemon);
     await restartDaemonInSettings(page, { closeTerminals: true });
     await expectDaemonRestartFailed(page, `pid ${program.pid}`);
@@ -97,7 +97,7 @@ test("settings restart replaces the worker when a provider CLI answers --version
 }) => {
   test.skip(process.platform === "win32", "The slow provider stub is a POSIX script");
   const daemon = await startIsolatedHostDaemon(randomUUID(), {
-    paseoHome: await createHomeWithSlowProvider(1_800),
+    corsoHome: await createHomeWithSlowProvider(1_800),
   });
   try {
     const previousWorker = await readWorkerPid(daemon);
@@ -111,21 +111,21 @@ test("settings restart replaces the worker when a provider CLI answers --version
 });
 
 async function createHomeWithSlowProvider(versionDelayMs: number): Promise<string> {
-  const paseoHome = await mkdtemp(path.join(tmpdir(), "paseo-e2e-slow-provider-"));
-  const provider = path.join(paseoHome, "slow-provider");
+  const corsoHome = await mkdtemp(path.join(tmpdir(), "corso-e2e-slow-provider-"));
+  const provider = path.join(corsoHome, "slow-provider");
   await writeFile(
     provider,
     `#!${process.execPath}\nsetTimeout(() => console.log("provider 1.0.0"), ${versionDelayMs});\n`,
     { mode: 0o700 },
   );
   await writeFile(
-    path.join(paseoHome, "config.json"),
+    path.join(corsoHome, "config.json"),
     `${JSON.stringify({
       version: 1,
       agents: { providers: { claude: { command: { mode: "replace", argv: [provider] } } } },
     })}\n`,
   );
-  return paseoHome;
+  return corsoHome;
 }
 
 // Cleanup has no renderer demand: drive the same isolated daemon owner directly.
@@ -142,11 +142,11 @@ cleanupTest(
       await daemon.close();
       resumeDaemonProcess(workerPid);
       await expect.poll(() => daemonProcessCanWrite(workerPid)).toBe(false);
-      expect(existsSync(daemon.paseoHome)).toBe(false);
+      expect(existsSync(daemon.corsoHome)).toBe(false);
     } finally {
       resumeDaemonProcess(workerPid);
       await daemon.close();
-      await rm(daemon.paseoHome, { recursive: true, force: true });
+      await rm(daemon.corsoHome, { recursive: true, force: true });
     }
   },
 );
@@ -168,7 +168,7 @@ cleanupTest(
         [supervisorPid, workerPid, ...terminalProcesses].map(daemonProcessCanWrite),
       );
       expect(writerStates).toEqual(Array(terminalProcesses.length + 2).fill(false));
-      expect(existsSync(daemon.paseoHome)).toBe(false);
+      expect(existsSync(daemon.corsoHome)).toBe(false);
     } finally {
       resumeDaemonProcess(supervisorPid);
       await daemon.close();

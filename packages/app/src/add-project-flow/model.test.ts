@@ -55,22 +55,22 @@ describe("Add Project flow", () => {
 
   it("keeps each tab's input when switching tabs", () => {
     let state = openAddProjectFlow({ hosts: [HOST] });
-    state = setAddProjectQuery(state, "paseo");
+    state = setAddProjectQuery(state, "corso");
     state = selectAddProjectTab(state, "clone");
-    state = setAddProjectQuery(state, "getpaseo/");
+    state = setAddProjectQuery(state, "bbdyno/");
     state = selectAddProjectTab(state, "new-folder");
     state = setNewFolderName(state, "acme-api");
     state = selectAddProjectTab(state, "existing");
 
-    expect(state.existing.query).toBe("paseo");
-    expect(state.clone.query).toBe("getpaseo/");
+    expect(state.existing.query).toBe("corso");
+    expect(state.clone.query).toBe("bbdyno/");
     expect(state.newFolder.name).toBe("acme-api");
   });
 
   it("switching host keeps typed input but drops host-specific locations and selection", () => {
     let state = openAddProjectFlow({ hosts: [HOST, REMOTE] });
-    state = setAddProjectQuery(state, "paseo");
-    state = selectAddProjectRow(state, "/code/paseo");
+    state = setAddProjectQuery(state, "corso");
+    state = selectAddProjectRow(state, "/code/corso");
     state = selectAddProjectTab(state, "new-folder");
     state = setNewFolderName(state, "acme-api");
     state = setAddProjectLocation(state, "~/work");
@@ -78,7 +78,7 @@ describe("Add Project flow", () => {
     state = selectAddProjectHost(state, "host-2");
 
     expect(state.hostId).toBe("host-2");
-    expect(state.existing).toEqual({ query: "paseo", selectedId: null });
+    expect(state.existing).toEqual({ query: "corso", selectedId: null });
     expect(state.newFolder).toEqual({ name: "acme-api", location: null });
   });
 
@@ -190,18 +190,18 @@ describe("Add Project keys", () => {
 
 describe("Add Project options", () => {
   it("offers manual URL and protocol-specific owner/repo clone choices", () => {
-    expect(buildManualGithubRepositoryChoices("git@github.com:getpaseo/paseo.git")).toEqual([
+    expect(buildManualGithubRepositoryChoices("git@github.com:bbdyno/Corso.git")).toEqual([
       expect.objectContaining({
-        id: "manual:git@github.com:getpaseo/paseo.git",
-        nameWithOwner: "getpaseo/paseo",
-        cloneUrl: "git@github.com:getpaseo/paseo.git",
+        id: "manual:git@github.com:bbdyno/Corso.git",
+        nameWithOwner: "bbdyno/Corso",
+        cloneUrl: "git@github.com:bbdyno/Corso.git",
       }),
     ]);
-    expect(buildManualGithubRepositoryChoices("getpaseo/paseo")).toEqual([
-      expect.objectContaining({ cloneProtocol: "https", cloneUrl: "getpaseo/paseo" }),
-      expect.objectContaining({ cloneProtocol: "ssh", cloneUrl: "getpaseo/paseo" }),
+    expect(buildManualGithubRepositoryChoices("bbdyno/Corso")).toEqual([
+      expect.objectContaining({ cloneProtocol: "https", cloneUrl: "bbdyno/Corso" }),
+      expect.objectContaining({ cloneProtocol: "ssh", cloneUrl: "bbdyno/Corso" }),
     ]);
-    expect(buildManualGithubRepositoryChoices("paseo")).toEqual([]);
+    expect(buildManualGithubRepositoryChoices("corso")).toEqual([]);
   });
 
   it("defaults the location to a folder that exists", () => {

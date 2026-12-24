@@ -206,7 +206,7 @@ describe("Claude instance hooks", () => {
         id: fixture.id,
         baseProvider: "claude",
         directories: {},
-        managedDirPath: "/Users/Jose\u0301/.paseo/providers/claude-work",
+        managedDirPath: "/Users/Jose\u0301/.corso/providers/claude-work",
         settings: { credentialSource: "cli_login", shareStaticConfig: false },
         secrets: {},
         env: {},
@@ -243,7 +243,7 @@ describe("Claude instance hooks", () => {
     },
   );
 
-  test("a refused managed folder never gives Paseo ownership of a custom login", async () => {
+  test("a refused managed folder never gives Corso ownership of a custom login", async () => {
     const { calls, runSecurity } = keychain();
     await mkdir(managedPath, { recursive: true });
     const port = instance(

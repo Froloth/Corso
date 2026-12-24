@@ -5,8 +5,8 @@ import {
   type AccessAccountsSnapshot,
   type AccessPolicySetResponse,
   type AccessStatusGetResponse,
-} from "@getpaseo/client";
-import type { AccessMode } from "@getpaseo/protocol/access";
+} from "@corso/client";
+import type { AccessMode } from "@corso/protocol/access";
 import { useFetchQuery } from "@/data/query";
 import { useAccountDirectory, type Directory } from "@/accounts";
 import { messageOf } from "@/utils/message-of";

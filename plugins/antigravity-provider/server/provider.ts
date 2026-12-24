@@ -1,16 +1,16 @@
 import { parseTurnError } from "./turn-error.js";
 import { stat } from "node:fs/promises";
-import { execCommand } from "@getpaseo/plugin/server";
+import { execCommand } from "@corso/plugin/server";
 import {
   runAcpProvider,
   type AcpModeMetadata,
   type AcpTransformer,
-} from "@getpaseo/plugin/server/acp";
+} from "@corso/plugin/server/acp";
 import type {
   ProviderInstallationLaunch,
   ProviderLaunch,
   ProviderRegistration,
-} from "@getpaseo/plugin/server/provider";
+} from "@corso/plugin/server/provider";
 import { z } from "zod";
 import { mapToolCall, mapToolCallTimeline } from "./tool-calls.js";
 import { createAntigravitySubagentObserver } from "./subagents.js";
@@ -206,7 +206,7 @@ function describeSignIn(env: Readonly<Record<string, string>>): string {
 
 // agy 1.5.21 relays a subagent's or workflow worker's approval-gated tool calls onto the parent
 // session as `<child-session-uuid>:<call-id>`, and leaves them out of session/load. The parent's
-// own calls are `call_<id>`. https://github.com/getpaseo/paseo/issues/11541
+// own calls are `call_<id>`. https://github.com/bbdyno/Corso/issues/11541
 const relayedSubagentToolCallId =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}:.+$/i;
 
@@ -265,7 +265,7 @@ export function createAntigravityProvider(): ProviderRegistration {
   });
   return {
     ...provider,
-    docsUrl: "https://paseo.sh/docs/supported-providers/antigravity#troubleshooting",
+    docsUrl: "https://corso.invalid/docs/supported-providers/antigravity#troubleshooting",
     // agy documents no update command and no release source, so there is nothing to check or run.
     installation: {
       installUrl: "https://antigravity.google/docs/getting-started?tab=cli",

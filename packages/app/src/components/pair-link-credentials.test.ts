@@ -1,10 +1,10 @@
-import { encodeConnectionOffer } from "@getpaseo/protocol/connection-offer";
+import { encodeConnectionOffer } from "@corso/protocol/connection-offer";
 import { describe, expect, it } from "vitest";
 import { PairingTargetTracker } from "./pair-link-credentials";
 
 function offerLink(host: { serverId: string; daemonPublicKeyB64: string; invite?: string }) {
   const relay = { endpoint: "relay.example:443" };
-  return `https://app.paseo.sh/#offer=${encodeConnectionOffer({ v: 2, relay, ...host })}`;
+  return `https://app.corso.invalid/#offer=${encodeConnectionOffer({ v: 2, relay, ...host })}`;
 }
 
 describe("pairing target password", () => {
@@ -26,7 +26,7 @@ describe("pairing target password", () => {
   it("recognizes a different host in an offer link after an incomplete edit", () => {
     const offer = offerLink({ serverId: "srv_b", daemonPublicKeyB64: "BBBB" });
     const target = new PairingTargetTracker("relay://relay.example:443/srv_a?key=AAAA");
-    expect(target.changeUrl("https://app.paseo.sh/#offer=")).toBe(false);
+    expect(target.changeUrl("https://app.corso.invalid/#offer=")).toBe(false);
     expect(target.changeUrl(offer)).toBe(true);
   });
 

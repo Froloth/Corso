@@ -6,7 +6,7 @@ module IosReview
   PLATFORM_IOS = "IOS"
   NIGHTLY_APP_VERSION = "0.999.0"
   NIGHTLY_RESERVED_VERSION_PATTERN = /\A\d+\.999\.\d+\z/
-  NIGHTLY_EXTERNAL_GROUPS = ["Paseo Beta"].freeze
+  NIGHTLY_EXTERNAL_GROUPS = ["Corso Beta"].freeze
   NIGHTLY_AVAILABLE_EXTERNAL_STATES = %w[
     IN_BETA_TESTING
     BETA_APPROVED
@@ -644,7 +644,7 @@ module IosReview
     }
   end
 
-  def review_status(client:, app:, ui:, app_identifier: "sh.paseo", recent_build_limit: 5)
+  def review_status(client:, app:, ui:, app_identifier: "dev.bbdyno.corso", recent_build_limit: 5)
     live = client.live_version(app)
     active_versions = sort_versions_descending(
       client.ios_versions(app, states: ACTIVE_API_VERSION_STATES),

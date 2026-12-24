@@ -58,11 +58,11 @@ async function waitForPidExit(pid: number, timeoutMs = 5000): Promise<void> {
 describe("Local speech worker process (real sherpa-onnx-node)", () => {
   it("loads Silero VAD and detects speech under a non-ASCII modelsDir without mutating parent cwd", async () => {
     const parentCwdBefore = process.cwd();
-    const root = mkdtempSync(path.join(tmpdir(), "paseo-non-ascii-vad-"));
+    const root = mkdtempSync(path.join(tmpdir(), "corso-non-ascii-vad-"));
     tempDirs.push(root);
 
     // Intentionally leave modelsDir uncreated so the worker must create it before chdir.
-    const modelsDir = path.join(root, "한글사용자", ".paseo", "models", "local-speech");
+    const modelsDir = path.join(root, "한글사용자", ".corso", "models", "local-speech");
 
     const stderrChunks: string[] = [];
     let workerPid: number | null = null;
@@ -117,7 +117,7 @@ describe("Local speech worker process (real sherpa-onnx-node)", () => {
 
   it("loads bundled Silero VAD fallback when cwd is a non-ASCII directory", async () => {
     const prevCwd = process.cwd();
-    const root = mkdtempSync(path.join(tmpdir(), "paseo-bundled-vad-"));
+    const root = mkdtempSync(path.join(tmpdir(), "corso-bundled-vad-"));
     tempDirs.push(root);
     const nonAsciiCwd = path.join(root, "한글사용자", "models");
     mkdirSync(nonAsciiCwd, { recursive: true });

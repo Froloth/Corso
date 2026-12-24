@@ -12,13 +12,13 @@ import {
   getRealProviderConfig,
   getRealProviderRuntimeSettings,
 } from "../../daemon-e2e/real-provider-test-config.js";
-import type { PaseoToolCatalog } from "../tools/types.js";
+import type { CorsoToolCatalog } from "../tools/types.js";
 import { AgentManager } from "../agent-manager.js";
 import { TestAgentStorage as AgentStorage } from "../../test-utils/agent-storage.js";
 import { ProviderSnapshotManager } from "../provider-snapshot-manager.js";
-import { createPaseoAgentToolManifest, createPaseoToolCatalog } from "../tools/paseo-tools.js";
+import { createCorsoAgentToolManifest, createCorsoToolCatalog } from "../tools/corso-tools.js";
 import { createTestProjectConfigStore } from "../../../test-utils/project-config-store.js";
-import { serializePaseoToolInputParameters } from "../tools/paseo-tool-serialization.js";
+import { serializeCorsoToolInputParameters } from "../tools/corso-tool-serialization.js";
 import { OpenCodeAgentClient } from "./opencode-agent.js";
 import { OpenCodeV2AgentClient } from "./opencode/v2/agent.js";
 import { OpenCodeBridge } from "./opencode/bridge.js";
@@ -30,7 +30,7 @@ import {
 } from "./opencode/test-utils/v2-local-e2e-helpers.js";
 
 test("real OpenCode server advertises agent-scoped notification descriptions", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "paseo-opencode-manifest-real-"));
+  const root = await mkdtemp(path.join(os.tmpdir(), "corso-opencode-manifest-real-"));
   const logger = createTestLogger();
   const providerSnapshotManager = new ProviderSnapshotManager({ logger });
   const dependencies = {
@@ -40,8 +40,8 @@ test("real OpenCode server advertises agent-scoped notification descriptions", a
     projectConfigStore: createTestProjectConfigStore(),
     logger,
   };
-  const bridge = new OpenCodeBridge({ paseoHome: root, logger });
-  bridge.setManifestCatalogFactory(() => createPaseoAgentToolManifest(dependencies));
+  const bridge = new OpenCodeBridge({ corsoHome: root, logger });
+  bridge.setManifestCatalogFactory(() => createCorsoAgentToolManifest(dependencies));
   const manager = new OpenCodeServerManager({
     logger,
     resolveHomeDir: () => root,
@@ -62,10 +62,10 @@ test("real OpenCode server advertises agent-scoped notification descriptions", a
     const sdk = createOpencodeClient({ baseUrl: inspection.server.url, directory: root });
     const response = await sdk.tool.list({ directory: root, provider: "openai", model: "gpt-5.4" });
     expect(response.error).toBeUndefined();
-    const agentCatalog = createPaseoToolCatalog({ ...dependencies, callerAgentId: "caller" });
-    const createActual = response.data!.find((tool) => tool.id === "paseo_create_agent")!;
+    const agentCatalog = createCorsoToolCatalog({ ...dependencies, callerAgentId: "caller" });
+    const createActual = response.data!.find((tool) => tool.id === "corso_create_agent")!;
     expect(createActual).toBeDefined();
-    const createExpected = serializePaseoToolInputParameters(agentCatalog.getTool("create_agent")!);
+    const createExpected = serializeCorsoToolInputParameters(agentCatalog.getTool("create_agent")!);
     expect(createActual.parameters).toMatchObject({
       properties: {
         subscribe: {
@@ -78,7 +78,7 @@ test("real OpenCode server advertises agent-scoped notification descriptions", a
         },
       },
     });
-    const sendActual = response.data!.find((tool) => tool.id === "paseo_send_agent_prompt")!;
+    const sendActual = response.data!.find((tool) => tool.id === "corso_send_agent_prompt")!;
     expect(sendActual).toBeDefined();
     expect(sendActual.parameters).not.toMatchObject({
       properties: { notifyOnFinish: expect.anything() },
@@ -93,7 +93,7 @@ test("real OpenCode server advertises agent-scoped notification descriptions", a
 }, 120_000);
 
 test("real OpenCode server persists provider permissions across creation and resume", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "paseo-opencode-permissions-"));
+  const root = await mkdtemp(path.join(os.tmpdir(), "corso-opencode-permissions-"));
   const cwd = path.join(root, "repo");
   const logger = createTestLogger();
   const manager = new OpenCodeServerManager({ logger, resolveHomeDir: () => root });
@@ -139,11 +139,11 @@ test("real OpenCode server persists provider permissions across creation and res
 }, 120_000);
 
 test("real OpenCode server shares one process while shell.env stays session-scoped", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "paseo-opencode-real-"));
+  const root = await mkdtemp(path.join(os.tmpdir(), "corso-opencode-real-"));
   const firstCwd = path.join(root, "first");
   const secondCwd = path.join(root, "second");
   const logger = createTestLogger();
-  const bridge = new OpenCodeBridge({ paseoHome: root, logger });
+  const bridge = new OpenCodeBridge({ corsoHome: root, logger });
   await bridge.start();
   const firstTools = createCallerCatalog("real-agent-one");
   const secondTools = createCallerCatalog("real-agent-two");
@@ -175,8 +175,8 @@ test("real OpenCode server shares one process while shell.env stays session-scop
       },
       {
         agentId: "real-agent-one",
-        env: { PASEO_AGENT_ID: "real-agent-one", PASEO_AGENT_CWD: firstCwd },
-        paseoTools: firstTools,
+        env: { CORSO_AGENT_ID: "real-agent-one", CORSO_AGENT_CWD: firstCwd },
+        corsoTools: firstTools,
       },
       { persistSession: false },
     );
@@ -184,8 +184,8 @@ test("real OpenCode server shares one process while shell.env stays session-scop
       { provider: "opencode", cwd: secondCwd },
       {
         agentId: "real-agent-two",
-        env: { PASEO_AGENT_ID: "real-agent-two", PASEO_AGENT_CWD: secondCwd },
-        paseoTools: secondTools,
+        env: { CORSO_AGENT_ID: "real-agent-two", CORSO_AGENT_CWD: secondCwd },
+        corsoTools: secondTools,
       },
       { persistSession: false },
     );
@@ -197,13 +197,13 @@ test("real OpenCode server shares one process while shell.env stays session-scop
         sessionID: requireSessionId(first),
         directory: firstCwd,
         agent: "build",
-        command: 'printf "%s|%s" "$PASEO_AGENT_ID" "$PASEO_AGENT_CWD"',
+        command: 'printf "%s|%s" "$CORSO_AGENT_ID" "$CORSO_AGENT_CWD"',
       }),
       sdk.session.shell({
         sessionID: requireSessionId(second),
         directory: secondCwd,
         agent: "build",
-        command: 'printf "%s|%s" "$PASEO_AGENT_ID" "$PASEO_AGENT_CWD"',
+        command: 'printf "%s|%s" "$CORSO_AGENT_ID" "$CORSO_AGENT_CWD"',
       }),
     ]);
 
@@ -224,14 +224,14 @@ test("real OpenCode server shares one process while shell.env stays session-scop
       },
       {
         agentId: "real-agent-one",
-        env: { PASEO_AGENT_ID: "real-agent-one", PASEO_AGENT_CWD: firstCwd },
-        paseoTools: firstTools,
+        env: { CORSO_AGENT_ID: "real-agent-one", CORSO_AGENT_CWD: firstCwd },
+        corsoTools: firstTools,
       },
       { persistSession: false },
     );
     const agentResult = await first.run(
       [
-        "Use the bash tool to run: env | grep -E '^(PASEO_AGENT_ID|PASEO_AGENT_CWD)='",
+        "Use the bash tool to run: env | grep -E '^(CORSO_AGENT_ID|CORSO_AGENT_CWD)='",
         "Then report both values in your response:",
         "AGENT=real-agent-one",
         `CWD=${firstCwd}`,
@@ -248,7 +248,7 @@ test("real OpenCode server shares one process while shell.env stays session-scop
 
     const callerResult = await first.run(
       [
-        "Use the paseo_report_caller_agent_id tool to read your Paseo caller agent ID.",
+        "Use the corso_report_caller_agent_id tool to read your Corso caller agent ID.",
         "Then report that ID in your response.",
       ].join("\n"),
     );
@@ -256,7 +256,7 @@ test("real OpenCode server shares one process while shell.env stays session-scop
       expect.arrayContaining([
         expect.objectContaining({
           type: "tool_call",
-          name: "paseo_report_caller_agent_id",
+          name: "corso_report_caller_agent_id",
           status: "completed",
         }),
       ]),
@@ -272,11 +272,11 @@ test("real OpenCode server shares one process while shell.env stays session-scop
   }
 }, 240_000);
 
-test("real OpenCode server asks before running a Paseo tool with an ask rule", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "paseo-opencode-ask-"));
+test("real OpenCode server asks before running a Corso tool with an ask rule", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "corso-opencode-ask-"));
   const cwd = path.join(root, "repo");
   const logger = createTestLogger();
-  const bridge = new OpenCodeBridge({ paseoHome: root, logger });
+  const bridge = new OpenCodeBridge({ corsoHome: root, logger });
   await bridge.start();
   const catalog = createCallerCatalog("ask-rule-agent");
   bridge.setManifestCatalogFactory(() => catalog);
@@ -285,7 +285,7 @@ test("real OpenCode server asks before running a Paseo tool with an ask rule", a
     ...realSettings,
     env: {
       ...realSettings.env,
-      OPENCODE_CONFIG_CONTENT: JSON.stringify({ permission: { "paseo_*": "ask" } }),
+      OPENCODE_CONFIG_CONTENT: JSON.stringify({ permission: { "corso_*": "ask" } }),
     },
   };
   const manager = new OpenCodeServerManager({
@@ -304,7 +304,7 @@ test("real OpenCode server asks before running a Paseo tool with an ask rule", a
     await mkdir(cwd);
     session = await client.createSession(
       { ...getRealProviderConfig("opencode"), cwd },
-      { agentId: "ask-rule-agent", paseoTools: catalog },
+      { agentId: "ask-rule-agent", corsoTools: catalog },
       { persistSession: false },
     );
     const asked: string[] = [];
@@ -325,11 +325,11 @@ test("real OpenCode server asks before running a Paseo tool with an ask rule", a
     });
 
     await session.run(
-      "Call the paseo_report_caller_agent_id tool once, then reply with its exact result. Do not use any other tools.",
+      "Call the corso_report_caller_agent_id tool once, then reply with its exact result. Do not use any other tools.",
     );
 
-    expect(completedTools).toContain("paseo_report_caller_agent_id");
-    expect(asked).toContain("paseo_report_caller_agent_id");
+    expect(completedTools).toContain("corso_report_caller_agent_id");
+    expect(asked).toContain("corso_report_caller_agent_id");
   } finally {
     await session?.close();
     await manager.shutdown();
@@ -338,11 +338,11 @@ test("real OpenCode server asks before running a Paseo tool with an ask rule", a
   }
 }, 180_000);
 
-function createCallerCatalog(callerAgentId: string): PaseoToolCatalog {
+function createCallerCatalog(callerAgentId: string): CorsoToolCatalog {
   const tool = {
     name: "report_caller_agent_id",
-    title: "Report Paseo caller agent ID",
-    description: "Returns the caller agent ID assigned by Paseo.",
+    title: "Report Corso caller agent ID",
+    description: "Returns the caller agent ID assigned by Corso.",
     inputSchema: {},
     async handler() {
       return { content: [{ type: "text", text: callerAgentId }] };
@@ -361,10 +361,10 @@ function createCallerCatalog(callerAgentId: string): PaseoToolCatalog {
 }
 
 test("v2 native tool bridge preserves caller identity", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "paseo-opencode-v2-"));
+  const root = await mkdtemp(path.join(os.tmpdir(), "corso-opencode-v2-"));
   const logger = createTestLogger();
-  const bridge = new OpenCodeBridge({ paseoHome: root, logger });
-  const catalog = createCallerCatalog("paseo-v2-caller");
+  const bridge = new OpenCodeBridge({ corsoHome: root, logger });
+  const catalog = createCallerCatalog("corso-v2-caller");
   bridge.setManifestCatalogFactory(() => catalog);
   await bridge.start();
   const client = new OpenCodeV2AgentClient({ logger, bridge });
@@ -377,22 +377,22 @@ test("v2 native tool bridge preserves caller identity", async () => {
         model: process.env.OPENCODE_TEST_MODEL ?? "openai/gpt-6-astra",
         featureValues: { auto_accept: true },
       },
-      { agentId: "paseo-v2-caller", paseoTools: catalog, env: { PASEO_TEST_SCOPE: "V2_ENV_OK" } },
+      { agentId: "corso-v2-caller", corsoTools: catalog, env: { CORSO_TEST_SCOPE: "V2_ENV_OK" } },
       { persistSession: false },
     );
     const result = await session.run(
-      "Call the paseo_report_caller_agent_id tool once, then reply with its exact result. Do not use any other tools.",
+      "Call the corso_report_caller_agent_id tool once, then reply with its exact result. Do not use any other tools.",
     );
-    expect(readAssistantText(result.timeline)).toContain("paseo-v2-caller");
+    expect(readAssistantText(result.timeline)).toContain("corso-v2-caller");
     const environment = await session.run(
-      "Use the shell tool to run printf '%s' \"$PASEO_TEST_SCOPE\", then reply with its output.",
+      "Use the shell tool to run printf '%s' \"$CORSO_TEST_SCOPE\", then reply with its output.",
     );
     expect(environment.finalText).toContain("V2_ENV_OK");
     expect(result.timeline).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
           type: "tool_call",
-          name: "paseo_report_caller_agent_id",
+          name: "corso_report_caller_agent_id",
           status: "completed",
         }),
       ]),
@@ -412,7 +412,7 @@ test.each([
 ])(
   "versioned runtime v$major discovers models and preserves a native session handle",
   async ({ package: cliPackage, windowsPackage }) => {
-    const root = await mkdtemp(path.join(os.tmpdir(), "paseo-opencode-versioned-"));
+    const root = await mkdtemp(path.join(os.tmpdir(), "corso-opencode-versioned-"));
     const client = new OpenCodeRuntimeClient(createTestLogger(), {
       command: {
         mode: "replace",

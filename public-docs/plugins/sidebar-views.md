@@ -1,6 +1,6 @@
 ---
 title: Sidebar views
-description: Replace Paseo's sidebar content with your own React Native view.
+description: Replace Corso's sidebar content with your own React Native view.
 nav: Sidebar views
 order: 52
 category: Extend
@@ -8,9 +8,9 @@ category: Extend
 
 # Sidebar views
 
-A sidebar view replaces the content between Paseo's header and footer. You receive theme tokens,
+A sidebar view replaces the content between Corso's header and footer. You receive theme tokens,
 active entity refs and navigation methods, then render your own React Native UI. Install the
-[sidebar-views example](https://github.com/getpaseo/paseo/tree/main/plugin-examples/sidebar-views)
+[sidebar-views example](https://github.com/bbdyno/Corso/tree/main/plugin-examples/sidebar-views)
 to try projects, task-based agents, nested agents and label folders.
 
 ## Register a view
@@ -20,8 +20,8 @@ import type {
   PluginClientContext,
   PluginSidebarViewProps,
   WorkspaceRef,
-} from "@getpaseo/plugin/client";
-import { useWorkspaces, useWorkspace } from "@getpaseo/plugin/client";
+} from "@corso/plugin/client";
+import { useWorkspaces, useWorkspace } from "@corso/plugin/client";
 import { Pressable, ScrollView, Text } from "react-native";
 
 function WorkspaceRow({
@@ -118,11 +118,11 @@ Existing workspace panels can continue passing a host-local string ID to `useWor
 Workspace snapshots include `project` (null for a workspace that belongs to no project), `pinnedAt`,
 `labels`, `metadata`, `background`, `branch`, `lastPromptAt`, `parentAgent` and `createdAt` (null on
 older hosts). `parentWorkspace` is the ref
-of the workspace whose agent created this one, on the same host. The app requires Paseo 0.18.
+of the workspace whose agent created this one, on the same host. The app requires Corso 0.18.
 It is null when the host records no parent, as for root workspaces. The parent may be archived, so `useWorkspace` can
 return null for it. Nest dispatched workspaces with
 `useWorkspaces({ where: (item) => item.parentWorkspace?.key === reference.key })`. Use
-`indicator` and the localized `indicatorLabel` to display the status Paseo shows. `status` remains the raw daemon
+`indicator` and the localized `indicatorLabel` to display the status Corso shows. `status` remains the raw daemon
 status. Agent snapshots include their workspace and parent refs, `background`, and
 `backgroundWork.count`. Project snapshots provide
 `displayName`, `rootPath`, `kind` and `iconRevision`.
@@ -142,20 +142,20 @@ changes and reconnects, and releases when its last plugin subscriber leaves.
 
 ## Act on a ref
 
-`usePaseo()` routes ref-based actions to the ref's host:
+`useCorso()` routes ref-based actions to the ref's host:
 
 ```tsx
-const paseo = usePaseo();
-await paseo.workspaces.ref(workspaceRef).setPinned(true);
-await paseo.workspaces.ref(workspaceRef).setLabel("Later", { assigned: true });
-await paseo.workspaces.ref(workspaceRef).setLabel("Inbox", { assigned: false });
-await paseo.workspaces
+const corso = useCorso();
+await corso.workspaces.ref(workspaceRef).setPinned(true);
+await corso.workspaces.ref(workspaceRef).setLabel("Later", { assigned: true });
+await corso.workspaces.ref(workspaceRef).setLabel("Inbox", { assigned: false });
+await corso.workspaces
   .ref(workspaceRef)
   .setMetadata({ issues: ["https://github.com/org/repo/issues/1"] });
-paseo.projects.ref(projectRef).open();
-await paseo.projects.ref(projectRef).createWorkspace();
-paseo.terminals.ref(terminalRef).focus();
-await paseo.terminals.ref(terminalRef).kill();
+corso.projects.ref(projectRef).open();
+await corso.projects.ref(projectRef).createWorkspace();
+corso.terminals.ref(terminalRef).focus();
+await corso.terminals.ref(terminalRef).kill();
 ```
 
 Workspace and agent handles retain their existing methods. Assigning a new label creates it;

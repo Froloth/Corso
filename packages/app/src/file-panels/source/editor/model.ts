@@ -3,7 +3,7 @@ import {
   PluginFileDeletedError,
   type PluginFile,
   type PluginFileEvent,
-} from "@getpaseo/plugin/client";
+} from "@corso/plugin/client";
 
 export type FileEditorStatus =
   | "loading"

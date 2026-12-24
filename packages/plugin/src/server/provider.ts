@@ -3,10 +3,10 @@ import {
   type AgentModePermissionTier,
   type JsonValue,
   type McpToolIdentity,
-} from "@getpaseo/protocol/agent-types";
+} from "@corso/protocol/agent-types";
 import { z, type ZodType } from "zod";
-import type { ProviderConfigField } from "@getpaseo/protocol/provider-config";
-import { safeParseSkippingUnknownVariants } from "@getpaseo/protocol/validation/unknown-variants";
+import type { ProviderConfigField } from "@corso/protocol/provider-config";
+import { safeParseSkippingUnknownVariants } from "@corso/protocol/validation/unknown-variants";
 
 export type { McpToolIdentity, ProviderConfigField };
 
@@ -56,7 +56,7 @@ interface ProviderRegistrationBase {
   /** Activate only while agents.providers contains this provider ID, independently of enabled. */
   requiresConfiguration?: boolean;
   /**
-   * How Paseo refreshes this provider's model/mode catalog:
+   * How Corso refreshes this provider's model/mode catalog:
    * - `"background"`: refreshes passively on open and on the background timer (default for direct providers).
    * - `"on_demand"`: discovers once when uncached or when the binary changes, caches on disk across restarts, and skips the background timer (default for ACP providers).
    */
@@ -66,7 +66,7 @@ interface ProviderRegistrationBase {
   getCatalogCacheKey?(options: ProviderCatalogOptions): Promise<string | undefined>;
   /**
    * Sessions can run behind an `agent.open.before` wrap: the connection offers `session.launch_wrap`
-   * and spawns each session as `[...config.wrap, command, ...args]`. Paseo publishes it on the
+   * and spawns each session as `[...config.wrap, command, ...args]`. Corso publishes it on the
    * provider snapshot before the first connection.
    */
   launchWrap?: boolean;
@@ -76,7 +76,7 @@ interface ProviderRegistrationBase {
   description?: string;
   /** Plugin-directory-relative path to a self-contained SVG file. */
   icon?: string;
-  /** http(s) page that helps users set up and troubleshoot the provider. Paseo opens it. */
+  /** http(s) page that helps users set up and troubleshoot the provider. Corso opens it. */
   docsUrl?: string;
   /** How users install the provider's CLI and which version they run. Every member is optional. */
   installation?: ProviderInstallation;
@@ -105,7 +105,7 @@ export interface ResolvedDirectoryField {
   readonly path: string;
 }
 
-/** What Paseo hands every instance hook. One instance is one configured copy of a provider. */
+/** What Corso hands every instance hook. One instance is one configured copy of a provider. */
 export interface ProviderInstanceContext<S = Record<string, JsonValue>> {
   /** The ID the user's configuration gives this instance. */
   readonly id: string;
@@ -157,8 +157,8 @@ export interface ProviderInstanceHooks<
    */
   prepareInstance?(ctx: ProviderInstanceContext<S>): Promise<void>;
   /**
-   * managedDirPath identifies the folder Paseo owns, even after switching to Default or Custom.
-   * Remove what the instance left outside its managed directory. Paseo then removes the directory and
+   * managedDirPath identifies the folder Corso owns, even after switching to Default or Custom.
+   * Remove what the instance left outside its managed directory. Corso then removes the directory and
    * secrets. It runs even when the instance can no longer launch, such as after its key was
    * cleared; `resolved` is then empty.
    */
@@ -168,7 +168,7 @@ export interface ProviderInstanceHooks<
   ): Promise<void>;
   /**
    * The command a user runs in a terminal to sign this instance in. Leading `NAME=value` entries
-   * set its environment. Paseo shows it as one line to copy, and shows nothing when the command
+   * set its environment. Corso shows it as one line to copy, and shows nothing when the command
    * contains a secret.
    */
   signInCommand?(
@@ -178,7 +178,7 @@ export interface ProviderInstanceHooks<
 }
 
 export interface ProviderInstallation {
-  /** http(s) page that explains how to install the provider. Paseo opens it; it never installs. */
+  /** http(s) page that explains how to install the provider. Corso opens it; it never installs. */
   installUrl?: string;
   /** http(s) page that explains how to update the provider. */
   updateUrl?: string;
@@ -186,16 +186,16 @@ export interface ProviderInstallation {
   inspect?(context: ProviderInstallationContext): Promise<ProviderInspection>;
   /**
    * Report whether a newer version than `installedVersion` is available. The provider decides how
-   * to find out and what counts as newer; Paseo shows the result as written. Return `unknown` when
+   * to find out and what counts as newer; Corso shows the result as written. Return `unknown` when
    * it cannot tell. Runs only when a user asks, never before a session, and only after `inspect`
-   * reports the provider installed. Paseo reuses the answer while `inspect` reports the same
+   * reports the provider installed. Corso reuses the answer while `inspect` reports the same
    * version.
    */
   checkForUpdates?(context: ProviderUpdateCheckContext): Promise<ProviderUpdateCheck>;
   /**
-   * Update the provider, usually by running its CLI's own updater. Paseo shows everything passed
+   * Update the provider, usually by running its CLI's own updater. Corso shows everything passed
    * to `report` while it runs, then the returned message. A throw is a failure with its message.
-   * Runs only when a user asks. Paseo sets no deadline; `signal` aborts when the daemon stops.
+   * Runs only when a user asks. Corso sets no deadline; `signal` aborts when the daemon stops.
    */
   update?(context: ProviderUpdateContext): Promise<ProviderUpdateResult>;
 }
@@ -230,7 +230,7 @@ export type ProviderUpdateResult = z.infer<typeof ProviderUpdateResultSchema>;
 export interface ProviderInstallationContext {
   /** The launch a session would use. Absent when the provider declares no `command`. */
   launch?: ProviderInstallationLaunch;
-  /** Aborted when Paseo stops waiting for the result. */
+  /** Aborted when Corso stops waiting for the result. */
   signal: AbortSignal;
 }
 
@@ -240,7 +240,7 @@ export interface ProviderInstallationLaunch extends ProviderLaunch {
 }
 
 export const ProviderInspectionSchema = z.discriminatedUnion("status", [
-  /** `version` is shown as written and passed to `checkForUpdates`; Paseo does not parse it. */
+  /** `version` is shown as written and passed to `checkForUpdates`; Corso does not parse it. */
   z.object({ status: z.literal("installed"), version: z.string().optional() }).strip(),
   z.object({ status: z.literal("not_installed") }).strip(),
 ]);
@@ -249,7 +249,7 @@ export type ProviderInspection = z.infer<typeof ProviderInspectionSchema>;
 
 export const ProviderUpdateCheckSchema = z.discriminatedUnion("status", [
   z.object({ status: z.literal("current") }).strip(),
-  /** `versions` and `message` are shown as written; Paseo does not parse, sort or compare them. */
+  /** `versions` and `message` are shown as written; Corso does not parse, sort or compare them. */
   z
     .object({
       status: z.literal("available"),
@@ -373,7 +373,7 @@ export interface ProviderPrompt {
 
 interface ProviderForgeChangeRequestAttachment {
   type: "forge_change_request";
-  mimeType: "application/paseo-forge-change-request";
+  mimeType: "application/corso-forge-change-request";
   forge?: string;
   number: number;
   title: string;
@@ -386,7 +386,7 @@ interface ProviderForgeChangeRequestAttachment {
 
 interface ProviderForgeIssueAttachment {
   type: "forge_issue";
-  mimeType: "application/paseo-forge-issue";
+  mimeType: "application/corso-forge-issue";
   forge?: string;
   number: number;
   title: string;
@@ -434,7 +434,7 @@ interface ProviderTextAttachment {
 
 interface ProviderReviewAttachment {
   type: "review";
-  mimeType: "application/paseo-review";
+  mimeType: "application/corso-review";
   cwd: string;
   mode: "uncommitted" | "base" | "all";
   baseRef?: string | null;
@@ -518,8 +518,8 @@ export type ProviderInput =
   | { type: "session.can_stop_runtime"; requestId: string; sessionId: string }
   | { type: "session.close"; requestId: string; sessionId: string }
   /**
-   * Paseo stopped waiting for the request with this `requestId`, such as a catalogue refresh that
-   * passed its deadline. Stop its work and release what it started; Paseo ignores later events for
+   * Corso stopped waiting for the request with this `requestId`, such as a catalogue refresh that
+   * passed its deadline. Stop its work and release what it started; Corso ignores later events for
    * it. Sent only when the connection offers `request.cancel`.
    */
   | { type: "request.cancel"; requestId: string };
@@ -559,7 +559,7 @@ export interface ProviderMode {
 }
 
 /**
- * Draws one top-level option key in the composer. The control holds no value: Paseo reads it
+ * Draws one top-level option key in the composer. The control holds no value: Corso reads it
  * from the agent's options.
  */
 export type ProviderOptionControl =
@@ -704,7 +704,7 @@ export interface ProviderUsage {
 
 /**
  * One row of provider-owned detail about a session or a turn. Format `value` for
- * reading: Paseo shows it as given.
+ * reading: Corso shows it as given.
  */
 export interface ProviderMetric {
   label: string;
@@ -899,7 +899,7 @@ export type ProviderEvent =
       sessionId: string;
       /**
        * Replaces the metrics shown for the session. An empty list clears them. Publish only when
-       * `session.metrics` was negotiated: a Paseo that does not offer it rejects this event.
+       * `session.metrics` was negotiated: a Corso that does not offer it rejects this event.
        */
       metrics: readonly ProviderMetric[];
     }
@@ -1090,7 +1090,7 @@ const providerContentSchema: z.ZodType<ProviderContent> = z.union([
   z
     .object({
       type: z.literal("forge_change_request"),
-      mimeType: z.literal("application/paseo-forge-change-request"),
+      mimeType: z.literal("application/corso-forge-change-request"),
       forge: z.string().optional(),
       number: z.number().int().positive(),
       title: z.string(),
@@ -1104,7 +1104,7 @@ const providerContentSchema: z.ZodType<ProviderContent> = z.union([
   z
     .object({
       type: z.literal("forge_issue"),
-      mimeType: z.literal("application/paseo-forge-issue"),
+      mimeType: z.literal("application/corso-forge-issue"),
       forge: z.string().optional(),
       number: z.number().int().positive(),
       title: z.string(),
@@ -1148,7 +1148,7 @@ const providerContentSchema: z.ZodType<ProviderContent> = z.union([
   z
     .object({
       type: z.literal("review"),
-      mimeType: z.literal("application/paseo-review"),
+      mimeType: z.literal("application/corso-review"),
       cwd: z.string(),
       mode: z.enum(["uncommitted", "base", "all"]),
       baseRef: z.string().nullable().optional(),
@@ -1803,7 +1803,7 @@ export const ProviderEventSchema: z.ZodType<ProviderEvent> = z.discriminatedUnio
 // ignore keys they do not know and skip list elements of a kind they do not know. New behavior a
 // reader must not ignore is negotiated through provider capabilities.
 
-/** Reads input from Paseo. Throws when it is not valid input this plugin understands. */
+/** Reads input from Corso. Throws when it is not valid input this plugin understands. */
 export function parseProviderInput(input: unknown): ProviderInput {
   const result = safeParseSkippingUnknownVariants(ProviderInputSchema, input);
   if (!result.success) throw result.error;
@@ -1811,7 +1811,7 @@ export function parseProviderInput(input: unknown): ProviderInput {
 }
 
 /**
- * Reads an event from a provider. Returns `null` for an event of a kind this Paseo does not know,
+ * Reads an event from a provider. Returns `null` for an event of a kind this Corso does not know,
  * which the caller drops; throws when the event is malformed.
  */
 export function parseProviderEvent(event: unknown): ProviderEvent | null {
@@ -1824,4 +1824,4 @@ export function parseProviderEvent(event: unknown): ProviderEvent | null {
 export {
   DirectoryFieldValueSchema,
   type DirectoryFieldValue,
-} from "@getpaseo/protocol/provider-config";
+} from "@corso/protocol/provider-config";

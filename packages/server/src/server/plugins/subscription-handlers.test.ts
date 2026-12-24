@@ -1,7 +1,7 @@
-import { defineSubscription } from "@getpaseo/plugin";
-import { subscribePluginRpc } from "@getpaseo/plugin/client/host";
-import type { PluginSubscriptionContext } from "@getpaseo/plugin/server";
-import type { PaseoApi } from "@getpaseo/client";
+import { defineSubscription } from "@corso/plugin";
+import { subscribePluginRpc } from "@corso/plugin/client/host";
+import type { PluginSubscriptionContext } from "@corso/plugin/server";
+import type { CorsoApi } from "@corso/client";
 import { expect, test } from "vitest";
 import { z } from "zod";
 import type { PluginProcessMessage } from "./plugin-process-protocol.js";
@@ -45,7 +45,7 @@ function connect(
     const initialCount = messages.length;
     handlers.start(
       { type: "subscribe", requestId: "r", subscriptionId: "s", method, input },
-      {} as PaseoApi,
+      {} as CorsoApi,
     );
     const ack = messages
       .slice(initialCount)
@@ -222,7 +222,7 @@ test("cleanup throw or rejected promise is handled without crashing and releaseA
       method: "lengths",
       input: { times: "1" },
     },
-    {} as PaseoApi,
+    {} as CorsoApi,
   );
   await asyncHandlers.releaseAll();
   expect(asyncCleanupSettled).toBe(true);
@@ -285,7 +285,7 @@ test("releaseAll during async setup waits for late setup and its async cleanup",
       method: "lengths",
       input: { times: "1" },
     },
-    {} as PaseoApi,
+    {} as CorsoApi,
   );
 
   let releaseDone = false;

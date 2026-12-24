@@ -1,11 +1,11 @@
 import { randomUUID } from "node:crypto";
-import { timelineItemIdentity } from "@getpaseo/protocol/timeline-identity";
+import { timelineItemIdentity } from "@corso/protocol/timeline-identity";
 import {
   continuesTimelineTurn,
   findTimelineTurnFooter,
   continuesMetricTurn,
   isTimelineTurnTrigger,
-} from "@getpaseo/protocol/timeline-turn";
+} from "@corso/protocol/timeline-turn";
 import type { AgentMetric, AgentTimelineItem } from "../../agent-sdk-types.js";
 import type {
   AgentTimelineFetchOptions,

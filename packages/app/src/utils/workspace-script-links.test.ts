@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { WorkspaceScriptPayload } from "@getpaseo/protocol/messages";
+import type { WorkspaceScriptPayload } from "@corso/protocol/messages";
 import type { ActiveConnection } from "@/runtime/host-runtime";
 import { resolveWorkspaceScriptLink, stripUrlProtocol } from "./workspace-script-links";
 
@@ -28,21 +28,21 @@ function resolveLink(
 describe("resolveWorkspaceScriptLink", () => {
   it("resolves running services to localhost:<port> for local, socket, and relay connections", () => {
     expect(
-      resolveLink({ type: "directTcp", endpoint: "localhost:6767", display: "localhost:6767" }),
+      resolveLink({ type: "directTcp", endpoint: "localhost:7373", display: "localhost:7373" }),
     ).toEqual({
       label: "localhost:3000",
       url: "http://localhost:3000",
     });
 
     expect(
-      resolveLink({ type: "directSocket", endpoint: "/tmp/paseo.sock", display: "socket" }),
+      resolveLink({ type: "directSocket", endpoint: "/tmp/corso.sock", display: "socket" }),
     ).toEqual({
       label: "localhost:3000",
       url: "http://localhost:3000",
     });
 
     expect(
-      resolveLink({ type: "relay", endpoint: "relay.paseo.sh:443", display: "relay" }),
+      resolveLink({ type: "relay", endpoint: "relay.corso.invalid:443", display: "relay" }),
     ).toEqual({
       label: "localhost:3000",
       url: "http://localhost:3000",
@@ -53,8 +53,8 @@ describe("resolveWorkspaceScriptLink", () => {
     expect(
       resolveLink({
         type: "directTcp",
-        endpoint: "mac-mini.tail123.ts.net:6767",
-        display: "mac-mini.tail123.ts.net:6767",
+        endpoint: "mac-mini.tail123.ts.net:7373",
+        display: "mac-mini.tail123.ts.net:7373",
       }),
     ).toEqual({
       label: "mac-mini.tail123.ts.net:3000",
@@ -64,8 +64,8 @@ describe("resolveWorkspaceScriptLink", () => {
     expect(
       resolveLink({
         type: "directTcp",
-        endpoint: "[fd7a:115c:a1e0::1]:6767",
-        display: "[fd7a:115c:a1e0::1]:6767",
+        endpoint: "[fd7a:115c:a1e0::1]:7373",
+        display: "[fd7a:115c:a1e0::1]:7373",
       }),
     ).toEqual({
       label: "[fd7a:115c:a1e0::1]:3000",
@@ -77,8 +77,8 @@ describe("resolveWorkspaceScriptLink", () => {
     expect(
       resolveLink(null, {
         ...runningService,
-        localProxyUrl: "http://web--feature--paseo.localhost:6767",
-        proxyUrl: "http://web--feature--paseo.localhost:6767",
+        localProxyUrl: "http://web--feature--corso.localhost:7373",
+        proxyUrl: "http://web--feature--corso.localhost:7373",
       }),
     ).toEqual({
       label: "localhost:3000",

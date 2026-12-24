@@ -28,7 +28,7 @@ test("built output starts every listed built-in from its prebuilt bundles", asyn
     dataDirectory,
     compileBuiltinSource: (directory) => assert.fail(`${directory} was compiled at startup`),
   });
-  runtime.bindPaseoSessionHost({
+  runtime.bindCorsoSessionHost({
     describeHost: () => ({ id: "builtin-dist-test", label: "builtin-dist-test" }),
     async attachPluginSocket(_pluginId, socket) {
       const closed = new Promise((resolve) => socket.once("close", resolve));
@@ -59,7 +59,7 @@ test("built output starts every listed built-in from its prebuilt bundles", asyn
     for (const id of builtinPlugins) {
       const directory = path.join(packagedRoot, id);
       const prebuilt = JSON.parse(
-        await readFile(path.join(directory, "paseo-plugin.bundles.json"), "utf8"),
+        await readFile(path.join(directory, "corso-plugin.bundles.json"), "utf8"),
       );
       const { serverBundle, clientBundle } = await compileDirectoryPlugin(directory, version, id);
       assert.deepEqual(prebuilt, { serverBundle, clientBundle }, `${id} prebuilt bundles differ`);

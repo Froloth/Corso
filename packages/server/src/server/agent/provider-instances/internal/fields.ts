@@ -1,10 +1,10 @@
-import type { ProviderInstanceHooks } from "@getpaseo/plugin/server/provider";
-import type { JsonValue } from "@getpaseo/protocol/agent-types";
+import type { ProviderInstanceHooks } from "@corso/plugin/server/provider";
+import type { JsonValue } from "@corso/protocol/agent-types";
 import {
   missingRequiredSecretFields,
   visibleProviderConfigFields,
   type ProviderConfigField,
-} from "@getpaseo/protocol/provider-config";
+} from "@corso/protocol/provider-config";
 
 /** A stored secret is an own, non-empty string: a key named like an Object property is not one. */
 export function storedSecret(

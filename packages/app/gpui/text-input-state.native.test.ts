@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { runNativeFixture } from "./native-fixture";
 
-const binary = process.env.PASEO_GPUI_TEST_BINARY;
+const binary = process.env.CORSO_GPUI_TEST_BINARY;
 
 // On headless Linux Xvfb, run with a window manager (e.g. `openbox`) so focus commands deliver `topFocus`.
 test.skipIf(!binary)(

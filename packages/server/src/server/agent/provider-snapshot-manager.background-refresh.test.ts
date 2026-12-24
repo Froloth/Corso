@@ -1,4 +1,4 @@
-import { BUILTIN_PROVIDER_IDS } from "@getpaseo/protocol/provider-manifest";
+import { BUILTIN_PROVIDER_IDS } from "@corso/protocol/provider-manifest";
 import pino from "pino";
 import { describe, expect, test } from "vitest";
 

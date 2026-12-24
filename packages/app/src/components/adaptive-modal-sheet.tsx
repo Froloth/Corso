@@ -972,7 +972,7 @@ function AdaptiveModalSheetPresentation({
     [keyboard?.keys],
   );
   const overlayHandle = useOverlayRegistration({
-    name: "paseo/dialog",
+    name: "corso/dialog",
     keys: overlayKeys,
     active: visible,
     layer: modalLayer,

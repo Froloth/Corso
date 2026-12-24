@@ -1,6 +1,6 @@
 import appPackage from "../../package.json";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@corso/client/internal/daemon-client";
 import { pluginExecutionApprovals } from "./execution-approval";
 import { pluginRegistry as registry } from "./registry";
 
@@ -11,7 +11,7 @@ vi.mock("./navigation", () => ({
 }));
 vi.mock("./client-runtime", () => ({
   createPluginClientRuntime: () => ({
-    paseo: { dispose: async () => {} },
+    corso: { dispose: async () => {} },
     rpc: async () => undefined,
     openSurface: () => undefined,
     openPanel: () => undefined,
@@ -35,7 +35,7 @@ const pluginRegistry = {
     }
     return registry.installCatalog(
       serverId,
-      catalog.map((entry) => ({ ...entry, requirements: { paseo: `>=${appPackage.version}` } })),
+      catalog.map((entry) => ({ ...entry, requirements: { corso: `>=${appPackage.version}` } })),
       { client: daemonClient, ...options, audio },
     );
   },

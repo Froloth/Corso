@@ -1,4 +1,4 @@
-// Generates every Paseo app icon from the canonical butterfly mark.
+// Generates every Corso app icon from the canonical butterfly mark.
 //
 //   node assets/brand/build-app-icons.mjs
 //
@@ -26,7 +26,7 @@ import sharp from "sharp";
 
 const brandDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(brandDir, "../..");
-const brandMarkPath = path.join(brandDir, "marks/paseo-white.svg");
+const brandMarkPath = path.join(brandDir, "marks/corso-white.svg");
 
 const CANVAS = 1024;
 const MACOS_TILE_ON_CANVAS = 824 / CANVAS;
@@ -468,7 +468,7 @@ async function buildMobileIcons() {
     inkOnTile: MOBILE_MARK_INK_ON_TILE,
     squares: "shared",
   })) {
-    write(`packages/app/assets/images/Paseo.icon/${file}`, content);
+    write(`packages/app/assets/images/Corso.icon/${file}`, content);
   }
   write("packages/app/assets/images/icon.png", await square.opaquePng(1024));
   write("packages/app/public/apple-touch-icon.png", await square.opaquePng(180));
@@ -491,8 +491,8 @@ async function buildMobileIcons() {
 
 async function buildLitIcons() {
   for (const [file, artwork] of [
-    ["paseo-lit.png", PRODUCTION],
-    ["paseo-dev-lit.png", BLUEPRINT],
+    ["corso-lit.png", PRODUCTION],
+    ["corso-dev-lit.png", BLUEPRINT],
   ]) {
     const icon = desktopIcon(artwork, "lit", MACOS_TILE_ON_CANVAS);
     write(`assets/brand/app-icons/${file}`, await icon.png(CANVAS));

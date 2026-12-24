@@ -1,4 +1,4 @@
-import { PARENT_AGENT_ID_LABEL } from "@getpaseo/protocol/agent-labels";
+import { PARENT_AGENT_ID_LABEL } from "@corso/protocol/agent-labels";
 import { z } from "zod";
 
 import type { DaemonDatabase, SchemaModule, SqlValue, WriteSql } from "../database/index.js";
@@ -267,7 +267,7 @@ function toListRow(row: OrderedRow): AgentListRow {
 }
 
 /**
- * Agent records as rows of `paseo.db`. `record_json` holds the whole record; the other columns and
+ * Agent records as rows of `corso.db`. `record_json` holds the whole record; the other columns and
  * `agent_provider_sessions` repeat what SQL filters by.
  */
 export class AgentStorageTable {

@@ -3,4 +3,4 @@ Fixed
 - Fixed Codex skills picked inline, with attachments, or while a turn is running not loading
 - Fixed Desktop image attachments disappearing across multiple windows, tab switches, and queued follow-up sends
 
-Full notes: https://paseo.sh/changelog
+Full notes: https://corso.invalid/changelog

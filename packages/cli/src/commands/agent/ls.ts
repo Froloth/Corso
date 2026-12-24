@@ -1,5 +1,5 @@
 import type { Command } from "commander";
-import type { AgentSnapshotPayload } from "@getpaseo/protocol/messages";
+import type { AgentSnapshotPayload } from "@corso/protocol/messages";
 import { connectToDaemon } from "../../utils/client.js";
 import { fetchAllAgents } from "../../utils/agent-directory.js";
 import type { CommandOptions, ListResult, OutputSchema, CommandError } from "../../output/index.js";
@@ -189,10 +189,10 @@ interface AgentLsClient {
 
 /**
  * Agent ls command semantics:
- * - `paseo agent ls`    → active non-archived agents
- * - `paseo agent ls -g` → global non-archived agents
- * - `paseo agent ls -a` → all agents, including archived and background
- * - `paseo agent ls -ag` → global agents, including archived
+ * - `corso agent ls`    → active non-archived agents
+ * - `corso agent ls -g` → global non-archived agents
+ * - `corso agent ls -a` → all agents, including archived and background
+ * - `corso agent ls -ag` → global agents, including archived
  */
 export async function runLsCommand(
   options: AgentLsOptions,

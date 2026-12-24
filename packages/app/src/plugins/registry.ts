@@ -1,15 +1,15 @@
-import { PluginTranslationRuntime } from "@getpaseo/plugin/client/host";
+import { PluginTranslationRuntime } from "@corso/plugin/client/host";
 import { i18n } from "@/i18n/i18next";
 import type { AudioEngine } from "@/audio";
 import { useMemo, useSyncExternalStore } from "react";
 import { QueryClient } from "@tanstack/react-query";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import { assertPluginCompatibility } from "@getpaseo/protocol/plugin-requirements";
+import type { DaemonClient } from "@corso/client/internal/daemon-client";
+import { assertPluginCompatibility } from "@corso/protocol/plugin-requirements";
 import { resolveAppVersion } from "@/utils/app-version";
 import { createPluginClientRuntime } from "./client-runtime";
 import {
   createMutableServerChannel,
-  createServerPaseoApi,
+  createServerCorsoApi,
   createServerPluginInvoke,
   type MutableServerChannel,
   type ServerChannel,
@@ -35,7 +35,7 @@ export class PluginRegistry {
 
   constructor(
     private readonly dependencies: {
-      localeSource: import("@getpaseo/plugin/client/host").PluginLocaleSource;
+      localeSource: import("@corso/plugin/client/host").PluginLocaleSource;
       version: string | null;
       createRuntime: typeof createPluginClientRuntime;
       /**
@@ -130,7 +130,7 @@ export class PluginRegistry {
           plugin.id !== options.replacePluginId &&
           plugin.id === entry.id &&
           plugin.clientBundle === entry.clientBundle &&
-          plugin.requirements?.paseo === entry.requirements?.paseo &&
+          plugin.requirements?.corso === entry.requirements?.corso &&
           plugin.requirements?.app === entry.requirements?.app,
       );
       return existing ? [existing] : [];
@@ -246,7 +246,7 @@ export class PluginRegistry {
         lifetime,
         locale: this.dependencies.localeSource.getLocale(),
         i18n: new PluginTranslationRuntime(this.dependencies.localeSource),
-        paseo: createServerPaseoApi({ channel, signal: lifetime.signal }),
+        corso: createServerCorsoApi({ channel, signal: lifetime.signal }),
         invoke: createServerPluginInvoke({
           channel,
           pluginId: entry.id,
@@ -297,9 +297,9 @@ export class PluginRegistry {
         () => this.publish(),
       );
       Object.assign(installation, evaluated);
-      const paseo = installation.paseo;
+      const corso = installation.corso;
       installation.cleanup = async () => {
-        const results = await Promise.allSettled([paseo.dispose(), evaluated.cleanup()]);
+        const results = await Promise.allSettled([corso.dispose(), evaluated.cleanup()]);
         const failures = results.filter((result) => result.status === "rejected");
         if (failures.length)
           throw new AggregateError(
@@ -312,7 +312,7 @@ export class PluginRegistry {
     } catch (error) {
       installation?.lifetime.abort();
       installation?.i18n.dispose();
-      void installation?.paseo
+      void installation?.corso
         .dispose()
         .catch((failure) => console.warn(`[Plugins] API cleanup failed for ${key}`, failure));
       this.evaluationErrors.set(key, error instanceof Error ? error.message : String(error));

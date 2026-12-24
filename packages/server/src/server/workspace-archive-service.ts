@@ -5,7 +5,7 @@ import { createRealpathAwarePathMatcher } from "../utils/path.js";
 import { readWorktreeHeadReference } from "../utils/worktree.js";
 import type { AgentManager } from "./agent/agent-manager.js";
 import type { AgentStorage, StoredAgentRecord } from "./agent/agent-storage.js";
-import type { ProjectConfigStore } from "../utils/paseo-config-file.js";
+import type { ProjectConfigStore } from "../utils/corso-config-file.js";
 import type { PluginLifecycle } from "./plugins/lifecycle/index.js";
 import type { DaemonCaller } from "./authorization/index.js";
 import type { PluginWorktreeManagerRuntime } from "./plugins/runtime.js";
@@ -27,17 +27,17 @@ import type {
 
 export type ActiveWorkspaceRef = Pick<
   PersistedWorkspaceRecord,
-  "workspaceId" | "cwd" | "kind" | "worktreeRoot" | "isPaseoOwnedWorktree" | "mainRepoRoot"
+  "workspaceId" | "cwd" | "kind" | "worktreeRoot" | "isCorsoOwnedWorktree" | "mainRepoRoot"
 > & {
-  isPaseoOwnedDirectory?: boolean;
+  isCorsoOwnedDirectory?: boolean;
   worktreeManagerPluginId?: string | null;
   untrustedSource?: PersistedWorkspaceRecord["untrustedSource"];
 };
 
 export interface ArchiveDependencies {
-  paseoHome?: string;
+  corsoHome?: string;
   // Base directory that may hold worktrees across repositories.
-  paseoWorktreesBaseRoot?: string;
+  corsoWorktreesBaseRoot?: string;
   worktreeManagers?: Pick<PluginWorktreeManagerRuntime, "removeWorktree">;
   workspaceArchiveOperations?: Pick<WorkspaceArchiveOperations, "withCheckout"> &
     Partial<Pick<WorkspaceArchiveOperations, "withBacking" | "waitForPendingRecovery" | "archive">>;
@@ -123,14 +123,14 @@ export async function resolveWorkspaceIdAtPath(
 
 export async function resolveWorkspaceBackingPath(
   workspace: ActiveWorkspaceRef,
-  dependencies: Pick<ArchiveDependencies, "paseoHome" | "paseoWorktreesBaseRoot">,
+  dependencies: Pick<ArchiveDependencies, "corsoHome" | "corsoWorktreesBaseRoot">,
 ): Promise<string> {
   return resolveWorkspaceBackingDirectoryPath(workspace, dependencies);
 }
 
 // Resolves the in-scope record set, runs safety checks before mutating anything,
 // tears each down (agents + terminals + record), then disposes the backing iff
-// it is Paseo-owned AND no active workspace still references it.
+// it is Corso-owned AND no active workspace still references it.
 export async function archiveByScope(
   dependencies: ArchiveDependencies,
   request: ArchiveByScopeRequest,

@@ -4,7 +4,7 @@ import { assertPluginCompatibility, validatePluginRequirements } from "./plugin-
 describe.each(["daemon", "app"] as const)("plugin requirements on %s", (runtime) => {
   it("rejects legacy manifests on the first breaking release with migration instructions", () => {
     expect(() => assertPluginCompatibility({ id: "legacy", version: "0.8.0", runtime })).toThrow(
-      /legacy.*<0\.8\.0.*0\.8\.0.*https:\/\/paseo.sh\/docs\/plugins\/migration/,
+      /legacy.*<0\.8\.0.*0\.8\.0.*https:\/\/corso.invalid\/docs\/plugins\/migration/,
     );
   });
 
@@ -21,9 +21,9 @@ describe.each(["daemon", "app"] as const)("plugin requirements on %s", (runtime)
     // A Nightly is the next Stable patch plus a prerelease, so it meets ranges its Stable meets.
     [">=0.21.3", "0.21.4-nightly.20261215.1"],
     ["^0.21.0", "0.21.4-nightly.20261215.1"],
-  ])("accepts %s on %s", (paseo, version) => {
+  ])("accepts %s on %s", (corso, version) => {
     expect(() =>
-      assertPluginCompatibility({ id: "test", requirements: { paseo }, version, runtime }),
+      assertPluginCompatibility({ id: "test", requirements: { corso }, version, runtime }),
     ).not.toThrow();
   });
 
@@ -33,16 +33,16 @@ describe.each(["daemon", "app"] as const)("plugin requirements on %s", (runtime)
     [">=0.8.0", "0.7.2"],
     ["^0.8.0", "0.9.0"],
     ["<0.8.0", "0.8.0-beta.1"],
-  ])("rejects %s on %s", (paseo, version) => {
+  ])("rejects %s on %s", (corso, version) => {
     expect(() =>
-      assertPluginCompatibility({ id: "test", requirements: { paseo }, version, runtime }),
+      assertPluginCompatibility({ id: "test", requirements: { corso }, version, runtime }),
     ).toThrow(`Your ${runtime} is ${version}`);
   });
 
   it.each(["", "   ", "latest", ">=potato", "0.8.0 nonsense"])(
     "rejects malformed range %s",
-    (paseo) => {
-      expect(() => validatePluginRequirements({ paseo })).toThrow("Invalid requirements.paseo");
+    (corso) => {
+      expect(() => validatePluginRequirements({ corso })).toThrow("Invalid requirements.corso");
     },
   );
 
@@ -50,35 +50,35 @@ describe.each(["daemon", "app"] as const)("plugin requirements on %s", (runtime)
     expect(() =>
       assertPluginCompatibility({
         id: "test",
-        requirements: { paseo: "*" },
+        requirements: { corso: "*" },
         version,
         runtime,
       }),
-    ).toThrow(`Paseo ${runtime} version is unknown`);
+    ).toThrow(`Corso ${runtime} version is unknown`);
   });
 });
 
 describe("requirements.app", () => {
-  const requirements = { paseo: ">=0.18.2", app: ">=0.10.0" };
+  const requirements = { corso: ">=0.18.2", app: ">=0.10.0" };
 
   it("is the range the app checks when both keys are set", () => {
     const check = (version: string) =>
       assertPluginCompatibility({ id: "test", requirements, version, runtime: "app" });
     expect(() => check("0.10.0")).not.toThrow();
     expect(() => check("0.9.0")).toThrow(
-      'Plugin "test" requires Paseo app >=0.10.0. Your app is 0.9.0.',
+      'Plugin "test" requires Corso app >=0.10.0. Your app is 0.9.0.',
     );
   });
 
-  it("is ignored by the daemon, which checks requirements.paseo", () => {
+  it("is ignored by the daemon, which checks requirements.corso", () => {
     const check = (version: string) =>
       assertPluginCompatibility({ id: "test", requirements, version, runtime: "daemon" });
     expect(() => check("0.18.2")).not.toThrow();
-    expect(() => check("0.10.0")).toThrow("requires Paseo >=0.18.2");
+    expect(() => check("0.10.0")).toThrow("requires Corso >=0.18.2");
   });
 
   it("rejects a malformed range", () => {
-    expect(() => validatePluginRequirements({ paseo: ">=0.8.0", app: "latest" })).toThrow(
+    expect(() => validatePluginRequirements({ corso: ">=0.8.0", app: "latest" })).toThrow(
       "Invalid requirements.app",
     );
   });

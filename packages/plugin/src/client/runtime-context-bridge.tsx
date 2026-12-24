@@ -8,7 +8,7 @@ import {
 } from "./composer.js";
 import { PluginClientStateProvider, usePluginClientStateSource } from "./client-state.js";
 import { PluginNewWorkspaceProvider, usePluginNewWorkspaceValue } from "./new-workspace.js";
-import { PaseoApiProvider, usePaseoContextValue } from "./paseo-context.js";
+import { CorsoApiProvider, useCorsoContextValue } from "./corso-context.js";
 import { PluginRpcProvider, usePluginRpcContextValue } from "./rpc-context.js";
 import {
   PluginWorkspaceLayoutProvider,
@@ -20,7 +20,7 @@ export type PluginRuntimeContextBridge = (children: ReactNode) => ReactNode;
 /** Rebuilds plugin runtime contexts inside React Native portal hosts. */
 export function usePluginRuntimeContextBridge(): PluginRuntimeContextBridge {
   const translations = usePluginTranslationRuntime();
-  const paseo = usePaseoContextValue();
+  const corso = useCorsoContextValue();
   const rpc = usePluginRpcContextValue();
   const state = usePluginClientStateSource();
   const composer = usePluginComposerValue();
@@ -28,7 +28,7 @@ export function usePluginRuntimeContextBridge(): PluginRuntimeContextBridge {
   const newWorkspace = usePluginNewWorkspaceValue();
   const workspaceLayouts = usePluginWorkspaceLayoutSource();
 
-  if (!paseo || !rpc) {
+  if (!corso || !rpc) {
     throw new Error("Plugin UI must run inside a contributed plugin surface");
   }
 
@@ -64,13 +64,13 @@ export function usePluginRuntimeContextBridge(): PluginRuntimeContextBridge {
         withWorkspaceLayouts
       );
       return (
-        <PaseoApiProvider paseo={paseo}>
+        <CorsoApiProvider corso={corso}>
           <PluginRpcProvider invoke={rpc.invoke} subscribe={rpc.subscribe}>
             <PluginTranslationProvider runtime={translations}>{content}</PluginTranslationProvider>
           </PluginRpcProvider>
-        </PaseoApiProvider>
+        </CorsoApiProvider>
       );
     },
-    [composer, composers, newWorkspace, paseo, rpc, state, translations, workspaceLayouts],
+    [composer, composers, newWorkspace, corso, rpc, state, translations, workspaceLayouts],
   );
 }

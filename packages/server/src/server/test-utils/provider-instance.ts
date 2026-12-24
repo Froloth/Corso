@@ -1,5 +1,5 @@
 import path from "node:path";
-import type { ProviderInstanceHooks } from "@getpaseo/plugin/server/provider";
+import type { ProviderInstanceHooks } from "@corso/plugin/server/provider";
 import { onTestFinished } from "vitest";
 
 import { openDaemonDatabase, type DaemonDatabase } from "../database/index.js";
@@ -47,12 +47,12 @@ export function openProviderInstanceTestDatabase(dbPath = ":memory:"): DaemonDat
   return database;
 }
 
-/** One configured instance of `baseProvider`, saved under a temporary Paseo home. */
+/** One configured instance of `baseProvider`, saved under a temporary Corso home. */
 export async function createInstanceFixture(baseProvider: string) {
   const id = `${baseProvider}-work`;
   const home = await createTempDir(`${baseProvider}-instance-`);
   const database = openProviderInstanceTestDatabase();
-  const storage = createProviderInstanceStorage({ paseoHome: home, database });
+  const storage = createProviderInstanceStorage({ corsoHome: home, database });
   return {
     id,
     home,

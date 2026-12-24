@@ -1,4 +1,4 @@
-import type { ProviderSubagentDescriptorPayload } from "@getpaseo/protocol/messages";
+import type { ProviderSubagentDescriptorPayload } from "@corso/protocol/messages";
 
 type DescriptorBucket = ReadonlyMap<string, ProviderSubagentDescriptorPayload>;
 export type ProviderDescriptors = ReadonlyMap<string, DescriptorBucket>;

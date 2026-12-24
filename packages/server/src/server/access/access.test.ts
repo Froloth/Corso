@@ -6,7 +6,7 @@ import path from "node:path";
 import { ed25519 } from "@noble/curves/ed25519.js";
 import pino from "pino";
 import { afterEach, describe, expect, test } from "vitest";
-import { ACCESS_PERMISSION_PRESETS } from "@getpaseo/protocol/messages";
+import { ACCESS_PERMISSION_PRESETS } from "@corso/protocol/messages";
 import { hashDaemonPasswordAsync } from "../auth.js";
 import { DaemonPasswordStore } from "../auth/daemon-password-store.js";
 import { OWNER_PERMISSIONS, type DaemonPermission } from "../authorization/index.js";
@@ -99,9 +99,9 @@ describe("AccessService", () => {
     passwordStore?: DaemonPasswordStore;
     now?: () => Date;
   }) {
-    const dir = await createTempDir("paseo-access-test-", { cleanup: "manual" });
+    const dir = await createTempDir("corso-access-test-", { cleanup: "manual" });
     const realDatabase: DaemonDatabase = openDaemonDatabase({
-      path: path.join(dir, "paseo.db"),
+      path: path.join(dir, "corso.db"),
       modules: [accessSchema],
       logger: pino({ level: "silent" }),
     });
@@ -129,7 +129,7 @@ describe("AccessService", () => {
     const daemonPublicKeyB64 = options?.daemonPublicKeyB64 ?? makeDeviceKeyPair().publicKeyB64;
     const service = new AccessService({
       database,
-      paseoHome: dir,
+      corsoHome: dir,
       serverId,
       daemonPublicKeyB64,
       passwordStore,
@@ -1315,7 +1315,7 @@ describe("AccessService", () => {
     ).toBe(false);
   });
 
-  test("PASEO_PASSWORD locks access control on without changing what is stored", async () => {
+  test("CORSO_PASSWORD locks access control on without changing what is stored", async () => {
     const harness = await createHarness({ password: "secret-pass", passwordFromEnv: true });
 
     expect(harness.service.getStatus("owner").policy).toMatchObject({
@@ -1326,13 +1326,13 @@ describe("AccessService", () => {
     expect(thrown(() => harness.service.setPolicy(LOCAL_OWNER, { mode: "open" }))).toMatchObject({
       name: "AccessError",
       code: "invalid_input",
-      message: "Access control cannot be disabled while PASEO_PASSWORD is set",
+      message: "Access control cannot be disabled while CORSO_PASSWORD is set",
     });
 
     // The next start without the environment variable finds the database untouched.
     const withoutEnv = new AccessService({
       database: harness.database,
-      paseoHome: harness.dir,
+      corsoHome: harness.dir,
       serverId: harness.serverId,
       daemonPublicKeyB64: harness.daemonPublicKeyB64,
     });
@@ -1375,9 +1375,9 @@ describe("AccessService", () => {
   });
 
   test("upgrades a version 1 database in place, keeping accounts, devices and invitations", async () => {
-    const dir = await createTempDir("paseo-access-migration-", { cleanup: "manual" });
+    const dir = await createTempDir("corso-access-migration-", { cleanup: "manual" });
     cleanups.push(() => removeTempDir(dir));
-    const file = path.join(dir, "paseo.db");
+    const file = path.join(dir, "corso.db");
     const logger = pino({ level: "silent" });
     const versionOne = { name: "access", migrations: accessSchema.migrations.slice(0, 1) };
     const createdAt = "2026-12-18T10:00:00.000Z";
@@ -1386,7 +1386,7 @@ describe("AccessService", () => {
       acc_user: makeDeviceKeyPair(),
       acc_svc: makeDeviceKeyPair(),
     };
-    const inviteToken = "paseo_inv_from_version_one";
+    const inviteToken = "corso_inv_from_version_one";
 
     const before = openDaemonDatabase({ path: file, modules: [versionOne], logger });
     cleanups.push(() => before.close());
@@ -1421,7 +1421,7 @@ describe("AccessService", () => {
     cleanups.push(() => database.close());
     const service = new AccessService({
       database,
-      paseoHome: dir,
+      corsoHome: dir,
       serverId: "srv",
       daemonPublicKeyB64: makeDeviceKeyPair().publicKeyB64,
     });
@@ -1628,7 +1628,7 @@ describe("AccessService", () => {
   });
 
   test("migrates v2 access tables to v3 preserving accounts, credentials, and invitations and enforcing unique external subjects", async () => {
-    const dir = await createTempDir("paseo-access-v3-mig-");
+    const dir = await createTempDir("corso-access-v3-mig-");
     try {
       const dbPath = path.join(dir, "state.db");
       const logger = pino({ level: "silent" });

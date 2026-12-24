@@ -6,10 +6,10 @@ import type {
 } from "./worker-protocol.js";
 import { LocalSpeechWorkerRuntime } from "./worker-runtime.js";
 
-process.title = "Paseo Voice";
+process.title = "Corso Voice";
 
 const logger = pino({
-  level: process.env.PASEO_LOG_LEVEL ?? "info",
+  level: process.env.CORSO_LOG_LEVEL ?? "info",
 }).child({ module: "speech", component: "local-worker" });
 
 let ipcClosing = false;

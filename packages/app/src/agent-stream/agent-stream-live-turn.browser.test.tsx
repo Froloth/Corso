@@ -4,8 +4,8 @@ import { View } from "react-native";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { PortalProvider } from "@gorhom/portal";
 import { page } from "vitest/browser";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import type { AccessAccountsSnapshot } from "@getpaseo/client";
+import type { DaemonClient } from "@corso/client/internal/daemon-client";
+import type { AccessAccountsSnapshot } from "@corso/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { i18n as testI18n } from "@/i18n/i18next";
 import { AgentStreamView, type AgentStreamViewProps } from "@/agent-stream/view";
@@ -83,7 +83,7 @@ function mountStream(node: ReactNode): HTMLDivElement {
 }
 
 afterEach(() => {
-  localStorage.removeItem("@paseo:app-settings");
+  localStorage.removeItem("@corso:app-settings");
   if (root) {
     act(() => root.unmount());
   }
@@ -205,7 +205,7 @@ async function sampleFrames<T>(action: () => void, measure: () => T, frames = 8)
 describe("AgentStreamView flat live turn", () => {
   beforeEach(() => {
     localStorage.setItem(
-      "@paseo:app-settings",
+      "@corso:app-settings",
       JSON.stringify({ chatDisplay: "collapseTurns", autoExpandReasoning: false }),
     );
   });
@@ -384,7 +384,7 @@ describe("AgentStreamView flat live turn", () => {
     };
 
     localStorage.setItem(
-      "@paseo:app-settings",
+      "@corso:app-settings",
       JSON.stringify({ chatDisplay: "collapseToolCalls", autoExpandReasoning: false }),
     );
     mountStream(<AgentStreamView {...baseProps("agent-plan-1", [prompt, planTool], [], false)} />);
@@ -399,7 +399,7 @@ describe("AgentStreamView flat live turn", () => {
 describe("AgentStreamView completed turn collapse with a scrolled reader", () => {
   beforeEach(() => {
     localStorage.setItem(
-      "@paseo:app-settings",
+      "@corso:app-settings",
       JSON.stringify({ chatDisplay: "collapseTurns", autoExpandReasoning: false }),
     );
   });
@@ -1316,12 +1316,12 @@ describe("AgentStreamView history row renders", () => {
         answers: { observeAccessAccounts },
       }),
     });
-    globalThis.__PASEO_RENDER_PROFILE_ENABLED__ = true;
-    globalThis.__PASEO_RENDER_PROFILE_REASONS__ = {};
+    globalThis.__CORSO_RENDER_PROFILE_ENABLED__ = true;
+    globalThis.__CORSO_RENDER_PROFILE_REASONS__ = {};
     // Runs after the stream is unmounted.
     return () => {
-      globalThis.__PASEO_RENDER_PROFILE_ENABLED__ = false;
-      globalThis.__PASEO_RENDER_PROFILE_REASONS__ = {};
+      globalThis.__CORSO_RENDER_PROFILE_ENABLED__ = false;
+      globalThis.__CORSO_RENDER_PROFILE_REASONS__ = {};
       hostRuntime.dispose();
       useSessionStore.getState().clearSession(HOST);
     };
@@ -1329,7 +1329,7 @@ describe("AgentStreamView history row renders", () => {
 
   /** How many times a prompt's row has rendered. */
   function promptRowRenders(): number {
-    return globalThis.__PASEO_RENDER_PROFILE_REASONS__?.["StreamRow:user_message"]?.render ?? 0;
+    return globalThis.__CORSO_RENDER_PROFILE_REASONS__?.["StreamRow:user_message"]?.render ?? 0;
   }
 
   function thread(history: StreamItem[], head: StreamItem[]): AgentStreamViewProps {

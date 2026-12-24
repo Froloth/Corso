@@ -2,4 +2,4 @@
 - Queue survives restarts: Queued messages now live on the host, so they survive app reloads, device switches and daemon restarts.
 - One switch for agent tools: Agent tools now sit behind one Enable tools setting with orchestration, schedules, PR watching and browser groups, and are on by default.
 
-Full notes: https://paseo.sh/changelog
+Full notes: https://corso.invalid/changelog

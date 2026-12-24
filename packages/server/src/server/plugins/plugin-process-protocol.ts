@@ -1,8 +1,8 @@
-import type { JsonValue } from "@getpaseo/protocol/agent-types";
+import type { JsonValue } from "@corso/protocol/agent-types";
 import {
   DaemonPermissionSchema,
   type DaemonPermission,
-} from "@getpaseo/protocol/daemon-permissions";
+} from "@corso/protocol/daemon-permissions";
 import type {
   PluginAccessConnection,
   PluginAccount,
@@ -12,15 +12,15 @@ import type {
   TunnelEvent,
   TunnelProviderStatus,
   TunnelTarget,
-} from "@getpaseo/plugin/server";
-import { UsageScopeSchema, type UsageScope } from "@getpaseo/plugin/server/usage";
+} from "@corso/plugin/server";
+import { UsageScopeSchema, type UsageScope } from "@corso/plugin/server/usage";
 import {
   WORKER_INSTANCE_OPERATIONS,
   WorkerInstanceRequestSchema,
   type WorkerInstanceMetadata,
   type WorkerInstanceRequest,
 } from "../agent/provider-instances/worker.js";
-import { ProviderConfigFieldSchema } from "@getpaseo/protocol/provider-config";
+import { ProviderConfigFieldSchema } from "@corso/protocol/provider-config";
 import type {
   ProviderCatalogOptions,
   ProviderCatalogRefreshMode,
@@ -30,7 +30,7 @@ import type {
   ProviderInstallationLaunch,
   ProviderStatusRequest,
   ProviderUpdateReport,
-} from "@getpaseo/plugin/server/provider";
+} from "@corso/plugin/server/provider";
 import {
   ProviderCatalogRefreshModeSchema,
   ProviderClientInfoSchema,
@@ -38,13 +38,13 @@ import {
   ProviderEventSchema,
   ProviderInputSchema,
   ProviderLaunchSchema,
-} from "@getpaseo/plugin/server/provider";
+} from "@corso/plugin/server/provider";
 import { z } from "zod";
 import {
   AuthSourceSchema,
   AuthenticationLinkSchema,
   type AuthSource,
-} from "@getpaseo/protocol/messages";
+} from "@corso/protocol/messages";
 
 /** Internal default permission for plugin RPCs and subscriptions that omit `permissions`. */
 export const DEFAULT_PLUGIN_RPC_PERMISSIONS: readonly DaemonPermission[] = ["daemon.manage"];
@@ -346,8 +346,8 @@ export type PluginProcessRequest =
   | { type: "notification.result"; requestId: string; result: PluginNotificationSendResult }
   | { type: "notification.error"; requestId: string; error: string }
   | { type: "shutdown" }
-  | { type: "paseo_frame"; data: string | Uint8Array; isBinary: boolean; callScopeId?: string }
-  | { type: "paseo_close"; callScopeId?: string };
+  | { type: "corso_frame"; data: string | Uint8Array; isBinary: boolean; callScopeId?: string }
+  | { type: "corso_close"; callScopeId?: string };
 
 export type PluginProcessMessage =
   | {
@@ -410,8 +410,8 @@ export type PluginProcessMessage =
   | { type: "provider.event"; connectionId: string; event: ProviderEvent }
   | { type: "provider.closed"; connectionId: string; error?: string }
   | { type: "notification.send"; requestId: string; input: unknown }
-  | { type: "paseo_frame"; data: string | Uint8Array; isBinary: boolean; callScopeId?: string }
-  | { type: "paseo_close"; callScopeId?: string };
+  | { type: "corso_frame"; data: string | Uint8Array; isBinary: boolean; callScopeId?: string }
+  | { type: "corso_close"; callScopeId?: string };
 
 const pluginAccountSchema = z
   .object({
@@ -803,9 +803,9 @@ export const PluginProcessRequestSchema: z.ZodType<PluginProcessRequest> = z.dis
       })
       .strict(),
     z.object({ type: z.literal("shutdown") }).strict(),
-    z.object({ type: z.literal("paseo_frame"), ...frameFields }).strict(),
+    z.object({ type: z.literal("corso_frame"), ...frameFields }).strict(),
     z
-      .object({ type: z.literal("paseo_close"), callScopeId: z.string().min(1).optional() })
+      .object({ type: z.literal("corso_close"), callScopeId: z.string().min(1).optional() })
       .strict(),
   ],
 );
@@ -951,9 +951,9 @@ export const PluginProcessMessageSchema: z.ZodType<PluginProcessMessage> = z.dis
         input: z.unknown(),
       })
       .strict(),
-    z.object({ type: z.literal("paseo_frame"), ...frameFields }).strict(),
+    z.object({ type: z.literal("corso_frame"), ...frameFields }).strict(),
     z
-      .object({ type: z.literal("paseo_close"), callScopeId: z.string().min(1).optional() })
+      .object({ type: z.literal("corso_close"), callScopeId: z.string().min(1).optional() })
       .strict(),
   ],
 );

@@ -1,14 +1,14 @@
 import { mkdir, symlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { WebSocket } from "ws";
-import { DaemonRpcError } from "@getpaseo/client";
-import { ArchivedWorkspaceHead } from "@getpaseo/protocol/sync/resources";
+import { DaemonRpcError } from "@corso/client";
+import { ArchivedWorkspaceHead } from "@corso/protocol/sync/resources";
 import { expect, test } from "vitest";
 import { createTempDir } from "../../test-utils/temp-dir.js";
 import { hashDaemonPassword } from "../auth.js";
 import { resolveDaemonVersion } from "../daemon-version.js";
 import { createTestAgentClient } from "../test-utils/fake-agent-client.js";
-import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestCorsoDaemon } from "../test-utils/corso-daemon.js";
 import {
   makeOwnerIpcClient,
   makeTestDaemonClient,
@@ -29,8 +29,8 @@ async function expectAccessDenied(promise: Promise<unknown>, label: string): Pro
   expect((caught as DaemonRpcError).code, label).toBe("access_denied");
 }
 
-test("daemon-enforced SessionScope isolates projects, workspaces, agents, terminals, files, sync, HTTP downloads, ctx.paseo, and live setScope", async () => {
-  const root = await createTempDir("paseo-scope-e2e-");
+test("daemon-enforced SessionScope isolates projects, workspaces, agents, terminals, files, sync, HTTP downloads, ctx.corso, and live setScope", async () => {
+  const root = await createTempDir("corso-scope-e2e-");
   const dirA = path.join(root, "dirA");
   const dirASibling = path.join(root, "dirA-evil");
   const dirB = path.join(root, "dirB");
@@ -52,8 +52,8 @@ test("daemon-enforced SessionScope isolates projects, workspaces, agents, termin
   const authDir = await writeTestPlugin(
     "scope-auth",
     VERSION,
-    `import { defineRpc } from "@getpaseo/plugin";
-import type { PluginServerContext } from "@getpaseo/plugin/server";
+    `import { defineRpc } from "@corso/plugin";
+import type { PluginServerContext } from "@corso/plugin/server";
 import { z } from "zod";
 
 const deniedEvents: Array<{ operation: string; requirementKind: string; reason: string }> = [];
@@ -121,10 +121,10 @@ export default function contribute(server: PluginServerContext) {
   server.handle(probeScope, async (_input, ctx) => ({ sessionId: ctx.origin.sessionId ?? null }));
   server.handle(listViaCtx, async (_input, ctx) => {
     const [projects, workspaces, agents, terminals] = await Promise.all([
-      ctx.paseo.projects.list(),
-      ctx.paseo.workspaces.list(),
-      ctx.paseo.agents.list(),
-      ctx.paseo.terminals.list(),
+      ctx.corso.projects.list(),
+      ctx.corso.workspaces.list(),
+      ctx.corso.agents.list(),
+      ctx.corso.terminals.list(),
     ]);
     return {
       projectIds: projects.projects.map((p) => p.projectId),
@@ -141,7 +141,7 @@ export default function contribute(server: PluginServerContext) {
   const narrowDir = await writeTestPlugin(
     "z-scope-narrow",
     VERSION,
-    `import type { PluginServerContext } from "@getpaseo/plugin/server";
+    `import type { PluginServerContext } from "@corso/plugin/server";
 export default function contribute(server: PluginServerContext) {
   server.addHook("access.admit.before", async ({ request }) => {
     if (request.sessionMetadata?.user === "alice") {
@@ -157,7 +157,7 @@ export default function contribute(server: PluginServerContext) {
 }`,
   );
 
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestCorsoDaemon({
     daemonVersion: VERSION,
     pluginsEnabled: true,
     auth: { password: hashDaemonPassword("owner-pw") },
@@ -231,7 +231,7 @@ export default function contribute(server: PluginServerContext) {
     };
     expect(aliceSessionId).toBeTruthy();
 
-    // Owner sees A + B; Alice sees ONLY A across all list endpoints and ctx.paseo.
+    // Owner sees A + B; Alice sees ONLY A across all list endpoints and ctx.corso.
     expect((await owner.listProjects()).projects.map((p) => p.projectId)).toEqual(
       expect.arrayContaining([projectAId, projectBId]),
     );
@@ -289,8 +289,8 @@ export default function contribute(server: PluginServerContext) {
       "close_items terminalIds B",
     );
     await expectAccessDenied(
-      alice.archivePaseoWorktree({ worktreePath: dirB }),
-      "paseo_worktree_archive worktreePath B",
+      alice.archiveCorsoWorktree({ worktreePath: dirB }),
+      "corso_worktree_archive worktreePath B",
     );
     await expectAccessDenied(
       alice.resumeAgent({ provider: "claude", sessionId: "foreign-session" }, { cwd: dirB }),

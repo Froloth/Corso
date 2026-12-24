@@ -10,7 +10,7 @@ import Animated, {
 } from "react-native-reanimated";
 import MaskedView from "@react-native-masked-view/masked-view";
 import Svg, { Defs, LinearGradient as SvgLinearGradient, Rect, Stop } from "react-native-svg";
-import { PaseoLogo } from "@/components/icons/paseo-logo";
+import { CorsoLogo } from "@/components/icons/corso-logo";
 import {
   MOBILE_SPLASH_LOGO_SIZE,
   SPLASH_SHIMMER_DURATION_MS,
@@ -92,7 +92,7 @@ export function StartupSplashLogo({ color }: StartupSplashLogoProps) {
   const maskElement = useMemo(
     () => (
       <View style={styles.shimmerMask}>
-        <PaseoLogo size={MOBILE_SPLASH_LOGO_SIZE} color="#000000" />
+        <CorsoLogo size={MOBILE_SPLASH_LOGO_SIZE} color="#000000" />
       </View>
     ),
     [],
@@ -103,7 +103,7 @@ export function StartupSplashLogo({ color }: StartupSplashLogoProps) {
       <MaskedView style={styles.nativeShimmerTrack} maskElement={maskElement}>
         <View style={styles.nativeShimmerTrack}>
           <View style={styles.nativeShimmerBase}>
-            <PaseoLogo size={MOBILE_SPLASH_LOGO_SIZE} color={color} />
+            <CorsoLogo size={MOBILE_SPLASH_LOGO_SIZE} color={color} />
           </View>
           <Animated.View style={peakCombinedStyle}>
             <ShimmerPeakGradient />

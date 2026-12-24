@@ -18,7 +18,7 @@ import { expect, test, vi } from "vitest";
 import { Session, type SessionOptions } from "./session.js";
 import { ProjectIconStore } from "../utils/project-custom-icon.js";
 import { OWNER_PERMISSIONS } from "./authorization/index.js";
-import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
+import type { SessionOutboundMessage } from "@corso/protocol/messages";
 import { createNoopWorkspaceGitService } from "./test-utils/workspace-git-service-stub.js";
 import { asInternals, createStub } from "./test-utils/class-mocks.js";
 import { createProviderSnapshotManagerStub } from "./test-utils/session-stubs.js";
@@ -69,7 +69,7 @@ function createHarness(input: {
           currentBranch: null,
           remoteUrl: null,
           worktreeRoot: null,
-          isPaseoOwnedWorktree: false,
+          isCorsoOwnedWorktree: false,
           mainRepoRoot: null,
         };
       }
@@ -79,7 +79,7 @@ function createHarness(input: {
         currentBranch: "main",
         remoteUrl: null,
         worktreeRoot: root,
-        isPaseoOwnedWorktree: false,
+        isCorsoOwnedWorktree: false,
         mainRepoRoot: null,
       };
     },
@@ -95,7 +95,7 @@ function createHarness(input: {
     error: vi.fn(),
   };
 
-  const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-invariant-test-"));
+  const corsoHome = mkdtempSync(path.join(tmpdir(), "corso-invariant-test-"));
   const session = new Session({
     workspaceRuntimeStore: createWorkspaceRuntimeStore(),
     messageReceipts: createMessageReceiptsStub(),
@@ -109,8 +109,8 @@ function createHarness(input: {
     logger: createStub<SessionOptions["logger"]>(logger),
     downloadTokenStore: createStub<SessionOptions["downloadTokenStore"]>({}),
     pushNotifications: createStub<SessionOptions["pushNotifications"]>({}),
-    paseoHome,
-    projectIconStore: new ProjectIconStore({ paseoHome }),
+    corsoHome,
+    projectIconStore: new ProjectIconStore({ corsoHome }),
     agentManager: createStub<SessionOptions["agentManager"]>({
       subscribe: () => () => {},
       listAgents: () => [],

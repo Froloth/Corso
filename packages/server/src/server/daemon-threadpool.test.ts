@@ -8,7 +8,7 @@ import {
 } from "./daemon-threadpool.js";
 import { createTempDir } from "../test-utils/temp-dir.js";
 
-const MARKER = "PASEO_INTERNAL_DEFAULT_UV_THREADPOOL_SIZE";
+const MARKER = "CORSO_INTERNAL_DEFAULT_UV_THREADPOOL_SIZE";
 const require = createRequire(import.meta.url);
 function workerEnvFor(
   env: NodeJS.ProcessEnv,
@@ -87,7 +87,7 @@ describe("withDefaultThreadpoolSize", () => {
 });
 
 describe("startThreadpoolAndDropDefaultSize", () => {
-  test("removes Paseo's default and its marker", async () => {
+  test("removes Corso's default and its marker", async () => {
     const env = { PATH: "/bin", UV_THREADPOOL_SIZE: "16", [MARKER]: "1" };
 
     await startThreadpoolAndDropDefaultSize({ env, platform: "linux" });
@@ -116,7 +116,7 @@ describe("startThreadpoolAndDropDefaultSize", () => {
   test.skipIf(process.platform === "win32")(
     "creates the threads before removing the size",
     async () => {
-      const dir = await createTempDir("paseo-threadpool-");
+      const dir = await createTempDir("corso-threadpool-");
       const modulePath = fileURLToPath(new URL("./daemon-threadpool.ts", import.meta.url));
       const probePath = fileURLToPath(
         new URL("../test-utils/threadpool-probe.cjs", import.meta.url),

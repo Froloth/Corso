@@ -6,7 +6,7 @@ import { DiscordIcon, GitHubIcon } from "~/components/brand-icons";
 import { ghostControlClass, MenuRowContent, menuRowClass } from "~/components/controls";
 import { SlideOverDrawer } from "~/components/drawer";
 import { LanguageSelector } from "~/components/language-selector";
-import { PaseoLockup } from "~/components/paseo-brand";
+import { CorsoLockup } from "~/components/corso-brand";
 import { ThemeToggle } from "~/components/theme-toggle";
 import { splitLocalePath, useLocalizePath } from "~/i18n";
 import { PLUGINS_LINKED } from "~/plugins/launch";
@@ -24,7 +24,7 @@ const NAV_ITEMS = [
 ] as const;
 
 const DISCORD_URL = "https://discord.gg/jz8T2uahpH";
-const GITHUB_URL = "https://github.com/getpaseo/paseo";
+const GITHUB_URL = "https://github.com/bbdyno/Corso";
 
 function isNavPathActive(currentPath: string, itemPath: string): boolean {
   return currentPath === itemPath || currentPath.startsWith(`${itemPath}/`);
@@ -64,10 +64,10 @@ export function SiteHeader() {
       <a
         href={localize("/")}
         onClick={closeMenu}
-        aria-label="Paseo"
+        aria-label="Corso"
         className="inline-flex items-center rounded-md text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
-        <PaseoLockup className="h-[20px] w-auto" />
+        <CorsoLockup className="h-[20px] w-auto" />
       </a>
     ),
     [closeMenu, localize],
@@ -77,10 +77,10 @@ export function SiteHeader() {
     <header className="grid grid-cols-[1fr_auto] items-center gap-6 lg:grid-cols-[1fr_auto_1fr]">
       <a
         href={localize("/")}
-        aria-label="Paseo"
+        aria-label="Corso"
         className="inline-flex shrink-0 items-center justify-self-start rounded-md text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
-        <PaseoLockup className="h-[22px] w-auto" />
+        <CorsoLockup className="h-[22px] w-auto" />
       </a>
 
       {/* Below xl the links close up, so the row still fits centered between the two sides. */}

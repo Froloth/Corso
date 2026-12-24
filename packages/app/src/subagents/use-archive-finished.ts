@@ -1,4 +1,4 @@
-import { getParentAddressFromLabels } from "@getpaseo/protocol/agent-labels";
+import { getParentAddressFromLabels } from "@corso/protocol/agent-labels";
 import { useEffect, useMemo, useSyncExternalStore } from "react";
 import { useToast } from "@/contexts/toast-context";
 import { useHostRuntimeStore } from "@/runtime/host-runtime";

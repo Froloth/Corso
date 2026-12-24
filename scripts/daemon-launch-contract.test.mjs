@@ -31,28 +31,28 @@ function assertNoSpawnedWorkerEntrypoint(label, source) {
 }
 
 test(
-  "dev commands given a blank PASEO_HOME use the checkout's dev home",
+  "dev commands given a blank CORSO_HOME use the checkout's dev home",
   { skip: process.platform === "win32" },
   async () => {
     for (const blank of ["", "   "]) {
-      const checkout = await mkdtemp(join(tmpdir(), "paseo-dev-home-"));
+      const checkout = await mkdtemp(join(tmpdir(), "corso-dev-home-"));
       try {
         const result = spawnSync(
           "bash",
-          [join(repoRoot, "scripts/dev-home.sh"), "printenv", "PASEO_HOME"],
+          [join(repoRoot, "scripts/dev-home.sh"), "printenv", "CORSO_HOME"],
           {
             cwd: checkout,
             env: {
               PATH: process.env.PATH,
               HOME: checkout,
-              PASEO_DEV_ROOT: checkout,
-              PASEO_HOME: blank,
+              CORSO_DEV_ROOT: checkout,
+              CORSO_HOME: blank,
             },
             encoding: "utf8",
           },
         );
 
-        assert.equal(result.stdout.trim(), join(checkout, ".dev", "paseo-home"), result.stderr);
+        assert.equal(result.stdout.trim(), join(checkout, ".dev", "corso-home"), result.stderr);
       } finally {
         await rm(checkout, { recursive: true, force: true });
       }
@@ -107,8 +107,8 @@ test("every executable daemon entrypoint enters the supervisor", async () => {
 
   assert.match(nixPackage, /dist\/scripts\/supervisor-entrypoint\.js/);
   assertNoDirectWorkerLaunch("Nix package wrapper", nixPackage);
-  assert.match(nixPackage, /--set PASEO_NODE_ENV production/);
+  assert.match(nixPackage, /--set CORSO_NODE_ENV production/);
   assert.doesNotMatch(nixPackage, /--set(-default)?\s+NODE_ENV\b/);
   assert.doesNotMatch(nixModule, /\bNODE_ENV\b\s*=/);
-  assert.doesNotMatch(nixModule, /\bPASEO_NODE_ENV\b/);
+  assert.doesNotMatch(nixModule, /\bCORSO_NODE_ENV\b/);
 });

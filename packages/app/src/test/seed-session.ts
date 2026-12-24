@@ -1,4 +1,4 @@
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@corso/client/internal/daemon-client";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
 import { defaultHostAppearance } from "@/hosts/appearance";
 import {
@@ -85,7 +85,7 @@ export async function seedSessionHostClient(serverId: string, client: DaemonClie
   const runtime = getHostRuntimeStore();
   await runtime.upsertDirectConnection({
     serverId,
-    endpoint: "127.0.0.1:6767",
+    endpoint: "127.0.0.1:7373",
     existingClient: client,
   });
   useSessionStore.getState().updateSessionClient(serverId, client);

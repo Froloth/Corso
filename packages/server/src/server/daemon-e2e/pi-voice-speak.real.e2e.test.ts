@@ -7,7 +7,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { beforeAll, beforeEach, expect, test } from "vitest";
 import pino from "pino";
 
-import { createPaseoDaemon } from "../bootstrap.js";
+import { createCorsoDaemon } from "../bootstrap.js";
 import type { SpeechService } from "../speech/speech-runtime.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import {
@@ -16,7 +16,7 @@ import {
   getRealProviderConfig,
 } from "./real-provider-test-config.js";
 
-process.env.PASEO_SUPERVISED = "0";
+process.env.CORSO_SUPERVISED = "0";
 
 let canRun = false;
 beforeAll(async () => {
@@ -101,22 +101,22 @@ function createFakeVoiceSpeechService(spokenTexts: string[]): SpeechService {
 }
 
 test("real Pi agent gets the speak tool when voice mode is armed on an existing session", async () => {
-  const paseoHome = await mkdtemp(path.join(os.tmpdir(), "paseo-voice-pi-home-"));
-  const agentCwd = await mkdtemp(path.join(os.tmpdir(), "paseo-voice-pi-cwd-"));
+  const corsoHome = await mkdtemp(path.join(os.tmpdir(), "corso-voice-pi-home-"));
+  const agentCwd = await mkdtemp(path.join(os.tmpdir(), "corso-voice-pi-cwd-"));
   const port = await getAvailablePort();
   const spokenTexts: string[] = [];
   const logger = pino({ level: "silent" });
-  const daemon = await createPaseoDaemon(
+  const daemon = await createCorsoDaemon(
     {
       listen: `127.0.0.1:${port}`,
-      paseoHome,
+      corsoHome,
       corsAllowedOrigins: [],
       hostnames: true,
       mcpEnabled: true,
       mcpInjectIntoAgents: true,
       mcpDebug: false,
       agentClients: createRealProviderClients(["pi"], logger),
-      agentStoragePath: path.join(paseoHome, "agents"),
+      agentStoragePath: path.join(corsoHome, "agents"),
     },
     logger,
     { speechService: createFakeVoiceSpeechService(spokenTexts) },
@@ -150,7 +150,7 @@ test("real Pi agent gets the speak tool when voice mode is armed on an existing 
   } finally {
     await wsClient.close();
     await daemon.stop();
-    await rm(paseoHome, { recursive: true, force: true });
+    await rm(corsoHome, { recursive: true, force: true });
     await rm(agentCwd, { recursive: true, force: true });
   }
 }, 240_000);

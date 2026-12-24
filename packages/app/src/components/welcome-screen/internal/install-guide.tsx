@@ -27,7 +27,7 @@ function MonitorIcon({ color, size }: { color: string; size: number }) {
 
 const METHOD_ICONS = { npm: NpmIcon, docker: DockerIcon, desktop: MonitorIcon };
 
-/** How to get Paseo running on a computer: one tab per way to install it. */
+/** How to get Corso running on a computer: one tab per way to install it. */
 export function InstallGuide() {
   const { t } = useTranslation();
   const [selected, setSelected] = useState<InstallMethod>("npm");

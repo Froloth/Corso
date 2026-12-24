@@ -25,16 +25,16 @@ import {
   PluginFileConflictError,
   useFileBytes,
   useFileUrl,
-  usePaseo,
+  useCorso,
   useWorkspace,
-} from "@getpaseo/plugin/client";
+} from "@corso/plugin/client";
 import { useQueryClient } from "@tanstack/react-query";
-import { DocumentFrame, Loading } from "@getpaseo/plugin/client/ui";
+import { DocumentFrame, Loading } from "@corso/plugin/client/ui";
 function FileDetailsScreen({ params }) {
   return <View><Text>File screen: {params.file}</Text></View>;
 }
 function Pdf({ file, workspaceId, openScreen }) {
-  usePaseo();
+  useCorso();
   useQueryClient();
   const workspace = useWorkspace(workspaceId, value => ({ id: value.id }));
   const bytes = useFileBytes(file);
@@ -88,10 +88,10 @@ export default function contribute(client) {
 
 const MARKDOWN_PANEL_PLUGIN_ID = "file-panel-picker-e2e";
 const MARKDOWN_PANEL_ID = `plugin:${MARKDOWN_PANEL_PLUGIN_ID}/rich-markdown`;
-const BUILTIN_MARKDOWN_OPTION = "Markdown — Paseo";
+const BUILTIN_MARKDOWN_OPTION = "Markdown — Corso";
 const PLUGIN_MARKDOWN_OPTION = `Rich Markdown — ${MARKDOWN_PANEL_PLUGIN_ID}`;
 const ASK_EVERY_TIME = "Ask every time";
-const SOURCE_OPTION = "Source — Paseo";
+const SOURCE_OPTION = "Source — Corso";
 
 const MARKDOWN_PICKER_SOURCE = `import React from "react";
 import { Text, View } from "react-native";
@@ -139,7 +139,7 @@ async function expectPluginMarkdown(page: Page, name: string): Promise<void> {
 
 async function storedFilePanelAssociations(page: Page): Promise<unknown> {
   return page.evaluate(() => {
-    const settings = JSON.parse(localStorage.getItem("@paseo:app-settings") ?? "{}");
+    const settings = JSON.parse(localStorage.getItem("@corso:app-settings") ?? "{}");
     return settings.filePanelAssociations ?? {};
   });
 }
@@ -182,7 +182,7 @@ async function expectStoredAssociations(page: Page, expected: Record<string, str
 
 async function associateMarkdownWithPlugin(page: Page) {
   await page.evaluate(() => {
-    const key = "@paseo:app-settings";
+    const key = "@corso:app-settings";
     const settings = JSON.parse(localStorage.getItem(key) ?? "{}");
     settings.filePanelAssociations = { "ext:md": "plugin:file-panel-e2e/markdown" };
     localStorage.setItem(key, JSON.stringify(settings));
@@ -237,7 +237,7 @@ async function runDirectoryPluginFilePanelsJourney(page: Page) {
     });
 
     await test.step("renders sandboxed document preview for .txt after dismissing picker", async () => {
-      // A plugin panel claiming a text file competes with Source, so Paseo asks over the plugin.
+      // A plugin panel claiming a text file competes with Source, so Corso asks over the plugin.
       await openWorkspaceFile(page, "bytes.txt");
       await expect(page.getByText("Open .txt files with", { exact: true })).toBeVisible();
       await page.keyboard.press("Escape");
@@ -305,7 +305,7 @@ async function runDirectoryPluginFilePanelsJourney(page: Page) {
       await page.getByRole("menuitem", { name: "Close", exact: true }).click();
       await expect.poll(() => closePrompt).toContain("discard");
 
-      await openWithFromTabMenu(page, "notes.md", "Markdown — Paseo");
+      await openWithFromTabMenu(page, "notes.md", "Markdown — Corso");
       await selectFileView(page, "Source");
       await expect(
         page.getByTestId("file-source-editor").filter({ visible: true }).locator(".cm-content"),
@@ -518,7 +518,7 @@ test("Settings > Chat & panes offers Source in place of a panel no host has, and
 }) => {
   await page.addInitScript(() => {
     localStorage.setItem(
-      "@paseo:app-settings",
+      "@corso:app-settings",
       JSON.stringify({ filePanelAssociations: { "ext:pdf": "plugin:none/none" } }),
     );
   });

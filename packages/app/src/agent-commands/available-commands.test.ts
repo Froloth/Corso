@@ -32,7 +32,7 @@ describe("availableCommandsOf", () => {
     expect(prompt.inline).toEqual([{ name: "review", kind: "skill" }]);
   });
 
-  it("keeps Paseo's command names taken in a draft that cannot run them", () => {
+  it("keeps Corso's command names taken in a draft that cannot run them", () => {
     const available = availableCommandsOf({
       commands: [providerCommand("clear"), providerCommand("deploy")],
       pluginCommands: [],

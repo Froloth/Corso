@@ -158,7 +158,7 @@ describe("daemon password form model", () => {
       shouldSyncHostProfilePassword({
         localCredentialAuth: true,
         connections: [
-          { id: "socket:/tmp/paseo.sock", type: "directSocket", path: "/tmp/paseo.sock" },
+          { id: "socket:/tmp/corso.sock", type: "directSocket", path: "/tmp/corso.sock" },
         ],
       }),
     ).toBe(false);
@@ -167,7 +167,7 @@ describe("daemon password form model", () => {
       shouldSyncHostProfilePassword({
         localCredentialAuth: true,
         connections: [
-          { id: "direct:127.0.0.1:6767", type: "directTcp", endpoint: "127.0.0.1:6767" },
+          { id: "direct:127.0.0.1:7373", type: "directTcp", endpoint: "127.0.0.1:7373" },
         ],
       }),
     ).toBe(false);
@@ -177,11 +177,11 @@ describe("daemon password form model", () => {
       shouldSyncHostProfilePassword({
         localCredentialAuth: true,
         connections: [
-          { id: "direct:127.0.0.1:6767", type: "directTcp", endpoint: "127.0.0.1:6767" },
+          { id: "direct:127.0.0.1:7373", type: "directTcp", endpoint: "127.0.0.1:7373" },
           {
-            id: "relay:relay.paseo.sh:443",
+            id: "relay:relay.corso.invalid:443",
             type: "relay",
-            relayEndpoint: "relay.paseo.sh:443",
+            relayEndpoint: "relay.corso.invalid:443",
             daemonPublicKeyB64: "pk",
           },
         ],
@@ -193,7 +193,7 @@ describe("daemon password form model", () => {
       shouldSyncHostProfilePassword({
         localCredentialAuth: false,
         connections: [
-          { id: "direct:127.0.0.1:6767", type: "directTcp", endpoint: "127.0.0.1:6767" },
+          { id: "direct:127.0.0.1:7373", type: "directTcp", endpoint: "127.0.0.1:7373" },
         ],
       }),
     ).toBe(true);
@@ -220,9 +220,9 @@ describe("daemon password form model", () => {
       payload: { password: input.password },
       connections: [
         {
-          id: "relay:relay.paseo.sh:443",
+          id: "relay:relay.corso.invalid:443",
           type: "relay",
-          relayEndpoint: "relay.paseo.sh:443",
+          relayEndpoint: "relay.corso.invalid:443",
           daemonPublicKeyB64: "pk",
         },
       ],

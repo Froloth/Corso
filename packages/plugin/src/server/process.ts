@@ -343,7 +343,7 @@ export function spawnProcess(
     ...spawnOptions,
     env: withWindowsChildEnv(options?.env),
     shell: invocation.shell,
-    // Paseo's own cmd.exe line is verbatim; a direct launch keeps the caller's choice.
+    // Corso's own cmd.exe line is verbatim; a direct launch keeps the caller's choice.
     windowsVerbatimArguments:
       invocation.windowsVerbatimArguments ?? spawnOptions.windowsVerbatimArguments,
     signal: options?.signal,

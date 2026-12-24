@@ -109,7 +109,7 @@ async function expectStoredThemeSnapshot(
   await expect
     .poll(() =>
       page.evaluate(() => {
-        const raw = localStorage.getItem("@paseo:app-settings");
+        const raw = localStorage.getItem("@corso:app-settings");
         if (!raw) return null;
         const parsed = JSON.parse(raw) as {
           theme?: string;
@@ -130,7 +130,7 @@ async function expectStoredThemeSnapshotCleared(page: Page): Promise<void> {
   await expect
     .poll(() =>
       page.evaluate(() => {
-        const raw = localStorage.getItem("@paseo:app-settings");
+        const raw = localStorage.getItem("@corso:app-settings");
         if (!raw) return null;
         return (JSON.parse(raw) as { pluginThemeSnapshot?: unknown }).pluginThemeSnapshot ?? null;
       }),
@@ -156,11 +156,11 @@ async function closeModalExample(page: Page) {
 async function copyAndPasteInModal(page: Page) {
   await page.getByRole("button", { name: "Copy text", exact: true }).click();
   await expect(page.getByText("Text copied", { exact: true })).toBeVisible();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("Copied from Paseo");
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("Copied from Corso");
   await page.getByRole("textbox", { name: "Paste here" }).focus();
   await page.keyboard.press("ControlOrMeta+A");
   await page.keyboard.press("ControlOrMeta+V");
-  await expect(page.getByRole("textbox", { name: "Paste here" })).toHaveValue("Copied from Paseo");
+  await expect(page.getByRole("textbox", { name: "Paste here" })).toHaveValue("Copied from Corso");
 }
 
 async function scrollToLastModalRow(page: Page) {

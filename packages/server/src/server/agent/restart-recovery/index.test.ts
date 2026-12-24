@@ -934,13 +934,13 @@ for (const seeder of ["setup", "shell", "setup-bom"] as const) {
       const source = join(root, "source");
       await mkdir(source, { recursive: true });
       const database = openDaemonDatabase({
-        path: join(source, "paseo.db"),
+        path: join(source, "corso.db"),
         modules: [agentStorageSchema],
         logger: createTestLogger(),
       });
       try {
         const targetRoot = join(root, "target");
-        const target = join(targetRoot, ".dev/paseo-home");
+        const target = join(targetRoot, ".dev/corso-home");
         const storage = new AgentStorage(join(source, "agents"), createTestLogger(), { database });
         for (const [id, lastStatus, resumeOnStartup] of [
           ["live", "running", false],
@@ -974,10 +974,10 @@ for (const seeder of ["setup", "shell", "setup-bom"] as const) {
         const repo = fileURLToPath(new URL("../../../../../../", import.meta.url));
         const env = {
           ...process.env,
-          PASEO_SOURCE_CHECKOUT_PATH: join(root, "checkout"),
-          PASEO_WORKTREE_PATH: targetRoot,
-          PASEO_DEV_SEED_HOME: source,
-          PASEO_HOME: target,
+          CORSO_SOURCE_CHECKOUT_PATH: join(root, "checkout"),
+          CORSO_WORKTREE_PATH: targetRoot,
+          CORSO_DEV_SEED_HOME: source,
+          CORSO_HOME: target,
         };
         if (seeder !== "shell")
           execFileSync(process.execPath, [join(repo, "scripts/seed-worktree-dev-state.mjs")], {
@@ -1030,7 +1030,7 @@ test("seeding skips an existing home without reading invalid source config", asy
   try {
     const source = join(root, "source");
     const targetRoot = join(root, "target");
-    const target = join(targetRoot, ".dev/paseo-home");
+    const target = join(targetRoot, ".dev/corso-home");
     await mkdir(source, { recursive: true });
     await mkdir(target, { recursive: true });
     await writeFile(join(source, "config.json"), "invalid JSON");
@@ -1039,10 +1039,10 @@ test("seeding skips an existing home without reading invalid source config", asy
     execFileSync(process.execPath, [join(repo, "scripts/seed-worktree-dev-state.mjs")], {
       env: {
         ...process.env,
-        PASEO_SOURCE_CHECKOUT_PATH: join(root, "checkout"),
-        PASEO_WORKTREE_PATH: targetRoot,
-        PASEO_DEV_SEED_HOME: source,
-        PASEO_DEV_RESET_HOME: "0",
+        CORSO_SOURCE_CHECKOUT_PATH: join(root, "checkout"),
+        CORSO_WORKTREE_PATH: targetRoot,
+        CORSO_DEV_SEED_HOME: source,
+        CORSO_DEV_RESET_HOME: "0",
       },
     });
     expect(await readdir(target)).toEqual(["keep.json"]);

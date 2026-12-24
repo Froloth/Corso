@@ -134,7 +134,7 @@ jobs:
           else
             gh release create "$TAG" nightly/nightly.json \
               --draft --prerelease --latest=false --target "$COMMIT" \
-              --title "Paseo Nightly $TAG" --notes-file nightly/notes.md \
+              --title "Corso Nightly $TAG" --notes-file nightly/notes.md \
               --repo "$GH_REPO"
           fi
 
@@ -256,7 +256,7 @@ jobs:
             ~/.cargo/git
             .artifacts/gpui/macos/target
             .artifacts/gpui/macos/native-deps
-          key: gpui-cargo-v2-macos26-arm64-${{ hashFiles('packages/app/gpui/desktop/Cargo.lock', 'packages/app/gpui/package-lock.json', 'packages/paseo-ghostty-terminal/VERSION') }}
+          key: gpui-cargo-v2-macos26-arm64-${{ hashFiles('packages/app/gpui/desktop/Cargo.lock', 'packages/app/gpui/package-lock.json', 'packages/corso-ghostty-terminal/VERSION') }}
           restore-keys: |
             gpui-cargo-v2-macos26-arm64-
 
@@ -283,7 +283,7 @@ jobs:
           MACOSX_DEPLOYMENT_TARGET: "15.0"
           NODE_OPTIONS: --max-old-space-size=6144
           CARGO_BUILD_JOBS: "4"
-          PASEO_RENDERER: gpui
+          CORSO_RENDERER: gpui
           RN_GPUI_NATIVE_DEPS_CACHE: ${{ github.workspace }}/.artifacts/gpui/macos/native-deps
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -323,7 +323,7 @@ jobs:
         run: |
           set -euo pipefail
           repo_root="$PWD"
-          app_path="$repo_root/.artifacts/gpui/macos/dist/Paseo GPUI.app"
+          app_path="$repo_root/.artifacts/gpui/macos/dist/Corso GPUI.app"
           test -d "$app_path"
 
           node scripts/gpui.mjs apply-macos-icon "$app_path"
@@ -365,14 +365,14 @@ jobs:
           node packages/app/gpui/verify-macos-package.mjs "$app_path" --require-asset-catalog
           codesign -d --entitlements :- "$app_path" 2>&1 | grep -q "com.apple.security.cs.allow-jit"
 
-          export PASEO_REAL_XCRUN="$(command -v xcrun)"
+          export CORSO_REAL_XCRUN="$(command -v xcrun)"
           xcrun_bin="$(mktemp -d)"
           trap 'rm -rf "$xcrun_bin"' EXIT
           cp scripts/macos-xcrun-retry.sh "$xcrun_bin/xcrun"
           chmod +x "$xcrun_bin/xcrun"
           export PATH="$xcrun_bin:$PATH"
 
-          app_notarize_zip="$RUNNER_TEMP/paseo-gpui-app-notarize.zip"
+          app_notarize_zip="$RUNNER_TEMP/corso-gpui-app-notarize.zip"
           ditto -c -k --keepParent "$app_path" "$app_notarize_zip"
           xcrun notarytool submit "$app_notarize_zip" \
             --apple-id "$APPLE_ID" \
@@ -387,7 +387,7 @@ jobs:
           rm -rf "$out_dir"
           node scripts/gpui.mjs package-macos-dmg "$app_path" "$out_dir"
 
-          dmg_path="$out_dir/Paseo-GPUI-experimental-macos-arm64.dmg"
+          dmg_path="$out_dir/Corso-GPUI-experimental-macos-arm64.dmg"
           codesign --force --sign "$sign_identity" --timestamp "$dmg_path"
           xcrun notarytool submit "$dmg_path" \
             --apple-id "$APPLE_ID" \
@@ -401,7 +401,7 @@ jobs:
       - name: Clean up temporary Apple signing keychain
         if: always()
         run: |
-          rm -f "$RUNNER_TEMP/apple-cert.p12" "$RUNNER_TEMP/paseo-gpui-app-notarize.zip"
+          rm -f "$RUNNER_TEMP/apple-cert.p12" "$RUNNER_TEMP/corso-gpui-app-notarize.zip"
           if [[ -f "$RUNNER_TEMP/gpui-signing.keychain-db" ]]; then
             security delete-keychain "$RUNNER_TEMP/gpui-signing.keychain-db" || true
           fi
@@ -466,7 +466,7 @@ jobs:
             ~/.cargo/git
             .artifacts/gpui/linux/target
             .artifacts/gpui/linux/native-deps
-          key: gpui-cargo-v2-linux-x64-${{ hashFiles('packages/app/gpui/desktop/Cargo.lock', 'packages/app/gpui/package-lock.json', 'packages/paseo-ghostty-terminal/VERSION') }}
+          key: gpui-cargo-v2-linux-x64-${{ hashFiles('packages/app/gpui/desktop/Cargo.lock', 'packages/app/gpui/package-lock.json', 'packages/corso-ghostty-terminal/VERSION') }}
           restore-keys: |
             gpui-cargo-v2-linux-x64-
 
@@ -495,7 +495,7 @@ jobs:
         env:
           CARGO_BUILD_JOBS: "4"
           CARGO_TARGET_DIR: ${{ github.workspace }}/.artifacts/gpui/linux/target
-          PASEO_RENDERER: gpui
+          CORSO_RENDERER: gpui
           RN_GPUI_NATIVE_DEPS_CACHE: ${{ github.workspace }}/.artifacts/gpui/linux/native-deps
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: node scripts/gpui.mjs package-linux --out "${{ runner.temp }}/gpui-experimental-linux-x64"

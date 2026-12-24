@@ -2,4 +2,4 @@
 - Unarchive from any tab: Command Center now shows your latest archived workspaces under All and Workspaces, every archived row has an Unarchive button, and Cmd/Ctrl+Y opens Archived.
 - Smaller Android app: The Android app download is about 37 MB smaller.
 
-Full notes: https://paseo.sh/changelog
+Full notes: https://corso.invalid/changelog

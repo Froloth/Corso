@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { lstat, realpath, stat } from "node:fs/promises";
 import { basename, dirname, join, resolve } from "node:path";
-import type { ProcessEnvRecord } from "../server/paseo-env.js";
+import type { ProcessEnvRecord } from "../server/corso-env.js";
 import { isGitVersionAtLeast, parseGitVersion, readGitVersion } from "./git-version.js";
 
 export const EXPLICIT_BARE_REPOSITORY_CONFIG: readonly [string, string] = [
@@ -21,7 +21,7 @@ export const DEFAULT_GIT_LAUNCH_CONFIG_ENTRIES: readonly (readonly [string, stri
 
 /**
  * All constant `-c key=value` pairs injected by `runGitCommand` (launch defaults + discovery).
- * Exported here so config readers can recognize Paseo-injected `command line:` origins
+ * Exported here so config readers can recognize Corso-injected `command line:` origins
  * without duplicating the flag list or pulling in process-management dependencies.
  */
 export const INJECTED_GIT_CONFIG_ENTRIES: readonly (readonly [string, string])[] = [
@@ -61,7 +61,7 @@ const repositoryRoots = new AsyncLocalStorage<readonly RepositoryRoot[]>();
  * Runs `operation` with `root` named as the repository of every git command
  * whose cwd is exactly `root`.
  *
- * Paseo records a bare repository as a repository root when only its linked
+ * Corso records a bare repository as a repository root when only its linked
  * checkouts use it. Git has no `.git` to find there, so those commands receive
  * the bare repository through `GIT_DIR`. A root with a `.git` keeps normal
  * discovery, and directories below `root` are not affected.

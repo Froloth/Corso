@@ -1,6 +1,6 @@
 import { AppRegistry } from "react-native";
 
-AppRegistry.registerComponent("Paseo", () => () => null);
+AppRegistry.registerComponent("Corso", () => () => null);
 
 // The native test supplies a loopback server before loading this bundle.
 const base = globalThis.__webSocketRegressionUrl;

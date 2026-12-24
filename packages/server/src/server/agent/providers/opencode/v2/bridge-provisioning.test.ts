@@ -6,7 +6,7 @@ import { writeFileAtomic } from "../../../../atomic-file.js";
 import { hasManagedBridge, provisionLocalBridge } from "./bridge-provisioning.js";
 
 const MANAGED_PACKAGE = JSON.stringify({
-  name: "paseo-managed-bridge",
+  name: "corso-managed-bridge",
   private: true,
   type: "module",
   exports: { "./server": "./server.js" },
@@ -15,7 +15,7 @@ const MANAGED_PACKAGE = JSON.stringify({
 async function createBridgeFixtures(root: string): Promise<{ source: string; state: string }> {
   const source = path.join(root, "source.js");
   const state = path.join(root, "state.mjs");
-  await writeFile(source, "export default { id: 'paseo' };");
+  await writeFile(source, "export default { id: 'corso' };");
   await writeFile(state, "export const state = new Map();");
   return { source, state };
 }
@@ -96,12 +96,12 @@ async function assertSerializedProvisions({
   expect(await hasManagedBridge(firstDir)).toBe(true);
   expect(await hasManagedBridge(secondDir)).toBe(true);
   expect(
-    await readFile(path.join(secondDir, "plugins/paseo-managed-bridge/server.js"), "utf8"),
+    await readFile(path.join(secondDir, "plugins/corso-managed-bridge/server.js"), "utf8"),
   ).toContain("version: 2");
 }
 
 test("installs a watched plugin without changing existing OpenCode configuration", async () => {
-  const root = await createTempDir("paseo-opencode-provision-");
+  const root = await createTempDir("corso-opencode-provision-");
   const { source } = await createBridgeFixtures(root);
   const config = path.join(root, "opencode.json");
   await writeFile(config, '{"plugins":["existing"]}\n');
@@ -112,25 +112,25 @@ test("installs a watched plugin without changing existing OpenCode configuration
     provisionLocalBridge({ configDirectory: root, artifact: source }),
   ]);
   expect(await hasManagedBridge(root)).toBe(true);
-  const manifest = path.join(root, "plugins/paseo-managed-bridge/package.json");
+  const manifest = path.join(root, "plugins/corso-managed-bridge/package.json");
   const formatted = `${JSON.stringify(JSON.parse(await readFile(manifest, "utf8")), null, 2)}\n`;
   await writeFile(manifest, formatted);
   expect(await hasManagedBridge(root)).toBe(true);
   await provisionLocalBridge({ configDirectory: root, artifact: source });
   expect(await readFile(manifest, "utf8")).toBe(formatted);
   expect(await readFile(config, "utf8")).toBe('{"plugins":["existing"]}\n');
-  expect(await readFile(path.join(root, "plugins/paseo-managed-bridge/state.mjs"), "utf8")).toBe(
+  expect(await readFile(path.join(root, "plugins/corso-managed-bridge/state.mjs"), "utf8")).toBe(
     "export const state = new Map();",
   );
   expect(
-    await readFile(path.join(root, "plugins/paseo-managed-bridge/server.js"), "utf8"),
-  ).toContain("id: 'paseo'");
+    await readFile(path.join(root, "plugins/corso-managed-bridge/server.js"), "utf8"),
+  ).toContain("id: 'corso'");
 }, 30_000);
 
 test("waits for a delayed managed manifest beyond writeFileAtomic's 500ms-exceeding Windows window", async () => {
-  const root = await createTempDir("paseo-opencode-delayed-manifest-");
+  const root = await createTempDir("corso-opencode-delayed-manifest-");
   const { source } = await createBridgeFixtures(root);
-  const bridgeDir = path.join(root, "plugins", "paseo-managed-bridge");
+  const bridgeDir = path.join(root, "plugins", "corso-managed-bridge");
   await mkdir(bridgeDir, { recursive: true });
 
   let elapsed = 0;
@@ -165,25 +165,25 @@ test("waits for a delayed managed manifest beyond writeFileAtomic's 500ms-exceed
   expect(await readFile(path.join(bridgeDir, "state.mjs"), "utf8")).toBe(
     "export const state = new Map();",
   );
-  expect(await readFile(path.join(bridgeDir, "server.js"), "utf8")).toContain("id: 'paseo'");
+  expect(await readFile(path.join(bridgeDir, "server.js"), "utf8")).toContain("id: 'corso'");
 }, 30_000);
 
-test("rejects an existing unmanaged directory with a non-Paseo package.json", async () => {
-  const root = await createTempDir("paseo-opencode-unmanaged-pkg-");
+test("rejects an existing unmanaged directory with a non-Corso package.json", async () => {
+  const root = await createTempDir("corso-opencode-unmanaged-pkg-");
   const { source } = await createBridgeFixtures(root);
-  const bridgeDir = path.join(root, "plugins", "paseo-managed-bridge");
+  const bridgeDir = path.join(root, "plugins", "corso-managed-bridge");
   await mkdir(bridgeDir, { recursive: true });
   await writeFile(path.join(bridgeDir, "package.json"), JSON.stringify({ name: "third-party" }));
 
   await expect(provisionLocalBridge({ configDirectory: root, artifact: source })).rejects.toThrow(
-    `Cannot install OpenCode bridge: ${bridgeDir} is not managed by Paseo`,
+    `Cannot install OpenCode bridge: ${bridgeDir} is not managed by Corso`,
   );
 }, 30_000);
 
 test("rejects an empty unmanaged directory once the manifest retry budget expires", async () => {
-  const root = await createTempDir("paseo-opencode-unmanaged-empty-");
+  const root = await createTempDir("corso-opencode-unmanaged-empty-");
   const { source } = await createBridgeFixtures(root);
-  const bridgeDir = path.join(root, "plugins", "paseo-managed-bridge");
+  const bridgeDir = path.join(root, "plugins", "corso-managed-bridge");
   await mkdir(bridgeDir, { recursive: true });
 
   let elapsed = 0;
@@ -197,13 +197,13 @@ test("rejects an empty unmanaged directory once the manifest retry budget expire
         },
       },
     ),
-  ).rejects.toThrow(`Cannot install OpenCode bridge: ${bridgeDir} is not managed by Paseo`);
+  ).rejects.toThrow(`Cannot install OpenCode bridge: ${bridgeDir} is not managed by Corso`);
 
   expect(elapsed).toBeGreaterThanOrEqual(2500);
 }, 30_000);
 
 test("recovers cleanly when an earlier concurrent provision attempt fails while callers are queued", async () => {
-  const root = await createTempDir("paseo-opencode-recover-");
+  const root = await createTempDir("corso-opencode-recover-");
   const { source } = await createBridgeFixtures(root);
   const missingSource = path.join(root, "missing.js");
   const variantDir = path.join(root, ".", "nested", "..");
@@ -233,10 +233,10 @@ test("recovers cleanly when an earlier concurrent provision attempt fails while 
 }, 30_000);
 
 test("serializes concurrent in-process calls per normalized directory", async () => {
-  const root = await createTempDir("paseo-opencode-serialize-");
+  const root = await createTempDir("corso-opencode-serialize-");
   const { source } = await createBridgeFixtures(root);
   const updatedSource = path.join(root, "source-v2.js");
-  await writeFile(updatedSource, "export default { id: 'paseo', version: 2 };");
+  await writeFile(updatedSource, "export default { id: 'corso', version: 2 };");
 
   await assertSerializedProvisions({
     firstDir: path.join(root, "config"),
@@ -247,10 +247,10 @@ test("serializes concurrent in-process calls per normalized directory", async ()
 }, 30_000);
 
 test("folds directory case when serializing concurrent win32 provisioning calls", async () => {
-  const root = await createTempDir("paseo-opencode-win32-case-");
+  const root = await createTempDir("corso-opencode-win32-case-");
   const { source } = await createBridgeFixtures(root);
   const updatedSource = path.join(root, "source-v2.js");
-  await writeFile(updatedSource, "export default { id: 'paseo', version: 2 };");
+  await writeFile(updatedSource, "export default { id: 'corso', version: 2 };");
 
   await assertSerializedProvisions({
     firstDir: path.join(root, "Config"),
@@ -264,9 +264,9 @@ test("folds directory case when serializing concurrent win32 provisioning calls"
 test.each(["ENOENT", "EPERM", "EACCES", "EBUSY"] as const)(
   "retries %s when reading managed manifest on win32 within the >=2500ms budget",
   async (code) => {
-    const root = await createTempDir("paseo-opencode-manifest-retry-");
+    const root = await createTempDir("corso-opencode-manifest-retry-");
     const { source } = await createBridgeFixtures(root);
-    const bridgeDir = path.join(root, "plugins", "paseo-managed-bridge");
+    const bridgeDir = path.join(root, "plugins", "corso-managed-bridge");
     await mkdir(bridgeDir, { recursive: true });
     await writeFile(path.join(bridgeDir, "package.json"), MANAGED_PACKAGE);
 
@@ -298,9 +298,9 @@ test.each(["ENOENT", "EPERM", "EACCES", "EBUSY"] as const)(
 );
 
 test("fails immediately without lock-retry delay on Unix EACCES manifest errors", async () => {
-  const root = await createTempDir("paseo-opencode-unix-eacces-");
+  const root = await createTempDir("corso-opencode-unix-eacces-");
   const { source } = await createBridgeFixtures(root);
-  const bridgeDir = path.join(root, "plugins", "paseo-managed-bridge");
+  const bridgeDir = path.join(root, "plugins", "corso-managed-bridge");
   await mkdir(bridgeDir, { recursive: true });
 
   let elapsed = 0;
@@ -324,9 +324,9 @@ test("fails immediately without lock-retry delay on Unix EACCES manifest errors"
 }, 30_000);
 
 test("gives readManagedManifest at least a 2500ms retry budget before failing", async () => {
-  const root = await createTempDir("paseo-opencode-manifest-budget-");
+  const root = await createTempDir("corso-opencode-manifest-budget-");
   const { source } = await createBridgeFixtures(root);
-  const bridgeDir = path.join(root, "plugins", "paseo-managed-bridge");
+  const bridgeDir = path.join(root, "plugins", "corso-managed-bridge");
   await mkdir(bridgeDir, { recursive: true });
 
   let elapsed = 0;
@@ -343,7 +343,7 @@ test("gives readManagedManifest at least a 2500ms retry budget before failing", 
         },
       },
     ),
-  ).rejects.toThrow(`Cannot install OpenCode bridge: ${bridgeDir} is not managed by Paseo`);
+  ).rejects.toThrow(`Cannot install OpenCode bridge: ${bridgeDir} is not managed by Corso`);
 
   expect(elapsed).toBeGreaterThanOrEqual(2500);
 }, 30_000);
@@ -351,11 +351,11 @@ test("gives readManagedManifest at least a 2500ms retry budget before failing", 
 test.each(["EPERM", "EACCES", "EBUSY"] as const)(
   "retries transient %s errors on state.mjs and server.js reads on win32 without rewriting unchanged files",
   async (code) => {
-    const root = await createTempDir("paseo-opencode-file-lock-");
+    const root = await createTempDir("corso-opencode-file-lock-");
     const { source } = await createBridgeFixtures(root);
     await provisionLocalBridge({ configDirectory: root, artifact: source });
 
-    const bridgeDir = path.join(root, "plugins", "paseo-managed-bridge");
+    const bridgeDir = path.join(root, "plugins", "corso-managed-bridge");
     const stateTarget = path.join(bridgeDir, "state.mjs");
     const serverTarget = path.join(bridgeDir, "server.js");
     const failuresLeft = new Map<string, number>([
@@ -395,11 +395,11 @@ test.each(["EPERM", "EACCES", "EBUSY"] as const)(
 );
 
 test("rejects when existing state.mjs differs from the incoming bridge state", async () => {
-  const root = await createTempDir("paseo-opencode-state-mismatch-");
+  const root = await createTempDir("corso-opencode-state-mismatch-");
   const { source } = await createBridgeFixtures(root);
   await provisionLocalBridge({ configDirectory: root, artifact: source });
 
-  const stateTarget = path.join(root, "plugins", "paseo-managed-bridge", "state.mjs");
+  const stateTarget = path.join(root, "plugins", "corso-managed-bridge", "state.mjs");
   await writeFile(path.join(root, "state.mjs"), "export const state = new Set();");
 
   await expect(provisionLocalBridge({ configDirectory: root, artifact: source })).rejects.toThrow(

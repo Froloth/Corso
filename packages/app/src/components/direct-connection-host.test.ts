@@ -11,7 +11,7 @@ const labels = {
   invalidPort: "invalid port",
 };
 
-function buildUri(host: string, port = "6767"): string {
+function buildUri(host: string, port = "7373"): string {
   return buildDirectConnectionUri({ host, port, useTls: false, password: "" }, labels);
 }
 
@@ -19,9 +19,9 @@ describe("normalizeDirectConnectionHost", () => {
   it.each([
     ["100.66.69.36", { host: "100.66.69.36", port: null, isIpv6: false }],
     ["  100.66.69.36  ", { host: "100.66.69.36", port: null, isIpv6: false }],
-    ["100.66.69.36:6767", { host: "100.66.69.36", port: "6767", isIpv6: false }],
-    ["tcp://100.66.69.36:6767", { host: "100.66.69.36", port: "6767", isIpv6: false }],
-    ["http://100.66.69.36:6767/path?x=1#y", { host: "100.66.69.36", port: "6767", isIpv6: false }],
+    ["100.66.69.36:7373", { host: "100.66.69.36", port: "7373", isIpv6: false }],
+    ["tcp://100.66.69.36:7373", { host: "100.66.69.36", port: "7373", isIpv6: false }],
+    ["http://100.66.69.36:7373/path?x=1#y", { host: "100.66.69.36", port: "7373", isIpv6: false }],
     ["HTTPS://example.test", { host: "example.test", port: null, isIpv6: false }],
     ["my-host.local:7000", { host: "my-host.local", port: "7000", isIpv6: false }],
     ["[::1]", { host: "::1", port: null, isIpv6: true }],
@@ -36,27 +36,27 @@ describe("normalizeDirectConnectionHost", () => {
 
 describe("buildDirectConnectionUri", () => {
   it.each([
-    ["100.66.69.36", "tcp://100.66.69.36:6767"],
-    ["100.66.69.36:6767", "tcp://100.66.69.36:6767"],
-    ["tcp://100.66.69.36:6767", "tcp://100.66.69.36:6767"],
-    ["http://100.66.69.36:6767/path?x", "tcp://100.66.69.36:6767"],
-    ["my-host.local:6767", "tcp://my-host.local:6767"],
-    ["[::1]", "tcp://[::1]:6767"],
+    ["100.66.69.36", "tcp://100.66.69.36:7373"],
+    ["100.66.69.36:7373", "tcp://100.66.69.36:7373"],
+    ["tcp://100.66.69.36:7373", "tcp://100.66.69.36:7373"],
+    ["http://100.66.69.36:7373/path?x", "tcp://100.66.69.36:7373"],
+    ["my-host.local:7373", "tcp://my-host.local:7373"],
+    ["[::1]", "tcp://[::1]:7373"],
     ["[::1]:7000", "tcp://[::1]:7000"],
-    ["::1", "tcp://[::1]:6767"],
-    ["fe80::1", "tcp://[fe80::1]:6767"],
+    ["::1", "tcp://[::1]:7373"],
+    ["fe80::1", "tcp://[fe80::1]:7373"],
   ])("builds a tcp URI from host %j", (host, expected) => {
     expect(buildUri(host)).toBe(expected);
   });
 
   it("lets a port typed in the host field override the port field", () => {
-    expect(buildUri("100.66.69.36:7000", "6767")).toBe("tcp://100.66.69.36:7000");
+    expect(buildUri("100.66.69.36:7000", "7373")).toBe("tcp://100.66.69.36:7000");
   });
 
   it("keeps TLS and password settings", () => {
     expect(
       buildDirectConnectionUri(
-        { host: "tcp://example.test:443", port: "6767", useTls: true, password: "secret" },
+        { host: "tcp://example.test:443", port: "7373", useTls: true, password: "secret" },
         labels,
       ),
     ).toBe("tcp://example.test:443?ssl=true&password=secret");
@@ -67,7 +67,7 @@ describe("buildDirectConnectionUri", () => {
       buildDirectConnectionUri(
         {
           host: "tcp://secure.example.test:7443?ssl=true&password=example",
-          port: "6767",
+          port: "7373",
           useTls: false,
           password: "",
         },
@@ -76,7 +76,7 @@ describe("buildDirectConnectionUri", () => {
     ).toBe("tcp://secure.example.test:7443?ssl=true&password=example");
     expect(
       buildDirectConnectionUri(
-        { host: "https://myhost.ts.net", port: "6767", useTls: false, password: "" },
+        { host: "https://myhost.ts.net", port: "7373", useTls: false, password: "" },
         labels,
       ),
     ).toBe("tcp://myhost.ts.net:443?ssl=true");
@@ -96,36 +96,36 @@ describe("buildDirectConnectionUri", () => {
 
 describe("parseDirectConnectionPaste", () => {
   it.each([
-    ["localhost:6768", { host: "localhost", port: "6768" }],
-    ["  localhost:6768\n", { host: "localhost", port: "6768" }],
-    ["100.91.42.18:6767", { host: "100.91.42.18", port: "6767" }],
-    ["hetzner.tail8a2f.ts.net:6768", { host: "hetzner.tail8a2f.ts.net", port: "6768" }],
-    ["localhost:6768/", { host: "localhost", port: "6768" }],
-    ["localhost:6768/ws", { host: "localhost", port: "6768" }],
-    ["[::1]:6768", { host: "::1", port: "6768" }],
+    ["localhost:7374", { host: "localhost", port: "7374" }],
+    ["  localhost:7374\n", { host: "localhost", port: "7374" }],
+    ["100.91.42.18:7373", { host: "100.91.42.18", port: "7373" }],
+    ["hetzner.tail8a2f.ts.net:7374", { host: "hetzner.tail8a2f.ts.net", port: "7374" }],
+    ["localhost:7374/", { host: "localhost", port: "7374" }],
+    ["localhost:7374/ws", { host: "localhost", port: "7374" }],
+    ["[::1]:7374", { host: "::1", port: "7374" }],
     ["[fe80::1]:7000/", { host: "fe80::1", port: "7000" }],
     ["[::1]", { host: "::1" }],
     ["localhost/", { host: "localhost" }],
-    ["http://localhost:6768", { host: "localhost", port: "6768", useTls: false }],
-    ["http://localhost:6768/", { host: "localhost", port: "6768", useTls: false }],
+    ["http://localhost:7374", { host: "localhost", port: "7374", useTls: false }],
+    ["http://localhost:7374/", { host: "localhost", port: "7374", useTls: false }],
     ["http://myhost.ts.net", { host: "myhost.ts.net", port: "80", useTls: false }],
-    ["https://myhost.ts.net:6767", { host: "myhost.ts.net", port: "6767", useTls: true }],
-    ["https://myhost.ts.net:6767/", { host: "myhost.ts.net", port: "6767", useTls: true }],
+    ["https://myhost.ts.net:7373", { host: "myhost.ts.net", port: "7373", useTls: true }],
+    ["https://myhost.ts.net:7373/", { host: "myhost.ts.net", port: "7373", useTls: true }],
     ["HTTPS://MyHost.ts.net", { host: "MyHost.ts.net", port: "443", useTls: true }],
     ["https://myhost.ts.net/", { host: "myhost.ts.net", port: "443", useTls: true }],
-    ["ws://localhost:6768/ws", { host: "localhost", port: "6768", useTls: false }],
+    ["ws://localhost:7374/ws", { host: "localhost", port: "7374", useTls: false }],
     ["ws://myhost.ts.net/ws", { host: "myhost.ts.net", port: "80", useTls: false }],
-    ["wss://myhost.ts.net:6767/ws", { host: "myhost.ts.net", port: "6767", useTls: true }],
+    ["wss://myhost.ts.net:7373/ws", { host: "myhost.ts.net", port: "7373", useTls: true }],
     ["wss://myhost.ts.net/ws", { host: "myhost.ts.net", port: "443", useTls: true }],
     ["wss://[2001:db8::1]:7443/ws", { host: "2001:db8::1", port: "7443", useTls: true }],
-    ["tcp://localhost:6768", { host: "localhost", port: "6768", useTls: false, password: "" }],
+    ["tcp://localhost:7374", { host: "localhost", port: "7374", useTls: false, password: "" }],
     [
-      "tcp://myhost.ts.net:6767?ssl=true",
-      { host: "myhost.ts.net", port: "6767", useTls: true, password: "" },
+      "tcp://myhost.ts.net:7373?ssl=true",
+      { host: "myhost.ts.net", port: "7373", useTls: true, password: "" },
     ],
     [
-      "tcp://myhost.ts.net:6767?ssl=true&password=a%26b%3Dc+d",
-      { host: "myhost.ts.net", port: "6767", useTls: true, password: "a&b=c d" },
+      "tcp://myhost.ts.net:7373?ssl=true&password=a%26b%3Dc+d",
+      { host: "myhost.ts.net", port: "7373", useTls: true, password: "a&b=c d" },
     ],
     [
       "tcp://[::1]:7000?ssl=true&password=secret",
@@ -134,16 +134,16 @@ describe("parseDirectConnectionPaste", () => {
     ["tcp://myhost.ts.net", { host: "myhost.ts.net", useTls: false, password: "" }],
     ["tcp://myhost.ts.net?ssl=true", { host: "myhost.ts.net", useTls: true, password: "" }],
     [
-      "https://myhost.ts.net:6767?password=pw",
-      { host: "myhost.ts.net", port: "6767", useTls: true, password: "pw" },
+      "https://myhost.ts.net:7373?password=pw",
+      { host: "myhost.ts.net", port: "7373", useTls: true, password: "pw" },
     ],
     [
-      "https://:my%20pass@myhost.ts.net:6767",
-      { host: "myhost.ts.net", port: "6767", useTls: true, password: "my pass" },
+      "https://:my%20pass@myhost.ts.net:7373",
+      { host: "myhost.ts.net", port: "7373", useTls: true, password: "my pass" },
     ],
     [
-      "localhost:6768?ssl=true&password=pw",
-      { host: "localhost", port: "6768", useTls: true, password: "pw" },
+      "localhost:7374?ssl=true&password=pw",
+      { host: "localhost", port: "7374", useTls: true, password: "pw" },
     ],
   ])("extracts fields from %j", (input, expected) => {
     expect(parseDirectConnectionPaste(input)).toEqual(expected);
@@ -171,19 +171,19 @@ describe("parseDirectConnectionPaste", () => {
     "https://",
     "tcp://",
     "http:///path",
-    ":6768",
-    "[]:6768",
+    ":7374",
+    "[]:7374",
     "ftp://example.com:21",
     "ssh://user@host:22",
     "fe80:abcd",
-    "my host:6768",
-    "line1\nlocalhost:6768",
-    "getpaseo/paseo",
+    "my host:7374",
+    "line1\nlocalhost:7374",
+    "bbdyno/Corso",
     "alice@example.com",
     "alice@example.com/",
-    "relay://relay.paseo.test:443/srv_abc?key=k",
-    "https://app.paseo.sh/#connect=abc",
-    "https://app.paseo.sh/#offer=abc",
+    "relay://relay.corso.test:443/srv_abc?key=k",
+    "https://app.corso.invalid/#connect=abc",
+    "https://app.corso.invalid/#offer=abc",
   ])("returns null for %j", (input) => {
     expect(parseDirectConnectionPaste(input)).toBeNull();
   });
@@ -191,11 +191,11 @@ describe("parseDirectConnectionPaste", () => {
 
 describe("isImportableConnectionLink", () => {
   it.each([
-    "https://app.paseo.sh/#offer=abc",
+    "https://app.corso.invalid/#offer=abc",
     "relay://relay.example:443/srv_alpha?key=AAAA",
-    "tcp://100.87.114.102:33367?invite=paseo_inv_test",
-    "tcp://[2001:db8::7]:6767?ssl=true&invite=paseo_inv_test",
-    "tcp://100.87.114.102:33367?%69nvite=paseo_inv_test",
+    "tcp://100.87.114.102:33367?invite=corso_inv_test",
+    "tcp://[2001:db8::7]:7373?ssl=true&invite=corso_inv_test",
+    "tcp://100.87.114.102:33367?%69nvite=corso_inv_test",
   ])("accepts %s", (link) => {
     expect(isImportableConnectionLink(link)).toBe(true);
   });
@@ -205,10 +205,10 @@ describe("isImportableConnectionLink", () => {
     "not a link",
     "tcp://100.87.114.102:33367",
     "tcp://100.87.114.102:33367?invite=",
-    "tcp://100.87.114.102:33367#notes?invite=paseo_inv_test",
+    "tcp://100.87.114.102:33367#notes?invite=corso_inv_test",
     "tcp://100.87.114.102:33367?invite=a&invite=b",
-    "tcp://100.87.114.102?invite=paseo_inv_test",
-    "tcp://100.87.114.102:99999?invite=paseo_inv_test",
+    "tcp://100.87.114.102?invite=corso_inv_test",
+    "tcp://100.87.114.102:99999?invite=corso_inv_test",
     "https://example.com/?invite=abc",
   ])("rejects %j", (link) => {
     expect(isImportableConnectionLink(link)).toBe(false);

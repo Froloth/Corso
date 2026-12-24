@@ -11,8 +11,8 @@ import {
   NetworkTunnelCodecError,
   type DecodedNetworkTunnelFrame,
   type NetworkTunnelFrame,
-} from "@getpaseo/protocol/network-tunnel";
-import type { WSTunnelReadyMessage } from "@getpaseo/protocol/messages";
+} from "@corso/protocol/network-tunnel";
+import type { WSTunnelReadyMessage } from "@corso/protocol/messages";
 import { admissionBoundToCredential, type TunnelAdmission } from "./ticket-store.js";
 import { sendBoundedPhysicalFrame } from "../../websocket/physical-socket.js";
 import {

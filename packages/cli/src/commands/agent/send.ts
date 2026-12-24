@@ -1,8 +1,8 @@
 import { type Command, Option } from "commander";
-import type { AgentActiveTurnBehavior, AgentMessageDisposition } from "@getpaseo/protocol/messages";
+import type { AgentActiveTurnBehavior, AgentMessageDisposition } from "@corso/protocol/messages";
 import { collectMultiple } from "../../utils/command-options.js";
 import { connectToDaemon } from "../../utils/client.js";
-import type { AgentMessageReceipt } from "@getpaseo/client/internal/daemon-client";
+import type { AgentMessageReceipt } from "@corso/client/internal/daemon-client";
 import type {
   CommandOptions,
   SingleResult,
@@ -52,7 +52,7 @@ export function addSendOptions(cmd: Command): Command {
     .addOption(
       new Option(
         "--behavior <behavior>",
-        "From an agent (PASEO_AGENT_ID set): steer (default) joins the running turn or waits until it ends if the provider cannot steer, queue waits for the running turn to end, interrupt replaces it. From a person: interrupt (default), steer, or queue",
+        "From an agent (CORSO_AGENT_ID set): steer (default) joins the running turn or waits until it ends if the provider cannot steer, queue waits for the running turn to end, interrupt replaces it. From a person: interrupt (default), steer, or queue",
       ).choices(["queue", "steer", "interrupt"]),
     )
     .option("--no-wait", "Return immediately without waiting for completion");
@@ -134,7 +134,7 @@ async function resolvePromptInput(options: {
       code: "MISSING_PROMPT",
       message: "A prompt is required",
       details:
-        "Usage: paseo agent send [options] <id> [prompt] | --prompt <text> | --prompt-file <path>",
+        "Usage: corso agent send [options] <id> [prompt] | --prompt <text> | --prompt-file <path>",
     };
     throw error;
   }
@@ -205,7 +205,7 @@ export async function runSendCommand(
     const error: CommandError = {
       code: "MISSING_AGENT_ID",
       message: "Agent ID is required",
-      details: "Usage: paseo agent send [options] <id> [prompt]",
+      details: "Usage: corso agent send [options] <id> [prompt]",
     };
     throw error;
   }
@@ -223,7 +223,7 @@ export async function runSendCommand(
     const images =
       options.image && options.image.length > 0 ? await readImageFiles(options.image) : undefined;
 
-    const sourceAgentId = process.env.PASEO_AGENT_ID?.trim() || undefined;
+    const sourceAgentId = process.env.CORSO_AGENT_ID?.trim() || undefined;
     // Send the message
     const receipt = await client.sendAgentMessage(agentIdArg, promptInput, {
       images,

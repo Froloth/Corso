@@ -6,7 +6,7 @@ import {
   withRetainedAttachments,
 } from "@/attachments/service";
 import { assertUploadSize, getUploadMaxBytes } from "@/attachments/upload-limit";
-import type { AgentProvider, ProviderOptions } from "@getpaseo/protocol/agent-types";
+import type { AgentProvider, ProviderOptions } from "@corso/protocol/agent-types";
 import { optimisticEnqueueAgentMessage } from "@/agent-queue";
 import type { SyncClient } from "@/sync";
 import type {
@@ -16,8 +16,8 @@ import type {
   AgentSnapshotPayload,
   ForgeSearchItem,
   UploadedFileAttachment,
-} from "@getpaseo/protocol/messages";
-import { AgentProviderSwitchError } from "@getpaseo/client/internal/daemon-client";
+} from "@corso/protocol/messages";
+import { AgentProviderSwitchError } from "@corso/client/internal/daemon-client";
 import type { StagedProviderSwitch } from "@/composer/provider-switch";
 import type {
   AttachmentMetadata,

@@ -1,4 +1,4 @@
-import type { JsonValue } from "@getpaseo/protocol/agent-types";
+import type { JsonValue } from "@corso/protocol/agent-types";
 import {
   deriveWorkspacePaneState,
   type WorkspacePaneState,

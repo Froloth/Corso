@@ -1,4 +1,4 @@
-import type { JsonValue } from "@getpaseo/protocol/agent-types";
+import type { JsonValue } from "@corso/protocol/agent-types";
 import { useCallback, useMemo } from "react";
 import { z } from "zod";
 import { usePaneContext, usePaneTabState } from "@/panels/pane-context";

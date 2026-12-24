@@ -1,7 +1,7 @@
-// Bundles @getpaseo/cli into thin ESM entrypoints plus lazy code-split command chunks.
-// Keeps @getpaseo/server/daemon-files bundled for zero-Zod thin RPC startup while leaving
-// @getpaseo/server and its heavy subpaths external so daemon spawning and heavy commands
-// resolve from the installed @getpaseo/server package.
+// Bundles @corso/cli into thin ESM entrypoints plus lazy code-split command chunks.
+// Keeps @corso/server/daemon-files bundled for zero-Zod thin RPC startup while leaving
+// @corso/server and its heavy subpaths external so daemon spawning and heavy commands
+// resolve from the installed @corso/server package.
 
 import { readFile, rm } from "node:fs/promises";
 import path from "node:path";
@@ -14,8 +14,8 @@ const defaultOutDir = path.join(packageRoot, "dist");
 const externalServerExceptDaemonFiles = {
   name: "external-server-except-daemon-files",
   setup(buildContext) {
-    buildContext.onResolve({ filter: /^@getpaseo\/server(\/.*)?$/ }, (args) => {
-      if (args.path === "@getpaseo/server/daemon-files") {
+    buildContext.onResolve({ filter: /^@bbdyno\/server(\/.*)?$/ }, (args) => {
+      if (args.path === "@corso/server/daemon-files") {
         return null;
       }
       return { path: args.path, external: true };
@@ -24,7 +24,7 @@ const externalServerExceptDaemonFiles = {
 };
 
 /**
- * Bundles `@getpaseo/cli` into thin ESM entrypoints and shared lazy command chunks.
+ * Bundles `@corso/cli` into thin ESM entrypoints and shared lazy command chunks.
  */
 export async function buildCli(options = {}) {
   const outDir = options.outDir ?? defaultOutDir;
@@ -52,7 +52,7 @@ export async function buildCli(options = {}) {
     ...(options.conditions ? { conditions: options.conditions } : {}),
     chunkNames: "chunks/[name]-[hash]",
     define: {
-      __PASEO_CLI_VERSION__: JSON.stringify(pkg.version),
+      __CORSO_CLI_VERSION__: JSON.stringify(pkg.version),
     },
     external: [
       // Optional native addons probed by `ws` at runtime.
@@ -62,7 +62,7 @@ export async function buildCli(options = {}) {
     plugins: [externalServerExceptDaemonFiles],
     // Bundled CommonJS dependencies (`commander`, `ws`) call require() for Node built-ins.
     banner: {
-      js: 'import { createRequire as __paseoCliCreateRequire } from "node:module"; const require = __paseoCliCreateRequire(import.meta.url);',
+      js: 'import { createRequire as __corsoCliCreateRequire } from "node:module"; const require = __corsoCliCreateRequire(import.meta.url);',
     },
     logLevel: "warning",
   });

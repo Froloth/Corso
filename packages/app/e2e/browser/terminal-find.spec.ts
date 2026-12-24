@@ -36,7 +36,7 @@ async function expectMatchInView(page: Page) {
   await expect
     .poll(() =>
       page.evaluate(() => {
-        const term = window.__paseoTerminal!;
+        const term = window.__corsoTerminal!;
         const selection = term.getSelectionPosition();
         if (!selection) return false;
         const firstRow = term.buffer.active.viewportY;
@@ -48,8 +48,8 @@ async function expectMatchInView(page: Page) {
 async function viewport(page: Page) {
   return page.evaluate(
     () =>
-      (window as Window & { __paseoTerminal?: { buffer: { active: { viewportY: number } } } })
-        .__paseoTerminal?.buffer.active.viewportY,
+      (window as Window & { __corsoTerminal?: { buffer: { active: { viewportY: number } } } })
+        .__corsoTerminal?.buffer.active.viewportY,
   );
 }
 
@@ -128,7 +128,7 @@ async function openNumberedFileInVim(page: Page) {
 
 async function readVimScreen(page: Page) {
   const rows = await page.evaluate(
-    () => (window as Window & { __paseoTerminal: { rows: number } }).__paseoTerminal.rows,
+    () => (window as Window & { __corsoTerminal: { rows: number } }).__corsoTerminal.rows,
   );
   const text = await getTerminalBufferText(page);
   const numberedLines = text
@@ -509,9 +509,9 @@ async function openPhoneTouchProgram(page: Page) {
   await openPhoneTerminal(page);
   await expect.poll(() => getTerminalBufferText(page)).toContain("HISTORY_150");
   await expect
-    .poll(() => page.evaluate(() => window.__paseoTerminal!.buffer.active.baseY))
+    .poll(() => page.evaluate(() => window.__corsoTerminal!.buffer.active.baseY))
     .toBeGreaterThan(0);
-  await page.evaluate(() => window.__paseoTerminal!.scrollToBottom());
+  await page.evaluate(() => window.__corsoTerminal!.scrollToBottom());
   await expect.poll(() => viewport(page)).toBeGreaterThan(0);
 }
 
@@ -527,8 +527,8 @@ async function expectTerminalModes(
   await expect
     .poll(() =>
       page.evaluate(() => ({
-        buffer: window.__paseoTerminal!.buffer.active.type,
-        mouse: window.__paseoTerminal!.modes.mouseTrackingMode,
+        buffer: window.__corsoTerminal!.buffer.active.type,
+        mouse: window.__corsoTerminal!.modes.mouseTrackingMode,
       })),
     )
     .toEqual(expected);
@@ -589,7 +589,7 @@ async function dragTerminalWithFinger(
       .locator(".xterm-screen");
     const box = await screen.boundingBox();
     if (!box) throw new Error("Terminal screen is not visible");
-    const rows = await page.evaluate(() => window.__paseoTerminal!.rows);
+    const rows = await page.evaluate(() => window.__corsoTerminal!.rows);
     const lineHeight = box.height / rows;
     const before = (await viewport(page))!;
     const session = await page.context().newCDPSession(page);

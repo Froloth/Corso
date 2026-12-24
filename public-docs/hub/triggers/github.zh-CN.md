@@ -10,7 +10,7 @@ nav: GitHub
 
 ## 分拣新 issue {#triage-new-issues}
 
-`.paseo/triggers/triage-issue.yml`：
+`.corso/triggers/triage-issue.yml`：
 
 ```yaml
 name: triage-issue
@@ -37,7 +37,7 @@ run:
   prompt: |
     Triage the new issue, apply appropriate labels with gh, and post a short summary using reply.
     Event context:
-    ${{ paseo.context }}
+    ${{ corso.context }}
     Call finish_execution when done.
 ```
 
@@ -45,7 +45,7 @@ run:
 
 ## 审查 Pull Request {#review-pull-requests}
 
-`.paseo/triggers/review-pr.yml`：
+`.corso/triggers/review-pr.yml`：
 
 ```yaml
 name: review-pr
@@ -75,7 +75,7 @@ run:
     Fetch live PR state with gh pr view before reviewing and before posting.
     Skip posting if the PR is draft or its head SHA changed.
     Event context:
-    ${{ paseo.context }}
+    ${{ corso.context }}
     Call finish_execution when done.
 ```
 
@@ -85,7 +85,7 @@ Pull Request 上下文包含 `github.pull_request.draft` 和 `github.pull_reques
 
 ## 回复评论 {#respond-to-comments}
 
-`.paseo/triggers/respond-issue-comment.yml`：
+`.corso/triggers/respond-issue-comment.yml`：
 
 ```yaml
 name: respond-issue-comment
@@ -94,8 +94,8 @@ on:
     connection: acme-github
     filters:
       repo: acme/project
-      contains: "@paseo"
-      exclude_contains: "@paseo-deploy"
+      contains: "@corso"
+      exclude_contains: "@corso-deploy"
       from_users: [maintainer]
 run:
   target:
@@ -110,10 +110,10 @@ run:
     Answer the issue comment using reply, then call finish_execution.
 
     <user-prompt>
-    ${{ paseo.prompt }}
+    ${{ corso.prompt }}
     </user-prompt>
     Event context:
-    ${{ paseo.context }}
+    ${{ corso.context }}
   outputs:
     github.reply:
       max: 1
@@ -128,7 +128,7 @@ issue 评论使用 `github.issue_comment_created`，Pull Request 对话评论使
 
 ## 根据标签开始工作 {#start-work-on-a-label}
 
-`.paseo/triggers/implement-ready-issue.yml`：
+`.corso/triggers/implement-ready-issue.yml`：
 
 ```yaml
 name: implement-ready-issue
@@ -145,7 +145,7 @@ run:
     cwd: /workspace/project
     worktree:
       mode: branch-off
-      newBranch: trigger-${{ paseo.execution.id }}
+      newBranch: trigger-${{ corso.execution.id }}
       base: origin/main
   agent:
     provider: codex
@@ -163,7 +163,7 @@ run:
     Implement the labeled issue on this worktree branch, push it, and open a pull request with gh.
     Post the PR link to the issue using reply, then call finish_execution.
     Event context:
-    ${{ paseo.context }}
+    ${{ corso.context }}
 ```
 
 `label` 匹配本次事件添加的精确标签（不区分大小写）。为 Pull Request 添加标签时请使用 `github.pull_request_label_added`。
@@ -201,6 +201,6 @@ run:
 
 ## 回复与 GitHub 令牌 {#replies-and-github-tokens}
 
-针对 issue 或 Pull Request 的 GitHub 触发器会自动授予 `reply` 工具（`github.reply`），用于在对应 issue 或 Pull Request 下发表评论，并在 Hub 使用 HTTPS 时附带 **Open in Paseo** 链接。如需限制 `max` 次数或设置 `required: true`，请添加 `run.outputs.github.reply`。
+针对 issue 或 Pull Request 的 GitHub 触发器会自动授予 `reply` 工具（`github.reply`），用于在对应 issue 或 Pull Request 下发表评论，并在 Hub 使用 HTTPS 时附带 **Open in Corso** 链接。如需限制 `max` 次数或设置 `required: true`，请添加 `run.outputs.github.reply`。
 
 GitHub 触发器默认不授予 `GH_TOKEN`。如果 Agent 需要通过 `git` 或 `gh` 推送分支、创建 Pull Request 或编辑标签，请添加 [`run.github` 块](/docs/hub/github)。

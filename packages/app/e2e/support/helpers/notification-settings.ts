@@ -30,11 +30,11 @@ export async function installBrowserNotificationRecorder(page: Page): Promise<vo
     const recorded: RecordedBrowserNotification[] = [];
     const instances: Array<{ triggerClick: () => void }> = [];
     const win = window as unknown as {
-      __paseoRecordedNotifications?: RecordedBrowserNotification[];
-      __paseoNotificationInstances?: Array<{ triggerClick: () => void }>;
+      __corsoRecordedNotifications?: RecordedBrowserNotification[];
+      __corsoNotificationInstances?: Array<{ triggerClick: () => void }>;
     };
-    win.__paseoRecordedNotifications = recorded;
-    win.__paseoNotificationInstances = instances;
+    win.__corsoRecordedNotifications = recorded;
+    win.__corsoNotificationInstances = instances;
 
     class StubBrowserNotification {
       static permission: NotificationPermission = "granted";
@@ -115,23 +115,23 @@ export async function readRecordedBrowserNotifications(
 ): Promise<RecordedBrowserNotification[]> {
   return page.evaluate(() => {
     const win = window as unknown as {
-      __paseoRecordedNotifications?: RecordedBrowserNotification[];
+      __corsoRecordedNotifications?: RecordedBrowserNotification[];
     };
-    return [...(win.__paseoRecordedNotifications ?? [])];
+    return [...(win.__corsoRecordedNotifications ?? [])];
   });
 }
 
 export async function clearRecordedBrowserNotifications(page: Page): Promise<void> {
   await page.evaluate(() => {
     const win = window as unknown as {
-      __paseoRecordedNotifications?: RecordedBrowserNotification[];
-      __paseoNotificationInstances?: Array<{ triggerClick: () => void }>;
+      __corsoRecordedNotifications?: RecordedBrowserNotification[];
+      __corsoNotificationInstances?: Array<{ triggerClick: () => void }>;
     };
-    if (win.__paseoRecordedNotifications) {
-      win.__paseoRecordedNotifications.length = 0;
+    if (win.__corsoRecordedNotifications) {
+      win.__corsoRecordedNotifications.length = 0;
     }
-    if (win.__paseoNotificationInstances) {
-      win.__paseoNotificationInstances.length = 0;
+    if (win.__corsoNotificationInstances) {
+      win.__corsoNotificationInstances.length = 0;
     }
   });
 }
@@ -139,9 +139,9 @@ export async function clearRecordedBrowserNotifications(page: Page): Promise<voi
 export async function clickRecordedBrowserNotification(page: Page, index = 0): Promise<void> {
   await page.evaluate((targetIndex) => {
     const win = window as unknown as {
-      __paseoNotificationInstances?: Array<{ triggerClick: () => void }>;
+      __corsoNotificationInstances?: Array<{ triggerClick: () => void }>;
     };
-    const instance = win.__paseoNotificationInstances?.[targetIndex];
+    const instance = win.__corsoNotificationInstances?.[targetIndex];
     if (!instance) {
       throw new Error(`No recorded browser notification at index ${targetIndex}`);
     }
@@ -319,15 +319,15 @@ export function watchReportedAgentFocus(page: Page): () => string | null {
 
 /** A server-only plugin whose `notify` RPC returns the `notifications.send` result unchanged. */
 export async function writeNotifyPlugin(pluginId: string) {
-  const directory = await mkdtemp(path.join(tmpdir(), "paseo-notify-plugin-"));
+  const directory = await mkdtemp(path.join(tmpdir(), "corso-notify-plugin-"));
   await writeFile(
-    path.join(directory, "paseo-plugin.json"),
+    path.join(directory, "corso-plugin.json"),
     JSON.stringify({ id: pluginId, requirements: pluginRequirements }),
   );
   await writeFile(
     path.join(directory, "index.server.ts"),
-    `import { defineRpc } from "@getpaseo/plugin";
-import type { PluginNotificationSendInput, PluginServerContext } from "@getpaseo/plugin/server";
+    `import { defineRpc } from "@corso/plugin";
+import type { PluginNotificationSendInput, PluginServerContext } from "@corso/plugin/server";
 import { z } from "zod";
 
 const notify = defineRpc({ name: "notify", input: z.unknown(), output: z.unknown() });

@@ -2,14 +2,14 @@ import { $, ProcessPromise } from "zx";
 import { join } from "node:path";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { envWithoutPaseo } from "./daemon-env.ts";
+import { envWithoutCorso } from "./daemon-env.ts";
 
-const cliHome = mkdtempSync(join(tmpdir(), "paseo-test-cli-os-home-"));
+const cliHome = mkdtempSync(join(tmpdir(), "corso-test-cli-os-home-"));
 process.once("exit", () => rmSync(cliHome, { recursive: true, force: true }));
 
 const CLI_ENTRY = join(import.meta.dirname, "..", "..", "dist", "index.js");
 
-export function runLocalPaseo(
+export function runLocalCorso(
   args: string[],
   env: NodeJS.ProcessEnv = {},
   cwd = process.cwd(),
@@ -18,7 +18,7 @@ export function runLocalPaseo(
   return $({
     cwd,
     env: {
-      ...envWithoutPaseo(),
+      ...envWithoutCorso(),
       ...env,
       HOME: cliHome,
       USERPROFILE: cliHome,

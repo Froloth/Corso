@@ -6,9 +6,9 @@ import type { TFunction } from "i18next";
 import type {
   DaemonClientsSnapshot,
   DaemonSessionSummary,
-} from "@getpaseo/protocol/daemon-clients";
-import type { DaemonPermission } from "@getpaseo/protocol/messages";
-import type { HostDirectory, HostSummary } from "@getpaseo/protocol/hosts";
+} from "@corso/protocol/daemon-clients";
+import type { DaemonPermission } from "@corso/protocol/messages";
+import type { HostDirectory, HostSummary } from "@corso/protocol/hosts";
 import {
   SettingsCard,
   SettingsCollapsibleRow,
@@ -36,7 +36,7 @@ import { StatusDot, type StatusDotTone } from "./status-dot";
 import { DaemonPasswordSheet } from "./daemon-password-sheet";
 import { CHANGE_PASSWORD, SET_PASSWORD } from "./daemon-password-form-model";
 
-const UPDATES_DOCS_URL = "https://paseo.sh/docs/updates";
+const UPDATES_DOCS_URL = "https://corso.invalid/docs/updates";
 const RELATIVE_TIME_REFRESH_MS = 60_000;
 
 const STATUS_DOTS: Record<StatusDotTone, React.ReactNode> = {

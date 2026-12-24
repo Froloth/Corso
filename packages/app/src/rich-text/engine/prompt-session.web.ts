@@ -40,7 +40,7 @@ import {
 // back while an IME composition is open.
 
 // Marks a change the caller asked for through the handle. It is never reported back.
-const PROGRAMMATIC_META = "paseoProgrammatic";
+const PROGRAMMATIC_META = "corsoProgrammatic";
 
 // Paragraphs of text and tokens, and undo history. Everything else the kit offers stays off.
 const PROMPT_KIT = StarterKit.configure({

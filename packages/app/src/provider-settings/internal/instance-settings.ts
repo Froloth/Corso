@@ -1,12 +1,12 @@
 // Where an edit to a provider's declared settings goes, and which secret it still needs.
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import type { MutableDaemonConfig } from "@getpaseo/protocol/messages";
+import type { DaemonClient } from "@corso/client/internal/daemon-client";
+import type { MutableDaemonConfig } from "@corso/protocol/messages";
 import {
   missingRequiredSecretFields,
   publicProviderSettings,
   type DirectoryFieldValue,
   type ProviderInstanceSettingsSnapshot,
-} from "@getpaseo/protocol/provider-config";
+} from "@corso/protocol/provider-config";
 import { MutationObserver, type QueryClient } from "@tanstack/react-query";
 import { daemonConfigQueryKey, patchDaemonConfig } from "@/data/daemon-config";
 

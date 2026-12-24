@@ -3,8 +3,8 @@ import type {
   PluginActionHandlerOptions,
   PluginActionScope,
   PluginActionScopeOptions,
-} from "@getpaseo/plugin/client";
-import type { ShortcutProps } from "@getpaseo/plugin/client/ui";
+} from "@corso/plugin/client";
+import type { ShortcutProps } from "@corso/plugin/client/ui";
 import type { ReactElement } from "react";
 import { type ScopeActivation, useActionHandler, useActionScope } from "@/actions";
 import { useShortcutKeys } from "@/keyboard";

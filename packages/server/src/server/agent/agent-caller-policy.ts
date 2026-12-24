@@ -1,6 +1,6 @@
-import type { AgentAddress } from "@getpaseo/protocol/addresses";
-import { getParentAddressFromLabels } from "@getpaseo/protocol/agent-labels";
-import type { ProviderOptions } from "@getpaseo/protocol/agent-types";
+import type { AgentAddress } from "@corso/protocol/addresses";
+import { getParentAddressFromLabels } from "@corso/protocol/agent-labels";
+import type { ProviderOptions } from "@corso/protocol/agent-types";
 
 import type { AgentManager, ManagedAgent } from "./agent-manager.js";
 import type { AgentMode, AgentOptionControl, AgentProvider } from "./agent-sdk-types.js";
@@ -12,9 +12,9 @@ import {
 } from "./create-agent-mode.js";
 import { applyProviderOptionsPatch } from "./option-controls.js";
 import type { ProviderSnapshotManager } from "./provider-snapshot-manager.js";
-import { PaseoToolInputError } from "./tools/types.js";
+import { CorsoToolInputError } from "./tools/types.js";
 
-const RESERVED_AGENT_LABEL_PREFIX = "paseo.";
+const RESERVED_AGENT_LABEL_PREFIX = "corso.";
 
 type AgentCallerLineage = "self" | "descendant" | "unrelated";
 
@@ -48,11 +48,11 @@ export interface CreateAgentCallerPolicyInput {
 }
 
 /**
- * The invariants the daemon owns for an agent calling Paseo tools. Which providers, modes, and
+ * The invariants the daemon owns for an agent calling Corso tools. Which providers, modes, and
  * other agents a caller may act on is the caller's harness decision, as it is for any shell tool.
  */
 export interface AgentCallerPolicy {
-  /** Rejects caller-supplied labels in the reserved `paseo.*` namespace. */
+  /** Rejects caller-supplied labels in the reserved `corso.*` namespace. */
   assertMutableLabels(labels: Record<string, string> | undefined): void;
 
   /** Returns whether the target agent is a descendant of the caller (excluding self). */
@@ -201,8 +201,8 @@ export function createAgentCallerPolicy(input: CreateAgentCallerPolicyInput): Ag
     if (!labels) return;
     const reserved = Object.keys(labels).filter(isReservedAgentLabel);
     if (reserved.length > 0) {
-      throw new PaseoToolInputError(
-        `Agent callers cannot write reserved Paseo labels: ${reserved.join(", ")}`,
+      throw new CorsoToolInputError(
+        `Agent callers cannot write reserved Corso labels: ${reserved.join(", ")}`,
       );
     }
   }
@@ -226,10 +226,10 @@ export function createAgentCallerPolicy(input: CreateAgentCallerPolicyInput): Ag
   async function assertDescendant(target: LineageTarget, action: string): Promise<void> {
     const lineage = await lineageOf(target);
     if (lineage === "self") {
-      throw new PaseoToolInputError(`Agent ${callerAgentId} cannot ${action} itself`);
+      throw new CorsoToolInputError(`Agent ${callerAgentId} cannot ${action} itself`);
     }
     if (lineage !== "descendant") {
-      throw new PaseoToolInputError(
+      throw new CorsoToolInputError(
         `Agent ${callerAgentId} is not allowed to ${action} agent ${target.agentId}: target must be a descendant agent`,
       );
     }
@@ -239,7 +239,7 @@ export function createAgentCallerPolicy(input: CreateAgentCallerPolicyInput): Ag
     if (change.agentId !== callerAgentId) return;
     if (change.modeId === undefined && change.featurePatch === undefined) return;
     const caller = await lookupLocalAgent(callerAgentId);
-    if (!caller) throw new PaseoToolInputError(`Agent ${callerAgentId} not found`);
+    if (!caller) throw new CorsoToolInputError(`Agent ${callerAgentId} not found`);
     const current = classifyAgent(caller, { useDefaultModeFallback: true });
     if (current.isUnattended) return;
 
@@ -253,11 +253,11 @@ export function createAgentCallerPolicy(input: CreateAgentCallerPolicyInput): Ag
         current,
         classifyAgent(caller, { modeId: change.modeId, providerOptions }),
       );
-      if (!check.allowed) throw new PaseoToolInputError(check.reason);
+      if (!check.allowed) throw new CorsoToolInputError(check.reason);
       return;
     }
     if (classifyAgent(caller, { providerOptions }).isUnattended) {
-      throw new PaseoToolInputError(
+      throw new CorsoToolInputError(
         `Agent caller in mode '${formatModePrivilegeLabel(current)}' (${caller.provider}) cannot enable unattended options on itself`,
       );
     }

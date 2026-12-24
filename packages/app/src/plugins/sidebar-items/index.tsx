@@ -4,8 +4,8 @@ import type {
   PluginPopoverProps,
   PluginScreenLocation,
   PluginSidebarItemProps,
-} from "@getpaseo/plugin/client";
-import type { PluginTheme } from "@getpaseo/plugin";
+} from "@corso/plugin/client";
+import type { PluginTheme } from "@corso/plugin";
 import { useCallback, useMemo, useRef, useState, type ComponentType, type RefObject } from "react";
 import { View } from "react-native";
 import { withUnistyles } from "react-native-unistyles";

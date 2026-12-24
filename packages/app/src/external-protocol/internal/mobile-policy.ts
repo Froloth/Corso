@@ -6,9 +6,9 @@ import {
   type ExternalProtocolPolicy,
   type ExternalProtocolPromptResult,
   type ExternalProtocolStorage,
-} from "@getpaseo/protocol/external-protocol-policy";
+} from "@corso/protocol/external-protocol-policy";
 
-export const MOBILE_EXTERNAL_PROTOCOLS_STORAGE_KEY = "@paseo:external-protocols";
+export const MOBILE_EXTERNAL_PROTOCOLS_STORAGE_KEY = "@corso:external-protocols";
 
 export interface PendingExternalProtocolPrompt {
   id: number;

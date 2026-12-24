@@ -1,7 +1,7 @@
 import type {
   ProviderInstanceContext,
   ResolvedDirectoryField,
-} from "@getpaseo/plugin/server/provider";
+} from "@corso/plugin/server/provider";
 
 import { ProviderInstanceConfigurationError } from "./hook-adapter.js";
 

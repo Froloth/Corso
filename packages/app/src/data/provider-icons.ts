@@ -1,4 +1,4 @@
-import type { ProviderSnapshotEntry } from "@getpaseo/protocol/agent-types";
+import type { ProviderSnapshotEntry } from "@corso/protocol/agent-types";
 import { createStore } from "zustand/vanilla";
 
 export type SnapshotProviderIcon = string | { extends: string };

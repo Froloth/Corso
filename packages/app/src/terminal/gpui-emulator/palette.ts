@@ -1,5 +1,5 @@
 import type { TerminalTheme } from "../../components/terminal-emulator-contract";
-import type { TerminalPalette } from "../../../../paseo-ghostty-terminal/src";
+import type { TerminalPalette } from "../../../../corso-ghostty-terminal/src";
 import { parseTerminalColor, resolveTerminalThemeColors } from "../terminal-colors";
 
 /**

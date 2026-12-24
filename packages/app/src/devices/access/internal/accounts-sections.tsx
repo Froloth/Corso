@@ -5,7 +5,7 @@ import type { TFunction } from "i18next";
 import Link from "lucide-react-native/icons/link";
 import Plus from "lucide-react-native/icons/plus";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
-import type { DaemonSessionSummary } from "@getpaseo/protocol/daemon-clients";
+import type { DaemonSessionSummary } from "@corso/protocol/daemon-clients";
 import { HostAccountAvatar } from "@/accounts";
 import {
   SettingsCard,

@@ -9,7 +9,7 @@ describe("renderPromptAttachmentAsText", () => {
         mimeType: "application/github-pr",
         number: 123,
         title: "Fix race in worktree setup",
-        url: "https://github.com/getpaseo/paseo/pull/123",
+        url: "https://github.com/bbdyno/Corso/pull/123",
         body: "PR body",
         baseRefName: "main",
         headRefName: "fix/worktree-race",
@@ -21,13 +21,13 @@ describe("renderPromptAttachmentAsText", () => {
     expect(
       renderPromptAttachmentAsText({
         type: "forge_change_request",
-        mimeType: "application/paseo-forge-change-request",
+        mimeType: "application/corso-forge-change-request",
         forge: "gitlab",
         number: 123,
         title: "Fix race in worktree setup",
-        url: "https://gitlab.com/getpaseo/paseo/-/merge_requests/123",
+        url: "https://gitlab.com/bbdyno/Corso/-/merge_requests/123",
         body: "MR body",
-        projectPath: "getpaseo/paseo",
+        projectPath: "bbdyno/Corso",
         baseRefName: "main",
         headRefName: "fix/worktree-race",
       }),
@@ -38,7 +38,7 @@ describe("renderPromptAttachmentAsText", () => {
     expect(
       renderPromptAttachmentAsText({
         type: "review",
-        mimeType: "application/paseo-review",
+        mimeType: "application/corso-review",
         cwd: "/tmp/repo",
         mode,
         baseRef: "main",
@@ -76,7 +76,7 @@ describe("renderPromptAttachmentAsText", () => {
       }),
     ).toBe(
       [
-        `Paseo review attachment (${mode})`,
+        `Corso review attachment (${mode})`,
         "CWD: /tmp/repo",
         "Base: main",
         "",
@@ -96,7 +96,7 @@ describe("renderPromptAttachmentAsText", () => {
         mimeType: "application/github-issue",
         number: 55,
         title: "Issue",
-        url: "https://github.com/getpaseo/paseo/issues/55",
+        url: "https://github.com/bbdyno/Corso/issues/55",
       }),
     ).toContain("GitHub Issue #55: Issue");
   });
@@ -120,12 +120,12 @@ describe("renderPromptAttachmentAsText", () => {
         fileName: "notes.txt",
         mimeType: "text/plain",
         size: 11,
-        path: "/tmp/paseo/uploads/upload_req-upload/notes.txt",
+        path: "/tmp/corso/uploads/upload_req-upload/notes.txt",
       }),
     ).toBe(
       [
         "Uploaded file: notes.txt",
-        "Path: /tmp/paseo/uploads/upload_req-upload/notes.txt",
+        "Path: /tmp/corso/uploads/upload_req-upload/notes.txt",
         "MIME: text/plain",
         "Size: 11 bytes",
       ].join("\n"),

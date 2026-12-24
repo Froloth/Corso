@@ -50,12 +50,12 @@ describe("daemon bearer validator", () => {
     expect(extractHttpBearerToken(undefined)).toBeNull();
   });
 
-  test("extracts WebSocket paseo bearer subprotocol tokens", () => {
-    const protocol = extractWsBearerProtocol("chat, paseo.bearer.secret.with.dots");
+  test("extracts WebSocket corso bearer subprotocol tokens", () => {
+    const protocol = extractWsBearerProtocol("chat, corso.bearer.secret.with.dots");
 
-    expect(protocol).toBe("paseo.bearer.secret.with.dots");
+    expect(protocol).toBe("corso.bearer.secret.with.dots");
     expect(extractWsBearerToken(protocol)).toBe("secret.with.dots");
-    expect(extractWsBearerToken("paseo.other.secret")).toBeNull();
+    expect(extractWsBearerToken("corso.other.secret")).toBeNull();
   });
 
   test("bypasses bearer auth for preflight, liveness, and capability-token routes", () => {
@@ -260,16 +260,16 @@ describe("hello admission", () => {
 
 describe("unified HTTP & MCP admission with AccessService", () => {
   test("fails closed on protected passwordless HTTP & MCP routes while permitting password or local IPC", async () => {
-    const dir = await createTempDir("paseo-auth-access-", { cleanup: "manual" });
+    const dir = await createTempDir("corso-auth-access-", { cleanup: "manual" });
     const database = openDaemonDatabase({
-      path: path.join(dir, "paseo.db"),
+      path: path.join(dir, "corso.db"),
       modules: [accessSchema],
       logger: pino({ level: "silent" }),
     });
     const passwordStore = new DaemonPasswordStore();
     const accessService = new AccessService({
       database,
-      paseoHome: dir,
+      corsoHome: dir,
       serverId: "srv-auth-test",
       daemonPublicKeyB64: Buffer.alloc(32, 1).toString("base64"),
       passwordStore,

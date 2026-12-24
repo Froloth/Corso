@@ -1,4 +1,4 @@
-import { encodeConnectionOffer } from "@getpaseo/protocol/connection-offer";
+import { encodeConnectionOffer } from "@corso/protocol/connection-offer";
 import { describe, expect, it } from "vitest";
 import {
   canSwitchToForm,
@@ -23,13 +23,13 @@ const LABELS = {
   invalidPort: "Port is invalid",
   emptyInvite: "The invite link has no invite in it",
 };
-const RELAY_LINK = "relay://relay.paseo.test:443/srv_abc?key=daemon-key&ssl=true";
-// The link `paseo daemon pair` prints first, next to the relay:// URI.
-const OFFER_LINK = `https://app.paseo.sh/#offer=${encodeConnectionOffer({
+const RELAY_LINK = "relay://relay.corso.test:443/srv_abc?key=daemon-key&ssl=true";
+// The link `corso daemon pair` prints first, next to the relay:// URI.
+const OFFER_LINK = `https://app.corso.invalid/#offer=${encodeConnectionOffer({
   v: 2,
   serverId: "srv_offer",
   daemonPublicKeyB64: "daemon-key",
-  relay: { endpoint: "relay.paseo.test:443" },
+  relay: { endpoint: "relay.corso.test:443" },
 })}`;
 
 function form(fields: Partial<Omit<DirectConnectionForm, "mode">>): DirectConnectionInput {
@@ -56,7 +56,7 @@ describe("opening Direct connection", () => {
     expect(openDirectConnection()).toEqual({
       mode: "form",
       host: "",
-      port: "6767",
+      port: "7373",
       useTls: false,
       password: "",
     });
@@ -74,9 +74,9 @@ describe("switching from Form to URI", () => {
   });
 
   it("carries host, port, SSL and password into the URI", () => {
-    const input = form({ host: "192.168.1.20", port: "6767", useTls: true, password: "pw" });
+    const input = form({ host: "192.168.1.20", port: "7373", useTls: true, password: "pw" });
     expect(switchMode(input, "uri")).toMatchObject({
-      uri: "tcp://192.168.1.20:6767?ssl=true&password=pw",
+      uri: "tcp://192.168.1.20:7373?ssl=true&password=pw",
     });
   });
 
@@ -98,7 +98,7 @@ describe("switching from Form to URI", () => {
   it("encodes a password with reserved characters", () => {
     const input = form({ host: "h", password: "a&b=c d" });
     const switched = switchMode(input, "uri");
-    expect(switched).toMatchObject({ uri: "tcp://h:6767?password=a%26b%3Dc+d" });
+    expect(switched).toMatchObject({ uri: "tcp://h:7373?password=a%26b%3Dc+d" });
     expect(switchMode(switched, "form")).toMatchObject({ password: "a&b=c d" });
   });
 
@@ -127,13 +127,13 @@ describe("switching from URI to Form", () => {
   it("parses a partial URI leniently", () => {
     expect(switchMode(uri("tcp://myhost"), "form")).toMatchObject({
       host: "myhost",
-      port: "6767",
+      port: "7373",
     });
     expect(switchMode(uri("myhost:70"), "form")).toMatchObject({ host: "myhost", port: "70" });
-    expect(switchMode(uri("tcp://h:6767?pass"), "form")).toEqual({
+    expect(switchMode(uri("tcp://h:7373?pass"), "form")).toEqual({
       mode: "form",
       host: "h",
-      port: "6767",
+      port: "7373",
       useTls: false,
       password: "",
     });
@@ -164,7 +164,7 @@ describe("switching from URI to Form", () => {
 
   it("round-trips any form with a host", () => {
     const forms = [
-      form({ host: "example.paseo.test", port: "7443", useTls: true, password: "secret" }),
+      form({ host: "example.corso.test", port: "7443", useTls: true, password: "secret" }),
       form({ host: "::1", port: "7000" }),
       form({ host: "h", port: "abc" }),
     ];
@@ -177,7 +177,7 @@ describe("switching from URI to Form", () => {
     const relay = uri(RELAY_LINK);
     expect(canSwitchToForm(relay)).toBe(false);
     expect(switchMode(relay, "form")).toBe(relay);
-    expect(canSwitchToForm(uri("https://app.paseo.sh/#connect=abc"))).toBe(false);
+    expect(canSwitchToForm(uri("https://app.corso.invalid/#connect=abc"))).toBe(false);
     expect(canSwitchToForm(uri(OFFER_LINK))).toBe(false);
     expect(canSwitchToForm(uri("tcp://h:1"))).toBe(true);
   });
@@ -197,7 +197,7 @@ describe("typing in Host", () => {
       expect(typeHost(openDirectConnection(), text)).toEqual({
         mode: "form",
         host: text,
-        port: "6767",
+        port: "7373",
         useTls: false,
         password: "",
       });
@@ -209,7 +209,7 @@ describe("typing in Host", () => {
     expect(editHost(typedIpv6, "2001:1234")).toEqual({
       mode: "form",
       host: "2001:1234",
-      port: "6767",
+      port: "7373",
       useTls: false,
       password: "",
     });
@@ -218,54 +218,54 @@ describe("typing in Host", () => {
     expect(editHost(typedUrl, "http://sub.example.com")).toEqual({
       mode: "form",
       host: "http://sub.example.com",
-      port: "6767",
+      port: "7373",
       useTls: false,
       password: "",
     });
 
-    const typedHostPort = typeHost(openDirectConnection(), "example.com:6768");
-    expect(editHost(typedHostPort, "my-example.com:6768")).toEqual({
+    const typedHostPort = typeHost(openDirectConnection(), "example.com:7374");
+    expect(editHost(typedHostPort, "my-example.com:7374")).toEqual({
       mode: "form",
-      host: "my-example.com:6768",
-      port: "6767",
+      host: "my-example.com:7374",
+      port: "7373",
       useTls: false,
       password: "",
     });
   });
 
   it("smart-fills Host, Port, Use SSL, and Password on paste into Host", () => {
-    expect(editHost(openDirectConnection(), "localhost:6768")).toEqual({
+    expect(editHost(openDirectConnection(), "localhost:7374")).toEqual({
       mode: "form",
       host: "localhost",
-      port: "6768",
+      port: "7374",
       useTls: false,
       password: "",
     });
-    expect(editHost(openDirectConnection(), "100.91.42.18:6767")).toEqual({
+    expect(editHost(openDirectConnection(), "100.91.42.18:7373")).toEqual({
       mode: "form",
       host: "100.91.42.18",
-      port: "6767",
+      port: "7373",
       useTls: false,
       password: "",
     });
-    expect(editHost(openDirectConnection(), "hetzner.tail8a2f.ts.net:6768")).toEqual({
+    expect(editHost(openDirectConnection(), "hetzner.tail8a2f.ts.net:7374")).toEqual({
       mode: "form",
       host: "hetzner.tail8a2f.ts.net",
-      port: "6768",
+      port: "7374",
       useTls: false,
       password: "",
     });
-    expect(editHost(openDirectConnection(), "[::1]:6768")).toEqual({
+    expect(editHost(openDirectConnection(), "[::1]:7374")).toEqual({
       mode: "form",
       host: "::1",
-      port: "6768",
+      port: "7374",
       useTls: false,
       password: "",
     });
-    expect(editHost(openDirectConnection(), "https://myhost.ts.net:6767/")).toEqual({
+    expect(editHost(openDirectConnection(), "https://myhost.ts.net:7373/")).toEqual({
       mode: "form",
       host: "myhost.ts.net",
-      port: "6767",
+      port: "7373",
       useTls: true,
       password: "",
     });
@@ -308,19 +308,19 @@ describe("typing in Host", () => {
     });
 
     // host:port without scheme or password preserves SSL and password
-    expect(pasteDirectConnection(existing, "localhost:6768")).toEqual({
+    expect(pasteDirectConnection(existing, "localhost:7374")).toEqual({
       mode: "form",
       host: "localhost",
-      port: "6768",
+      port: "7374",
       useTls: true,
       password: "saved-password",
     });
 
     // http:// explicitly disables SSL while keeping password
-    expect(pasteDirectConnection(existing, "http://localhost:6768")).toEqual({
+    expect(pasteDirectConnection(existing, "http://localhost:7374")).toEqual({
       mode: "form",
       host: "localhost",
-      port: "6768",
+      port: "7374",
       useTls: false,
       password: "saved-password",
     });
@@ -354,7 +354,7 @@ describe("typing in Host", () => {
   });
 
   it("uses native selection range to distinguish full replacements from partial pastes", () => {
-    const existingDomain = form({ host: "home.example.test", port: "6767" });
+    const existingDomain = form({ host: "home.example.test", port: "7373" });
     expect(
       editHost(existingDomain, "https://new.example.test", {
         selection: { start: 0, end: "home.example.test".length },
@@ -375,12 +375,12 @@ describe("typing in Host", () => {
     ).toEqual({
       mode: "form",
       host: "https://new.example.test",
-      port: "6767",
+      port: "7373",
       useTls: false,
       password: "",
     });
 
-    const existingIp = form({ host: "192.168.1.10", port: "6767" });
+    const existingIp = form({ host: "192.168.1.10", port: "7373" });
     expect(
       editHost(existingIp, "192.168.1.11:6710", {
         selection: { start: 0, end: "192.168.1.10".length },
@@ -401,7 +401,7 @@ describe("typing in Host", () => {
     ).toEqual({
       mode: "form",
       host: "192.168.1.10:6710",
-      port: "6767",
+      port: "7373",
       useTls: false,
       password: "",
     });
@@ -439,7 +439,7 @@ describe("typing in Host", () => {
     // Typing a tcp:// URI without SSL or password clears a previous host's SSL and password
     const previousHost = form({
       host: "first.example.test",
-      port: "6767",
+      port: "7373",
       useTls: true,
       password: "first-password",
     });
@@ -481,19 +481,19 @@ describe("typing in Host", () => {
   });
 
   it("smart-fills when replacing an existing host or pasting into Port", () => {
-    const withHost = form({ host: "localhost", port: "6767" });
-    expect(editHost(withHost, "localhost:6768")).toEqual({
+    const withHost = form({ host: "localhost", port: "7373" });
+    expect(editHost(withHost, "localhost:7374")).toEqual({
       mode: "form",
       host: "localhost",
-      port: "6768",
+      port: "7374",
       useTls: false,
       password: "",
     });
 
-    expect(editPort(openDirectConnection(), "100.91.42.18:6767")).toEqual({
+    expect(editPort(openDirectConnection(), "100.91.42.18:7373")).toEqual({
       mode: "form",
       host: "100.91.42.18",
-      port: "6767",
+      port: "7373",
       useTls: false,
       password: "",
     });
@@ -521,7 +521,7 @@ describe("typing in Host", () => {
     expect(editHost(openDirectConnection(), "localhost:70000")).toMatchObject({
       mode: "form",
       host: "localhost:70000",
-      port: "6767",
+      port: "7373",
     });
   });
 
@@ -530,7 +530,7 @@ describe("typing in Host", () => {
       mode: "uri",
       uri: RELAY_LINK,
     });
-    expect(editHost(openDirectConnection(), "https://app.paseo.sh/#connect=abc")).toMatchObject({
+    expect(editHost(openDirectConnection(), "https://app.corso.invalid/#connect=abc")).toMatchObject({
       mode: "uri",
     });
     expect(editHost(openDirectConnection(), OFFER_LINK)).toMatchObject({
@@ -546,7 +546,7 @@ describe("typing in Host", () => {
   });
 
   it("keeps a pasted or typed invited tcp:// link in URI mode and preserves invite", () => {
-    const invitedTcp = "tcp://192.168.1.20:6767?ssl=true&invite=inv_direct_abc";
+    const invitedTcp = "tcp://192.168.1.20:7373?ssl=true&invite=inv_direct_abc";
     expect(pasteDirectConnection(openDirectConnection(), invitedTcp)).toMatchObject({
       mode: "uri",
       uri: invitedTcp,
@@ -568,8 +568,8 @@ describe("typing in Host", () => {
     expect(switchMode(pasted, "form")).toBe(pasted);
     expect(resolveConnection(pasted, LABELS)).toEqual({
       kind: "direct",
-      uri: "tcp://192.168.1.20:6767?ssl=true",
-      endpoint: "192.168.1.20:6767",
+      uri: "tcp://192.168.1.20:7373?ssl=true",
+      endpoint: "192.168.1.20:7373",
       useTls: true,
       invite: "inv_direct_abc",
     });
@@ -577,8 +577,8 @@ describe("typing in Host", () => {
     const typed = typeHost(openDirectConnection(), invitedTcp);
     expect(resolveConnection(typed, LABELS)).toEqual({
       kind: "direct",
-      uri: "tcp://192.168.1.20:6767?ssl=true",
-      endpoint: "192.168.1.20:6767",
+      uri: "tcp://192.168.1.20:7373?ssl=true",
+      endpoint: "192.168.1.20:7373",
       useTls: true,
       invite: "inv_direct_abc",
     });
@@ -587,15 +587,15 @@ describe("typing in Host", () => {
 
 describe("invited tcp:// links that cannot be redeemed", () => {
   it("refuses an empty invite with the localized message instead of connecting without enrolling", () => {
-    expect(() => resolveConnection(uri("tcp://100.87.114.102:6767?invite="), LABELS)).toThrow(
+    expect(() => resolveConnection(uri("tcp://100.87.114.102:7373?invite="), LABELS)).toThrow(
       LABELS.emptyInvite,
     );
   });
 
   it.each([
-    ["has no port", "tcp://100.87.114.102?invite=paseo_inv_test"],
-    ["repeats the invite", "tcp://100.87.114.102:6767?invite=paseo_inv_a&invite=paseo_inv_b"],
-    ["has an empty invite", "tcp://100.87.114.102:6767?invite="],
+    ["has no port", "tcp://100.87.114.102?invite=corso_inv_test"],
+    ["repeats the invite", "tcp://100.87.114.102:7373?invite=corso_inv_a&invite=corso_inv_b"],
+    ["has an empty invite", "tcp://100.87.114.102:7373?invite="],
   ])("keeps a pasted link that %s in URI mode and refuses to connect", (_name, link) => {
     const pasted = pasteDirectConnection(openDirectConnection(), link);
     expect(pasted).toMatchObject({ mode: "uri", uri: link, prompt: null });
@@ -605,17 +605,17 @@ describe("invited tcp:// links that cannot be redeemed", () => {
 
 describe("invited tcp:// links with an encoded query key", () => {
   it("keeps the invite instead of converting the link to host and port fields", () => {
-    const link = "tcp://100.87.114.102:6767?%69nvite=paseo_inv_test";
+    const link = "tcp://100.87.114.102:7373?%69nvite=corso_inv_test";
     const pasted = pasteDirectConnection(openDirectConnection(), link);
     expect(pasted).toMatchObject({ mode: "uri", uri: link, prompt: null });
     expect(resolveConnection(pasted ?? openDirectConnection(), LABELS)).toMatchObject({
       kind: "direct",
-      invite: "paseo_inv_test",
+      invite: "corso_inv_test",
     });
   });
 
   it("does not read an invite out of the fragment", () => {
-    const link = "tcp://100.87.114.102:6767#notes?invite=abc";
+    const link = "tcp://100.87.114.102:7373#notes?invite=abc";
     expect(resolveConnection(uri(link), LABELS)).not.toHaveProperty("invite");
   });
 });
@@ -770,8 +770,8 @@ describe("the name shown for a link's host", () => {
   });
 
   it("is the address of a direct link", () => {
-    expect(resolveFriendlyHostName("tcp://10.0.0.2:6767?invite=inv_a", saved)).toBe(
-      "10.0.0.2:6767",
+    expect(resolveFriendlyHostName("tcp://10.0.0.2:7373?invite=inv_a", saved)).toBe(
+      "10.0.0.2:7373",
     );
   });
 

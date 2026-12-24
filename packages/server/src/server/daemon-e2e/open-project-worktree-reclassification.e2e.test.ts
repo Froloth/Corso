@@ -6,7 +6,7 @@ import { afterEach, expect, test } from "vitest";
 import { createGitFixture } from "../../test-utils/git-fixture.js";
 import { createTempDirSync } from "../../test-utils/temp-dir.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestCorsoDaemon, type TestCorsoDaemon } from "../test-utils/corso-daemon.js";
 import {
   createPersistedProjectRecord,
   createPersistedWorkspaceRecord,
@@ -15,7 +15,7 @@ import {
 } from "../workspace-registry.js";
 import { readStoredWorkspaces } from "../test-utils/workspace-registry.js";
 
-const cleanupDaemons = new Set<TestPaseoDaemon>();
+const cleanupDaemons = new Set<TestCorsoDaemon>();
 const cleanupClients = new Set<DaemonClient>();
 
 afterEach(async () => {
@@ -26,14 +26,14 @@ afterEach(async () => {
 });
 
 test("openProject preserves a worktree's exact-root project without rehoming it", async () => {
-  const previousSupervised = process.env.PASEO_SUPERVISED;
-  process.env.PASEO_SUPERVISED = "0";
+  const previousSupervised = process.env.CORSO_SUPERVISED;
+  process.env.CORSO_SUPERVISED = "0";
   try {
     const repoFixture = await createGitFixture();
     const repoRoot = repoFixture.dir;
-    const worktreeRoot = createTempDirSync("paseo-open-project-worktree-");
-    const paseoHomeRoot = createTempDirSync("paseo-open-project-home-");
-    const workDir = createTempDirSync("paseo-open-project-work-");
+    const worktreeRoot = createTempDirSync("corso-open-project-worktree-");
+    const corsoHomeRoot = createTempDirSync("corso-open-project-home-");
+    const workDir = createTempDirSync("corso-open-project-work-");
 
     execSync("git branch feature/desktop-daemon-settings", { cwd: repoRoot, stdio: "pipe" });
     execSync(`git worktree add ${JSON.stringify(worktreeRoot)} feature/desktop-daemon-settings`, {
@@ -41,10 +41,10 @@ test("openProject preserves a worktree's exact-root project without rehoming it"
       stdio: "pipe",
     });
 
-    const paseoHome = path.join(paseoHomeRoot, ".paseo");
-    const projectsPath = path.join(paseoHome, "projects", "projects.json");
-    // Seeded as a legacy registry file; the daemon imports it into paseo.db on start.
-    const workspacesPath = path.join(paseoHome, "projects", "workspaces.json");
+    const corsoHome = path.join(corsoHomeRoot, ".corso");
+    const projectsPath = path.join(corsoHome, "projects", "projects.json");
+    // Seeded as a legacy registry file; the daemon imports it into corso.db on start.
+    const workspacesPath = path.join(corsoHome, "projects", "workspaces.json");
     const timestamp = "2026-04-24T09:46:43.146Z";
 
     await mkdir(path.dirname(projectsPath), { recursive: true });
@@ -87,7 +87,7 @@ test("openProject preserves a worktree's exact-root project without rehoming it"
       }),
     ]);
 
-    const daemon = await createTestPaseoDaemon({ paseoHomeRoot, workDir, cleanup: false });
+    const daemon = await createTestCorsoDaemon({ corsoHomeRoot, workDir, cleanup: false });
     cleanupDaemons.add(daemon);
     const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
     cleanupClients.add(client);
@@ -96,7 +96,7 @@ test("openProject preserves a worktree's exact-root project without rehoming it"
 
     const response = await client.openProject(worktreeRoot);
     const persistedProjects = await readRegistry<PersistedProjectRecord>(projectsPath);
-    const persistedWorkspaces = readStoredWorkspaces(paseoHome);
+    const persistedWorkspaces = readStoredWorkspaces(corsoHome);
 
     expect(response.error).toBeNull();
     expect(response.workspace?.projectId).toBe(worktreeRoot);
@@ -107,7 +107,7 @@ test("openProject preserves a worktree's exact-root project without rehoming it"
       persistedWorkspaces.find((workspace) => workspace.workspaceId === worktreeRoot)?.projectId,
     ).toBe(worktreeRoot);
   } finally {
-    process.env.PASEO_SUPERVISED = previousSupervised;
+    process.env.CORSO_SUPERVISED = previousSupervised;
   }
 }, 30_000);
 

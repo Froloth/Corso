@@ -1,6 +1,6 @@
 import { rm, mkdir, lstat, rmdir } from "node:fs/promises";
 import path from "node:path";
-import { PROVIDER_ID_PATTERN } from "@getpaseo/protocol/provider-config";
+import { PROVIDER_ID_PATTERN } from "@corso/protocol/provider-config";
 import { ensurePrivateDirectoryAsync } from "../../../private-files.js";
 
 export interface InstanceDirectories {
@@ -16,8 +16,8 @@ export interface InstanceDirectories {
   remove(id: string): Promise<void>;
 }
 
-export function createInstanceDirectories(paseoHome: string): InstanceDirectories {
-  const root = path.join(path.resolve(paseoHome), "providers");
+export function createInstanceDirectories(corsoHome: string): InstanceDirectories {
+  const root = path.join(path.resolve(corsoHome), "providers");
 
   function pathFor(id: string): string {
     // The ID pattern has no separators or dots, so a valid ID cannot leave `providers/`.

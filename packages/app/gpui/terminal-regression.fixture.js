@@ -9,7 +9,7 @@ import {
   GhosttyTerminalView,
   NativeGhosttyTerminal,
   toExactArrayBuffer,
-} from "../../paseo-ghostty-terminal/src";
+} from "../../corso-ghostty-terminal/src";
 import { i18n } from "../src/i18n/i18next";
 import { PaneFind } from "../src/pane-find";
 import TerminalEmulator from "../src/components/terminal-emulator";
@@ -287,7 +287,7 @@ function Scenes() {
   );
 }
 
-AppRegistry.registerComponent("Paseo", () => () => (
+AppRegistry.registerComponent("Corso", () => () => (
   <UnistylesProvider>
     <I18nextProvider i18n={i18n}>
       <Scenes />

@@ -22,7 +22,7 @@ import { useTranslation } from "react-i18next";
 import { SIDEBAR_W, TITLEBAR_H } from "./geometry";
 import { HOMEPAGE_PR } from "./homepage-pr";
 import { HostBadge, type RemoteHostId } from "./hosts";
-import { PaseoMark } from "./icons";
+import { CorsoMark } from "./icons";
 import { FADE_IN, FADE_OUT } from "./motion";
 import { DELEGATED_TASKS, tasksDelegated } from "./orchestration";
 import { useSceneClock } from "./player";
@@ -37,7 +37,7 @@ const NAV_EXTENDED_LAYOUT = { height: 32 };
 // --- data -------------------------------------------------------------------
 
 type Avatar =
-  | { kind: "paseo" }
+  | { kind: "corso" }
   | { kind: "blank-page" }
   | { kind: "tile"; letter: string; tile: string };
 
@@ -52,7 +52,7 @@ interface WorkspaceRow {
   selected?: boolean;
 }
 
-const PASEO: Avatar = { kind: "paseo" };
+const CORSO: Avatar = { kind: "corso" };
 const BLANK_PAGE: Avatar = { kind: "blank-page" };
 
 const PINNED_ROWS: WorkspaceRow[] = [
@@ -68,7 +68,7 @@ const WORKING_ROWS: WorkspaceRow[] = [
   {
     id: "safe-area",
     title: "Fix commit safe area in emulators",
-    avatar: PASEO,
+    avatar: CORSO,
     host: "mac-mini",
     time: "4m",
   },
@@ -83,8 +83,8 @@ const WORKING_ROWS: WorkspaceRow[] = [
 const READY_TO_REVIEW_ROWS: WorkspaceRow[] = [
   {
     id: "lineage",
-    title: "Paseo homepage",
-    avatar: PASEO,
+    title: "Corso homepage",
+    avatar: CORSO,
     host: "devbox",
     pr: HOMEPAGE_PR.number,
     passed: true,
@@ -105,13 +105,13 @@ const READY_TO_REVIEW_ROWS: WorkspaceRow[] = [
 const DELEGATED_ROWS: WorkspaceRow[] = DELEGATED_TASKS.map((task) => ({
   id: task.id,
   title: task.title,
-  avatar: PASEO,
+  avatar: CORSO,
   host: task.host,
   time: "now",
 }));
 
 const DONE_ROWS: WorkspaceRow[] = [
-  { id: "beta", title: "Release v0.7.0-beta.2", avatar: PASEO, time: "2h" },
+  { id: "beta", title: "Release v0.7.0-beta.2", avatar: CORSO, time: "2h" },
   {
     id: "blank-page-focus",
     title: "Preserve focus between pages",
@@ -123,7 +123,7 @@ const DONE_ROWS: WorkspaceRow[] = [
   {
     id: "perms",
     title: "Design semantic permission system",
-    avatar: PASEO,
+    avatar: CORSO,
     host: "devbox",
     pr: "3974",
     passed: true,
@@ -172,10 +172,10 @@ function NavItem({
 }
 
 function AvatarIcon({ avatar }: { avatar: Avatar }) {
-  if (avatar.kind === "paseo") {
+  if (avatar.kind === "corso") {
     return (
       <span className="flex size-[16px] items-center justify-center rounded-[5px] bg-black text-white">
-        <PaseoMark size={14} />
+        <CorsoMark size={14} />
       </span>
     );
   }

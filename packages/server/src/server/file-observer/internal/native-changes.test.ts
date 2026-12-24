@@ -8,7 +8,7 @@ import { createNativeChangesBackend } from "./native-changes.js";
 import { createObserverPaths } from "./paths.js";
 
 function createHarness() {
-  const root = resolve(tmpdir(), "paseo-observer-changes");
+  const root = resolve(tmpdir(), "corso-observer-changes");
   const ignored = join(root, "node_modules");
   const paths = createObserverPaths(process.platform);
   const changes: FileChange[] = [];
@@ -79,7 +79,7 @@ test("the changes-only watcher fails the observation when the platform watcher e
 });
 
 test("a changes-precision subscription reports a real write without scanning the tree", async () => {
-  const root = await mkdtemp(join(tmpdir(), "paseo-observer-changes-real-"));
+  const root = await mkdtemp(join(tmpdir(), "corso-observer-changes-real-"));
   const observer = createFileObserver();
   const written = join(root, "written.txt");
   let seen = false;

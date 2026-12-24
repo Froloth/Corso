@@ -42,9 +42,9 @@ export {
   type PluginSerializableIcon,
   type PluginSvgIcon,
 } from "./icons.js";
-export type { SessionScope } from "@getpaseo/protocol/session-scope";
+export type { SessionScope } from "@corso/protocol/session-scope";
 
 export {
   DirectoryFieldValueSchema,
   type DirectoryFieldValue,
-} from "@getpaseo/protocol/provider-config";
+} from "@corso/protocol/provider-config";

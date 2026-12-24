@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useSyncExternalStore } from "react";
-import type { AccessAccountsSnapshot } from "@getpaseo/client";
+import type { AccessAccountsSnapshot } from "@corso/client";
 import { useHostRuntimeClient, useHostRuntimeSnapshot } from "@/runtime/host-runtime";
 import { messageOf } from "@/utils/message-of";
 

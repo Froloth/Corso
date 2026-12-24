@@ -1,12 +1,12 @@
-import { getErrorMessage } from "@getpaseo/protocol/error-utils";
-import { isNightlyVersion } from "@getpaseo/protocol/release-track";
+import { getErrorMessage } from "@corso/protocol/error-utils";
+import { isNightlyVersion } from "@corso/protocol/release-track";
 import {
   daemonInstallOriginRuntime,
   resolveNpmGlobalPrefix,
   validateDaemonInstallOrigin,
   type DaemonInstallOriginRuntime,
 } from "./install-origin.js";
-import { npmGlobalPaseoCli, type NpmDistTag, type NpmGlobalPaseoCli } from "./npm-global-cli.js";
+import { npmGlobalCorsoCli, type NpmDistTag, type NpmGlobalCorsoCli } from "./npm-global-cli.js";
 
 export type DaemonSelfUpdatePhase = "starting" | "downloading" | "installing" | "complete";
 
@@ -29,7 +29,7 @@ export interface DaemonSelfUpdateLogger {
 }
 
 export interface DaemonSelfUpdateRuntime {
-  npm: NpmGlobalPaseoCli;
+  npm: NpmGlobalCorsoCli;
   installOrigin: DaemonInstallOriginRuntime;
 }
 
@@ -41,12 +41,12 @@ export class DaemonSelfUpdateInProgressError extends Error {
 }
 
 const defaultRuntime: DaemonSelfUpdateRuntime = {
-  npm: npmGlobalPaseoCli,
+  npm: npmGlobalCorsoCli,
   installOrigin: daemonInstallOriginRuntime,
 };
 
 const DESKTOP_MANAGED_UPDATE_ERROR =
-  "This daemon is managed by Paseo Desktop. Update Paseo Desktop on the host.";
+  "This daemon is managed by Corso Desktop. Update Corso Desktop on the host.";
 
 export class DaemonSelfUpdater {
   private inProgress = false;

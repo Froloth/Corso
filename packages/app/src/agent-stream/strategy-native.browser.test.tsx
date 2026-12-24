@@ -616,7 +616,7 @@ describe("NativeStreamViewport", () => {
           for (const node of record.addedNodes) {
             if (
               node instanceof Element &&
-              (node.id === "paseo-initial-end-pin" || node.querySelector("#paseo-initial-end-pin"))
+              (node.id === "corso-initial-end-pin" || node.querySelector("#corso-initial-end-pin"))
             ) {
               sawInitialPin = true;
             }
@@ -625,10 +625,10 @@ describe("NativeStreamViewport", () => {
         }
         if (record.type !== "attributes" || record.attributeName !== "id") continue;
         const target = record.target as Element;
-        if (record.oldValue === "paseo-initial-end-pin" || target.id === "paseo-initial-end-pin") {
+        if (record.oldValue === "corso-initial-end-pin" || target.id === "corso-initial-end-pin") {
           sawInitialPin = true;
         }
-        if (record.oldValue === "paseo-initial-end-pin" || target.id === "paseo-end-pin") {
+        if (record.oldValue === "corso-initial-end-pin" || target.id === "corso-end-pin") {
           transitions.push({ from: record.oldValue, to: target.getAttribute("id") });
         }
       }
@@ -647,7 +647,7 @@ describe("NativeStreamViewport", () => {
     };
   }
 
-  it("renders paseo-initial-end-pin before placement on Android and swaps to paseo-end-pin once ready", async () => {
+  it("renders corso-initial-end-pin before placement on Android and swaps to corso-end-pin once ready", async () => {
     const originalOS = Platform.OS;
     (Platform as { OS: string }).OS = "android";
     const strategy = createNativeStreamStrategy();
@@ -660,18 +660,18 @@ describe("NativeStreamViewport", () => {
         rows: makeRows(ROW_COUNT),
       });
 
-      await expect.poll(() => host.querySelector("#paseo-end-pin")).not.toBeNull();
+      await expect.poll(() => host.querySelector("#corso-end-pin")).not.toBeNull();
       expect(pinObserver.transitions).toEqual([
-        { from: "paseo-initial-end-pin", to: "paseo-end-pin" },
+        { from: "corso-initial-end-pin", to: "corso-end-pin" },
       ]);
-      expect(host.querySelector("#paseo-initial-end-pin")).toBeNull();
+      expect(host.querySelector("#corso-initial-end-pin")).toBeNull();
     } finally {
       pinObserver.disconnect();
       (Platform as { OS: string }).OS = originalOS;
     }
   });
 
-  it("skips paseo-initial-end-pin before placement on iOS and attaches paseo-end-pin once ready", async () => {
+  it("skips corso-initial-end-pin before placement on iOS and attaches corso-end-pin once ready", async () => {
     const originalOS = Platform.OS;
     (Platform as { OS: string }).OS = "ios";
     const strategy = createNativeStreamStrategy();
@@ -684,7 +684,7 @@ describe("NativeStreamViewport", () => {
         rows: makeRows(ROW_COUNT),
       });
 
-      await expect.poll(() => host.querySelector("#paseo-end-pin")).not.toBeNull();
+      await expect.poll(() => host.querySelector("#corso-end-pin")).not.toBeNull();
       expect(pinObserver.sawInitialPin()).toBe(false);
     } finally {
       pinObserver.disconnect();
@@ -694,7 +694,7 @@ describe("NativeStreamViewport", () => {
 });
 
 describe("EndPinnedScrollView", () => {
-  it("transitions nativeID from paseo-initial-end-pin to paseo-end-pin and omits it when unpinned", async () => {
+  it("transitions nativeID from corso-initial-end-pin to corso-end-pin and omits it when unpinned", async () => {
     const renderView = (endPinMode: EndPinMode) =>
       act(() => {
         root.render(
@@ -705,19 +705,19 @@ describe("EndPinnedScrollView", () => {
       });
 
     renderView("initial");
-    const initialAnchor = host.querySelector("#paseo-initial-end-pin");
+    const initialAnchor = host.querySelector("#corso-initial-end-pin");
     expect(initialAnchor).not.toBeNull();
-    expect(host.querySelector("#paseo-end-pin")).toBeNull();
+    expect(host.querySelector("#corso-end-pin")).toBeNull();
 
     renderView("following");
-    const endAnchor = host.querySelector("#paseo-end-pin");
+    const endAnchor = host.querySelector("#corso-end-pin");
     expect(endAnchor).not.toBeNull();
-    expect(host.querySelector("#paseo-initial-end-pin")).toBeNull();
+    expect(host.querySelector("#corso-initial-end-pin")).toBeNull();
     // Same slot-0 node is updated in place rather than torn down.
     expect(endAnchor).toBe(initialAnchor);
 
     renderView("off");
-    expect(host.querySelector("#paseo-initial-end-pin")).toBeNull();
-    expect(host.querySelector("#paseo-end-pin")).toBeNull();
+    expect(host.querySelector("#corso-initial-end-pin")).toBeNull();
+    expect(host.querySelector("#corso-end-pin")).toBeNull();
   });
 });

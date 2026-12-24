@@ -11,10 +11,10 @@ import { SPLIT_STRIPS } from "./tab-strip-regression-scene";
 // Only Yoga can reproduce this: React Native lays out with `YGErrataAll`, where a `flexGrow` child
 // takes the free space of a content-sized parent up to its `maxWidth`. CSS flexbox does not, so the
 // browser tests of the same component pass either way.
-const endpoint = process.env.PASEO_GPUI_TEST_URL;
-const token = process.env.PASEO_GPUI_TEST_TOKEN;
-const tabStripScene = process.env.PASEO_GPUI_TEST_SCENE === "tab-strip";
-const screenshotName = process.env.PASEO_GPUI_TEST_SHOT_NAME ?? "after";
+const endpoint = process.env.CORSO_GPUI_TEST_URL;
+const token = process.env.CORSO_GPUI_TEST_TOKEN;
+const tabStripScene = process.env.CORSO_GPUI_TEST_SCENE === "tab-strip";
+const screenshotName = process.env.CORSO_GPUI_TEST_SHOT_NAME ?? "after";
 const screenshotDirectory = path.resolve(import.meta.dirname, "../../../.artifacts/gpui/tab-strip");
 
 const TAB_MIN_WIDTH = 64;
@@ -35,7 +35,7 @@ let driver: GpuiDriver;
 
 beforeAll(async () => {
   if (!endpoint || !tabStripScene) return;
-  if (!token) throw new Error("PASEO_GPUI_TEST_TOKEN is required");
+  if (!token) throw new Error("CORSO_GPUI_TEST_TOKEN is required");
   driver = await connectGpuiDriver({ endpoint, token });
 });
 

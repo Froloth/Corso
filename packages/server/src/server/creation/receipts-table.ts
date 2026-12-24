@@ -1,4 +1,4 @@
-import { CreationSnapshotSchema } from "@getpaseo/protocol/messages";
+import { CreationSnapshotSchema } from "@corso/protocol/messages";
 import { z } from "zod";
 
 import type { DaemonDatabase, SchemaModule, WriteSql } from "../database/index.js";
@@ -38,7 +38,7 @@ export const creationStoreSchema: SchemaModule = {
   migrations: [{ up: (sql) => sql.exec(SCHEMA_V1) }],
 };
 
-/** Also the shape of the JSON file each receipt had before `paseo.db`. */
+/** Also the shape of the JSON file each receipt had before `corso.db`. */
 export const CreationReceiptSchema = z.object({
   fingerprint: z.string(),
   snapshot: CreationSnapshotSchema,
@@ -63,7 +63,7 @@ export interface ResourceClaim {
   identity: string;
 }
 
-/** Creation receipts, and the resource IDs each one holds, as rows of `paseo.db`. */
+/** Creation receipts, and the resource IDs each one holds, as rows of `corso.db`. */
 export class CreationReceiptsTable {
   constructor(private readonly database: DaemonDatabase) {}
 

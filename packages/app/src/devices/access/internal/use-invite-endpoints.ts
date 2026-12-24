@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import type { DirectEndpoint } from "@getpaseo/protocol/invite-links";
+import type { DirectEndpoint } from "@corso/protocol/invite-links";
 import { useFetchQuery } from "@/data/query";
 import { useRelayPairing, type RelayEnabling } from "@/devices/use-relay-pairing";
 import { useSessionStore } from "@/stores/session-store";

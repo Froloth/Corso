@@ -1,4 +1,4 @@
-appId: sh.paseo
+appId: dev.bbdyno.corso
 ---
 - launchApp:
     clearState: false

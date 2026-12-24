@@ -14,7 +14,7 @@ import { withTimeout } from "../../../utils/promise-timeout.js";
 import { CodexAppServerAgentClient, CodexAppServerAgentSession } from "./codex-app-server-agent.js";
 import { CodexAppServerClient } from "./codex/app-server-transport.js";
 import { DaemonClient } from "../../test-utils/daemon-client.js";
-import { createTestPaseoDaemon } from "../../test-utils/paseo-daemon.js";
+import { createTestCorsoDaemon } from "../../test-utils/corso-daemon.js";
 
 // Runs the real `codex` binary against a local Responses endpoint standing in
 // for a custom provider's OPENAI_BASE_URL, so no login is needed.
@@ -263,10 +263,10 @@ test("import preserves the Codex thread model, reasoning effort, and Plan mode",
     const sessionId = await seedNativePlanThread(cwd, env);
     const expectedRequest = { model: "gpt-5.4", reasoning: { effort: "high" } };
     expect(endpoint.lastRequest()).toMatchObject(expectedRequest);
-    const daemon = await createTestPaseoDaemon({
+    const daemon = await createTestCorsoDaemon({
       agentClients: {},
       providerOverrides: { codex: { env: { CODEX_HOME: cwd }, options: { service_tier: "fast" } } },
-      paseoHomeRoot: cwd,
+      corsoHomeRoot: cwd,
     });
     const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
     try {

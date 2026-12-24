@@ -1,8 +1,8 @@
 import { describe, expect, test } from "vitest";
 
-import graphemeRows from "../../../modules/paseo-terminal/android/src/androidTest/assets/grapheme-rows.json";
-import { PASEO_TERMINAL_STYLE_FLAGS } from "../../../modules/paseo-terminal/contract";
-import { encodeTerminalFrame } from "../../../modules/paseo-terminal/frame-encoding";
+import graphemeRows from "../../../modules/corso-terminal/android/src/androidTest/assets/grapheme-rows.json";
+import { CORSO_TERMINAL_STYLE_FLAGS } from "../../../modules/corso-terminal/contract";
+import { encodeTerminalFrame } from "../../../modules/corso-terminal/frame-encoding";
 import { parseTerminalColor } from "../terminal-colors";
 import { createTerminalCellStyleResolver } from "./colors";
 import { createNativeHeadlessTerminal } from "./headless-terminal-state";
@@ -135,7 +135,7 @@ describe("native terminal frame", () => {
       1,
       FOREGROUND,
       0,
-      PASEO_TERMINAL_STYLE_FLAGS.bold | PASEO_TERMINAL_STYLE_FLAGS.underline,
+      CORSO_TERMINAL_STYLE_FLAGS.bold | CORSO_TERMINAL_STYLE_FLAGS.underline,
     ]);
   });
 
@@ -151,7 +151,7 @@ describe("native terminal frame", () => {
       1,
       (((Math.round(255 * 0.65) & 0xff) << 24) | (FOREGROUND & 0xffffff)) >>> 0,
       0,
-      PASEO_TERMINAL_STYLE_FLAGS.dim,
+      CORSO_TERMINAL_STYLE_FLAGS.dim,
     ]);
   });
 

@@ -33,7 +33,7 @@ describe("Hub HTTP client", () => {
         body: {
           status: "authorized",
           interval: 5,
-          credential: "paseo_cli_prefix_durable-secret-value",
+          credential: "corso_cli_prefix_durable-secret-value",
           organizationId: "organization-1",
         },
       };
@@ -63,8 +63,8 @@ describe("Hub HTTP client", () => {
             projects: [
               {
                 id: "a50e05af-4f20-4c8f-8dcc-58e5ea360663",
-                slug: "paseo",
-                name: "Paseo",
+                slug: "corso",
+                name: "Corso",
               },
             ],
           },
@@ -83,7 +83,7 @@ describe("Hub HTTP client", () => {
     const projects = await hub.listProjects(origin, "human-secret");
     const token = await hub.issueEnrollmentToken(origin, "human-secret");
 
-    assert.equal(projects[0]?.slug, "paseo");
+    assert.equal(projects[0]?.slug, "corso");
     assert.equal(token, "one-time-enrollment-token-with-enough-length");
     assert.deepEqual(
       requests.map((request) => request.url),
@@ -224,7 +224,7 @@ describe("Hub HTTP client", () => {
     const run = await new HubHttpClient().dispatchManualRun(origin, "secret", {
       projectSlug: "default",
       trigger: "triage-v2",
-      actor: "paseo-cli",
+      actor: "corso-cli",
       deliveryKey: "key-1",
       input: "",
     });
@@ -275,15 +275,15 @@ describe("Hub HTTP client", () => {
           daemons: [{ id: "a50e05af-4f20-4c8f-8dcc-58e5ea360663", slug: "macbook" }],
           github: [
             {
-              slug: "getpaseo",
-              accountLogin: "getpaseo",
+              slug: "bbdyno",
+              accountLogin: "bbdyno",
               accountType: "Organization",
-              repositories: ["getpaseo/paseo"],
+              repositories: ["bbdyno/Corso"],
             },
           ],
-          discord: [{ slug: "paseo", guildName: "Paseo" }],
-          slack: [{ slug: "paseo", teamName: "Paseo" }],
-          linear: [{ slug: "paseo-linear", organizationName: "Paseo" }],
+          discord: [{ slug: "corso", guildName: "Corso" }],
+          slack: [{ slug: "corso", teamName: "Corso" }],
+          linear: [{ slug: "corso-linear", organizationName: "Corso" }],
         },
       }),
       requests,
@@ -292,8 +292,8 @@ describe("Hub HTTP client", () => {
     const resources = await new HubHttpClient().listConfigurationResources(origin, "secret");
 
     assert.equal(resources.daemons[0]?.slug, "macbook");
-    assert.equal(resources.discord[0]?.slug, "paseo");
-    assert.equal(resources.linear[0]?.slug, "paseo-linear");
+    assert.equal(resources.discord[0]?.slug, "corso");
+    assert.equal(resources.linear[0]?.slug, "corso-linear");
     assert.equal(requests[0]?.url, "/api/v1/configuration-resources");
   });
 
@@ -312,7 +312,7 @@ describe("Hub HTTP client", () => {
           requestId: "request-1",
           issues: [
             {
-              path: [".paseo/workflows/answer.yml", "steps", "work", "agent"],
+              path: [".corso/workflows/answer.yml", "steps", "work", "agent"],
               message: "unknown named agent operator-secret",
             },
           ],
@@ -327,7 +327,7 @@ describe("Hub HTTP client", () => {
         origin,
         apiKey: "operator-secret",
         projectSlug: "studio",
-        files: [{ path: ".paseo/hub.yml", content: "sensitive bundle content" }],
+        files: [{ path: ".corso/hub.yml", content: "sensitive bundle content" }],
       }),
       (error: unknown) => {
         assert.ok(error instanceof HubCommandError);
@@ -338,7 +338,7 @@ describe("Hub HTTP client", () => {
         assert.equal(error.details?.includes("sensitive bundle content"), false);
         assert.equal(
           error.details,
-          ".paseo/workflows/answer.yml: steps.work.agent: unknown named agent [redacted]",
+          ".corso/workflows/answer.yml: steps.work.agent: unknown named agent [redacted]",
         );
         return true;
       },

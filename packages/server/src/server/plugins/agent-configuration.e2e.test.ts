@@ -9,12 +9,12 @@ import { DaemonClient } from "../test-utils/daemon-client.js";
 import type { AgentClient, AgentSessionConfig } from "../agent/agent-sdk-types.js";
 import { ClaudeAgentClient } from "../agent/providers/claude/agent.js";
 import { createTestAgentClient } from "../test-utils/fake-agent-client.js";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestCorsoDaemon, type TestCorsoDaemon } from "../test-utils/corso-daemon.js";
 
 test("the configuration example saves Codex options and injects launch-only MCP servers while preserving other configuration", async () => {
-  const directory = await mkdtemp(path.join(tmpdir(), "paseo-config-example-"));
+  const directory = await mkdtemp(path.join(tmpdir(), "corso-config-example-"));
   const launches: AgentSessionConfig[] = [];
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestCorsoDaemon({
     daemonVersion: "0.14.0-beta.1",
     agentClients: {
       codex: createTestAgentClient("codex", {
@@ -77,8 +77,8 @@ test("the configuration example saves Codex options and injects launch-only MCP 
 }, 60_000);
 
 test("Claude sends the current plugin system prompt after refreshing a session", async () => {
-  const directory = await mkdtemp(path.join(tmpdir(), "paseo-claude-append-"));
-  const homeRoot = await mkdtemp(path.join(tmpdir(), "paseo-claude-append-home-"));
+  const directory = await mkdtemp(path.join(tmpdir(), "corso-claude-append-"));
+  const homeRoot = await mkdtemp(path.join(tmpdir(), "corso-claude-append-home-"));
   const configDir = path.join(directory, "claude");
   const pluginId = "claude-append-test";
   const requests: { markers: string[]; hasPriorTurn: boolean }[] = [];
@@ -95,7 +95,7 @@ test("Claude sends the current plugin system prompt after refreshing a session",
     const payload = JSON.parse(body);
     const system = JSON.stringify(payload.system ?? "");
     requests.push({
-      markers: ["PASEO-APPEND-ALPHA", "PASEO-APPEND-BETA"].filter((marker) =>
+      markers: ["CORSO-APPEND-ALPHA", "CORSO-APPEND-BETA"].filter((marker) =>
         system.includes(marker),
       ),
       hasPriorTurn: JSON.stringify(payload.messages).includes("First turn of the append test."),
@@ -140,14 +140,14 @@ test("Claude sends the current plugin system prompt after refreshing a session",
 
   // Daemon work dirs outlive their daemons and are removed at the end.
   const workDirs: string[] = [];
-  let daemon: TestPaseoDaemon | undefined;
+  let daemon: TestCorsoDaemon | undefined;
   let client: DaemonClient | undefined;
 
-  // Both daemons share one Paseo home, so the second one reopens what the first stored.
+  // Both daemons share one Corso home, so the second one reopens what the first stored.
   async function startDaemon(port: number) {
-    daemon = await createTestPaseoDaemon({
+    daemon = await createTestCorsoDaemon({
       daemonVersion: "0.17.5",
-      paseoHomeRoot: homeRoot,
+      corsoHomeRoot: homeRoot,
       cleanup: false,
       agentClients: {
         claude: new ClaudeAgentClient({
@@ -188,10 +188,10 @@ test("Claude sends the current plugin system prompt after refreshing a session",
   try {
     await mkdir(configDir);
     await writeFile(
-      path.join(directory, "paseo-plugin.json"),
-      JSON.stringify({ id: pluginId, requirements: { paseo: ">=0.17.0" } }),
+      path.join(directory, "corso-plugin.json"),
+      JSON.stringify({ id: pluginId, requirements: { corso: ">=0.17.0" } }),
     );
-    await writeHook("PASEO-APPEND-ALPHA");
+    await writeHook("CORSO-APPEND-ALPHA");
     await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
     const address = server.address();
     if (!address || typeof address === "string") throw new Error("Fixture has no TCP address");
@@ -201,7 +201,7 @@ test("Claude sends the current plugin system prompt after refreshing a session",
     const agent = await client!.createAgent({ provider: "claude", cwd: directory, model });
 
     expect((await runTurn(agent.id, "First turn of the append test."))?.markers).toEqual([
-      "PASEO-APPEND-ALPHA",
+      "CORSO-APPEND-ALPHA",
     ]);
     const recorded = await storedPromptSnapshot(agent.id);
     expect(recorded).toEqual({
@@ -212,7 +212,7 @@ test("Claude sends the current plugin system prompt after refreshing a session",
     // An unchanged append keeps the receipt that lets Claude Code reuse its recorded prompt.
     await client!.refreshAgent(agent.id);
     expect(await runTurn(agent.id, "Unchanged turn of the append test.")).toEqual({
-      markers: ["PASEO-APPEND-ALPHA"],
+      markers: ["CORSO-APPEND-ALPHA"],
       hasPriorTurn: true,
     });
     expect(await storedPromptSnapshot(agent.id)).toEqual(recorded);
@@ -228,26 +228,26 @@ test("Claude sends the current plugin system prompt after refreshing a session",
     await client!.patchDaemonConfig({ pluginsEnabled: true });
     expect((await client!.installDirectoryPlugin(directory)).status).toBe("running");
     expect(await runTurn(agent.id, "Restarted turn of the append test.")).toEqual({
-      markers: ["PASEO-APPEND-ALPHA"],
+      markers: ["CORSO-APPEND-ALPHA"],
       hasPriorTurn: true,
     });
     expect(await storedPromptSnapshot(agent.id)).toEqual(recorded);
 
-    await writeHook("PASEO-APPEND-BETA");
+    await writeHook("CORSO-APPEND-BETA");
     expect((await client!.reloadPlugin(pluginId)).status).toBe("running");
     await client!.refreshAgent(agent.id);
     expect(await runTurn(agent.id, "Second turn of the append test.")).toEqual({
-      markers: ["PASEO-APPEND-BETA"],
+      markers: ["CORSO-APPEND-BETA"],
       hasPriorTurn: true,
     });
     const detached = { sessionId: (recorded as { sessionId: string }).sessionId, detached: true };
     expect(await storedPromptSnapshot(agent.id)).toEqual(detached);
 
-    await writeHook("PASEO-APPEND-ALPHA");
+    await writeHook("CORSO-APPEND-ALPHA");
     expect((await client!.reloadPlugin(pluginId)).status).toBe("running");
     await client!.refreshAgent(agent.id);
     expect(await runTurn(agent.id, "Returned turn of the append test.")).toEqual({
-      markers: ["PASEO-APPEND-ALPHA"],
+      markers: ["CORSO-APPEND-ALPHA"],
       hasPriorTurn: true,
     });
     expect(await storedPromptSnapshot(agent.id)).toEqual(detached);
@@ -271,7 +271,7 @@ test("Claude sends the current plugin system prompt after refreshing a session",
 }, 90_000);
 
 test("session-open entrypoint contributions are optional and rederived for existing agents", async () => {
-  const directory = await mkdtemp(path.join(tmpdir(), "paseo-entrypoint-hook-"));
+  const directory = await mkdtemp(path.join(tmpdir(), "corso-entrypoint-hook-"));
   const launches: { provider: string; env?: Record<string, string> }[] = [];
   function recordingProvider(provider: "claude" | "codex"): AgentClient {
     const inner = createTestAgentClient(provider);
@@ -290,7 +290,7 @@ test("session-open entrypoint contributions are optional and rederived for exist
       },
     };
   }
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestCorsoDaemon({
     daemonVersion: "0.14.0-beta.2",
     agentClients: { claude: recordingProvider("claude"), codex: recordingProvider("codex") },
     mcpEnabled: false,
@@ -301,8 +301,8 @@ test("session-open entrypoint contributions are optional and rederived for exist
   });
   try {
     await writeFile(
-      path.join(directory, "paseo-plugin.json"),
-      JSON.stringify({ id: "entrypoint-test", requirements: { paseo: ">=0.14.0-beta.2" } }),
+      path.join(directory, "corso-plugin.json"),
+      JSON.stringify({ id: "entrypoint-test", requirements: { corso: ">=0.14.0-beta.2" } }),
     );
     await writeFile(
       path.join(directory, "index.server.ts"),
@@ -339,8 +339,8 @@ export default function contribute(server) {
 }, 60_000);
 
 test("a create hook reads launch-wrap support for a plugin provider that never connected", async () => {
-  const directory = await mkdtemp(path.join(tmpdir(), "paseo-launch-wrap-snapshot-"));
-  const daemon = await createTestPaseoDaemon({
+  const directory = await mkdtemp(path.join(tmpdir(), "corso-launch-wrap-snapshot-"));
+  const daemon = await createTestCorsoDaemon({
     daemonVersion: "0.14.0-beta.2",
     agentClients: { codex: createTestAgentClient("codex") },
     mcpEnabled: false,
@@ -351,19 +351,19 @@ test("a create hook reads launch-wrap support for a plugin provider that never c
   });
   try {
     await writeFile(
-      path.join(directory, "paseo-plugin.json"),
-      JSON.stringify({ id: "launch-wrap-snapshot", requirements: { paseo: ">=0.14.0-beta.2" } }),
+      path.join(directory, "corso-plugin.json"),
+      JSON.stringify({ id: "launch-wrap-snapshot", requirements: { corso: ">=0.14.0-beta.2" } }),
     );
     // connect() always fails, so nothing negotiated over a connection can reach the snapshot.
     await writeFile(
       path.join(directory, "index.server.ts"),
-      `import { runAcpProvider } from "@getpaseo/plugin/server/acp";
+      `import { runAcpProvider } from "@corso/plugin/server/acp";
 let connects = 0;
 export default function contribute(server) {
   const acp = runAcpProvider({ id: "wrap-acp", label: "Wrap ACP", command: [process.execPath, "--version"] });
   server.registerProvider({ ...acp, connect() { connects += 1; throw new Error("not connected in this test"); } });
-  return server.before("agent.create", async ({ request }, { paseo }) => {
-    const snapshot = await paseo.providers.snapshot();
+  return server.before("agent.create", async ({ request }, { corso }) => {
+    const snapshot = await corso.providers.snapshot();
     const entry = snapshot.entries.find((candidate) => candidate.provider === "wrap-acp");
     return { ...request, metadata: { ...request.metadata, launchWrapProbe: { launchWrap: entry?.launchWrap ?? null, status: entry?.status ?? null, connects } } };
   });

@@ -1,14 +1,14 @@
 ---
 title: TypeScript SDK API
-description: "@getpaseo/client 的公开配置、方法、句柄、Provider 选项、默认值与生命周期行为。"
+description: "@corso/client 的公开配置、方法、句柄、Provider 选项、默认值与生命周期行为。"
 nav: TypeScript SDK API
 ---
 
 # TypeScript SDK API {#typescript-sdk-api}
 
-所有受支持的运行时值和 TypeScript 类型都从 `@getpaseo/client` 导入。实践教程和常用模式见 [SDK 概览](/docs/sdk)、[Agent 与工作区](/docs/sdk/agents-and-workspaces)、[Provider 与事件](/docs/sdk/providers-and-events)和[示例集](/docs/sdk/recipes)。
+所有受支持的运行时值和 TypeScript 类型都从 `@corso/client` 导入。实践教程和常用模式见 [SDK 概览](/docs/sdk)、[Agent 与工作区](/docs/sdk/agents-and-workspaces)、[Provider 与事件](/docs/sdk/providers-and-events)和[示例集](/docs/sdk/recipes)。
 
-## `createPaseoClient(config)` {#createpaseoclient}
+## `createCorsoClient(config)` {#createcorsoclient}
 
 创建一个客户端，但不打开连接。
 
@@ -29,9 +29,9 @@ nav: TypeScript SDK API
 | `reconnect.enabled`     | `boolean`     | 客户端默认值 | 意外断开后重新连接。                      |
 | `reconnect.baseDelayMs` | `number`      | 客户端默认值 | 首次重连的延迟。                          |
 | `reconnect.maxDelayMs`  | `number`      | 客户端默认值 | 重连的最大延迟。                          |
-| `logger`                | `PaseoLogger` | 未设置       | 接收 debug、info、warning 和 error 日志。 |
+| `logger`                | `CorsoLogger` | 未设置       | 接收 debug、info、warning 和 error 日志。 |
 
-使用中继端到端加密的客户端还可以传入 `e2ee.enabled` 和 `e2ee.daemonPublicKeyB64`。`appVersion`、`runtimeGeneration` 和运行时指标选项供 Paseo 自己的客户端界面使用；普通集成可以省略它们。
+使用中继端到端加密的客户端还可以传入 `e2ee.enabled` 和 `e2ee.daemonPublicKeyB64`。`appVersion`、`runtimeGeneration` 和运行时指标选项供 Corso 自己的客户端界面使用；普通集成可以省略它们。
 
 ## 客户端生命周期 {#client-lifecycle}
 
@@ -48,9 +48,9 @@ nav: TypeScript SDK API
 
 | 方法                 | 结果                   | 行为                                                                                      |
 | -------------------- | ---------------------- | ----------------------------------------------------------------------------------------- |
-| `list(options?)`     | `PaseoAgentListResult` | 列出一页 Agent。`scope`、`filter`、`sort`、`page` 和 `subscribe` 与 daemon 目录查询一致。 |
-| `create(options)`    | `PaseoAgentHandle`     | 为 `cwd` 创建一个 Agent 和一个新的工作区。需要 `config`。                                 |
-| `ref(agentOrId)`     | `PaseoAgentHandle`     | 创建一个本地句柄，不发起请求。                                                            |
+| `list(options?)`     | `CorsoAgentListResult` | 列出一页 Agent。`scope`、`filter`、`sort`、`page` 和 `subscribe` 与 daemon 目录查询一致。 |
+| `create(options)`    | `CorsoAgentHandle`     | 为 `cwd` 创建一个 Agent 和一个新的工作区。需要 `config`。                                 |
+| `ref(agentOrId)`     | `CorsoAgentHandle`     | 创建一个本地句柄，不发起请求。                                                            |
 | `subscribe(handler)` | 取消订阅函数           | 此 API 实例的本地监听器。需要一个由你持有的 `list({ subscribe: {} })` 观察。              |
 
 `list({ subscribe: {} })` 还会返回一个 `subscriptionId` 和一个由你持有的 `subscription`。它的 `subscribe({ snapshot, update, error? })` 回调会先收到快照，再收到限定范围的线上更新；`release()` 结束这次观察。支持该能力的 daemon 会分配 ID，并让各个观察相互独立。较旧的 daemon 使用本地 ID 及其既有的共享投递行为。普通的列表调用不会创建观察。工作区列表遵循同样的契约。见 [Provider 与事件](/docs/sdk/providers-and-events)。
@@ -113,36 +113,36 @@ toolPolicy: {
 | `lastError`                                              | `string \| null`                           | daemon 为该 Agent 记录的最后一个错误。                                                                                                                       |
 | `options`                                                | `Record<string, unknown> \| null`          | Agent 当前生效的 Provider 选项（`config.json` 默认值与 Agent 自身选项合并后的结果）。                                                                        |
 | `controls`                                               | Provider 控件或 `null`                     | Provider 希望界面如何绘制其选项。控件不保存取值，请从 `options` 读取。                                                                                       |
-| `metadata`                                               | `Record<string, JsonValue> \| null`        | 插件保存在该 Agent 上的数据。Paseo 从不读取其中的键。                                                                                                        |
+| `metadata`                                               | `Record<string, JsonValue> \| null`        | 插件保存在该 Agent 上的数据。Corso 从不读取其中的键。                                                                                                        |
 | `features`                                               | Agent 功能或 `null`                        | 已弃用；请改用 `controls` 和 `options`。                                                                                                                     |
 | `runtimeInfo`                                            | 运行时信息或 `null`                        | 实时的 Provider、会话 ID、模型、思考选项和模式。                                                                                                             |
 | `archivedAt`                                             | `string \| null`                           | 归档时间戳；Agent 处于活动状态时为 `null`。                                                                                                                  |
-| `current()`                                              | `PaseoAgent \| null`                       | 此句柄观察到的当前详细值；从不发起请求。                                                                                                                     |
-| `refresh(requestId?)`                                    | `PaseoAgentRefetchResult \| null`          | 获取当前的 Agent 及其所在项目。                                                                                                                              |
-| `reload(options?)`                                       | `Promise<PaseoAgentRefetchResult \| null>` | 使用当前配置重新打开 Provider 会话并重新运行会话打开钩子。会中断正在进行的轮次并返回刷新后的快照。选项：`requestId`。                                        |
+| `current()`                                              | `CorsoAgent \| null`                       | 此句柄观察到的当前详细值；从不发起请求。                                                                                                                     |
+| `refresh(requestId?)`                                    | `CorsoAgentRefetchResult \| null`          | 获取当前的 Agent 及其所在项目。                                                                                                                              |
+| `reload(options?)`                                       | `Promise<CorsoAgentRefetchResult \| null>` | 使用当前配置重新打开 Provider 会话并重新运行会话打开钩子。会中断正在进行的轮次并返回刷新后的快照。选项：`requestId`。                                        |
 | `send(text, options?)`                                   | `Promise<void>`                            | 在 daemon 接受提示词后 resolve。                                                                                                                             |
 | `respondToPermission(options)`                           | `Promise<void>`                            | 按 `requestId` 以允许或拒绝的 `response` 回应一个待处理的权限请求。                                                                                          |
 | `setOptions(patch)`                                      | `Promise<void>`                            | 更新 Agent 自身的 Provider 选项。顶层键替换原值；`null` 移除该键以重新应用 `config.json` 或 Provider 默认值。如果 Provider 无法在线应用某个键，则会 reject。 |
 | `setMetadata(patch)`                                     | `Promise<void>`                            | 设置 Agent 上的顶层插件元数据键；`null` 移除该键。需要主机支持 `entityMetadata`。                                                                            |
-| `run(text, options?)`                                    | `PaseoAgentRunResult`                      | 发送提示词并等待该轮结束。`timeoutMs` 控制等待时间，默认 10 分钟。                                                                                           |
-| `waitForFinish(timeoutMs?)`                              | `PaseoAgentRunResult`                      | 等待当前轮次结束，包括初始提示词。默认超时：10 分钟。                                                                                                        |
-| `commands(options?)`                                     | `PaseoAgentCommandsResult`                 | 向正在运行的会话查询它的斜杠命令和技能，包括内置的。选项：`requestId`。                                                                                      |
+| `run(text, options?)`                                    | `CorsoAgentRunResult`                      | 发送提示词并等待该轮结束。`timeoutMs` 控制等待时间，默认 10 分钟。                                                                                           |
+| `waitForFinish(timeoutMs?)`                              | `CorsoAgentRunResult`                      | 等待当前轮次结束，包括初始提示词。默认超时：10 分钟。                                                                                                        |
+| `commands(options?)`                                     | `CorsoAgentCommandsResult`                 | 向正在运行的会话查询它的斜杠命令和技能，包括内置的。选项：`requestId`。                                                                                      |
 | `subscribe(handler)`                                     | 取消订阅函数                               | 把 Agent 目录更新过滤到此 ID，并刷新句柄的属性。                                                                                                             |
 | `archive()`                                              | `{ archivedAt }`                           | 软删除 Agent 并关闭它的运行时。                                                                                                                              |
 | `detach()`                                               | `Promise<void>`                            | 解除父子关系，但不停止 Agent。                                                                                                                               |
-| `backgroundWork.list(options?)`                          | `Promise<PaseoAgentBackgroundWorkItem[]>`  | 单次读取 Agent 当前的后台工作。需要 `features.agentBackgroundWork`；选项为 `requestId` 和 `timeout`。                                                        |
+| `backgroundWork.list(options?)`                          | `Promise<CorsoAgentBackgroundWorkItem[]>`  | 单次读取 Agent 当前的后台工作。需要 `features.agentBackgroundWork`；选项为 `requestId` 和 `timeout`。                                                        |
 | `backgroundWork.stop(item, options?)`                    | `Promise<void>`                            | 停止可停止的项目并等待提供方确认。传入 `list` 或 `subscribe` 返回的项目。需要 `features.agentBackgroundWorkStop`。                                           |
 | `backgroundWork.subscribe(listener, options?)`           | `() => void`                               | 向监听器投递当前列表，并在每次重连和变化时投递完整列表。`onError` 接收读取失败的错误；需要 `features.agentBackgroundWork`。返回取消订阅函数。                |
-| `queue.list(options?)`                                   | `Promise<PaseoAgentQueueState>`            | 读取该 Agent 排队中的后续消息。选项：`requestId`、`timeout`。                                                                                                |
-| `queue.withdraw(messageId, options?)`                    | `Promise<PaseoAgentQueueWithdrawResult>`   | 在排队消息执行前将其撤回。选项：`requestId`、`timeout`。                                                                                                     |
-| `queue.promote(messageId, activeTurnBehavior, options?)` | `Promise<PaseoAgentQueuePromoteResult>`    | 使用指定的 `activeTurnBehavior` 立即提升并发送某条排队消息。选项：`requestId`、`timeout`。                                                                   |
+| `queue.list(options?)`                                   | `Promise<CorsoAgentQueueState>`            | 读取该 Agent 排队中的后续消息。选项：`requestId`、`timeout`。                                                                                                |
+| `queue.withdraw(messageId, options?)`                    | `Promise<CorsoAgentQueueWithdrawResult>`   | 在排队消息执行前将其撤回。选项：`requestId`、`timeout`。                                                                                                     |
+| `queue.promote(messageId, activeTurnBehavior, options?)` | `Promise<CorsoAgentQueuePromoteResult>`    | 使用指定的 `activeTurnBehavior` 立即提升并发送某条排队消息。选项：`requestId`、`timeout`。                                                                   |
 | `queue.subscribe(listener, options?)`                    | `() => void`                               | 向监听器投递当前队列状态以及每次变更。`onError` 接收读取失败的错误。返回取消订阅函数。                                                                       |
 
 从 `workspaceId` 到 `archivedAt` 的属性反映句柄最近观察到的快照。由 `ref()` 得到的句柄在 `refresh()`、`reload()`、`run()`、`waitForFinish()`、时间线重新获取或 `subscribe()` 投递快照之前，这些属性都读作 `null`。已观察到的快照中的可选值也读作 `null`。当你需要整个快照，或需要区分这些状态时，请调用 `current()`。
 
-`PaseoAgentRunResult` 包含 `status`、`final`、`error` 和 `lastMessage`。存在 `final` 时会刷新句柄。
+`CorsoAgentRunResult` 包含 `status`、`final`、`error` 和 `lastMessage`。存在 `final` 时会刷新句柄。
 
-`PaseoAgentCommandsResult` 包含 `agentId`、`commands` 和 `error`。每条命令都有 `name`、`description`、`argumentHint`，以及取值为 `"command"` 或 `"skill"` 的可选 `kind`。无法回答的 Provider 会在 `error` 中报告，而不是 reject；完全不提供命令列表的 Provider 返回空数组。
+`CorsoAgentCommandsResult` 包含 `agentId`、`commands` 和 `error`。每条命令都有 `name`、`description`、`argumentHint`，以及取值为 `"command"` 或 `"skill"` 的可选 `kind`。无法回答的 Provider 会在 `error` 中报告，而不是 reject；完全不提供命令列表的 Provider 返回空数组。
 
 ### 时间线句柄 {#timeline-handle}
 
@@ -154,7 +154,7 @@ toolPolicy: {
 
 | 方法                 | 结果                     | 行为                                                                   |
 | -------------------- | ------------------------ | ---------------------------------------------------------------------- |
-| `list(options?)`     | `PaseoProjectListResult` | 列出每个已注册的项目，包括没有活动工作区的项目。                       |
+| `list(options?)`     | `CorsoProjectListResult` | 列出每个已注册的项目，包括没有活动工作区的项目。                       |
 | `subscribe(handler)` | 取消订阅函数             | 请求之后的项目更新；取消订阅会释放这项需求。初始状态由 `list()` 提供。 |
 
 显式的事件观察和清理见 [Provider 与事件](/docs/sdk/providers-and-events#follow-provider-catalog-changes)。
@@ -163,11 +163,11 @@ toolPolicy: {
 
 | 方法                               | 结果                          | 行为                                                                                                      |
 | ---------------------------------- | ----------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `list(options?)`                   | `PaseoWorkspaceListResult`    | 列出、过滤、分页或订阅工作区目录。                                                                        |
-| `open(cwd)`                        | `PaseoWorkspaceHandle`        | 复用某个目录的活动工作区，或创建一个。                                                                    |
-| `create(options)`                  | `PaseoWorkspaceHandle`        | 总是创建一个新的、由目录或 Paseo worktree 支撑的工作区。`background: true` 会把它从默认的发现结果中隐藏。 |
-| `ref(workspaceOrId)`               | `PaseoWorkspaceHandle`        | 创建一个本地句柄。                                                                                        |
-| `archive(workspaceOrId, options?)` | `PaseoWorkspaceArchiveResult` | 无需先创建句柄即可归档。见[工作区归档](#workspace-archive)。                                              |
+| `list(options?)`                   | `CorsoWorkspaceListResult`    | 列出、过滤、分页或订阅工作区目录。                                                                        |
+| `open(cwd)`                        | `CorsoWorkspaceHandle`        | 复用某个目录的活动工作区，或创建一个。                                                                    |
+| `create(options)`                  | `CorsoWorkspaceHandle`        | 总是创建一个新的、由目录或 Corso worktree 支撑的工作区。`background: true` 会把它从默认的发现结果中隐藏。 |
+| `ref(workspaceOrId)`               | `CorsoWorkspaceHandle`        | 创建一个本地句柄。                                                                                        |
+| `archive(workspaceOrId, options?)` | `CorsoWorkspaceArchiveResult` | 无需先创建句柄即可归档。见[工作区归档](#workspace-archive)。                                              |
 | `subscribe(handler)`               | 取消订阅函数                  | 此 API 实例的本地监听器。需要一个由你持有的 `list({ subscribe: {} })` 观察。                              |
 
 `create({ source, agent, background })` 会同时创建一个工作区及其初始 Agent。`agent` 接受除 `worktree`、`git`、`onEvent`、`idempotencyKey` 和 `requestId` 之外的 Agent 创建选项。请在工作区选项上设置 `background`；`agent.background` 会被拒绝。见[一次性创建的示例](/docs/sdk/agents-and-workspaces#run-work-in-a-background-workspace)。
@@ -181,24 +181,24 @@ toolPolicy: {
 | `directory`                              | `string \| null`                        | 文件系统工作目录。                                                     |
 | `name`                                   | `string \| null`                        | 显示标题或推导出的工作区名称。                                         |
 | `status`                                 | 工作区状态或 `null`                     | 当前聚合工作区状态。                                                   |
-| `metadata`                               | `Record<string, JsonValue> \| null`     | 插件保存在该工作区上的数据。Paseo 从不读取其中的键。                   |
-| `agents.create(options)`                 | `Promise<PaseoAgentHandle>`             | 在该工作区内创建 Agent，无需重复提供工作区 ID 或目录。                 |
-| `terminals`                              | `PaseoWorkspaceTerminalActions`         | 绑定到该工作区 ID 的 `create(options?)` 和 `list(options?)`。          |
-| `current()`                              | `PaseoWorkspace \| null`                | 最近观察到的工作区快照；从不发起请求。                                 |
-| `refresh(options?)`                      | `Promise<PaseoWorkspace \| null>`       | 获取最新的工作区快照。选项：`requestId`。                              |
+| `metadata`                               | `Record<string, JsonValue> \| null`     | 插件保存在该工作区上的数据。Corso 从不读取其中的键。                   |
+| `agents.create(options)`                 | `Promise<CorsoAgentHandle>`             | 在该工作区内创建 Agent，无需重复提供工作区 ID 或目录。                 |
+| `terminals`                              | `CorsoWorkspaceTerminalActions`         | 绑定到该工作区 ID 的 `create(options?)` 和 `list(options?)`。          |
+| `current()`                              | `CorsoWorkspace \| null`                | 最近观察到的工作区快照；从不发起请求。                                 |
+| `refresh(options?)`                      | `Promise<CorsoWorkspace \| null>`       | 获取最新的工作区快照。选项：`requestId`。                              |
 | `setTitle(title, requestId?)`            | `Promise<{ title: string \| null }>`    | 设置自定义标题；传入 `null` 恢复推导出的工作区名称。                   |
 | `setMetadata(patch)`                     | `Promise<void>`                         | 替换顶层插件元数据键；`null` 移除该键。需要主机支持 `entityMetadata`。 |
 | `setPinned(pinned)`                      | `Promise<{ pinnedAt: string \| null }>` | 在侧边栏中置顶或取消置顶该工作区。                                     |
 | `setLabel(name, { assigned })`           | `Promise<{ labels: string[] }>`         | 为工作区分配或移除标签，并返回更新后的标签列表。                       |
 | `setBaseBranch({ baseRef, requestId? })` | `Promise<{ baseRef: string \| null }>`  | 更新用于 diff 和变更请求的基础分支引用。                               |
-| `archive(options?)`                      | `Promise<PaseoWorkspaceArchiveResult>`  | 归档该工作区。见[工作区归档](#workspace-archive)。                     |
+| `archive(options?)`                      | `Promise<CorsoWorkspaceArchiveResult>`  | 归档该工作区。见[工作区归档](#workspace-archive)。                     |
 | `subscribe(handler)`                     | 取消订阅函数                            | 将工作区目录更新过滤到此 ID 的本地监听器。                             |
 
 ### 工作区归档 {#workspace-archive}
 
-`archive` 接受 `{ force?, requestId? }`。不传 `force` 时，任何警告都会阻止归档：结果为 `archivedAt: null`，`error` 为一行摘要（第一条警告；如果由插件报告，前面加上插件名称；并注明其余警告的数量），`warnings: PaseoArchiveWarning[]`。不做任何更改。传入 `force: true` 时，Paseo 会跳过这些检查（包括插件检查）并归档。见[刷新和归档句柄](/docs/sdk/agents-and-workspaces#refresh-and-archive-a-handle)。
+`archive` 接受 `{ force?, requestId? }`。不传 `force` 时，任何警告都会阻止归档：结果为 `archivedAt: null`，`error` 为一行摘要（第一条警告；如果由插件报告，前面加上插件名称；并注明其余警告的数量），`warnings: CorsoArchiveWarning[]`。不做任何更改。传入 `force: true` 时，Corso 会跳过这些检查（包括插件检查）并归档。见[刷新和归档句柄](/docs/sdk/agents-and-workspaces#refresh-and-archive-a-handle)。
 
-`PaseoArchiveWarning` 为 `{ message, code?, params?, plugin? }`。警告由插件报告时，`plugin` 为 `{ id, name }`。
+`CorsoArchiveWarning` 为 `{ message, code?, params?, plugin? }`。警告由插件报告时，`plugin` 为 `{ id, name }`。
 
 位置参数形式 `archive(workspaceOrId, requestId)` 和 `handle.archive(requestId)` 已弃用，请改为传入 `{ requestId }`。
 
@@ -208,9 +208,9 @@ toolPolicy: {
 
 | 方法                | 结果                               | 行为                                                                  |
 | ------------------- | ---------------------------------- | --------------------------------------------------------------------- |
-| `create(options)`   | `Promise<PaseoTerminalHandle>`     | 创建一个归必填的 `workspaceId` 所有的终端。                           |
-| `list(options?)`    | `Promise<PaseoTerminalListResult>` | 返回 `{ entries, requestId }`。省略过滤条件时列出此主机上的所有终端。 |
-| `ref(terminalOrId)` | `PaseoTerminalHandle`              | 创建一个本地句柄，不发起请求，也不附加终端流。                        |
+| `create(options)`   | `Promise<CorsoTerminalHandle>`     | 创建一个归必填的 `workspaceId` 所有的终端。                           |
+| `list(options?)`    | `Promise<CorsoTerminalListResult>` | 返回 `{ entries, requestId }`。省略过滤条件时列出此主机上的所有终端。 |
+| `ref(terminalOrId)` | `CorsoTerminalHandle`              | 创建一个本地句柄，不发起请求，也不附加终端流。                        |
 
 创建选项：
 
@@ -229,33 +229,33 @@ toolPolicy: {
 
 | 方法                | 结果                                  | 行为                                                                   |
 | ------------------- | ------------------------------------- | ---------------------------------------------------------------------- |
-| `current()`         | `PaseoTerminal \| null`               | 来自创建、`ref(snapshot)` 或刷新的最近快照。由 ID 创建的句柄起初为空。 |
-| `refresh(options?)` | `Promise<PaseoTerminal \| null>`      | 获取终端快照；终端已不存在时返回 `null`。接受 `requestId`。            |
+| `current()`         | `CorsoTerminal \| null`               | 来自创建、`ref(snapshot)` 或刷新的最近快照。由 ID 创建的句柄起初为空。 |
+| `refresh(options?)` | `Promise<CorsoTerminal \| null>`      | 获取终端快照；终端已不存在时返回 `null`。接受 `requestId`。            |
 | `write(data)`       | `number`                              | 发送字面文本，不解释按键名称。返回输入的 UTF-16 长度。                 |
 | `sendKeys(keys)`    | `number`                              | 展开按键标记并发送组合后的输入。返回其 UTF-16 长度。                   |
-| `capture(options?)` | `Promise<PaseoTerminalCaptureResult>` | 返回 `{ terminalId, lines, totalLines, requestId }`。                  |
+| `capture(options?)` | `Promise<CorsoTerminalCaptureResult>` | 返回 `{ terminalId, lines, totalLines, requestId }`。                  |
 | `kill(requestId?)`  | `Promise<void>`                       | 等待终端销毁完成。结束一个已被移除的终端也会成功。                     |
 
 `sendKeys()` 识别 `Enter`、`Tab`、`Escape`、`Space`、`BSpace`、`C-c`、`C-d`、`C-z`、`C-l`、`C-a` 和 `C-e`。其他字符串按字面传递。输入方法发送后不会等待命令执行，也不会确认终端已消费输入。
 
 capture 接受可选的 `start`、`end`、`stripAnsi` 和 `requestId`。行范围从零开始、包含两端，跨越回滚缓冲区和视口。负数范围从末尾开始计数；省略范围时捕获所有行。`stripAnsi` 默认为 `true`。终端不存在时返回空行。
 
-使用 `workspace.terminals.create(options?)` 和 `workspace.terminals.list(options?)` 可以从句柄提供工作区 ID。创建接受除 `workspaceId` 之外的相同选项；列表只接受 `requestId`。插件通过 `usePaseo()` 和处理函数的 `paseo` context 获得这些方法。
+使用 `workspace.terminals.create(options?)` 和 `workspace.terminals.list(options?)` 可以从句柄提供工作区 ID。创建接受除 `workspaceId` 之外的相同选项；列表只接受 `requestId`。插件通过 `useCorso()` 和处理函数的 `corso` context 获得这些方法。
 
 ## `client.providers` {#clientproviders}
 
 | 方法                                  | 结果                          | 行为                                                                                                                      |
 | ------------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `waitForReady(options?)`              | `PaseoProviderSnapshotResult` | 等待直到没有 Provider 处于加载中。默认超时：60 秒。当 daemon 无法关联工作区快照时，以要求更新主机的错误 reject。          |
-| `snapshot(options?)`                  | `PaseoProviderSnapshotResult` | 立即返回当前目录。                                                                                                        |
+| `waitForReady(options?)`              | `CorsoProviderSnapshotResult` | 等待直到没有 Provider 处于加载中。默认超时：60 秒。当 daemon 无法关联工作区快照时，以要求更新主机的错误 reject。          |
+| `snapshot(options?)`                  | `CorsoProviderSnapshotResult` | 立即返回当前目录。                                                                                                        |
 | `refresh(options?)`                   | 确认                          | 强制刷新所有或所选 Provider 的目录。                                                                                      |
 | `listAvailable()`                     | 可用性结果                    | 报告已安装 Provider 的可用性。                                                                                            |
 | `listModels(provider, options?)`      | 模型结果                      | 为某个 Provider 和目录发现模型。                                                                                          |
 | `listModes(provider, options?)`       | 模式结果                      | 发现权限模式或运行模式。                                                                                                  |
-| `listControls(draftConfig, options?)` | `PaseoProviderControlsResult` | 返回草稿 Agent 将显示的控件以及将使用的选项，由 daemon 根据 `config.json` 默认值和草稿自身的 `providerOptions` 解析得出。 |
-| `listFeatures(draftConfig, options?)` | `PaseoProviderFeaturesResult` | 已弃用；请改用 `listControls`。                                                                                           |
+| `listControls(draftConfig, options?)` | `CorsoProviderControlsResult` | 返回草稿 Agent 将显示的控件以及将使用的选项，由 daemon 根据 `config.json` 默认值和草稿自身的 `providerOptions` 解析得出。 |
+| `listFeatures(draftConfig, options?)` | `CorsoProviderFeaturesResult` | 已弃用；请改用 `listControls`。                                                                                           |
 | `diagnostic(provider)`                | 诊断结果                      | 返回人类可读的设置诊断信息。                                                                                              |
-| `listUsage(options?)`                 | `PaseoProviderUsageResult`    | 返回规范化的订阅窗口、余额和 Provider 详情。不支持时以要求更新主机的错误 reject。选项：`requestId`。                      |
+| `listUsage(options?)`                 | `CorsoProviderUsageResult`    | 返回规范化的订阅窗口、余额和 Provider 详情。不支持时以要求更新主机的错误 reject。选项：`requestId`。                      |
 | `subscribe(handler)`                  | 取消订阅函数                  | 请求之后的目录更新；取消订阅会释放这项需求。                                                                              |
 
 ## `client.config` {#clientconfig}
@@ -297,7 +297,7 @@ try {
 }
 ```
 
-`client(serverId)` 返回一个由调用方持有的 `PaseoApi`，通过所选 daemon 绑定到该目标。普通 API 的签名不变。路径和 ID 属于目标主机。选择本地服务器 ID 会返回本地作用域。路由支持一跳。
+`client(serverId)` 返回一个由调用方持有的 `CorsoApi`，通过所选 daemon 绑定到该目标。普通 API 的签名不变。路径和 ID 属于目标主机。选择本地服务器 ID 会返回本地作用域。路由支持一跳。
 
 释放一个作用域会释放它的观察，不会关闭同级作用域或删除已保存的主机。释放源作用域会同时释放派生作用域。观察通过普通客户端生命周期恢复。连接过程中，新请求使用现有的有界发送队列；断开连接时请求会失败。连接丢失会清除旧的等待项和排队发送项。普通的不可恢复请求不会重放；现有的已确认或幂等创建恢复会保留其请求身份。已提交但响应丢失的请求会以 `DaemonConnectionError` 拒绝（`code: "DAEMON_CONNECTION_LOST"`），并附带可选的 `outcome: "unknown"` 和已知的 `serverId`。重试修改操作前，请先检查目标状态。
 
@@ -305,7 +305,7 @@ try {
 
 ## 错误与清理 {#errors-and-cleanup}
 
-连接、校验、拒绝和超时失败都会让对应的 promise reject。轮次的结果通过 `PaseoAgentRunResult.status` 返回，因为权限和 Provider 错误是 Agent 预期内的状态。
+连接、校验、拒绝和超时失败都会让对应的 promise reject。轮次的结果通过 `CorsoAgentRunResult.status` 返回，因为权限和 Provider 错误是 Agent 预期内的状态。
 
 请始终在 `finally` 中关闭客户端。关闭客户端会移除它的本地监听器和网络连接；它不会停止 Agent，也不会归档工作区。
 
@@ -347,9 +347,9 @@ Provider 选项不是主机边界。它们约束的是 Agent CLI，而 Agent CLI
 把写入限制在一个目录内，切断网络访问，并停止审批提示，让运行可以无人值守：
 
 ```ts
-import { createPaseoClient } from "@getpaseo/client";
+import { createCorsoClient } from "@corso/client";
 
-const client = createPaseoClient({ url: "ws://127.0.0.1:6767/ws" });
+const client = createCorsoClient({ url: "ws://127.0.0.1:7373/ws" });
 await client.connect();
 
 const agent = await client.agents.create({
@@ -391,9 +391,9 @@ await client.close();
 开启 Claude 自己的沙箱，把写入限制在项目内，禁止读取凭据目录，并只允许两个域名：
 
 ```ts
-import { createPaseoClient } from "@getpaseo/client";
+import { createCorsoClient } from "@corso/client";
 
-const client = createPaseoClient({ url: "ws://127.0.0.1:6767/ws" });
+const client = createCorsoClient({ url: "ws://127.0.0.1:7373/ws" });
 await client.connect();
 
 const agent = await client.agents.create({
@@ -443,9 +443,9 @@ await client.close();
 允许读取和编辑，禁止任何超出项目范围的访问，并按模式控制 shell 命令：
 
 ```ts
-import { createPaseoClient } from "@getpaseo/client";
+import { createCorsoClient } from "@corso/client";
 
-const client = createPaseoClient({ url: "ws://127.0.0.1:6767/ws" });
+const client = createCorsoClient({ url: "ws://127.0.0.1:7373/ws" });
 await client.connect();
 
 const agent = await client.agents.create({
@@ -480,11 +480,11 @@ await client.close();
 
 把 `permission: "deny"` 写成单个字符串，会一次性应用到所有工具。
 
-`ask` 会在 Paseo 中变成一个权限请求，请求待处理期间 `waitForFinish()` 返回 `permission`。无人值守的运行请使用 `allow` 和 `deny`。如何响应待处理的请求，请参见 [Provider 与事件](/docs/sdk/providers-and-events)。
+`ask` 会在 Corso 中变成一个权限请求，请求待处理期间 `waitForFinish()` 返回 `permission`。无人值守的运行请使用 `allow` 和 `deny`。如何响应待处理的请求，请参见 [Provider 与事件](/docs/sdk/providers-and-events)。
 
 ### 模式与选项 {#modes-and-options}
 
-`modeId` 从 Provider 公布的列表中选择一个 Paseo 模式，daemon 会在应用中显示这个列表，并通过 [Provider 与事件](/docs/sdk/providers-and-events)报告它。`options` 是 Provider 自己的配置。两者是独立的控制项，可以同时设置：
+`modeId` 从 Provider 公布的列表中选择一个 Corso 模式，daemon 会在应用中显示这个列表，并通过 [Provider 与事件](/docs/sdk/providers-and-events)报告它。`options` 是 Provider 自己的配置。两者是独立的控制项，可以同时设置：
 
 ```ts
 config: {

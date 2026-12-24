@@ -1,4 +1,4 @@
-import { PROVIDER_ID_PATTERN } from "@getpaseo/protocol/provider-config";
+import { PROVIDER_ID_PATTERN } from "@corso/protocol/provider-config";
 import { describe, expect, it } from "vitest";
 import {
   createInstanceId,

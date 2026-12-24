@@ -1,11 +1,11 @@
 import { Command } from "commander";
-import { DaemonConnectionError } from "@getpaseo/client/internal/daemon-client-core";
+import { DaemonConnectionError } from "@corso/client/internal/daemon-client-core";
 import {
   readDaemonInstance,
   readDaemonConfigSummary,
   isSameDaemonInstance,
   DaemonInstanceError,
-} from "@getpaseo/server/daemon-control";
+} from "@corso/server/daemon-control";
 import {
   connectToDaemon,
   defaultConnectTimeout,

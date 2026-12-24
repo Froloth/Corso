@@ -17,8 +17,8 @@ import {
   DaemonClient,
   DaemonConnectionError,
   type WebSocketLike,
-} from "@getpaseo/client/internal/daemon-client";
-import { readDaemonInstance, isSameDaemonInstance } from "@getpaseo/server/daemon-control";
+} from "@corso/client/internal/daemon-client";
+import { readDaemonInstance, isSameDaemonInstance } from "@corso/server/daemon-control";
 import { removeDaemonHome } from "./helpers/daemon-env.ts";
 import { getAvailablePort } from "./helpers/network.ts";
 import { isProcessRunning, waitUntil } from "./helpers/process.ts";
@@ -28,18 +28,18 @@ const daemonReadyTimeoutMs = 120_000;
 
 console.log("=== Daemon Restart and Supervisor Loss (supervisor regressions) ===\n");
 
-const paseoHome = await mkdtemp(join(tmpdir(), "paseo-restart-supervisor-"));
+const corsoHome = await mkdtemp(join(tmpdir(), "corso-restart-supervisor-"));
 // Fixed, unlike the helper's default: the client reconnects to this address after the restart.
 const host = `127.0.0.1:${await getAvailablePort()}`;
 
 let supervisorProcess: ReturnType<typeof startDevSupervisor> | undefined;
 let client: DaemonClient | undefined;
 let workerPid: number | undefined;
-const availabilityLog = join(paseoHome, "availability.log");
+const availabilityLog = join(corsoHome, "availability.log");
 
 try {
   if (process.platform !== "win32") {
-    const provider = join(paseoHome, "slow-provider");
+    const provider = join(corsoHome, "slow-provider");
     await writeFile(
       provider,
       `#!${process.execPath}
@@ -51,21 +51,21 @@ import('node:fs').then(({appendFileSync}) => {
       { mode: 0o700 },
     );
     await writeFile(
-      join(paseoHome, "config.json"),
+      join(corsoHome, "config.json"),
       JSON.stringify({
         version: 1,
         agents: { providers: { claude: { command: { mode: "replace", argv: [provider] } } } },
       }),
     );
   }
-  console.log("Test 1: start supervisor-entrypoint in dev mode with isolated PASEO_HOME");
+  console.log("Test 1: start supervisor-entrypoint in dev mode with isolated CORSO_HOME");
 
-  supervisorProcess = startDevSupervisor({ paseoHome, listen: host });
+  supervisorProcess = startDevSupervisor({ corsoHome, listen: host });
 
-  let supervisor = await readDaemonInstance(paseoHome);
+  let supervisor = await readDaemonInstance(corsoHome);
   await waitUntil(
     async () => {
-      supervisor = await readDaemonInstance(paseoHome);
+      supervisor = await readDaemonInstance(corsoHome);
       return supervisor?.pid === supervisorProcess?.pid && Boolean(supervisor?.listen);
     },
     "daemon did not publish its bound endpoint in time",
@@ -136,7 +136,7 @@ import('node:fs').then(({appendFileSync}) => {
     "worker pid should change after restart",
   );
   assert(isProcessRunning(statusAfterRestart.pid), "replacement worker should remain running");
-  const current = await readDaemonInstance(paseoHome);
+  const current = await readDaemonInstance(corsoHome);
   assert(current?.listen, "daemon should remain bound after restart");
   assert.strictEqual(
     current.pid,
@@ -179,7 +179,7 @@ import('node:fs').then(({appendFileSync}) => {
   await client?.close();
   await supervisorProcess?.dispose();
   if (workerPid && isProcessRunning(workerPid)) process.kill(workerPid, "SIGKILL");
-  await removeDaemonHome(paseoHome);
+  await removeDaemonHome(corsoHome);
 }
 
 console.log("=== Supervisor restart and loss regression tests passed ===");

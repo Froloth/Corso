@@ -1,4 +1,4 @@
-import { normalizeAgentModelCatalog, type ProviderOptions } from "@getpaseo/protocol/agent-types";
+import { normalizeAgentModelCatalog, type ProviderOptions } from "@corso/protocol/agent-types";
 import { createHash } from "node:crypto";
 import { EventEmitter } from "node:events";
 import { stat } from "node:fs/promises";
@@ -7,8 +7,8 @@ import { resolve } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 
 import type { Logger } from "pino";
-import type { ProviderInstanceHooks } from "@getpaseo/plugin/server/provider";
-import type { UsageScope } from "@getpaseo/plugin/server/usage";
+import type { ProviderInstanceHooks } from "@corso/plugin/server/provider";
+import type { UsageScope } from "@corso/plugin/server/usage";
 import pLimit, { type LimitFunction } from "p-limit";
 
 import { invalidateExecutableCache } from "../../executable-resolution/executable-resolution.js";
@@ -59,15 +59,15 @@ import {
   shutdownAgentClients,
   type ProviderDefinition,
 } from "./provider-registry.js";
-import { BUILTIN_PROVIDER_IDS } from "@getpaseo/protocol/provider-manifest";
-import type { ProviderInstanceSettingsSnapshot } from "@getpaseo/protocol/provider-config";
+import { BUILTIN_PROVIDER_IDS } from "@corso/protocol/provider-manifest";
+import type { ProviderInstanceSettingsSnapshot } from "@corso/protocol/provider-config";
 import { applyMutableProviderConfigToOverrides } from "../daemon-config-store.js";
 import {
   formatProviderDiagnostic,
   formatProviderDiagnosticError,
 } from "./providers/diagnostic-utils.js";
 import type { MutableDaemonConfig } from "../daemon-config-store.js";
-import type { HubExecutionAgentValidationIssue } from "@getpaseo/protocol/messages";
+import type { HubExecutionAgentValidationIssue } from "@corso/protocol/messages";
 import {
   type AgentConfigurationValidationInput,
   validateAgentConfigurationAgainstProvider,
@@ -99,7 +99,7 @@ const DEFAULT_DIAGNOSTIC_TIMEOUT_MS = 120_000;
 const USAGE_PROVIDER_ACTIVITY_TIMEOUT_MS = 5_000;
 const USAGE_PROVIDER_ACTIVITY_TTL_MS = 300_000;
 const CHANGE_COALESCE_MS = 25;
-const PROVIDER_REFRESH_DEADLINE_ENV = "PASEO_PROVIDER_REFRESH_TIMEOUT_MS";
+const PROVIDER_REFRESH_DEADLINE_ENV = "CORSO_PROVIDER_REFRESH_TIMEOUT_MS";
 /** How long shutdown waits for aborted probes; a provider ignoring the abort must not hang it. */
 const PROBE_SHUTDOWN_GRACE_MS = 10_000;
 /**
@@ -107,7 +107,7 @@ const PROBE_SHUTDOWN_GRACE_MS = 10_000;
  * keeps its target rather than holding up every other workspace's refresh.
  */
 const WORKSPACE_DIRECTORY_CHECK_TIMEOUT_MS = 1_000;
-export const GLOBAL_PROVIDER_SNAPSHOT_KEY = "paseo:global";
+export const GLOBAL_PROVIDER_SNAPSHOT_KEY = "corso:global";
 
 function validRefreshDeadline(value: unknown): number | undefined {
   return typeof value === "number" &&
@@ -2394,7 +2394,7 @@ function initialProviderStatus(definition: ProviderDefinition): ProviderSnapshot
 function identifyEntry(entry: ProviderSnapshotEntry): ProviderSnapshotRecord {
   const { fetchedAt: _fetchedAt, ...content } = entry;
   const contentHash = createHash("sha256")
-    .update(JSON.stringify(["paseo.provider-result/1", content]))
+    .update(JSON.stringify(["corso.provider-result/1", content]))
     .digest("base64url");
   return { entry, contentHash };
 }

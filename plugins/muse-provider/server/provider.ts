@@ -7,10 +7,10 @@ import {
   type ProviderLaunch,
   type ProviderRegistration,
   type ProviderStatus,
-} from "@getpaseo/plugin/server/provider";
+} from "@corso/plugin/server/provider";
 import { serveArgs } from "./options.js";
 import { Usage } from "./usage.js";
-import { execCommand } from "@getpaseo/plugin/server";
+import { execCommand } from "@corso/plugin/server";
 import { Catalog, launchKey } from "./catalog.js";
 import { MspConnection } from "./connection.js";
 import { MuseError, actionableError } from "./errors.js";
@@ -51,9 +51,9 @@ export function createMuseProvider(
     command: ["muse"],
     // Each session starts its own `muse serve`, so it can run behind that session's wrap.
     launchWrap: true,
-    docsUrl: "https://paseo.sh/docs/supported-providers/muse-code",
+    docsUrl: "https://corso.invalid/docs/supported-providers/muse-code",
     installation: {
-      installUrl: "https://paseo.sh/docs/muse-code",
+      installUrl: "https://corso.invalid/docs/muse-code",
       async inspect({ launch, signal }) {
         if (!launch?.resolved) return { status: "not_installed" };
         const version = await readVersion(launch, signal);

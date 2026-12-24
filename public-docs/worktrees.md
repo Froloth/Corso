@@ -10,37 +10,37 @@ category: Features
 
 A git worktree backs a [workspace](/docs/workspaces) with its own working directory and branch, so parallel agent sessions edit code without interfering with each other.
 
-This page covers where worktrees live, how branches and pull requests are checked out, how `.worktreeinclude` copies gitignored files, and how `paseo.json` configures setup hooks, scripts, services, and terminals.
+This page covers where worktrees live, how branches and pull requests are checked out, how `.worktreeinclude` copies gitignored files, and how `corso.json` configures setup hooks, scripts, services, and terminals.
 
 ## Layout and workflow
 
-By default, Paseo creates worktrees under `$PASEO_HOME/worktrees/`, grouped by a hash of the source checkout path. You can override the base directory with `worktrees.root` in `config.json`. Each worktree receives a slug and a branch when its workspace is created.
+By default, Corso creates worktrees under `$CORSO_HOME/worktrees/`, grouped by a hash of the source checkout path. You can override the base directory with `worktrees.root` in `config.json`. Each worktree receives a slug and a branch when its workspace is created.
 
 ```text
-~/.paseo/worktrees/
+~/.corso/worktrees/
 └── 1vnnm9k3/               # hash of source checkout path
     ├── tidy-fox/           # worktree slug
     └── bold-owl/
 ```
 
-With a custom root, Paseo keeps the same hashed directory layout underneath it:
+With a custom root, Corso keeps the same hashed directory layout underneath it:
 
 ```json
 {
   "worktrees": {
-    "root": "/mnt/fast/paseo-worktrees"
+    "root": "/mnt/fast/corso-worktrees"
   }
 }
 ```
 
-Plugins can place worktrees anywhere on disk with [`worktree.create.before`](/docs/reference/plugins#worktreecreatebefore). The [worktree-placement example](https://github.com/getpaseo/paseo/tree/main/plugin-examples/worktree-placement) places worktrees beside the source checkout. Paseo validates the path, refuses an existing destination, and manages listing, archiving, and removal at that path. Recovery uses the recorded path without running creation hooks.
+Plugins can place worktrees anywhere on disk with [`worktree.create.before`](/docs/reference/plugins#worktreecreatebefore). The [worktree-placement example](https://github.com/bbdyno/Corso/tree/main/plugin-examples/worktree-placement) places worktrees beside the source checkout. Corso validates the path, refuses an existing destination, and manages listing, archiving, and removal at that path. Recovery uses the recorded path without running creation hooks.
 
 Typical worktree lifecycle:
 
-1. Create a workspace with **New worktree** isolation. Paseo creates the worktree, copies files matched by `.worktreeinclude`, and runs your setup hook.
+1. Create a workspace with **New worktree** isolation. Corso creates the worktree, copies files matched by `.worktreeinclude`, and runs your setup hook.
 2. Launch one or more agent sessions, terminals, or services in that workspace.
 3. Review the diff against the base branch and merge or open a pull request.
-4. Archive the workspace. After the last workspace using a Paseo-managed worktree is archived, Paseo runs teardown and removes the worktree directory.
+4. Archive the workspace. After the last workspace using a Corso-managed worktree is archived, Corso runs teardown and removes the worktree directory.
 
 Scheduled runs archive their workspaces when they finish by default. Turn off **Archive on finish** to [keep run workspaces](/docs/schedules#keep-run-workspaces) and their worktrees until you archive them manually.
 
@@ -53,14 +53,14 @@ In the app, set **Isolation** to **New worktree**, then pick a branch or pull re
 
 When you branch off a pull request, the new branch starts at the pull request's latest commit with no upstream, so pushing does not overwrite the pull request branch. The workspace's base branch is the pull request branch (or the target branch for a pull request from a fork).
 
-Git allows a branch to be checked out in only one worktree at a time. If you select **Check out** for a branch that another worktree already holds, Paseo selects that worktree under **Existing worktree** instead of creating a duplicate.
+Git allows a branch to be checked out in only one worktree at a time. If you select **Check out** for a branch that another worktree already holds, Corso selects that worktree under **Existing worktree** instead of creating a duplicate.
 
-The CLI examples below use the current directory as the source checkout. Pass `--path ~/dev/my-app` to target another checkout (see [CLI workspace commands](/docs/reference/cli#paseo-workspace)).
+The CLI examples below use the current directory as the source checkout. Pass `--path ~/dev/my-app` to target another checkout (see [CLI workspace commands](/docs/reference/cli#corso-workspace)).
 
 Branch off from a base branch:
 
 ```bash
-paseo workspace create \
+corso workspace create \
   --isolation worktree \
   --mode branch-off \
   --new-branch feature/auth \
@@ -68,12 +68,12 @@ paseo workspace create \
   --base origin/main
 ```
 
-Use `origin/main` to start from the remote tracking branch explicitly. Paseo resolves unqualified branch names such as `main` against remote tracking refs before `refs/heads/main`, so `--base main` can omit unpushed local commits when your local branch is ahead. Pass `refs/heads/main` when you want to branch from your local commits.
+Use `origin/main` to start from the remote tracking branch explicitly. Corso resolves unqualified branch names such as `main` against remote tracking refs before `refs/heads/main`, so `--base main` can omit unpushed local commits when your local branch is ahead. Pass `refs/heads/main` when you want to branch from your local commits.
 
 Check out an existing branch:
 
 ```bash
-paseo workspace create \
+corso workspace create \
   --isolation worktree \
   --mode checkout-branch \
   --branch feature/existing \
@@ -83,27 +83,27 @@ paseo workspace create \
 Open a pull request in its own workspace:
 
 ```bash
-paseo workspace create \
+corso workspace create \
   --isolation worktree \
   --mode checkout-pr \
   --pr-number 2186
 ```
 
-Add `--forge <name>` when Paseo cannot infer the git forge from the source checkout.
+Add `--forge <name>` when Corso cannot infer the git forge from the source checkout.
 
 ## Work in an existing worktree
 
-To work in a git worktree that already exists on disk, set **Isolation** to **Existing worktree** and pick it. The list includes every git worktree of the repository, including worktrees created with `git worktree add`. The workspace uses the branch already checked out in that worktree, and Paseo does not create a branch or run setup.
+To work in a git worktree that already exists on disk, set **Isolation** to **Existing worktree** and pick it. The list includes every git worktree of the repository, including worktrees created with `git worktree add`. The workspace uses the branch already checked out in that worktree, and Corso does not create a branch or run setup.
 
 From the CLI, create a local workspace pointing at the worktree directory:
 
 ```bash
-paseo workspace create --isolation local --path ~/dev/my-app-feature
+corso workspace create --isolation local --path ~/dev/my-app-feature
 ```
 
 ## Copy local files with .worktreeinclude
 
-Add a `.worktreeinclude` file at the root of your source checkout to copy selected gitignored files, such as `.env` or local configuration files, into new worktrees. Paseo copies matching files before setup hooks, terminals, and the first agent session start.
+Add a `.worktreeinclude` file at the root of your source checkout to copy selected gitignored files, such as `.env` or local configuration files, into new worktrees. Corso copies matching files before setup hooks, terminals, and the first agent session start.
 
 For a project whose `.gitignore` ignores `.env` and `config/*.local.json`, create `.worktreeinclude`:
 
@@ -112,7 +112,7 @@ For a project whose `.gitignore` ignores `.env` and `config/*.local.json`, creat
 config/*.local.json
 ```
 
-When Paseo creates a worktree, an existing `.env` and matching files such as `config/dev.local.json` are copied to the same relative paths in the new worktree while remaining untracked by Git. Commit `.worktreeinclude` to share patterns with your team. Each teammate supplies their own ignored files locally.
+When Corso creates a worktree, an existing `.env` and matching files such as `config/dev.local.json` are copied to the same relative paths in the new worktree while remaining untracked by Git. Commit `.worktreeinclude` to share patterns with your team. Each teammate supplies their own ignored files locally.
 
 ### Pattern syntax
 
@@ -127,7 +127,7 @@ config/*.local.json
 
 A pattern selects only files that Git already ignores. Listing a path in `.worktreeinclude` does not ignore it, so keep `.gitignore` configured as usual. Tracked files and untracked files that Git does not ignore are never copied.
 
-Paseo does not descend into directories that Git ignores as a whole, such as `node_modules/`, unless a pattern explicitly names that directory or a path inside it. A bare name like `.env` matches `.env` and `apps/web/.env`, but not `node_modules/pkg/.env`. To copy from inside an ignored directory, name the directory directly, such as `node_modules/pkg/.env` or `.secrets/`. Patterns with a wildcard in the first path segment, such as `**/.env` or `*/.env`, scan every ignored directory including `node_modules/`, so name specific directories instead in large repositories.
+Corso does not descend into directories that Git ignores as a whole, such as `node_modules/`, unless a pattern explicitly names that directory or a path inside it. A bare name like `.env` matches `.env` and `apps/web/.env`, but not `node_modules/pkg/.env`. To copy from inside an ignored directory, name the directory directly, such as `node_modules/pkg/.env` or `.secrets/`. Patterns with a wildcard in the first path segment, such as `**/.env` or `*/.env`, scan every ignored directory including `node_modules/`, so name specific directories instead in large repositories.
 
 ### When files are copied
 
@@ -142,9 +142,9 @@ The built-in `worktree-include` plugin reads `.worktreeinclude` from the source 
 
 Use `.worktreeinclude` for files that already exist locally. Use a [setup hook](#setup-and-teardown) to install dependencies, generate files, or fetch secrets. Copied files are already on disk when setup runs.
 
-## paseo.json
+## corso.json
 
-Place a `paseo.json` file in your repository root to configure worktree hooks, scripts, services, and automatic terminals. When a new worktree checkout already contains a committed `paseo.json`, Paseo keeps and reads that file; if the checkout does not have one, Paseo copies `paseo.json` from the source working directory (including uncommitted changes). See the full schema in [Configuration reference](/docs/reference/configuration#paseojson).
+Place a `corso.json` file in your repository root to configure worktree hooks, scripts, services, and automatic terminals. When a new worktree checkout already contains a committed `corso.json`, Corso keeps and reads that file; if the checkout does not have one, Corso copies `corso.json` from the source working directory (including uncommitted changes). See the full schema in [Configuration reference](/docs/reference/configuration#corsojson).
 
 ```json
 {
@@ -176,7 +176,7 @@ Plugins can use [`worktree.create.after`](/docs/reference/plugins#worktreecreate
 
 Both fields accept either a multiline shell script or an array of commands. Commands run sequentially either way.
 
-Commands run with the worktree directory as `cwd`. Use `$PASEO_SOURCE_CHECKOUT_PATH` to reach files in the original checkout, such as untracked configuration or local caches.
+Commands run with the worktree directory as `cwd`. Use `$CORSO_SOURCE_CHECKOUT_PATH` to reach files in the original checkout, such as untracked configuration or local caches.
 
 Teardown commands share a one-minute timeout by default. Set `teardownTimeoutMs` to override it in milliseconds:
 
@@ -189,13 +189,13 @@ Teardown commands share a one-minute timeout by default. Set `teardownTimeoutMs`
 }
 ```
 
-When the timeout expires, Paseo stops the command and its child processes and stops waiting for output. If teardown fails or times out, the workspace still archives and the worktree stays on disk. `teardownTimeoutMs` accepts whole numbers from `1` to `2147483647`. Other values fall back to the default.
+When the timeout expires, Corso stops the command and its child processes and stops waiting for output. If teardown fails or times out, the workspace still archives and the worktree stays on disk. `teardownTimeoutMs` accepts whole numbers from `1` to `2147483647`. Other values fall back to the default.
 
 ## Scripts and services
 
-`scripts` defines named commands that you can run inside a worktree on demand. Mark a script with `"type": "service"` and Paseo supervises it as a long-running process, assigns it a local port (`http://localhost:<port>`), and monitors its health. Because the daemon does not proxy workspace services, open a [public tunnel](#public-tunnels) when you need to reach a service from another device.
+`scripts` defines named commands that you can run inside a worktree on demand. Mark a script with `"type": "service"` and Corso supervises it as a long-running process, assigns it a local port (`http://localhost:<port>`), and monitors its health. Because the daemon does not proxy workspace services, open a [public tunnel](#public-tunnels) when you need to reach a service from another device.
 
-Run scripts from the **Scripts** menu in the app, or manage them from automation with [`paseo script`](/docs/reference/cli#paseo-script) and the [MCP workspace-script tools](/docs/reference/mcp).
+Run scripts from the **Scripts** menu in the app, or manage them from automation with [`corso script`](/docs/reference/cli#corso-script) and the [MCP workspace-script tools](/docs/reference/mcp).
 
 ### Plain scripts
 
@@ -216,27 +216,27 @@ Run scripts from the **Scripts** menu in the app, or manage them from automation
   "scripts": {
     "web": {
       "type": "service",
-      "command": "npm run dev -- --port $PASEO_PORT",
+      "command": "npm run dev -- --port $CORSO_PORT",
       "port": 3000
     },
     "api": {
       "type": "service",
-      "command": "npm run api -- --port $PASEO_PORT"
+      "command": "npm run api -- --port $CORSO_PORT"
     }
   }
 }
 ```
 
-Omit `port` to let Paseo allocate one automatically. Bind your server to `$PASEO_PORT` instead of hard-coding a port so each worktree runs its own copy without port collisions.
+Omit `port` to let Corso allocate one automatically. Bind your server to `$CORSO_PORT` instead of hard-coding a port so each worktree runs its own copy without port collisions.
 
-`paseo.json` has no `healthcheck` field. Paseo automatically monitors every running `service` script by TCP-probing its allocated port every 3 seconds and reports whether the service is healthy or unhealthy in the workspace row and **Scripts** menu.
+`corso.json` has no `healthcheck` field. Corso automatically monitors every running `service` script by TCP-probing its allocated port every 3 seconds and reports whether the service is healthy or unhealthy in the workspace row and **Scripts** menu.
 
 ### Dynamic port allocation
 
-By default, Paseo requests an available ephemeral port from the operating system. You can configure an inclusive port range globally in `~/.paseo/config.json` or per project in `paseo.json`:
+By default, Corso requests an available ephemeral port from the operating system. You can configure an inclusive port range globally in `~/.corso/config.json` or per project in `corso.json`:
 
 ```json
-// ~/.paseo/config.json
+// ~/.corso/config.json
 {
   "worktrees": {
     "servicePorts": { "range": "3000-4000" }
@@ -245,7 +245,7 @@ By default, Paseo requests an available ephemeral port from the operating system
 ```
 
 ```json
-// paseo.json
+// corso.json
 {
   "worktree": {
     "servicePorts": { "range": "3000-4000" }
@@ -265,28 +265,28 @@ To use an external allocator, configure `portScript` instead:
 }
 ```
 
-Paseo executes `portScript` directly without a shell in the workspace directory, passing four positional arguments: service name, workspace ID, branch name (empty string if detached), and worktree path. The same values are set in `PASEO_SCRIPTNAME`, `PASEO_WORKSPACE_ID`, `PASEO_BRANCH_NAME`, and `PASEO_WORKTREE_PATH`. Because no shell is invoked, `portScript` must point to a real executable (a compiled binary or a script with a shebang such as `#!/bin/bash`), not an inline shell command or pipeline.
+Corso executes `portScript` directly without a shell in the workspace directory, passing four positional arguments: service name, workspace ID, branch name (empty string if detached), and worktree path. The same values are set in `CORSO_SCRIPTNAME`, `CORSO_WORKSPACE_ID`, `CORSO_BRANCH_NAME`, and `CORSO_WORKTREE_PATH`. Because no shell is invoked, `portScript` must point to a real executable (a compiled binary or a script with a shebang such as `#!/bin/bash`), not an inline shell command or pipeline.
 
-The executable must print one valid TCP port to stdout. Within the same block, `portScript` takes precedence over `range`. Paseo trusts the returned port even if it is already in use, such as by an existing service you want to attach to.
+The executable must print one valid TCP port to stdout. Within the same block, `portScript` takes precedence over `range`. Corso trusts the returned port even if it is already in use, such as by an existing service you want to attach to.
 
 ### Public tunnels
 
-Every running service listens on its assigned `http://localhost:<port>`. To expose a running service over HTTPS, open the workspace **Scripts** menu, select **Tunnel**, and pick a registered tunnel provider such as Cloudflare Tunnel or Tailscale Funnel. Paseo tears down the tunnel when you stop or restart the service, when the process exits, or when you archive the workspace.
+Every running service listens on its assigned `http://localhost:<port>`. To expose a running service over HTTPS, open the workspace **Scripts** menu, select **Tunnel**, and pick a registered tunnel provider such as Cloudflare Tunnel or Tailscale Funnel. Corso tears down the tunnel when you stop or restart the service, when the process exits, or when you archive the workspace.
 
 ### Service-to-service
 
 Services started in the same workspace receive each other's local ports and URLs in environment variables. With the `web` and `api` services above, each process receives:
 
 ```text
-PASEO_PORT=3000                         # this service's port
-PASEO_URL=http://localhost:3000         # this service's local URL
-PASEO_SERVICE_API_PORT=51732
-PASEO_SERVICE_API_URL=http://localhost:51732
-PASEO_SERVICE_WEB_PORT=3000
-PASEO_SERVICE_WEB_URL=http://localhost:3000
+CORSO_PORT=3000                         # this service's port
+CORSO_URL=http://localhost:3000         # this service's local URL
+CORSO_SERVICE_API_PORT=51732
+CORSO_SERVICE_API_URL=http://localhost:51732
+CORSO_SERVICE_WEB_PORT=3000
+CORSO_SERVICE_WEB_URL=http://localhost:3000
 ```
 
-Script names are upper-cased and non-alphanumeric characters become `_`. Point your frontend at `$PASEO_SERVICE_API_URL` instead of hard-coding a port.
+Script names are upper-cased and non-alphanumeric characters become `_`. Point your frontend at `$CORSO_SERVICE_API_URL` instead of hard-coding a port.
 
 ## Terminals
 
@@ -307,33 +307,33 @@ Configure `worktree.terminals` to open terminals automatically when a worktree i
 
 Setup hooks, teardown hooks, plain scripts, and services all receive:
 
-- `$PASEO_SOURCE_CHECKOUT_PATH`: the original repository root.
-- `$PASEO_WORKTREE_PATH`: the worktree directory.
-- `$PASEO_BRANCH_NAME`: the worktree's branch.
-- `$PASEO_WORKTREE_PORT`: legacy per-worktree port (prefer `$PASEO_PORT` inside services).
+- `$CORSO_SOURCE_CHECKOUT_PATH`: the original repository root.
+- `$CORSO_WORKTREE_PATH`: the worktree directory.
+- `$CORSO_BRANCH_NAME`: the worktree's branch.
+- `$CORSO_WORKTREE_PORT`: legacy per-worktree port (prefer `$CORSO_PORT` inside services).
 
 Services additionally receive:
 
-- `$PASEO_PORT`: this service's assigned port.
-- `$PASEO_URL`: this service's local URL (`http://localhost:<port>`). Use a [public tunnel](#public-tunnels) to reach the service from another machine.
-- `$PASEO_SERVICE_<NAME>_PORT` and `$PASEO_SERVICE_<NAME>_URL`: peer service ports and URLs.
+- `$CORSO_PORT`: this service's assigned port.
+- `$CORSO_URL`: this service's local URL (`http://localhost:<port>`). Use a [public tunnel](#public-tunnels) to reach the service from another machine.
+- `$CORSO_SERVICE_<NAME>_PORT` and `$CORSO_SERVICE_<NAME>_URL`: peer service ports and URLs.
 - `$HOST`: `127.0.0.1` for local-only daemons, or `0.0.0.0` when the daemon binds all interfaces.
 
 ## Manage the workspace
 
-List, run agents in, rename, and archive workspaces with the CLI ([CLI workspace commands](/docs/reference/cli#paseo-workspace)):
+List, run agents in, rename, and archive workspaces with the CLI ([CLI workspace commands](/docs/reference/cli#corso-workspace)):
 
 ```bash
-paseo workspace ls
-paseo run --workspace <workspace-id> "implement auth"
-paseo workspace rename <workspace-id> "Auth rework"
-paseo workspace archive <workspace-id>
+corso workspace ls
+corso run --workspace <workspace-id> "implement auth"
+corso workspace rename <workspace-id> "Auth rework"
+corso workspace archive <workspace-id>
 ```
 
 To create a worktree-backed workspace and start its first agent session in one command:
 
 ```bash
-paseo run \
+corso run \
   --new-workspace worktree \
   --worktree-mode branch-off \
   --new-branch feature/auth \

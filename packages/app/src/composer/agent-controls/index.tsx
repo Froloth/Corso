@@ -54,8 +54,8 @@ import type {
   AgentMode,
   AgentModelDefinition,
   AgentProvider,
-} from "@getpaseo/protocol/agent-types";
-import type { AgentProviderDefinition } from "@getpaseo/protocol/provider-manifest";
+} from "@corso/protocol/agent-types";
+import type { AgentProviderDefinition } from "@corso/protocol/provider-manifest";
 import {
   getAgentControlHintKey,
   resolveAgentModelSelection,

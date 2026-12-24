@@ -3,7 +3,7 @@ import { describe, expect, test } from "vitest";
 import { OAuthServer, oauthUrlsForBase, redirectMatches, type OAuthClient } from "./oauth.js";
 import { knownOrigins, resolveRequestOrigin } from "./origins.js";
 
-const URLS = oauthUrlsForBase("http://127.0.0.1:6767");
+const URLS = oauthUrlsForBase("http://127.0.0.1:7373");
 const REDIRECT = "https://app.example/callback";
 
 function server(nowMs = Date.parse("2026-01-01T00:00:00.000Z")) {
@@ -164,32 +164,32 @@ describe("OAuthServer", () => {
 
 describe("request origins", () => {
   const origins = knownOrigins({
-    daemon: { host: "127.0.0.1", port: 6767 },
+    daemon: { host: "127.0.0.1", port: 7373 },
     publicUrl: "https://mcp.example.com",
   });
 
   test("lists public origins before the daemon's own", () => {
     expect(origins).toEqual([
       "https://mcp.example.com",
-      "http://127.0.0.1:6767",
-      "http://localhost:6767",
-      "http://[::1]:6767",
+      "http://127.0.0.1:7373",
+      "http://localhost:7373",
+      "http://[::1]:7373",
     ]);
   });
 
   test("resolves only hosts the owner set up", () => {
     expect(
-      resolveRequestOrigin(origins, { host: "127.0.0.1:6767", forwardedHost: undefined }),
-    ).toBe("http://127.0.0.1:6767");
+      resolveRequestOrigin(origins, { host: "127.0.0.1:7373", forwardedHost: undefined }),
+    ).toBe("http://127.0.0.1:7373");
     expect(
       resolveRequestOrigin(origins, {
-        host: "127.0.0.1:6767",
+        host: "127.0.0.1:7373",
         forwardedHost: "mcp.example.com",
       }),
     ).toBe("https://mcp.example.com");
     expect(
-      resolveRequestOrigin(origins, { host: "127.0.0.1:6767", forwardedHost: "evil.example" }),
-    ).toBe("http://127.0.0.1:6767");
+      resolveRequestOrigin(origins, { host: "127.0.0.1:7373", forwardedHost: "evil.example" }),
+    ).toBe("http://127.0.0.1:7373");
     expect(resolveRequestOrigin(origins, { host: "evil.example", forwardedHost: undefined })).toBe(
       null,
     );
@@ -197,11 +197,11 @@ describe("request origins", () => {
 
   test("a wildcard daemon address answers on loopback", () => {
     const wildcard = knownOrigins({
-      daemon: { host: "0.0.0.0", port: 6767 },
+      daemon: { host: "0.0.0.0", port: 7373 },
       publicUrl: null,
     });
-    expect(wildcard).toContain("http://127.0.0.1:6767");
-    expect(wildcard).toContain("http://localhost:6767");
+    expect(wildcard).toContain("http://127.0.0.1:7373");
+    expect(wildcard).toContain("http://localhost:7373");
   });
 
   test("a daemon on a Unix socket answers sign-ins only at its public URL", () => {

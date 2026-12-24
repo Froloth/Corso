@@ -4,7 +4,7 @@ require_relative "ios_review"
 
 default_platform(:ios)
 
-APP_IDENTIFIER = "sh.paseo"
+APP_IDENTIFIER = "dev.bbdyno.corso"
 
 # Store screenshots are rendered into assets/store-screenshots/output; see the
 # README there. Google Play and F-Droid both read fastlane/metadata/android at
@@ -134,7 +134,7 @@ platform :ios do
     )
   end
 
-  desc "Wait for an already-uploaded 0.999.0 Nightly build to finish processing and distribute it to Paseo Beta"
+  desc "Wait for an already-uploaded 0.999.0 Nightly build to finish processing and distribute it to Corso Beta"
   lane :distribute_existing_nightly_build do
     api_key = app_store_connect_api_key(
       key_id: ENV.fetch("ASC_KEY_ID"),

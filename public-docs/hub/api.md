@@ -8,23 +8,23 @@ category: Reference
 
 # Hub public API
 
-The Hub public API lets scripts and CI pipelines manage triggers, webhook secrets, manual runs, and daemon enrollment for one organization. Set `PASEO_HUB_URL` to your Hub origin, such as `https://hub.example.com`.
+The Hub public API lets scripts and CI pipelines manage triggers, webhook secrets, manual runs, and daemon enrollment for one organization. Set `CORSO_HUB_URL` to your Hub origin, such as `https://hub.example.com`.
 
 ## API reference
 
-- [Interactive API reference](https://hub.paseo.sh/api/reference)
-- [OpenAPI 3.1 document](https://hub.paseo.sh/api/openapi.json)
+- [Interactive API reference](https://hub.corso.invalid/api/reference)
+- [OpenAPI 3.1 document](https://hub.corso.invalid/api/openapi.json)
 
 A self-hosted Hub serves the same `/api/reference` and `/api/openapi.json` endpoints on its own origin.
 
 ## Authentication
 
-For interactive CLI access, run `paseo hub login [origin]`. Paseo stores a revocable organization credential under `PASEO_HOME` for that exact origin.
+For interactive CLI access, run `corso hub login [origin]`. Corso stores a revocable organization credential under `CORSO_HOME` for that exact origin.
 
 For automation, create an organization API key in Hub under **Settings → API keys**. Send either credential as a Bearer token:
 
 ```http
-Authorization: Bearer paseo_pk_...
+Authorization: Bearer corso_pk_...
 Content-Type: application/json
 ```
 
@@ -44,10 +44,10 @@ API errors return RFC 9457 `application/problem+json` with an `X-Request-ID` hea
 
 ```json
 {
-  "type": "https://paseo.sh/problems/unauthorized",
+  "type": "https://corso.invalid/problems/unauthorized",
   "title": "Authentication required",
   "status": 401,
-  "detail": "Provide an active Paseo organization credential in the Authorization: Bearer header.",
+  "detail": "Provide an active Corso organization credential in the Authorization: Bearer header.",
   "code": "unauthorized",
   "requestId": "5e967c44-fc22-4f6d-8fc5-1bbff33121af"
 }
@@ -65,7 +65,7 @@ A valid credential missing the required scope returns `403` in the same format.
 
 ```json
 {
-  "yaml": "name: manual-task\nenabled: true\non:\n  manual.run: {}\nrun:\n  target: { daemon: my-macbook, cwd: /workspace }\n  agent: { provider: codex, mode: full-access }\n  prompt: |\n    Complete the task and call finish_execution.\n    ${{ paseo.prompt }}\n  max_runtime: 1h\n  idle_timeout: 5m\n"
+  "yaml": "name: manual-task\nenabled: true\non:\n  manual.run: {}\nrun:\n  target: { daemon: my-macbook, cwd: /workspace }\n  agent: { provider: codex, mode: full-access }\n  prompt: |\n    Complete the task and call finish_execution.\n    ${{ corso.prompt }}\n  max_runtime: 1h\n  idle_timeout: 5m\n"
 }
 ```
 
@@ -81,7 +81,7 @@ Both endpoints ask the target daemon to validate `run.agent`, so that daemon mus
 }
 ```
 
-Invalid YAML, unknown integrations, or rejected agent settings return `422` with field issues. `paseo hub deploy --dry-run` and `paseo hub deploy` call these endpoints for `.paseo/triggers/*.yml`.
+Invalid YAML, unknown integrations, or rejected agent settings return `422` with field issues. `corso hub deploy --dry-run` and `corso hub deploy` call these endpoints for `.corso/triggers/*.yml`.
 
 ## Webhook secrets
 
@@ -110,11 +110,11 @@ Each call replaces any previous secret immediately and shows the new secret only
 
 `POST /api/v1/manual-runs` (`runs:dispatch`) starts a configured `manual.run` trigger. `actor` must match that trigger's `filters.from_users` allowlist (or `*` when omitted).
 
-From a terminal or CI, use [`paseo hub run`](/docs/reference/cli#paseo-hub) instead of calling the endpoint yourself:
+From a terminal or CI, use [`corso hub run`](/docs/reference/cli#corso-hub) instead of calling the endpoint yourself:
 
 ```bash
-paseo hub run manual-task "investigate the failed sync"
-paseo hub run deploy -i environment=staging "ship the hotfix"
+corso hub run manual-task "investigate the failed sync"
+corso hub run deploy -i environment=staging "ship the hotfix"
 ```
 
 The endpoint accepts this body:
@@ -154,8 +154,8 @@ On success, Hub returns `200`:
 
 ```bash
 curl --fail-with-body -sS -X POST \
-  "$PASEO_HUB_URL/api/v1/daemons/enrollment-tokens" \
-  -H "Authorization: Bearer $PASEO_HUB_API_KEY"
+  "$CORSO_HUB_URL/api/v1/daemons/enrollment-tokens" \
+  -H "Authorization: Bearer $CORSO_HUB_API_KEY"
 ```
 
 Response (`201`):
@@ -167,7 +167,7 @@ Response (`201`):
 }
 ```
 
-`paseo hub connect [origin]` calls this endpoint automatically and exchanges the token for the daemon's own long-lived relationship credential. Revoking the API key immediately blocks new API calls and expires any unconsumed enrollment tokens it issued.
+`corso hub connect [origin]` calls this endpoint automatically and exchanges the token for the daemon's own long-lived relationship credential. Revoking the API key immediately blocks new API calls and expires any unconsumed enrollment tokens it issued.
 
 ## Keys and audit trails
 

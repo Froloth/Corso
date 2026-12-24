@@ -53,12 +53,12 @@ async function main() {
     while (!fs.existsSync(path.join(triggerDir, state))) {
       await new Promise((resolve) => setTimeout(resolve, 50));
     }
-    const response = await fetch(process.env.PASEO_TERMINAL_ACTIVITY_URL, {
+    const response = await fetch(process.env.CORSO_TERMINAL_ACTIVITY_URL, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
-        terminalId: process.env.PASEO_TERMINAL_ID,
-        token: process.env.PASEO_ACTIVITY_TOKEN,
+        terminalId: process.env.CORSO_TERMINAL_ID,
+        token: process.env.CORSO_ACTIVITY_TOKEN,
         state,
       }),
     });
@@ -150,7 +150,7 @@ async function setWindowFocused(page: Page, focused: boolean): Promise<void> {
 
 async function readRenderedSize(page: Page): Promise<TerminalSize> {
   return page.evaluate(() => {
-    const terminal = window.__paseoTerminal!;
+    const terminal = window.__corsoTerminal!;
     return { rows: terminal.rows, cols: terminal.cols };
   });
 }

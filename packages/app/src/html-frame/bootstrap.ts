@@ -8,14 +8,14 @@ export type HtmlFramePlatform = "ios" | "android" | "web";
 //
 // Native: a WebView page is the top window, so `window.parent` is itself. The shim replaces
 // `parent` with an object whose postMessage reaches `ReactNativeWebView.postMessage`, and
-// `__paseoHtmlFrameReceive` turns host text into a `message` event whose `source` is that same
+// `__corsoHtmlFrameReceive` turns host text into a `message` event whose `source` is that same
 // object. That makes `event.source === window.parent` true, which the MCP Apps SDK transport checks.
 const SOURCE = `(function () {
   var MARKER = __MARKER__;
   var PLATFORM = __PLATFORM__;
   var TOKEN = __TOKEN__;
   var root = document.documentElement;
-  root.dataset.paseoPlatform = PLATFORM;
+  root.dataset.corsoPlatform = PLATFORM;
 
   var send;
   if (PLATFORM === "web") {
@@ -34,7 +34,7 @@ const SOURCE = `(function () {
       Object.defineProperty(window, "parent", { value: hostParent, configurable: true });
     } catch (e) {}
     try {
-      Object.defineProperty(window, "__paseoHtmlFrameReceive", {
+      Object.defineProperty(window, "__corsoHtmlFrameReceive", {
         configurable: true,
         value: function (text) {
           var data;

@@ -1,4 +1,4 @@
-import { DaemonConnectionError } from "@getpaseo/client/internal/daemon-client";
+import { DaemonConnectionError } from "@corso/client/internal/daemon-client";
 import { describe, expect, it, vi } from "vitest";
 import { createLocalFileAttachmentStore } from "@/attachments/local-file-attachment-store";
 import {
@@ -56,7 +56,7 @@ describe("submitAgentInput", () => {
 
     expect(result).toBe("failed");
     expect(draft).toBe("hello");
-    expect(sendError).toBe("Connection lost. Paseo could not confirm that your message was sent.");
+    expect(sendError).toBe("Connection lost. Corso could not confirm that your message was sent.");
   });
 
   it("restores the draft without copying an error the caller already shows", async () => {

@@ -6,7 +6,7 @@ const savedHost = { serverId: "srv_saved", label: "MacBook Pro" };
 describe("HostConfirmations for an opened direct link", () => {
   it("asks about the saved host by name and the address the link dials", async () => {
     const confirmations = new HostConfirmations();
-    const answered = confirmations.confirmDirectLogin(savedHost, "192.168.1.20:6767");
+    const answered = confirmations.confirmDirectLogin(savedHost, "192.168.1.20:7373");
 
     const pending = confirmations.getPending();
     expect(pending).toEqual({
@@ -14,7 +14,7 @@ describe("HostConfirmations for an opened direct link", () => {
       kind: "replaceLogin",
       serverId: "srv_saved",
       savedLabel: "MacBook Pro",
-      directEndpoint: "192.168.1.20:6767",
+      directEndpoint: "192.168.1.20:7373",
     });
     confirmations.answer(pending!.id, true);
 
@@ -23,14 +23,14 @@ describe("HostConfirmations for an opened direct link", () => {
 
   it("leaves a newer question waiting when its own attempt has already aborted", async () => {
     const confirmations = new HostConfirmations();
-    void confirmations.confirmDirectLogin(savedHost, "192.168.1.20:6767");
+    void confirmations.confirmDirectLogin(savedHost, "192.168.1.20:7373");
     const attempt = new AbortController();
     attempt.abort();
 
     await expect(
-      confirmations.confirmDirectLogin(savedHost, "10.0.0.2:6767", attempt.signal),
+      confirmations.confirmDirectLogin(savedHost, "10.0.0.2:7373", attempt.signal),
     ).resolves.toBe(false);
 
-    expect(confirmations.getPending()).toMatchObject({ directEndpoint: "192.168.1.20:6767" });
+    expect(confirmations.getPending()).toMatchObject({ directEndpoint: "192.168.1.20:7373" });
   });
 });

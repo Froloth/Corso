@@ -6,21 +6,21 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { WebSocket, WebSocketServer, type RawData } from "ws";
-import { createHostChannelTransport, createHostClient } from "@getpaseo/client/node";
-import { createPaseoApi } from "@getpaseo/client";
-import { serializeRelayConnectionUri } from "@getpaseo/protocol/daemon-endpoints";
-import type { HostTransportSpec } from "@getpaseo/protocol/host-target";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import { createHostChannelTransport, createHostClient } from "@corso/client/node";
+import { createCorsoApi } from "@corso/client";
+import { serializeRelayConnectionUri } from "@corso/protocol/daemon-endpoints";
+import type { HostTransportSpec } from "@corso/protocol/host-target";
+import type { DaemonClient } from "@corso/client/internal/daemon-client";
 import {
   decodeNetworkTunnelFrame,
   encodeNetworkTunnelFrame,
   type DecodedNetworkTunnelFrame,
-} from "@getpaseo/protocol/network-tunnel";
+} from "@corso/protocol/network-tunnel";
 // Real isolated daemons; the same fixture the server's e2e suites use.
 import {
-  createTestPaseoDaemon,
-  type TestPaseoDaemon,
-} from "../../../../../server/src/server/test-utils/paseo-daemon.js";
+  createTestCorsoDaemon,
+  type TestCorsoDaemon,
+} from "../../../../../server/src/server/test-utils/corso-daemon.js";
 import { hashDaemonPassword } from "../../../../../server/src/server/auth.js";
 import { loadOrCreateDaemonKeyPair } from "../../../../../server/src/server/daemon-keypair.js";
 import { createBrowserProxyManager, type BrowserProxySessionLike } from "./proxy-manager.js";
@@ -48,9 +48,9 @@ function closeServer(server: { close(callback: () => void): unknown }): Promise<
 }
 
 async function daemon(
-  options: Parameters<typeof createTestPaseoDaemon>[0] = {},
-): Promise<TestPaseoDaemon> {
-  const instance = await createTestPaseoDaemon(options);
+  options: Parameters<typeof createTestCorsoDaemon>[0] = {},
+): Promise<TestCorsoDaemon> {
+  const instance = await createTestCorsoDaemon(options);
   cleanup.push(() => instance.close());
   return instance;
 }
@@ -66,7 +66,7 @@ async function client(connection: string, password?: string): Promise<DaemonClie
   return result;
 }
 
-async function ticketFor(instance: TestPaseoDaemon, password?: string): Promise<string> {
+async function ticketFor(instance: TestCorsoDaemon, password?: string): Promise<string> {
   const owner = await client(`127.0.0.1:${instance.port}`, password);
   return (await owner.createNetworkTunnelTicket()).ticket;
 }
@@ -80,13 +80,13 @@ async function routedPair(options: { originPassword?: string } = {}) {
       : {},
   );
   const origin = await client(`127.0.0.1:${a.port}`, options.originPassword);
-  const paseo = createPaseoApi(origin);
-  cleanup.push(() => paseo.dispose());
-  await paseo.hosts.add({ connection: `127.0.0.1:${b.port}` });
+  const corso = createCorsoApi(origin);
+  cleanup.push(() => corso.dispose());
+  await corso.hosts.add({ connection: `127.0.0.1:${b.port}` });
   await expect
-    .poll(async () => (await paseo.hosts.list()).hosts[0]?.status, { timeout: 15_000 })
+    .poll(async () => (await corso.hosts.list()).hosts[0]?.status, { timeout: 15_000 })
     .toBe("online");
-  const serverId = (await paseo.hosts.list()).hosts[0]!.serverId!;
+  const serverId = (await corso.hosts.list()).hosts[0]!.serverId!;
   const mintTicket = async () => {
     const routed = createHostClient("ws://host-route/ws", {
       clientId: crypto.randomUUID(),
@@ -145,7 +145,7 @@ async function httpGetThroughWire(wire: TunnelWireConnection, port: number): Pro
   ).toString("utf8");
 }
 
-/** A relay that pairs client and daemon sockets without decrypting, like relay.paseo.sh. */
+/** A relay that pairs client and daemon sockets without decrypting, like relay.corso.invalid. */
 async function localRelay() {
   const server = createHttpServer();
   const wss = new WebSocketServer({ server, path: "/ws" });
@@ -200,7 +200,7 @@ async function localRelay() {
  * real SSH transport path runs without an sshd.
  */
 async function fakeSshOnPath(): Promise<void> {
-  const dir = await mkdtemp(join(tmpdir(), "paseo-fake-ssh-"));
+  const dir = await mkdtemp(join(tmpdir(), "corso-fake-ssh-"));
   cleanup.push(() => rm(dir, { recursive: true, force: true }));
   const script = join(dir, "ssh");
   await writeFile(
@@ -273,7 +273,7 @@ describe("openTunnelWireConnection", { timeout: DAEMON_TEST_TIMEOUT_MS }, () => 
       relayRequireProtectedSecurity: true,
     });
     await relay.controlReady;
-    const { publicKeyB64 } = await loadOrCreateDaemonKeyPair(b.paseoHome);
+    const { publicKeyB64 } = await loadOrCreateDaemonKeyPair(b.corsoHome);
     const wire = await open(
       serializeRelayConnectionUri({
         offer: {
@@ -325,8 +325,8 @@ describe("openTunnelWireConnection", { timeout: DAEMON_TEST_TIMEOUT_MS }, () => 
   });
 
   test("routed: refreshes a rotated Windows owner pipe for a matching origin identity", async () => {
-    const oldPipe = "\\\\.\\pipe\\paseo-owner-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
-    const newPipe = "\\\\.\\pipe\\paseo-owner-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
+    const oldPipe = "\\\\.\\pipe\\corso-owner-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+    const newPipe = "\\\\.\\pipe\\corso-owner-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
 
     const refreshed = await resolveTunnelTarget(
       { via: `pipe://${oldPipe}`, serverId: "srv_dest", originServerId: "srv_origin" },
@@ -340,7 +340,7 @@ describe("openTunnelWireConnection", { timeout: DAEMON_TEST_TIMEOUT_MS }, () => 
 
     // Non-pipe origins pass through unchanged without calling the pipe resolver.
     const unixTarget = {
-      via: "unix:///tmp/paseo.sock",
+      via: "unix:///tmp/corso.sock",
       serverId: "srv_dest",
       originServerId: "srv_origin",
     };

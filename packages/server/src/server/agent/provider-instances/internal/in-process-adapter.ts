@@ -1,4 +1,4 @@
-import type { ProviderInstanceHooks } from "@getpaseo/plugin/server/provider";
+import type { ProviderInstanceHooks } from "@corso/plugin/server/provider";
 import { buildInstanceContext } from "./fields.js";
 import { ProviderInstanceConfigurationError, type InstanceHookAdapter } from "./hook-adapter.js";
 

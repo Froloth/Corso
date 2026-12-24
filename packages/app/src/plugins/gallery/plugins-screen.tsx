@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StyleSheet } from "react-native-unistyles";
-import type { PluginListing } from "@getpaseo/protocol/plugin-registry";
+import type { PluginListing } from "@corso/protocol/plugin-registry";
 import { MenuHeader } from "@/components/headers/menu-header";
 import { preloadMarkdownParser } from "@/components/markdown/parser-ready";
 import { SearchField } from "@/components/ui/search-field";

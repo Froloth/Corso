@@ -5,8 +5,8 @@ import { createRegistriesRoot } from "@/core-actions/testing";
 import { View } from "react-native";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
-import type { WorkspaceScriptPayload } from "@getpaseo/protocol/messages";
-import type { TunnelProviderInfo } from "@getpaseo/protocol/tunnels";
+import type { WorkspaceScriptPayload } from "@corso/protocol/messages";
+import type { TunnelProviderInfo } from "@corso/protocol/tunnels";
 import type { WorkspaceScriptActions } from "./use-workspace-script-actions";
 import { WorkspaceScriptsButton } from "./workspace-scripts-button";
 

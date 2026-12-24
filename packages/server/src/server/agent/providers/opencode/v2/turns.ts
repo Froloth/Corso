@@ -261,7 +261,7 @@ export class SessionTurns {
     options?: AgentRunOptions,
   ) {
     try {
-      // Refresh baselineIdleTime before dispatch so an out-of-band turn completed while Paseo
+      // Refresh baselineIdleTime before dispatch so an out-of-band turn completed while Corso
       // was idle cannot falsely satisfy `time.idle > baselineIdleTime` on OpenCode < 2.2.2.
       try {
         const info = await this.options.refreshInfo(() => this.turn === turn);
@@ -509,8 +509,8 @@ export class SessionTurns {
       files: prepared.files,
       ...(prepared.skills ? { skills: prepared.skills } : {}),
       metadata: {
-        ...(options?.clientMessageId ? { paseoClientMessageId: options.clientMessageId } : {}),
-        ...(output ? { paseoOutputSchema: output.schema } : {}),
+        ...(options?.clientMessageId ? { corsoClientMessageId: options.clientMessageId } : {}),
+        ...(output ? { corsoOutputSchema: output.schema } : {}),
       },
     });
   }
@@ -531,7 +531,7 @@ export class SessionTurns {
       ...(prepared.skills ? { skills: prepared.skills } : {}),
       delivery: "steer",
       metadata: options.clientMessageId
-        ? { paseoClientMessageId: options.clientMessageId }
+        ? { corsoClientMessageId: options.clientMessageId }
         : undefined,
     });
     if (options.clearPendingPermissions) await this.options.clearPermissions();

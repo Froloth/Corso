@@ -4,12 +4,12 @@ import type { DaemonCaller } from "../../authorization/index.js";
 import type { Logger } from "pino";
 
 import type { TerminalManager } from "../../../terminal/terminal-manager.js";
-import type { CreatePaseoWorktreeInput } from "../../paseo-worktree-service.js";
+import type { CreateCorsoWorktreeInput } from "../../corso-worktree-service.js";
 import { expandUserPath, resolvePathFromBase } from "../../path-utils.js";
 import { toWorktreeRequestError } from "../../worktree-errors.js";
 import type {
-  CreatePaseoWorktreeWorkflowFn,
-  CreatePaseoWorktreeWorkflowResult,
+  CreateCorsoWorktreeWorkflowFn,
+  CreateCorsoWorktreeWorkflowResult,
 } from "../../worktree-session.js";
 import type { AgentAttachment, FirstAgentContext } from "../../messages.js";
 import type { AgentManager, CreateAgentOptions, ManagedAgent } from "../agent-manager.js";
@@ -31,7 +31,7 @@ import type {
   ProviderOptions,
   UploadedImage,
   UserMessageAuthor,
-} from "@getpaseo/protocol/agent-types";
+} from "@corso/protocol/agent-types";
 import { foldFeatureValues, type LegacyFeatureValues } from "../option-controls.js";
 
 /** How a workspace this creation makes inherits its creator's visibility. */
@@ -45,11 +45,11 @@ export interface CreateAgentCommandDependencies {
   agentManager: AgentManager;
   agentStorage: AgentStorage;
   logger: Logger;
-  paseoHome?: string;
+  corsoHome?: string;
   worktreesRoot?: string;
   terminalManager?: TerminalManager | null;
   providerSnapshotManager: Pick<ProviderSnapshotManager, "resolveCreateConfig">;
-  createPaseoWorktree?: CreatePaseoWorktreeWorkflowFn;
+  createCorsoWorktree?: CreateCorsoWorktreeWorkflowFn;
   // Mints a fresh directory workspace for a cwd and returns its id.
   ensureWorkspaceForCreate?: EnsureWorkspaceForCreate;
 }
@@ -108,9 +108,9 @@ export interface CreateAgentFromMcpInput {
   env?: Record<string, string>;
   onCreated?: (created: {
     agentId: string;
-    createdWorktree: CreatePaseoWorktreeWorkflowResult | null;
+    createdWorktree: CreateCorsoWorktreeWorkflowResult | null;
   }) => void;
-  onWorktreeCreated?: (createdWorktree: CreatePaseoWorktreeWorkflowResult) => void;
+  onWorktreeCreated?: (createdWorktree: CreateCorsoWorktreeWorkflowResult) => void;
   callerAgentId?: string;
   caller?: DaemonCaller;
   callerContext?: {
@@ -137,7 +137,7 @@ export interface CreateAgentCommandResult {
   liveSnapshot: ManagedAgent;
   initialPromptStarted: boolean;
   initialPromptError: unknown | null;
-  createdWorktree?: CreatePaseoWorktreeWorkflowResult;
+  createdWorktree?: CreateCorsoWorktreeWorkflowResult;
 }
 
 export type BoundCreateAgentCommand = (
@@ -180,7 +180,7 @@ interface ResolvedCreateAgent {
   runOptions?: AgentRunOptions;
   promptFailure: CreateAgentPromptFailureMode;
   promptLogger?: Logger;
-  createdWorktree?: CreatePaseoWorktreeWorkflowResult;
+  createdWorktree?: CreateCorsoWorktreeWorkflowResult;
 }
 
 export async function createAgentCommand(
@@ -264,7 +264,7 @@ async function resolveSessionCreateAgent(
   const { prompt, uploadedImages } =
     input.resolvedPrompt ??
     (await resolveAgentPrompt({
-      paseoHome: dependencies.paseoHome,
+      corsoHome: dependencies.corsoHome,
       text: trimmedPrompt ?? "",
       images: input.images,
       attachments: input.attachments,
@@ -289,7 +289,7 @@ async function resolveSessionCreateAgent(
       initialPrompt: trimmedPrompt,
       env: input.env,
       initialTitle: input.provisionalTitle,
-      // Paseo never persists an internal agent, so nothing could resume its
+      // Corso never persists an internal agent, so nothing could resume its
       // provider session either. Same as the daemon's own ephemeral helpers.
       ...(sessionConfig.internal ? { persistSession: false } : {}),
       workspaceId: requireResolvedWorkspaceId(workspaceId),
@@ -539,18 +539,18 @@ function resolveChildAgentCwd(params: {
 }
 
 interface CreateMcpWorktreeOptions {
-  input: CreatePaseoWorktreeInput;
-  createPaseoWorktree: CreatePaseoWorktreeWorkflowFn | undefined;
+  input: CreateCorsoWorktreeInput;
+  createCorsoWorktree: CreateCorsoWorktreeWorkflowFn | undefined;
 }
 
 async function createMcpWorktree(
   options: CreateMcpWorktreeOptions,
-): Promise<CreatePaseoWorktreeWorkflowResult> {
+): Promise<CreateCorsoWorktreeWorkflowResult> {
   try {
-    if (!options.createPaseoWorktree) {
-      throw new Error("Paseo worktree service is not configured");
+    if (!options.createCorsoWorktree) {
+      throw new Error("Corso worktree service is not configured");
     }
-    return await options.createPaseoWorktree(options.input);
+    return await options.createCorsoWorktree(options.input);
   } catch (error) {
     throw toWorktreeRequestError(error);
   }
@@ -565,7 +565,7 @@ async function resolveMcpCwd(params: {
 }): Promise<{
   resolvedCwd: string;
   createdWorkspaceId?: string;
-  createdWorktree?: CreatePaseoWorktreeWorkflowResult;
+  createdWorktree?: CreateCorsoWorktreeWorkflowResult;
 }> {
   const { dependencies, worktree } = params;
   if (!worktree) {
@@ -598,10 +598,10 @@ async function resolveMcpCwd(params: {
       githubPrNumber: worktree.githubPrNumber,
       firstAgentContext: { prompt: params.initialPrompt },
 
-      paseoHome: dependencies.paseoHome,
+      corsoHome: dependencies.corsoHome,
       worktreesRoot: dependencies.worktreesRoot,
     },
-    createPaseoWorktree: dependencies.createPaseoWorktree,
+    createCorsoWorktree: dependencies.createCorsoWorktree,
   });
   return {
     resolvedCwd: createdWorktree.workspace.cwd,

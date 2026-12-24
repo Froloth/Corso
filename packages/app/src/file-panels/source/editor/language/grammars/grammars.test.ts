@@ -1,10 +1,10 @@
 import { highlightTree } from "@lezer/highlight";
-import { LineTokenWriter } from "@getpaseo/highlight/rules";
+import { LineTokenWriter } from "@corso/highlight/rules";
 import {
   darkHighlightColors,
   type HighlightStyle,
   type HighlightToken,
-} from "@getpaseo/highlight/themes";
+} from "@corso/highlight/themes";
 import { describe, expect, it, vi } from "vitest";
 import { createCodeMirrorHighlightStyle } from "../../highlight-style";
 import { getLanguageForFile } from "..";
@@ -32,7 +32,7 @@ function languageOf(filename: string) {
   return language;
 }
 
-/** Each line as the editor paints it: runs of text with the Paseo role that colors them. */
+/** Each line as the editor paints it: runs of text with the Corso role that colors them. */
 function paint(code: string, filename: string): HighlightToken[][] {
   const writer = new LineTokenWriter(code, code.split("\n"));
   let written = 0;
@@ -367,7 +367,7 @@ describe("streaming modes", () => {
     ["schema.proto", "message User {}", "message", "keyword"],
     ["deploy.ps1", "function Get-Name {}", "function", "keyword"],
     ["build.gradle", "def version = 1", "def", "keyword"],
-    ["toolchain.cmake", "project(Paseo)", "project", "definition"],
+    ["toolchain.cmake", "project(Corso)", "project", "definition"],
     ["config.ini", "[database]", "[database]", "heading"],
     ["analysis.r", "f <- function(x) x", "<-", "operator"],
     ["script.pl", "use strict;", "use", "keyword"],

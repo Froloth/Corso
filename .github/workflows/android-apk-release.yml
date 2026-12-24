@@ -72,7 +72,7 @@ jobs:
           release_args=(
             release create "$RELEASE_TAG"
             --repo "${{ github.repository }}"
-            --title "Paseo $RELEASE_TAG"
+            --title "Corso $RELEASE_TAG"
             --notes ""
             --draft
           )
@@ -155,8 +155,8 @@ jobs:
           const eas = JSON.parse(fs.readFileSync(easPath, "utf8"));
           eas.build["nightly-apk"].env = {
             ...eas.build["nightly-apk"].env,
-            PASEO_NIGHTLY_VERSION: version,
-            PASEO_NIGHTLY_COMMIT: commit,
+            CORSO_NIGHTLY_VERSION: version,
+            CORSO_NIGHTLY_COMMIT: commit,
           };
           fs.writeFileSync(easPath, `${JSON.stringify(eas, null, 2)}\n`);
           NODE
@@ -209,9 +209,9 @@ jobs:
           fi
 
           if [[ "$RELEASE_CHANNEL" == "nightly" ]]; then
-            asset_name="Paseo-${RELEASE_VERSION}-android.apk"
+            asset_name="Corso-${RELEASE_VERSION}-android.apk"
           else
-            asset_name="paseo-${RELEASE_TAG}-android.apk"
+            asset_name="corso-${RELEASE_TAG}-android.apk"
           fi
           asset_path="$RUNNER_TEMP/$asset_name"
 

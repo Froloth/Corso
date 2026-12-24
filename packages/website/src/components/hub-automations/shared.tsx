@@ -1,7 +1,7 @@
 import { motion, type Variants } from "framer-motion";
 import type * as React from "react";
 import { useTranslation } from "react-i18next";
-import { PaseoMark } from "~/components/paseo-brand";
+import { CorsoMark } from "~/components/corso-brand";
 
 export interface SourceMockupProps {
   /** Whether the section is visible or reduced motion is requested. */
@@ -118,10 +118,10 @@ export function MoAvatar({
 }
 
 /**
- * Paseo bot avatar using the canonical Paseo butterfly mark (`PaseoMark`).
- * Used consistently for `paseo-bot` across Slack, GitHub, Linear, Discord, Schedules, and Webhooks.
+ * Corso bot avatar using the canonical Corso butterfly mark (`CorsoMark`).
+ * Used consistently for `corso-bot` across Slack, GitHub, Linear, Discord, Schedules, and Webhooks.
  */
-export function PaseoBotAvatar({
+export function CorsoBotAvatar({
   size = "md",
   rounded = "rounded-[6px]",
   className = "",
@@ -135,20 +135,20 @@ export function PaseoBotAvatar({
       aria-hidden="true"
       className={`inline-flex shrink-0 items-center justify-center border border-white/14 bg-black ${AVATAR_DIM[size]} ${rounded} ${className}`}
     >
-      <PaseoMark className={`${BOT_ICON_DIM[size]} text-white`} />
+      <CorsoMark className={`${BOT_ICON_DIM[size]} text-white`} />
     </span>
   );
 }
 
-/** Consistent "Open in Paseo" action chip rendered inside source mockups. */
-export function OpenInPaseoChip({ variant = "brand" }: { variant?: OpenChipVariant }) {
+/** Consistent "Open in Corso" action chip rendered inside source mockups. */
+export function OpenInCorsoChip({ variant = "brand" }: { variant?: OpenChipVariant }) {
   const { t } = useTranslation();
   return (
     <span
       className={`inline-flex max-w-full items-center gap-1.5 rounded-[5px] px-2.5 py-1 text-[11.5px] font-medium ${OPEN_CHIP_STYLES[variant]}`}
     >
-      <PaseoMark className="h-3.5 w-3.5 shrink-0 text-current" />
-      <span>{t("hub.demo.shared.openInPaseo")}</span>
+      <CorsoMark className="h-3.5 w-3.5 shrink-0 text-current" />
+      <span>{t("hub.demo.shared.openInCorso")}</span>
     </span>
   );
 }

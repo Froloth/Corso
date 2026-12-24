@@ -9,7 +9,7 @@ interface HardwareKeyboardModule {
     handler: (event: HardwareKeyboardEvent) => void,
   ): { remove(): void };
 }
-const module = requireNativeModule<HardwareKeyboardModule>("PaseoHardwareKeyboard");
+const module = requireNativeModule<HardwareKeyboardModule>("CorsoHardwareKeyboard");
 export const hardwareKeyboardClaimPolicy: ShortcutClaimPolicy = "typing-keys";
 export function subscribeHardwareKeyboardClaimedShortcuts(
   _listener: (shortcuts: readonly ClaimedShortcut[]) => void,

@@ -1,4 +1,4 @@
-import type { WorkspaceArchiveWarning } from "@getpaseo/protocol/messages";
+import type { WorkspaceArchiveWarning } from "@corso/protocol/messages";
 import type { Command } from "commander";
 import { connectToDaemon, getDaemonHost } from "../../utils/client.js";
 import type { CommandError, OutputSchema, SingleResult } from "../../output/index.js";

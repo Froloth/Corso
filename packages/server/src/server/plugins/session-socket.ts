@@ -41,7 +41,7 @@ export class PluginSessionSocket {
     try {
       this.child.send(
         {
-          type: "paseo_frame",
+          type: "corso_frame",
           data: frame,
           isBinary: typeof frame !== "string",
           ...(this.callScopeId === undefined ? {} : { callScopeId: this.callScopeId }),
@@ -69,7 +69,7 @@ export class PluginSessionSocket {
     // which nothing handles. The child may already be gone; local cleanup still has to run.
     this.child.send(
       {
-        type: "paseo_close",
+        type: "corso_close",
         ...(this.callScopeId === undefined ? {} : { callScopeId: this.callScopeId }),
       },
       () => undefined,

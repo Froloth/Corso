@@ -289,23 +289,23 @@ describe("stabilizeStreamingMarkdown — emphasis, strong, and strikethrough", (
 describe("stabilizeStreamingMarkdown — links, images, and reference definitions", () => {
   it("stabilizes links across every streaming stage without leaking URLs", () => {
     expect(stabilizeStreamingMarkdown("See [")).toBe("See ");
-    expect(stabilizeStreamingMarkdown("See [Paseo docs")).toBe(
-      `See [Paseo docs](${PENDING_MARKDOWN_LINK})`,
+    expect(stabilizeStreamingMarkdown("See [Corso docs")).toBe(
+      `See [Corso docs](${PENDING_MARKDOWN_LINK})`,
     );
-    expect(stabilizeStreamingMarkdown("See [Paseo docs]")).toBe(
-      `See [Paseo docs](${PENDING_MARKDOWN_LINK})`,
+    expect(stabilizeStreamingMarkdown("See [Corso docs]")).toBe(
+      `See [Corso docs](${PENDING_MARKDOWN_LINK})`,
     );
-    expect(stabilizeStreamingMarkdown("See [Paseo docs](")).toBe(
-      `See [Paseo docs](${PENDING_MARKDOWN_LINK})`,
+    expect(stabilizeStreamingMarkdown("See [Corso docs](")).toBe(
+      `See [Corso docs](${PENDING_MARKDOWN_LINK})`,
     );
-    expect(stabilizeStreamingMarkdown("See [Paseo docs](https://example.com/very/long/url")).toBe(
-      `See [Paseo docs](${PENDING_MARKDOWN_LINK})`,
+    expect(stabilizeStreamingMarkdown("See [Corso docs](https://example.com/very/long/url")).toBe(
+      `See [Corso docs](${PENDING_MARKDOWN_LINK})`,
     );
-    expect(stabilizeStreamingMarkdown("See [Paseo docs][ref")).toBe(
-      `See [Paseo docs](${PENDING_MARKDOWN_LINK})`,
+    expect(stabilizeStreamingMarkdown("See [Corso docs][ref")).toBe(
+      `See [Corso docs](${PENDING_MARKDOWN_LINK})`,
     );
-    expect(stabilizeStreamingMarkdown("See [Paseo docs](https://example.com/doc)")).toBe(
-      "See [Paseo docs](https://example.com/doc)",
+    expect(stabilizeStreamingMarkdown("See [Corso docs](https://example.com/doc)")).toBe(
+      "See [Corso docs](https://example.com/doc)",
     );
   });
 
@@ -462,7 +462,7 @@ describe("stabilizeStreamingMarkdown — fences, tables, HTML, and full prefix s
     const sample = [
       "## Summary of `MarkdownRenderer`",
       "",
-      "Check **important details** and [Paseo docs](https://example.com/very/long/documentation) plus `packages/app/src/components/markdown/renderer.tsx`.",
+      "Check **important details** and [Corso docs](https://example.com/very/long/documentation) plus `packages/app/src/components/markdown/renderer.tsx`.",
       "",
       "Here are the next steps:",
       "- First item with ~~old~~ and *new*",

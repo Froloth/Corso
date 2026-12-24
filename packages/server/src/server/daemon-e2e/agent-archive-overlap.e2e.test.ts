@@ -1,10 +1,10 @@
 import path from "node:path";
-import { PARENT_AGENT_ID_LABEL } from "@getpaseo/protocol/agent-labels";
+import { PARENT_AGENT_ID_LABEL } from "@corso/protocol/agent-labels";
 import { expect, test } from "vitest";
 import { createTempDirSync } from "../../test-utils/temp-dir.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { createTestAgentClient } from "../test-utils/fake-agent-client.js";
-import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestCorsoDaemon } from "../test-utils/corso-daemon.js";
 
 test.each([
   { name: "another archive", closeOnly: false, failChildClose: false, running: false },
@@ -45,11 +45,11 @@ test.each([
         }
       },
     });
-    let daemon: Awaited<ReturnType<typeof createTestPaseoDaemon>> | undefined;
+    let daemon: Awaited<ReturnType<typeof createTestCorsoDaemon>> | undefined;
     const clients: DaemonClient[] = [];
     try {
-      daemon = await createTestPaseoDaemon({
-        paseoHomeRoot: path.join(cwd, "home"),
+      daemon = await createTestCorsoDaemon({
+        corsoHomeRoot: path.join(cwd, "home"),
         workDir: path.join(cwd, "static"),
         pluginsEnabled: false,
         agentClients: { codex: provider },

@@ -29,10 +29,10 @@ function failure(message: string) {
 
 describe("direct connection failure copy", () => {
   it.each([
-    "paseo-qa-nonexistent.invalid",
-    "ssl-paseo-qa.invalid",
-    "tls-paseo-qa.invalid",
-    "certificate-paseo-qa.invalid",
+    "corso-qa-nonexistent.invalid",
+    "ssl-corso-qa.invalid",
+    "tls-corso-qa.invalid",
+    "certificate-corso-qa.invalid",
   ])(
     "identifies Android DNS failures for %s without treating the hostname as TLS evidence",
     (host) => {

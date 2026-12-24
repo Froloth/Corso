@@ -10,8 +10,8 @@ import React, {
 import { createRoot, type Root } from "react-dom/client";
 import { CoreRegistriesProvider } from "@/core-actions/testing";
 import { Pressable, ScrollView, Text, View, type ViewStyle } from "react-native";
-import { createPaseoApi } from "@getpaseo/client";
-import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import { createCorsoApi } from "@corso/client";
+import { DaemonClient } from "@corso/client/internal/daemon-client";
 import { QueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -21,8 +21,8 @@ import {
   type PluginComposerPillItemProps,
   type PluginComposerPillPopoverProps,
   type PluginPopoverProps,
-} from "@getpaseo/plugin/client";
-import { PluginTranslationRuntime } from "@getpaseo/plugin/client/host";
+} from "@corso/plugin/client";
+import { PluginTranslationRuntime } from "@corso/plugin/client/host";
 import type { ToastApi } from "@/components/toast-host";
 import { ToastApiProvider } from "@/contexts/toast-api-context";
 import { useSessionStore } from "@/stores/session-store";
@@ -83,7 +83,7 @@ function makePlugin(
     serverId: "host-a",
     clientBundle: "bundle",
     queryClient: new QueryClient(),
-    paseo: createPaseoApi(
+    corso: createCorsoApi(
       new DaemonClient({
         url: "ws://127.0.0.1:1",
         clientId: "composer-pill-items-test",

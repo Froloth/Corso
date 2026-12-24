@@ -5,9 +5,9 @@ import { describe, expect, test } from "vitest";
 import type { AgentStreamEvent } from "../../agent-sdk-types.js";
 import { streamPiHistory, type PiCapturedUserMessageEntry } from "./history-mapper.js";
 import type { PiAgentMessage } from "./rpc-types.js";
-import { isolatePaseoHome } from "../../../../test-utils/isolated-paseo-home.js";
+import { isolateCorsoHome } from "../../../../test-utils/isolated-corso-home.js";
 
-isolatePaseoHome();
+isolateCorsoHome();
 
 async function collectHistory(
   messages: PiAgentMessage[],
@@ -462,7 +462,7 @@ test("replays both sides of compaction with native IDs and isolates rewound bran
   expect(await collectHistory(history.messages, history.userEntries)).toHaveLength(3);
   const rewound = [
     ...records,
-    { type: "custom", id: "r1", parentId: null, customType: "paseo_rewind" },
+    { type: "custom", id: "r1", parentId: null, customType: "corso_rewind" },
   ];
   expect(decode(rewound).messages).toEqual([]);
   const replacement = [
@@ -478,7 +478,7 @@ test("replays both sides of compaction with native IDs and isolates rewound bran
   expect(
     decode([
       ...replacement,
-      { type: "custom", id: "r2", parentId: "a1", customType: "paseo_rewind" },
+      { type: "custom", id: "r2", parentId: "a1", customType: "corso_rewind" },
     ]).userEntries.map((entry) => entry.id),
   ).toEqual(["u1"]);
 });
@@ -721,7 +721,7 @@ test("restores surrounding chat when native system content uses text blocks", as
   ]);
 });
 
-test("restores native Paseo tool identity from persisted toolResult details during replay", async () => {
+test("restores native Corso tool identity from persisted toolResult details during replay", async () => {
   const messages = [
     {
       role: "assistant" as const,
@@ -739,7 +739,7 @@ test("restores native Paseo tool identity from persisted toolResult details duri
       toolCallId: "tc-1",
       toolName: "list_agents",
       content: [{ type: "text" as const, text: "[]" }],
-      details: { server: "paseo", tool: "list_agents" },
+      details: { server: "corso", tool: "list_agents" },
       isError: false,
     },
   ];
@@ -750,7 +750,7 @@ test("restores native Paseo tool identity from persisted toolResult details duri
     type: "tool_call",
     callId: "tc-1",
     name: "list_agents",
-    mcp: { server: "paseo", tool: "list_agents" },
+    mcp: { server: "corso", tool: "list_agents" },
     status: "completed",
   });
 });

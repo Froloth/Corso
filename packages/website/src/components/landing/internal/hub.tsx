@@ -1,7 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { HubLandingFlow } from "~/components/hub-flow";
-import { PaseoHubLockup } from "~/components/paseo-brand";
+import { CorsoHubLockup } from "~/components/corso-brand";
 import { QuietLink } from "~/components/quiet-link";
 import { PICTURE_GAP_CLASS, Section, SectionHead } from "~/components/section";
 import { useLocalizePath } from "~/i18n";
@@ -12,7 +12,7 @@ export function HubSection() {
   const localize = useLocalizePath();
   return (
     <Section>
-      <PaseoHubLockup size="display" className="mb-5.5 h-7 w-auto text-foreground" />
+      <CorsoHubLockup size="display" className="mb-5.5 h-7 w-auto text-foreground" />
       <SectionHead
         title={t("landing.hubSection.title")}
         description={t("landing.hubSection.description")}

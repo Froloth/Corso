@@ -1,4 +1,4 @@
-import type { PaseoApi } from "@getpaseo/client";
+import type { CorsoApi } from "@corso/client";
 
 export type TunnelStability = "ephemeral" | "stable";
 
@@ -30,12 +30,12 @@ export type TunnelEvent =
   | { type: "closed"; reason?: string };
 
 export interface TunnelStatusContext {
-  readonly paseo: PaseoApi;
+  readonly corso: CorsoApi;
   readonly signal: AbortSignal;
 }
 
 export interface TunnelOpenContext {
-  readonly paseo: PaseoApi;
+  readonly corso: CorsoApi;
   readonly signal: AbortSignal;
   report(event: TunnelEvent): void;
 }

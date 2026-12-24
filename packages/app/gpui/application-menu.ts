@@ -51,10 +51,10 @@ function withoutReportedKeys(item: MenuItemSpec): MenuItemSpec {
 }
 
 /**
- * Adjusts the runtime's menu for Paseo.
+ * Adjusts the runtime's menu for Corso.
  *
  * Window > Close comes out. The runtime binds Command+W (Control+W off macOS)
- * to that item and takes the press before the app hears it, and Paseo closes a
+ * to that item and takes the press before the app hears it, and Corso closes a
  * tab with those keys. Electron's macOS menu has no Close item either.
  *
  * A release build gets its own Help menu. A dev build keeps the runtime's, which

@@ -101,7 +101,7 @@ describe("changedBranchSections", () => {
 
 describe("readSharedGitConfig", () => {
   test("reads config asynchronously and returns null when missing or exceeding maxBytes", async () => {
-    const dir = mkdtempSync(path.join(tmpdir(), "paseo-git-config-sections-"));
+    const dir = mkdtempSync(path.join(tmpdir(), "corso-git-config-sections-"));
     try {
       expect(await readSharedGitConfig(dir)).toBeNull();
 

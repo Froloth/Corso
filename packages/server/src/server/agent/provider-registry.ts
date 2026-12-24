@@ -1,6 +1,6 @@
 import type { Logger } from "pino";
-import { normalizeAgentModelCatalog, type ProviderOptions } from "@getpaseo/protocol/agent-types";
-import type { ProviderInstanceHooks } from "@getpaseo/plugin/server/provider";
+import { normalizeAgentModelCatalog, type ProviderOptions } from "@corso/protocol/agent-types";
+import type { ProviderInstanceHooks } from "@corso/plugin/server/provider";
 
 import type {
   AgentClient,
@@ -72,7 +72,7 @@ import {
   DEV_AGENT_PROVIDER_DEFINITIONS,
   getAgentProviderDefinition,
   type AgentProviderDefinition,
-} from "@getpaseo/protocol/provider-manifest";
+} from "@corso/protocol/provider-manifest";
 
 function isNonEmptyStringArray(value: string[]): value is [string, ...string[]] {
   return value.length > 0;

@@ -3,7 +3,7 @@ import type {
   CreateElicitationResponse,
   ElicitationContentValue,
 } from "@agentclientprotocol/sdk";
-import type { JsonValue } from "@getpaseo/protocol/agent-types";
+import type { JsonValue } from "@corso/protocol/agent-types";
 import type { ProviderPermissionRequest, ProviderPermissionResponse } from "../provider.js";
 
 const OTHER_SUFFIX = "_other";
@@ -613,7 +613,7 @@ function resolveFormTitle(
 
 /**
  * Translates an ACP 1.x form elicitation request (`elicitation/create`, mode `"form"`)
- * into a Paseo `kind: "question"` permission request and maps the user's answer back to
+ * into a Corso `kind: "question"` permission request and maps the user's answer back to
  * an ACP `CreateElicitationResponse` without throwing.
  */
 export class AcpFormElicitation {

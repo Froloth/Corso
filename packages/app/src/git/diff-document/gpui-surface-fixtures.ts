@@ -1,4 +1,4 @@
-import type { ParsedDiffFile } from "@getpaseo/protocol/messages";
+import type { ParsedDiffFile } from "@corso/protocol/messages";
 import type { ToastApi } from "@/components/toast-host";
 import type { DiffPalette, DiffSurfaceProps } from "./types";
 

@@ -2,7 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { readFile, rm } from "node:fs/promises";
 import { join } from "node:path";
 
-import type { ProjectIconSource } from "@getpaseo/protocol/messages";
+import type { ProjectIconSource } from "@corso/protocol/messages";
 
 import { writeFileAtomic } from "../server/atomic-file.js";
 import { DaemonStateGuard } from "../server/daemon-state-guard.js";
@@ -18,7 +18,7 @@ export interface ProjectIconSnapshot {
 }
 
 export interface ProjectIconStoreOptions {
-  paseoHome: string;
+  corsoHome: string;
   worktreesRoot?: string;
   automaticIconTtlMs?: number;
   now?: () => number;
@@ -35,7 +35,7 @@ export interface ProjectIconReadOptions {
   /**
    * Whether the caller has owner-level daemon-state access.
    * Defaults to false (fail-closed) so automatic icon discovery never
-   * shares non-secret `$PASEO_HOME` files with scoped sessions.
+   * shares non-secret `$CORSO_HOME` files with scoped sessions.
    */
   canAccessDaemonState?: boolean;
 }
@@ -78,7 +78,7 @@ function isEnoentError(error: unknown): boolean {
  *   `(projectId, accessTier)` while `rootPath` matches and the TTL has not elapsed.
  */
 export class ProjectIconStore {
-  private readonly paseoHome: string;
+  private readonly corsoHome: string;
   private readonly automaticIconTtlMs: number;
   private readonly now: () => number;
   private readonly readCustomIconFile: (filePath: string) => Promise<Buffer>;
@@ -96,18 +96,18 @@ export class ProjectIconStore {
   private readonly cache = new Map<string, ProjectIconCacheBucket>();
 
   constructor(options: ProjectIconStoreOptions) {
-    this.paseoHome = options.paseoHome;
+    this.corsoHome = options.corsoHome;
     this.automaticIconTtlMs = options.automaticIconTtlMs ?? DEFAULT_AUTOMATIC_ICON_TTL_MS;
     this.now = options.now ?? Date.now;
     this.readCustomIconFile = options.readCustomIconFile ?? ((filePath) => readFile(filePath));
     this.loadAutomaticIcon = options.loadAutomaticIcon ?? getProjectIcon;
     this.restrictedDaemonState = new DaemonStateGuard({
-      paseoHome: options.paseoHome,
+      corsoHome: options.corsoHome,
       worktreesRoot: options.worktreesRoot,
       canAccessDaemonState: () => false,
     });
     this.ownerDaemonState = new DaemonStateGuard({
-      paseoHome: options.paseoHome,
+      corsoHome: options.corsoHome,
       worktreesRoot: options.worktreesRoot,
       canAccessDaemonState: () => true,
     });
@@ -154,7 +154,7 @@ export class ProjectIconStore {
         const { bytes, icon: uploadedIcon } = validateIcon(
           Buffer.from(input.source.data, "base64"),
         );
-        await writeFileAtomic(cachePath(this.paseoHome, input.projectId), bytes);
+        await writeFileAtomic(cachePath(this.corsoHome, input.projectId), bytes);
         customIconRevision = randomUUID();
         this.setCustomBucket({
           projectId: input.projectId,
@@ -288,7 +288,7 @@ export class ProjectIconStore {
     entry: CachedCustomEntry;
   }): Promise<ProjectIconSnapshot> {
     try {
-      const bytes = await this.readCustomIconFile(cachePath(this.paseoHome, input.projectId));
+      const bytes = await this.readCustomIconFile(cachePath(this.corsoHome, input.projectId));
       const { icon } = validateIcon(bytes);
       return { icon, revision: iconRevision("custom", icon) };
     } catch (error) {
@@ -387,7 +387,7 @@ export class ProjectIconStore {
   }
 
   private async deleteCustomIconFile(projectId: string): Promise<void> {
-    await rm(cachePath(this.paseoHome, projectId), { force: true });
+    await rm(cachePath(this.corsoHome, projectId), { force: true });
   }
 
   private async serialize<T>(projectId: string, save: () => Promise<T>): Promise<T> {
@@ -453,9 +453,9 @@ function iconRevision(source: "automatic" | "custom", icon: ProjectIcon): string
   return `${source}:${fingerprint}`;
 }
 
-function cachePath(paseoHome: string, projectId: string): string {
+function cachePath(corsoHome: string, projectId: string): string {
   const key = createHash("sha256").update(projectId).digest("hex");
-  return join(paseoHome, "projects", "icons", `${key}.bin`);
+  return join(corsoHome, "projects", "icons", `${key}.bin`);
 }
 
 function validateIcon(buffer: Buffer): { bytes: Buffer; icon: ProjectIcon } {

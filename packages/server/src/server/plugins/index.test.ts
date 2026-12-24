@@ -82,9 +82,9 @@ const emptyUsageRuntime = {
 >;
 
 async function createPlugin(id: string, source: string): Promise<string> {
-  const directory = await mkdtemp(path.join(tmpdir(), "paseo-plugin-service-"));
+  const directory = await mkdtemp(path.join(tmpdir(), "corso-plugin-service-"));
   roots.push(directory);
-  await writeFile(path.join(directory, "paseo-plugin.json"), JSON.stringify({ id }));
+  await writeFile(path.join(directory, "corso-plugin.json"), JSON.stringify({ id }));
   await writeFile(path.join(directory, "index.server.ts"), source);
   return directory;
 }
@@ -126,7 +126,7 @@ function createPausedRuntime() {
       running.clear();
     },
     subscribe: () => () => undefined,
-    bindPaseoSessionHost: () => undefined,
+    bindCorsoSessionHost: () => undefined,
   };
   return { runtime, started, releaseStart };
 }
@@ -161,7 +161,7 @@ function createPluginSelectivePausedRuntime(pausedPluginId: string) {
       running.clear();
     },
     subscribe: () => () => undefined,
-    bindPaseoSessionHost: () => undefined,
+    bindCorsoSessionHost: () => undefined,
   };
   return { runtime, started, releaseStart, starts };
 }
@@ -217,7 +217,7 @@ function createGatedRuntime(
       running.clear();
     },
     subscribe: () => () => undefined,
-    bindPaseoSessionHost: () => undefined,
+    bindCorsoSessionHost: () => undefined,
   };
   return {
     runtime,
@@ -237,7 +237,7 @@ describe("PluginService", () => {
   ])(
     "publishes status and launch metadata through $runtime despite a configured provider (extends: $shadow)",
     async ({ shadow, runtime }) => {
-      const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-home-"));
+      const home = await mkdtemp(path.join(tmpdir(), "corso-plugin-home-"));
       roots.push(home);
       const directory = await createPlugin(
         "provider-status",
@@ -304,7 +304,7 @@ describe("PluginService", () => {
   it.each(["subprocess", "builtin"] as const)(
     "carries a provider update's output and result through the %s plugin runtime",
     async (runtime) => {
-      const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-home-"));
+      const home = await mkdtemp(path.join(tmpdir(), "corso-plugin-home-"));
       roots.push(home);
       const directory = await createPlugin(
         "provider-update",
@@ -379,7 +379,7 @@ describe("PluginService", () => {
   it.each(["subprocess", "builtin"] as const)(
     "carries provider installation links, inspect and update checks through the %s plugin runtime",
     async (runtime) => {
-      const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-home-"));
+      const home = await mkdtemp(path.join(tmpdir(), "corso-plugin-home-"));
       roots.push(home);
       const directory = await createPlugin(
         "provider-installation",
@@ -472,7 +472,7 @@ describe("PluginService", () => {
   );
 
   it("resolves a provider icon path to sanitized inline SVG", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-home-"));
+    const home = await mkdtemp(path.join(tmpdir(), "corso-plugin-home-"));
     roots.push(home);
     const directory = await createPlugin(
       "provider-icon",
@@ -508,7 +508,7 @@ describe("PluginService", () => {
   });
 
   it("fails a plugin whose provider docs link is not an http(s) page", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-home-"));
+    const home = await mkdtemp(path.join(tmpdir(), "corso-plugin-home-"));
     roots.push(home);
     const directory = await createPlugin(
       "provider-docs-link",
@@ -535,7 +535,7 @@ describe("PluginService", () => {
   });
 
   it("fails a plugin whose provider declares instance hooks without a command", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-home-"));
+    const home = await mkdtemp(path.join(tmpdir(), "corso-plugin-home-"));
     roots.push(home);
     const directory = await createPlugin(
       "provider-instance-without-command",
@@ -565,11 +565,11 @@ describe("PluginService", () => {
   });
 
   it("carries a provider's launch-wrap declaration from the plugin process to its definition", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-home-"));
+    const home = await mkdtemp(path.join(tmpdir(), "corso-plugin-home-"));
     roots.push(home);
     const directory = await createPlugin(
       "provider-launch-wrap",
-      `import { runAcpProvider } from "@getpaseo/plugin/server/acp";
+      `import { runAcpProvider } from "@corso/plugin/server/acp";
 export default function contribute(server) {
   server.registerProvider(runAcpProvider({ id: "wrapped-agent", label: "Wrapped", command: ["agent", "acp"] }));
   server.registerProvider(runAcpProvider({ id: "connector-agent", label: "Connector", connector() { throw new Error("not opened by this test"); } }));
@@ -594,7 +594,7 @@ export default function contribute(server) {
   });
 
   it("publishes provider registrations only while their plugin is running", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-home-"));
+    const home = await mkdtemp(path.join(tmpdir(), "corso-plugin-home-"));
     roots.push(home);
     const directory = await createPlugin(
       "provider-lifecycle",
@@ -620,7 +620,7 @@ export default function contribute(server) {
   });
 
   it("retains logs when disabled and clears them only when removed", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-home-"));
+    const home = await mkdtemp(path.join(tmpdir(), "corso-plugin-home-"));
     roots.push(home);
     const entries = [
       {
@@ -643,7 +643,7 @@ export default function contribute(server) {
       stopPluginById: async () => false,
       stopAll: async () => undefined,
       subscribe: () => () => undefined,
-      bindPaseoSessionHost: () => undefined,
+      bindCorsoSessionHost: () => undefined,
     };
     const service = createService(
       home,
@@ -662,7 +662,7 @@ export default function contribute(server) {
   });
 
   it("publishes each configured plugin after its startup state settles", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-home-"));
+    const home = await mkdtemp(path.join(tmpdir(), "corso-plugin-home-"));
     roots.push(home);
     const first = await createPlugin(
       "startup-first",
@@ -692,7 +692,7 @@ export default function contribute(server) {
   }, 20_000);
 
   it("starts configured plugins concurrently and publishes them in config order", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-home-"));
+    const home = await mkdtemp(path.join(tmpdir(), "corso-plugin-home-"));
     roots.push(home);
     const gated = createGatedRuntime();
     const service = createService(
@@ -728,7 +728,7 @@ export default function contribute(server) {
   });
 
   it("starts the other configured plugins when one fails while they are still starting", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-home-"));
+    const home = await mkdtemp(path.join(tmpdir(), "corso-plugin-home-"));
     roots.push(home);
     const gated = createGatedRuntime();
     const service = createService(
@@ -761,7 +761,7 @@ export default function contribute(server) {
   });
 
   it("keeps a provider ID with the plugin listed first when both start at once", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-home-"));
+    const home = await mkdtemp(path.join(tmpdir(), "corso-plugin-home-"));
     roots.push(home);
     const gated = createGatedRuntime({
       first: [{ id: "shared-agent", label: "First agent" }],
@@ -798,7 +798,7 @@ export default function contribute(server) {
   });
 
   it("loads configured plugins whose usage sources name built-in providers without granting configured host launches", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-home-"));
+    const home = await mkdtemp(path.join(tmpdir(), "corso-plugin-home-"));
     roots.push(home);
     const seenScopes: Array<{ sourceId: string; scope: unknown }> = [];
     const gated = createGatedRuntime();
@@ -886,7 +886,7 @@ export default function contribute(server) {
   });
 
   it("attaches resolved global launch for built-in and self-registered usage sources declaring provider", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-home-"));
+    const home = await mkdtemp(path.join(tmpdir(), "corso-plugin-home-"));
     roots.push(home);
     const seenScopes: Array<{ sourceId: string; scope: unknown }> = [];
     const gated = createGatedRuntime();
@@ -974,7 +974,7 @@ export default function contribute(server) {
   });
 
   it("uses an explicit config key, exposes reload failure, and retries from disk", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-home-"));
+    const home = await mkdtemp(path.join(tmpdir(), "corso-plugin-home-"));
     roots.push(home);
     const directory = await createPlugin(
       "manifest-default",
@@ -1010,13 +1010,13 @@ export default function contribute(server) {
   }, 20_000);
 
   it("lists manifest metadata for running and disabled plugins without hiding malformed entries", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-home-"));
+    const home = await mkdtemp(path.join(tmpdir(), "corso-plugin-home-"));
     roots.push(home);
     const running = await createPlugin("running", "export default () => () => {};");
     const disabled = await createPlugin("disabled", "export default () => () => {};");
     const malformed = await createPlugin("malformed", "export default () => () => {};");
     await writeFile(
-      path.join(running, "paseo-plugin.json"),
+      path.join(running, "corso-plugin.json"),
       JSON.stringify({
         id: "running",
         description: "Runs checks",
@@ -1026,10 +1026,10 @@ export default function contribute(server) {
       }),
     );
     await writeFile(
-      path.join(disabled, "paseo-plugin.json"),
+      path.join(disabled, "corso-plugin.json"),
       JSON.stringify({ id: "disabled", description: "Waits until enabled" }),
     );
-    await writeFile(path.join(malformed, "paseo-plugin.json"), "{");
+    await writeFile(path.join(malformed, "corso-plugin.json"), "{");
     const service = createService(home, {
       running: { source: "directory", path: running },
       disabled: { source: "directory", path: disabled, enabled: false },
@@ -1061,7 +1061,7 @@ export default function contribute(server) {
   });
 
   it("names a missing explicit directory instead of trying a managed source", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-home-"));
+    const home = await mkdtemp(path.join(tmpdir(), "corso-plugin-home-"));
     roots.push(home);
     const directory = path.join(home, "missing");
     const service = createService(home);
@@ -1071,14 +1071,14 @@ export default function contribute(server) {
   });
 
   it("installs an explicit directory and its selected plugin subdirectory", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-home-"));
+    const home = await mkdtemp(path.join(tmpdir(), "corso-plugin-home-"));
     roots.push(home);
     const repository = await mkdtemp(path.join(tmpdir(), "owner-repository-"));
     roots.push(repository);
     const pluginDirectory = path.join(repository, "plugins", "review");
     await mkdir(pluginDirectory, { recursive: true });
     await writeFile(
-      path.join(pluginDirectory, "paseo-plugin.json"),
+      path.join(pluginDirectory, "corso-plugin.json"),
       JSON.stringify({ id: "local-monorepo" }),
     );
     await writeFile(
@@ -1110,20 +1110,20 @@ export default function contribute(server) {
     // Build the legacy installation before the migration workflow deadline starts.
     // These seven real Git launches have their own fixture setup budget.
     beforeEach(async () => {
-      home = await mkdtemp(path.join(tmpdir(), "paseo-legacy-layout-"));
+      home = await mkdtemp(path.join(tmpdir(), "corso-legacy-layout-"));
       roots.push(home);
-      repository = await mkdtemp(path.join(tmpdir(), "paseo-legacy-remote-"));
+      repository = await mkdtemp(path.join(tmpdir(), "corso-legacy-remote-"));
       roots.push(repository);
       await mkdir(path.join(repository, pluginPath), { recursive: true });
       await writeFile(
-        path.join(repository, pluginPath, "paseo-plugin.json"),
-        JSON.stringify({ id, requirements: { paseo: ">=0.8.0" } }),
+        path.join(repository, pluginPath, "corso-plugin.json"),
+        JSON.stringify({ id, requirements: { corso: ">=0.8.0" } }),
       );
       await writeFile(
         path.join(repository, pluginPath, "index.server.ts"),
-        `import { defineSettings } from "@getpaseo/plugin";
+        `import { defineSettings } from "@corso/plugin";
 import { z } from "zod";
-import type { PluginServerContext } from "@getpaseo/plugin/server";
+import type { PluginServerContext } from "@corso/plugin/server";
 export default function contribute(server: PluginServerContext) {
   server.registerSettings(defineSettings({ id: "preferences", scope: "host", version: 1, schema: z.object({ message: z.string().default("default") }) }));
   return () => {};
@@ -1280,15 +1280,15 @@ export default function contribute(server: PluginServerContext) {
 
     // Prepare the installed revision and its broken update before the update deadline.
     beforeEach(async () => {
-      home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-home-"));
+      home = await mkdtemp(path.join(tmpdir(), "corso-plugin-home-"));
       roots.push(home);
-      const repository = await mkdtemp(path.join(tmpdir(), "paseo-plugin-repository-"));
+      const repository = await mkdtemp(path.join(tmpdir(), "corso-plugin-repository-"));
       roots.push(repository);
       await runGitCommand(["init", "-b", "main"], { cwd: repository });
-      await runGitCommand(["config", "user.name", "Paseo Tests"], { cwd: repository });
-      await runGitCommand(["config", "user.email", "paseo@example.test"], { cwd: repository });
+      await runGitCommand(["config", "user.name", "Corso Tests"], { cwd: repository });
+      await runGitCommand(["config", "user.email", "corso@example.test"], { cwd: repository });
       await writeFile(
-        path.join(repository, "paseo-plugin.json"),
+        path.join(repository, "corso-plugin.json"),
         JSON.stringify({ id: "git-update" }),
       );
       await writeFile(
@@ -1312,7 +1312,7 @@ export default function contribute(server: PluginServerContext) {
       installedCommit = installed.commit;
 
       await writeFile(
-        path.join(repository, "paseo-plugin.json"),
+        path.join(repository, "corso-plugin.json"),
         JSON.stringify({
           id: "git-update",
           build: [
@@ -1352,15 +1352,15 @@ export default function contribute(server: PluginServerContext) {
   });
 
   it("runs Git build commands in staging before validation and activation on install and update", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-home-"));
+    const home = await mkdtemp(path.join(tmpdir(), "corso-plugin-home-"));
     roots.push(home);
-    const repository = await mkdtemp(path.join(tmpdir(), "paseo-plugin-repository-"));
+    const repository = await mkdtemp(path.join(tmpdir(), "corso-plugin-repository-"));
     roots.push(repository);
     await runGitCommand(["init", "-b", "main"], { cwd: repository });
-    await runGitCommand(["config", "user.name", "Paseo Tests"], { cwd: repository });
-    await runGitCommand(["config", "user.email", "paseo@example.test"], { cwd: repository });
+    await runGitCommand(["config", "user.name", "Corso Tests"], { cwd: repository });
+    await runGitCommand(["config", "user.email", "corso@example.test"], { cwd: repository });
     await writeFile(
-      path.join(repository, "paseo-plugin.json"),
+      path.join(repository, "corso-plugin.json"),
       JSON.stringify({
         id: "prepared-git-plugin",
         build: [
@@ -1396,7 +1396,7 @@ export default function contribute(server: PluginServerContext) {
       stopPluginById: async (pluginId) => running.delete(pluginId),
       stopAll: async () => running.clear(),
       subscribe: () => () => undefined,
-      bindPaseoSessionHost: () => undefined,
+      bindCorsoSessionHost: () => undefined,
     };
     const service = createService(
       home,
@@ -1414,7 +1414,7 @@ export default function contribute(server: PluginServerContext) {
     await expect(stat(path.join(installed.path, "shell-injection"))).rejects.toThrow();
 
     await writeFile(
-      path.join(repository, "paseo-plugin.json"),
+      path.join(repository, "corso-plugin.json"),
       JSON.stringify({
         id: "prepared-git-plugin",
         build: [
@@ -1437,15 +1437,15 @@ export default function contribute(server: PluginServerContext) {
   }, 30_000);
 
   it("activates an update when the enabled plugin previously failed to start", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-home-"));
+    const home = await mkdtemp(path.join(tmpdir(), "corso-plugin-home-"));
     roots.push(home);
-    const repository = await mkdtemp(path.join(tmpdir(), "paseo-plugin-repository-"));
+    const repository = await mkdtemp(path.join(tmpdir(), "corso-plugin-repository-"));
     roots.push(repository);
     await runGitCommand(["init", "-b", "main"], { cwd: repository });
-    await runGitCommand(["config", "user.name", "Paseo Tests"], { cwd: repository });
-    await runGitCommand(["config", "user.email", "paseo@example.test"], { cwd: repository });
+    await runGitCommand(["config", "user.name", "Corso Tests"], { cwd: repository });
+    await runGitCommand(["config", "user.email", "corso@example.test"], { cwd: repository });
     await writeFile(
-      path.join(repository, "paseo-plugin.json"),
+      path.join(repository, "corso-plugin.json"),
       JSON.stringify({ id: "failed-update" }),
     );
     await writeFile(path.join(repository, "index.server.ts"), "export default () => () => {};\n");
@@ -1479,7 +1479,7 @@ export default function contribute(server: PluginServerContext) {
       stopPluginById: async (pluginId) => running.delete(pluginId),
       stopAll: async () => running.clear(),
       subscribe: () => () => undefined,
-      bindPaseoSessionHost: () => undefined,
+      bindCorsoSessionHost: () => undefined,
     };
     const store = createStore(home, {
       "failed-update": { source: "directory", path: initial.directory, enabled: true },
@@ -1517,7 +1517,7 @@ export default function contribute(server: PluginServerContext) {
 
       // Installing the prior revision and publishing an update have their own fixture budget.
       beforeEach(async () => {
-        home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-recovery-"));
+        home = await mkdtemp(path.join(tmpdir(), "corso-plugin-recovery-"));
         roots.push(home);
         const repository = await createPlugin("recovery", "export default () => () => {};\n");
         for (const args of [
@@ -1547,7 +1547,7 @@ export default function contribute(server: PluginServerContext) {
           stopPluginById: async (id) => running.delete(id),
           stopAll: async () => running.clear(),
           subscribe: () => () => undefined,
-          bindPaseoSessionHost: () => undefined,
+          bindCorsoSessionHost: () => undefined,
         };
         service = createService(
           home,
@@ -1595,7 +1595,7 @@ export default function contribute(server: PluginServerContext) {
   );
 
   it("disables and removes a plugin without touching its source directory", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-home-"));
+    const home = await mkdtemp(path.join(tmpdir(), "corso-plugin-home-"));
     roots.push(home);
     const cleanupFile = path.join(home, "cleanup.txt");
     const directory = await createPlugin(
@@ -1623,7 +1623,7 @@ export default function contribute(plugin: unknown) {
   }, 20_000);
 
   it("detaches every plugin synchronously when the global switch turns off and recovers", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-home-"));
+    const home = await mkdtemp(path.join(tmpdir(), "corso-plugin-home-"));
     roots.push(home);
     const first = await createPlugin(
       "first",
@@ -1660,7 +1660,7 @@ export default function contribute(plugin: unknown) {
       },
       stopAll: async () => running.clear(),
       subscribe: () => () => undefined,
-      bindPaseoSessionHost: () => undefined,
+      bindCorsoSessionHost: () => undefined,
     };
     const store = createStore(home);
     const service = bindTestSessionHost(createPluginTestServiceForStore({ home, store, runtime }));
@@ -1693,7 +1693,7 @@ export default function contribute(plugin: unknown) {
   }, 20_000);
 
   it("does not publish an in-flight start after a later global disable", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-home-"));
+    const home = await mkdtemp(path.join(tmpdir(), "corso-plugin-home-"));
     roots.push(home);
     const store = createStore(home, {
       slow: { source: "directory", path: "/plugins/slow", enabled: true },
@@ -1716,7 +1716,7 @@ export default function contribute(plugin: unknown) {
   });
 
   it("persists overlapping enable and disable without losing either source mutation", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-home-"));
+    const home = await mkdtemp(path.join(tmpdir(), "corso-plugin-home-"));
     roots.push(home);
     const store = createStore(home, {
       a: { source: "directory", path: "/plugins/a", enabled: false },
@@ -1734,7 +1734,7 @@ export default function contribute(plugin: unknown) {
   });
 
   it("clears a failed disable intent so the previous enabled state can publish", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-home-"));
+    const home = await mkdtemp(path.join(tmpdir(), "corso-plugin-home-"));
     roots.push(home);
     const store = createStore(home, {
       slow: { source: "directory", path: "/plugins/slow", enabled: false },
@@ -1753,7 +1753,7 @@ export default function contribute(plugin: unknown) {
   });
 
   it("does not publish an in-flight enable after a later plugin disable", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-home-"));
+    const home = await mkdtemp(path.join(tmpdir(), "corso-plugin-home-"));
     roots.push(home);
     const store = createStore(home, {
       slow: { source: "directory", path: "/plugins/slow", enabled: false },
@@ -1775,7 +1775,7 @@ export default function contribute(plugin: unknown) {
   });
 
   it("keeps a later disable authoritative over an enable waiting behind another plugin", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-home-"));
+    const home = await mkdtemp(path.join(tmpdir(), "corso-plugin-home-"));
     roots.push(home);
     const store = createStore(home, {
       occupier: { source: "directory", path: "/plugins/occupier", enabled: false },
@@ -1807,7 +1807,7 @@ export default function contribute(plugin: unknown) {
   });
 
   it("notifies exactly once after successful and failed configured installs", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-home-"));
+    const home = await mkdtemp(path.join(tmpdir(), "corso-plugin-home-"));
     roots.push(home);
     const successful = await createPlugin(
       "successful-install",
@@ -1832,10 +1832,10 @@ export default function contribute(plugin: unknown) {
   });
 
   it("reports invalid manifests, missing entries, and startup failures", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-home-"));
+    const home = await mkdtemp(path.join(tmpdir(), "corso-plugin-home-"));
     roots.push(home);
     const invalid = await createPlugin("valid-before-corruption", "export default () => () => {};");
-    await writeFile(path.join(invalid, "paseo-plugin.json"), JSON.stringify({}));
+    await writeFile(path.join(invalid, "corso-plugin.json"), JSON.stringify({}));
     const missingEntry = await createPlugin("missing-entry", "export default () => () => {};");
     await rm(path.join(missingEntry, "index.server.ts"));
     const legacy = await createPlugin("legacy-plugin", "export default () => () => {};");
@@ -1853,7 +1853,7 @@ export default function contribute(plugin: unknown) {
       "Plugin entry points are missing",
     );
     await expect(service.installDirectory({ path: legacy })).rejects.toThrow(
-      "This plugin was made for an older version of Paseo and cannot run on Paseo v0.8. Ask its author to update it. Plugin authors can follow the migration guide: https://paseo.sh/docs/plugins/migration",
+      "This plugin was made for an older version of Corso and cannot run on Corso v0.8. Ask its author to update it. Plugin authors can follow the migration guide: https://corso.invalid/docs/plugins/migration",
     );
     await expect(service.installDirectory({ path: startupFailure })).rejects.toThrow(
       "startup exploded",
@@ -1863,7 +1863,7 @@ export default function contribute(plugin: unknown) {
         id: "legacy-plugin",
         status: "failed",
         error:
-          "This plugin was made for an older version of Paseo and cannot run on Paseo v0.8. Ask its author to update it. Plugin authors can follow the migration guide: https://paseo.sh/docs/plugins/migration",
+          "This plugin was made for an older version of Corso and cannot run on Corso v0.8. Ask its author to update it. Plugin authors can follow the migration guide: https://corso.invalid/docs/plugins/migration",
       }),
       expect.objectContaining({
         id: "missing-entry",
@@ -1880,7 +1880,7 @@ export default function contribute(plugin: unknown) {
   });
 
   it("contains cleanup errors and invokes server cleanup once per stopped installation", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-home-"));
+    const home = await mkdtemp(path.join(tmpdir(), "corso-plugin-home-"));
     roots.push(home);
     const cleanupFile = path.join(home, "cleanups.txt");
     const directory = await createPlugin(
@@ -1918,7 +1918,7 @@ describe("PluginService registry source resolution", () => {
   // Prepare the real Git fixture before the install deadline starts. On Windows,
   // these four Git launches can consume much of the test’s 30-second budget.
   beforeEach(async () => {
-    home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-home-"));
+    home = await mkdtemp(path.join(tmpdir(), "corso-plugin-home-"));
     owner = path.join(process.cwd(), `registry-shadow-${randomUUID()}`);
     await mkdir(owner);
     roots.push(home, owner);
@@ -1931,9 +1931,9 @@ describe("PluginService registry source resolution", () => {
     await runGitCommand(
       [
         "-c",
-        "user.name=Paseo Tests",
+        "user.name=Corso Tests",
         "-c",
-        "user.email=paseo@example.test",
+        "user.email=corso@example.test",
         "commit",
         "-m",
         "fixture",
@@ -2019,13 +2019,13 @@ describe("npm plugin installation", () => {
     const fixture = packages[1];
     packages.push({ ...fixture, version: "2.0.0", tags: ["future"] });
     const failures: Array<[string, Record<string, string>]> = [
-      ["bad-manifest", { "paseo-plugin.json": "{}" }],
+      ["bad-manifest", { "corso-plugin.json": "{}" }],
       [
         "bad-build",
         {
-          "paseo-plugin.json": JSON.stringify({
+          "corso-plugin.json": JSON.stringify({
             id: "bad-build",
-            requirements: { paseo: ">=0.4.0" },
+            requirements: { corso: ">=0.4.0" },
             build: [[process.execPath, "-e", "throw new Error('preparation failed')"]],
           }),
         },
@@ -2033,9 +2033,9 @@ describe("npm plugin installation", () => {
       [
         "bad-requirements",
         {
-          "paseo-plugin.json": JSON.stringify({
+          "corso-plugin.json": JSON.stringify({
             id: "bad-requirements",
-            requirements: { paseo: ">=999.0.0" },
+            requirements: { corso: ">=999.0.0" },
           }),
         },
       ],
@@ -2052,14 +2052,14 @@ describe("npm plugin installation", () => {
     registry = await startNpmRegistry([
       ...packages,
       {
-        name: "paseo-prepared-plugin",
+        name: "corso-prepared-plugin",
         version: "1.0.0",
-        dependencies: { "paseo-fixture-dependency": "1.0.0" },
+        dependencies: { "corso-fixture-dependency": "1.0.0" },
         scripts: { postinstall: "node -e \"throw new Error('npm lifecycle must not run')\"" },
         files: {
-          "nested/paseo-plugin.json": JSON.stringify({
+          "nested/corso-plugin.json": JSON.stringify({
             id: "prepared",
-            requirements: { paseo: ">=0.4.0" },
+            requirements: { corso: ">=0.4.0" },
             build: [
               [
                 process.execPath,
@@ -2069,7 +2069,7 @@ describe("npm plugin installation", () => {
             ],
           }),
           "nested/index.server.ts": `import generated from "./server/generated.js";
-import dependency from "paseo-fixture-dependency";
+import dependency from "corso-fixture-dependency";
 import { z } from "zod";
 export default function contribute() {
   if (generated !== 42 || z.string().parse(dependency) !== "dependency loaded") throw new Error("Preparation failed");
@@ -2088,7 +2088,7 @@ export default function contribute() {
   let previousPath: string | undefined;
 
   beforeEach(async () => {
-    home = await mkdtemp(path.join(tmpdir(), "paseo-npm-service-"));
+    home = await mkdtemp(path.join(tmpdir(), "corso-npm-service-"));
     previousConfig = process.env.npm_config_userconfig;
     previousPath = process.env.PATH;
     process.env.npm_config_userconfig = registry.userconfig;
@@ -2111,7 +2111,7 @@ export default function contribute() {
     else process.env.PATH = previousPath;
     if (previousConfig === undefined) delete process.env.npm_config_userconfig;
     else process.env.npm_config_userconfig = previousConfig;
-    registry.setTag("paseo-fixture-plugin", "latest", "1.1.0");
+    registry.setTag("corso-fixture-plugin", "latest", "1.1.0");
     await service.stopAllPlugins();
     await rm(home, { recursive: true, force: true });
   });
@@ -2121,12 +2121,12 @@ export default function contribute() {
   });
 
   it("preserves dependencies and metadata, and reloads without npm", async () => {
-    const installed = await service.installSource({ source: "npm:paseo-fixture-plugin@^1.0.0" });
+    const installed = await service.installSource({ source: "npm:corso-fixture-plugin@^1.0.0" });
     expect(installed).toMatchObject({
       id: "npm-review",
       status: "running",
       installation: {
-        identity: { kind: "npm", packageName: "paseo-fixture-plugin", pluginPath: "." },
+        identity: { kind: "npm", packageName: "corso-fixture-plugin", pluginPath: "." },
         currentRevision: "1.1.0",
       },
     });
@@ -2144,18 +2144,18 @@ export default function contribute() {
     ).toEqual({ kind: "npm" });
     expect(
       JSON.parse(await readFile(path.join(installRoot, "package-lock.json"), "utf8")).packages[
-        "node_modules/paseo-fixture-dependency"
+        "node_modules/corso-fixture-dependency"
       ].version,
     ).toBe("1.0.0");
     expect(
-      await service.installSource({ source: "npm:@paseo-fixture/review", id: "scoped" }),
+      await service.installSource({ source: "npm:@corso-fixture/review", id: "scoped" }),
     ).toMatchObject({
       id: "scoped",
       status: "running",
       installation: { currentRevision: "2.0.0" },
     });
-    expect(registry.requests).not.toContain("/@getpaseo/plugin");
-    await expect(service.installSource({ source: "npm:paseo-fixture-plugin" })).rejects.toThrow(
+    expect(registry.requests).not.toContain("/@corso/plugin");
+    await expect(service.installSource({ source: "npm:corso-fixture-plugin" })).rejects.toThrow(
       "already configured",
     );
     expect(await readdir(path.join(home, "plugins", ".staging"))).toEqual([]);
@@ -2189,7 +2189,7 @@ export default function contribute() {
       installation: installed.installation,
     });
     await expect(
-      service.installSource({ source: "npm:paseo-fixture-plugin", id: "missing-npm" }),
+      service.installSource({ source: "npm:corso-fixture-plugin", id: "missing-npm" }),
     ).rejects.toThrow("npm is required on the daemon host");
     expect(await readdir(path.join(home, "plugins", ".staging"))).toEqual([]);
     const packagePath = path.join(installed.path, "package.json");
@@ -2213,7 +2213,7 @@ export default function contribute() {
 
   it("applies reviewed npm updates and downgrades", async () => {
     expect(
-      await service.installSource({ source: "npm:paseo-fixture-plugin@1.0.0", id: "exact" }),
+      await service.installSource({ source: "npm:corso-fixture-plugin@1.0.0", id: "exact" }),
     ).toMatchObject({
       id: "exact",
       status: "running",
@@ -2227,7 +2227,7 @@ export default function contribute() {
     });
     const before = (await service.listPlugins()).find((item) => item.id === "exact")!;
     await service.disablePlugin("exact");
-    registry.setTag("paseo-fixture-plugin", "latest", "2.0.0");
+    registry.setTag("corso-fixture-plugin", "latest", "2.0.0");
     const results = await service.applyUpdates([
       { ...preview!.proposal!, id: "missing-plugin" },
       preview!.proposal!,
@@ -2240,7 +2240,7 @@ export default function contribute() {
       },
     ]);
     expect(results[1]?.plugin?.installation?.identity).toEqual(before.installation?.identity);
-    registry.setTag("paseo-fixture-plugin", "latest", "1.1.0");
+    registry.setTag("corso-fixture-plugin", "latest", "1.1.0");
     expect(await service.applyUpdates([preview!.proposal!])).toMatchObject([
       { outcome: "error", error: expect.stringContaining("changed since review") },
     ]);
@@ -2277,14 +2277,14 @@ export default function contribute() {
 
   it("prepares npm plugins and cleans up rejected installations", async () => {
     expect(
-      await service.installSource({ source: "paseo-fixture-plugin@stable", id: "tag" }),
+      await service.installSource({ source: "corso-fixture-plugin@stable", id: "tag" }),
     ).toMatchObject({
       id: "tag",
       status: "running",
       installation: { currentRevision: "1.0.0" },
     });
     const prepared = await service.installSource({
-      source: "npm:paseo-prepared-plugin@1.0.0:nested",
+      source: "npm:corso-prepared-plugin@1.0.0:nested",
     });
     expect(prepared).toMatchObject({ id: "prepared", status: "running" });
     expect(await readFile(path.join(prepared.path, "server/generated.js"), "utf8")).toBe(
@@ -2294,7 +2294,7 @@ export default function contribute() {
     await service.removePlugin("prepared");
     await expect(service.installSource({ source: "npm:missing-plugin" })).rejects.toThrow();
     await expect(
-      service.installSource({ source: "npm:paseo-fixture-plugin", ref: "main" }),
+      service.installSource({ source: "npm:corso-fixture-plugin", ref: "main" }),
     ).rejects.toThrow("--ref is only valid for Git");
     expect(await readdir(path.join(home, "plugins", ".staging"))).toEqual([]);
     for (const name of [
@@ -2313,7 +2313,7 @@ export default function contribute() {
 
 describe("PluginService required plugin concurrency", () => {
   it("blocks before and openSession while a required plugin reloads, and fails closed if reload fails", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-req-reload-gate-"));
+    const home = await mkdtemp(path.join(tmpdir(), "corso-req-reload-gate-"));
     roots.push(home);
     const store = createStore(home, {
       guard: { source: "directory", path: "/plugins/guard", enabled: true, required: true },
@@ -2345,7 +2345,7 @@ describe("PluginService required plugin concurrency", () => {
       stopPluginById: async (pluginId) => running.delete(pluginId),
       stopAll: async () => running.clear(),
       subscribe: () => () => undefined,
-      bindPaseoSessionHost: () => undefined,
+      bindCorsoSessionHost: () => undefined,
       before: async (_name, request) => {
         beforeSeenRunning.push(running.has("guard"));
         return request;
@@ -2412,7 +2412,7 @@ describe("PluginService required plugin concurrency", () => {
   });
 
   it("triggers fail-closed shutdown if a plugin exits while setPluginRequired saves", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-req-save-race-"));
+    const home = await mkdtemp(path.join(tmpdir(), "corso-req-save-race-"));
     roots.push(home);
     const store = createStore(home, {
       guard: { source: "directory", path: "/plugins/guard", enabled: true },
@@ -2437,7 +2437,7 @@ describe("PluginService required plugin concurrency", () => {
         unexpectedExitListeners.add(listener);
         return () => unexpectedExitListeners.delete(listener);
       },
-      bindPaseoSessionHost: () => undefined,
+      bindCorsoSessionHost: () => undefined,
     };
 
     const service = bindTestSessionHost(
@@ -2474,7 +2474,7 @@ describe("PluginService required plugin concurrency", () => {
 
   it("does not trigger fail-closed shutdown when disabling or removing a required plugin during reload", async () => {
     for (const action of ["disable", "remove"] as const) {
-      const home = await mkdtemp(path.join(tmpdir(), `paseo-req-reload-${action}-`));
+      const home = await mkdtemp(path.join(tmpdir(), `corso-req-reload-${action}-`));
       roots.push(home);
       const store = createStore(home, {
         guard: { source: "directory", path: "/plugins/guard", enabled: true, required: true },
@@ -2502,7 +2502,7 @@ describe("PluginService required plugin concurrency", () => {
         stopPluginById: async (pluginId) => running.delete(pluginId),
         stopAll: async () => running.clear(),
         subscribe: () => () => undefined,
-        bindPaseoSessionHost: () => undefined,
+        bindCorsoSessionHost: () => undefined,
       };
 
       const service = bindTestSessionHost(
@@ -2537,7 +2537,7 @@ describe("PluginService required plugin concurrency", () => {
   });
 
   it("triggers fail-closed shutdown if a concurrent disable fails to save during reload", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-req-reload-disable-fail-"));
+    const home = await mkdtemp(path.join(tmpdir(), "corso-req-reload-disable-fail-"));
     roots.push(home);
     const store = createStore(home, {
       guard: { source: "directory", path: "/plugins/guard", enabled: true, required: true },
@@ -2566,7 +2566,7 @@ describe("PluginService required plugin concurrency", () => {
       stopPluginById: async (pluginId) => running.delete(pluginId),
       stopAll: async () => running.clear(),
       subscribe: () => () => undefined,
-      bindPaseoSessionHost: () => undefined,
+      bindCorsoSessionHost: () => undefined,
     };
 
     const service = bindTestSessionHost(
@@ -2608,14 +2608,14 @@ describe("PluginService required plugin concurrency", () => {
   });
 
   async function setupUpdateWithFailedDisableSave(failRestore: boolean) {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-req-update-disable-fail-"));
+    const home = await mkdtemp(path.join(tmpdir(), "corso-req-update-disable-fail-"));
     const repository = path.join(home, "repo");
     roots.push(home);
     await mkdir(repository, { recursive: true });
     await runGitCommand(["init", "-b", "main"], { cwd: repository });
-    await runGitCommand(["config", "user.name", "Paseo Tests"], { cwd: repository });
-    await runGitCommand(["config", "user.email", "paseo@example.test"], { cwd: repository });
-    await writeFile(path.join(repository, "paseo-plugin.json"), JSON.stringify({ id: "guard" }));
+    await runGitCommand(["config", "user.name", "Corso Tests"], { cwd: repository });
+    await runGitCommand(["config", "user.email", "corso@example.test"], { cwd: repository });
+    await writeFile(path.join(repository, "corso-plugin.json"), JSON.stringify({ id: "guard" }));
     await writeFile(path.join(repository, "index.server.ts"), "export default () => () => {};\n");
     await runGitCommand(["add", "-A"], { cwd: repository });
     await runGitCommand(["commit", "-m", "initial"], { cwd: repository });
@@ -2674,7 +2674,7 @@ describe("PluginService required plugin concurrency", () => {
       },
       stopAll: async () => running.clear(),
       subscribe: () => () => undefined,
-      bindPaseoSessionHost: () => undefined,
+      bindCorsoSessionHost: () => undefined,
       before: async (_name, request) => {
         beforeSeenRunning.push(running.has("guard"));
         return request;
@@ -2751,7 +2751,7 @@ describe("PluginService required plugin concurrency", () => {
   }, 30_000);
 
   it("blocks launches while enabling a disabled required plugin until it is running", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-req-enable-gate-"));
+    const home = await mkdtemp(path.join(tmpdir(), "corso-req-enable-gate-"));
     roots.push(home);
     const store = createStore(home, {
       guard: { source: "directory", path: "/plugins/guard", enabled: false, required: true },
@@ -2775,7 +2775,7 @@ describe("PluginService required plugin concurrency", () => {
       stopPluginById: async (pluginId) => running.delete(pluginId),
       stopAll: async () => running.clear(),
       subscribe: () => () => undefined,
-      bindPaseoSessionHost: () => undefined,
+      bindCorsoSessionHost: () => undefined,
       before: async (_name, request) => {
         beforeSeenRunning.push(running.has("guard"));
         return request;
@@ -2800,7 +2800,7 @@ describe("PluginService required plugin concurrency", () => {
   });
 
   it("triggers fail-closed shutdown when enabling a disabled required plugin fails and rollback cannot save", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-req-enable-rollback-fail-"));
+    const home = await mkdtemp(path.join(tmpdir(), "corso-req-enable-rollback-fail-"));
     roots.push(home);
     const store = createStore(home, {
       guard: { source: "directory", path: "/plugins/guard", enabled: false, required: true },
@@ -2823,7 +2823,7 @@ describe("PluginService required plugin concurrency", () => {
       stopPluginById: async (pluginId) => running.delete(pluginId),
       stopAll: async () => running.clear(),
       subscribe: () => () => undefined,
-      bindPaseoSessionHost: () => undefined,
+      bindCorsoSessionHost: () => undefined,
     };
 
     const service = bindTestSessionHost(
@@ -2856,7 +2856,7 @@ describe("PluginService required plugin concurrency", () => {
   });
 
   it("keeps already-running optional and required plugins enabled on repeated or concurrent enablePlugin calls", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-enable-idempotent-"));
+    const home = await mkdtemp(path.join(tmpdir(), "corso-enable-idempotent-"));
     roots.push(home);
     const store = createStore(home, {
       guard: { source: "directory", path: "/plugins/guard", enabled: true, required: true },
@@ -2922,7 +2922,7 @@ describe("startup fan-out", () => {
   const agent = (id: string, label: string) => [{ id, label }];
 
   async function createHome(): Promise<string> {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-home-"));
+    const home = await mkdtemp(path.join(tmpdir(), "corso-plugin-home-"));
     roots.push(home);
     return home;
   }

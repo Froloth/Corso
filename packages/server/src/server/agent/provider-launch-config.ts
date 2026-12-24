@@ -8,7 +8,7 @@ import {
   createExternalProcessEnv,
   type ProcessEnvRecord,
   type ExternalProcessEnv,
-} from "../paseo-env.js";
+} from "../corso-env.js";
 export {
   AgentProviderRuntimeSettingsMapSchema,
   ProviderCommandSchema,
@@ -22,7 +22,7 @@ export {
   type ProviderOverrides,
   type ProviderProfileModel,
   type ProviderRuntimeSettings,
-} from "@getpaseo/protocol/provider-config";
+} from "@corso/protocol/provider-config";
 import {
   ProviderOverrideSchema,
   ProviderOverridesSchema,
@@ -31,7 +31,7 @@ import {
   type ProviderOverride,
   type ProviderOverrides,
   type ProviderRuntimeSettings,
-} from "@getpaseo/protocol/provider-config";
+} from "@corso/protocol/provider-config";
 
 export interface ProviderCommandPrefix {
   command: string;
@@ -236,7 +236,7 @@ export function migrateProviderSettings(
 }
 
 // Env vars that indicate a running Claude Code session. If the daemon itself is
-// launched from inside Claude Code (e.g. by a Paseo agent), these leak into
+// launched from inside Claude Code (e.g. by a Corso agent), these leak into
 // child processes and cause "cannot be launched inside another session" errors.
 const PARENT_SESSION_ENV_VARS = [
   "CLAUDECODE",
@@ -384,7 +384,7 @@ export function buildProviderUsageLaunch(
   defaultBinary: string,
   runtimeSettings: ProviderRuntimeSettings | undefined,
   env: Record<string, string>,
-): import("@getpaseo/plugin/server/provider").ProviderLaunch {
+): import("@corso/plugin/server/provider").ProviderLaunch {
   const commandConfig = runtimeSettings?.command;
   if (commandConfig?.mode === "replace") {
     return {

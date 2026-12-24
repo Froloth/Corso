@@ -10,7 +10,7 @@ import { inheritLoginShellEnv } from "./login-shell-env";
 const zsh = "/bin/zsh";
 const describeIfZsh = existsSync(zsh) ? describe : describe.skip;
 const basePath = "/usr/bin:/bin:/usr/sbin:/sbin";
-const fakeHome = path.join(os.tmpdir(), "paseo-login-shell-env-fake-home");
+const fakeHome = path.join(os.tmpdir(), "corso-login-shell-env-fake-home");
 type LoginShellEnvInput = NonNullable<Parameters<typeof inheritLoginShellEnv>[0]>;
 type LoginShellSpawnSync = NonNullable<LoginShellEnvInput["spawnSync"]>;
 
@@ -55,8 +55,8 @@ class RecordingLoginShellLogger {
 function createEnv(home: string): NodeJS.ProcessEnv {
   return {
     HOME: home,
-    USER: "paseo-test",
-    LOGNAME: "paseo-test",
+    USER: "corso-test",
+    LOGNAME: "corso-test",
     SHELL: zsh,
     PATH: basePath,
   };
@@ -108,7 +108,7 @@ function expectNoRawStdout(fields: Record<string, unknown>): void {
 }
 
 async function createShellHome(): Promise<string> {
-  return await mkdtemp(path.join(os.tmpdir(), "paseo-login-shell-env-"));
+  return await mkdtemp(path.join(os.tmpdir(), "corso-login-shell-env-"));
 }
 
 describe("login shell env retry behavior", () => {
@@ -362,7 +362,7 @@ describe("login shell env retry behavior", () => {
   it("uses the configured shell env timeout", () => {
     const env = {
       ...createEnv(fakeHome),
-      PASEO_SHELL_ENV_TIMEOUT_MS: "1234",
+      CORSO_SHELL_ENV_TIMEOUT_MS: "1234",
     };
     const logger = new RecordingLoginShellLogger();
     const clock = createTestClock();
@@ -449,14 +449,14 @@ describe("login shell env retry behavior", () => {
   });
 
   it("strips AppImage runtime vars before spawning the Linux login shell while preserving env.APPIMAGE", () => {
-    const appImagePath = "/home/paseo-test/app/Paseo-x86_64.AppImage";
-    const appDir = "/tmp/.mount_Paseo-xyz123";
+    const appImagePath = "/home/corso-test/app/Corso-x86_64.AppImage";
+    const appDir = "/tmp/.mount_Corso-xyz123";
     const env: NodeJS.ProcessEnv = {
       ...createEnv(fakeHome),
       APPIMAGE: appImagePath,
       APPDIR: appDir,
       ARGV0: appImagePath,
-      OWD: "/home/paseo-test",
+      OWD: "/home/corso-test",
       APPIMAGE_LIBRARY_PATH: `${appDir}/usr/lib`,
       PATH: `${appDir}:${appDir}/usr/sbin:${basePath}`,
       LD_LIBRARY_PATH: `${appDir}/usr/lib:/opt/lib`,
@@ -465,7 +465,7 @@ describe("login shell env retry behavior", () => {
     };
     const logger = new RecordingLoginShellLogger();
     const spawnedEnvs: Array<NodeJS.ProcessEnv | undefined> = [];
-    const loginPath = `/home/paseo-test/.local/share/mise/shims:${basePath}`;
+    const loginPath = `/home/corso-test/.local/share/mise/shims:${basePath}`;
     const spawnSync: LoginShellSpawnSync = (_shell, args, options) => {
       spawnedEnvs.push(options?.env);
       const recordedArgs = Array.isArray(args) ? args.map(String) : [];
@@ -492,7 +492,7 @@ describe("login shell env retry behavior", () => {
     expect("GSETTINGS_SCHEMA_DIR" in probeEnv).toBe(false);
 
     expect(env.APPIMAGE).toBe(appImagePath);
-    expect(env.PATH).toContain("/home/paseo-test/.local/share/mise/shims");
+    expect(env.PATH).toContain("/home/corso-test/.local/share/mise/shims");
     expect(env.PATH).not.toContain(appDir);
   });
 });
@@ -540,13 +540,13 @@ describeIfZsh("login shell env", () => {
   it("loads the user's zshrc while resolving the login shell env", async () => {
     const home = await createShellHome();
     homes.add(home);
-    await writeFile(path.join(home, ".zshrc"), "export PASEO_TEST_ZSHRC_LOADED=1\n");
+    await writeFile(path.join(home, ".zshrc"), "export CORSO_TEST_ZSHRC_LOADED=1\n");
     const env = createEnv(home);
     const logger = new RecordingLoginShellLogger();
 
     inheritLoginShellEnv({ env, logger });
 
-    expect(env.PASEO_TEST_ZSHRC_LOADED).toBe("1");
+    expect(env.CORSO_TEST_ZSHRC_LOADED).toBe("1");
     expect(logger.infos.map((entry) => entry.message)).toEqual([
       "[login-shell-env] start",
       "[login-shell-env] attempt applied",
@@ -683,25 +683,25 @@ describeIfZsh("login shell env", () => {
     async () => {
       const home = await createShellHome();
       homes.add(home);
-      const appImagePath = "/home/paseo-test/app/Paseo-x86_64.AppImage";
-      const appDir = "/tmp/.mount_Paseo-zsh-test";
+      const appImagePath = "/home/corso-test/app/Corso-x86_64.AppImage";
+      const appDir = "/tmp/.mount_Corso-zsh-test";
       await writeFile(
         path.join(home, ".zshrc"),
-        "export PASEO_TEST_SH_ARGV0=\"$(sh -c 'echo $0')\"\n",
+        "export CORSO_TEST_SH_ARGV0=\"$(sh -c 'echo $0')\"\n",
       );
       const env: NodeJS.ProcessEnv = {
         ...createEnv(home),
         APPIMAGE: appImagePath,
         APPDIR: appDir,
         ARGV0: appImagePath,
-        OWD: "/home/paseo-test",
+        OWD: "/home/corso-test",
         PATH: `${appDir}:${appDir}/usr/sbin:${basePath}`,
       };
       const logger = new RecordingLoginShellLogger();
 
       inheritLoginShellEnv({ env, logger, platform: "linux" });
 
-      expect(env.PASEO_TEST_SH_ARGV0).toBe("sh");
+      expect(env.CORSO_TEST_SH_ARGV0).toBe("sh");
       expect(env.APPIMAGE).toBe(appImagePath);
       expect(env.PATH).toBe(basePath);
       expect(logger.warnings).toEqual([]);

@@ -116,7 +116,7 @@ async function connect(harness: Harness): Promise<DaemonClient> {
   }, "cannot connect to the daemon");
 }
 
-// A plain `paseo daemon stop`: SIGTERM on POSIX, the shutdown RPC where there is no signal
+// A plain `corso daemon stop`: SIGTERM on POSIX, the shutdown RPC where there is no signal
 // for it (Windows refuses a graceful stop without one).
 async function stopDaemon(harness: Harness): Promise<void> {
   await stopDaemonInstance(harness.home, {
@@ -351,7 +351,7 @@ async function cleanupHarness(harness: Harness): Promise<void> {
       }
     }
   }
-  await reapTerminalWorkers({ paseoHome: harness.home, gracefulMs: 0 }).catch(() => undefined);
+  await reapTerminalWorkers({ corsoHome: harness.home, gracefulMs: 0 }).catch(() => undefined);
   await removeTempDir(harness.home);
 }
 
@@ -372,7 +372,7 @@ afterEach(async () => {
     await cleanupHarness(harness);
   }
   for (const home of extraWorkerHomes.splice(0)) {
-    await reapTerminalWorkers({ paseoHome: home, gracefulMs: 0 }).catch(() => undefined);
+    await reapTerminalWorkers({ corsoHome: home, gracefulMs: 0 }).catch(() => undefined);
   }
   for (const child of extraChildren.splice(0)) {
     await killRunningChild(child);
@@ -464,7 +464,7 @@ describe("terminals across daemon restarts", { timeout: 240_000 }, () => {
     const listing = JSON.stringify({
       path: path.join(fakeBin, "global"),
       dependencies: {
-        "@getpaseo/cli": {
+        "@corso/cli": {
           version: resolveDaemonVersion(import.meta.url),
           path: SERVER_ROOT,
         },
@@ -475,9 +475,9 @@ describe("terminals across daemon restarts", { timeout: 240_000 }, () => {
       fakeNpm,
       `const args = process.argv.slice(2);
 const has = (...tokens) => tokens.every((token) => args.includes(token));
-if (has("-g", "ls", "@getpaseo/cli", "--json", "--depth=0", "--long")) {
+if (has("-g", "ls", "@corso/cli", "--json", "--depth=0", "--long")) {
   process.stdout.write(${JSON.stringify(listing)} + "\\n");
-} else if (args[0] === "install" && has("-g", "@getpaseo/cli@latest")) {
+} else if (args[0] === "install" && has("-g", "@corso/cli@latest")) {
   // The installed version is already the running one: nothing to do.
 } else {
   process.stderr.write("unexpected npm call: " + args.join(" ") + "\\n");
@@ -675,7 +675,7 @@ describe("terminals when the daemon stops", { timeout: 240_000 }, () => {
       recordId: "stale-record",
       pid: reused.child.pid!,
       socketPath: resolveTerminalWorkerSocketPath({
-        paseoHome: harness.home,
+        corsoHome: harness.home,
         workerPid: reused.child.pid!,
         recordId: "stale-record",
       }),
@@ -704,7 +704,7 @@ describe("terminals when the daemon stops", { timeout: 240_000 }, () => {
       recordId: "stale-record",
       pid: reused.child.pid!,
       socketPath: resolveTerminalWorkerSocketPath({
-        paseoHome: harness.home,
+        corsoHome: harness.home,
         workerPid: reused.child.pid!,
         recordId: "stale-record",
       }),
@@ -735,15 +735,15 @@ describe("a worker launched from its own copy", { timeout: 240_000 }, () => {
       createRequire(import.meta.url).resolve("node-pty/package.json"),
     );
     const entry = prepareTerminalWorkerRuntime({
-      paseoHome: home,
-      paseoVersion: "0.0.0-copy",
+      corsoHome: home,
+      corsoVersion: "0.0.0-copy",
       bundleDirectory,
       nodePtyDirectory,
     });
 
     const launched = await launchTerminalWorker({
-      paseoHome: home,
-      paseoVersion: "0.0.0-copy",
+      corsoHome: home,
+      corsoVersion: "0.0.0-copy",
       entry,
     });
     expect(launched.record.runtime).toBe(entry.runtime);
@@ -753,7 +753,7 @@ describe("a worker launched from its own copy", { timeout: 240_000 }, () => {
         secret: launched.record.secret,
       }),
       closeTerminals: async () => {
-        await reapTerminalWorkers({ paseoHome: home });
+        await reapTerminalWorkers({ corsoHome: home });
       },
     });
     try {

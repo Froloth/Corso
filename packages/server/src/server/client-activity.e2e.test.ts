@@ -6,10 +6,10 @@ import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import {
   DEFAULT_NOTIFICATION_PREFERENCES,
   type NotificationKind,
-} from "@getpaseo/protocol/notification-preferences";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "./test-utils/paseo-daemon.js";
+} from "@corso/protocol/notification-preferences";
+import { createTestCorsoDaemon, type TestCorsoDaemon } from "./test-utils/corso-daemon.js";
 import { DaemonClient } from "./test-utils/daemon-client.js";
-import type { AgentStreamEventPayload } from "@getpaseo/protocol/messages";
+import type { AgentStreamEventPayload } from "@corso/protocol/messages";
 import type { AgentSnapshotPayload } from "./messages.js";
 import {
   createPushNotifications,
@@ -49,14 +49,14 @@ describe("client activity tracking", () => {
   const TEST_PROVIDER = "claude";
   const TEST_MODEL = "haiku";
   const TEST_CWD = "/tmp";
-  let daemon: TestPaseoDaemon;
+  let daemon: TestCorsoDaemon;
   let client1: DaemonClient;
   let client2: DaemonClient;
   let pushNotifications: RecordingPushNotificationSender;
 
   beforeEach(async () => {
     pushNotifications = new RecordingPushNotificationSender();
-    daemon = await createTestPaseoDaemon({ pushNotificationSender: pushNotifications });
+    daemon = await createTestCorsoDaemon({ pushNotificationSender: pushNotifications });
   });
 
   afterEach(async () => {
@@ -742,7 +742,7 @@ describe("client activity tracking", () => {
 
     test("pushes error attention when clients are stale and filters per registered token preferences while preserving sidebar attention state", async () => {
       await daemon.close();
-      const home = mkdtempSync(path.join(tmpdir(), "paseo-e2e-push-prefs-"));
+      const home = mkdtempSync(path.join(tmpdir(), "corso-e2e-push-prefs-"));
       try {
         const deliveries: Array<{ tokens: string[]; payload: PushPayload }> = [];
         const realPushNotifications = createPushNotifications({
@@ -752,7 +752,7 @@ describe("client activity tracking", () => {
             deliveries.push({ tokens, payload });
           },
         });
-        daemon = await createTestPaseoDaemon({
+        daemon = await createTestCorsoDaemon({
           pushNotifications: realPushNotifications,
         });
 

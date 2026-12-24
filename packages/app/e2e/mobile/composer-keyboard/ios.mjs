@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 import { resolveAutocompletePlacement } from "./autocomplete-placement.mjs";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../../..");
-const env = (name, fallback) => process.env[`PASEO_COMPOSER_KEYBOARD_${name}`] ?? fallback;
+const env = (name, fallback) => process.env[`CORSO_COMPOSER_KEYBOARD_${name}`] ?? fallback;
 const serverId = env("SERVER_ID");
 const agentId = env("AGENT_ID");
 const workspaceId = env("WORKSPACE_ID");
@@ -22,7 +22,7 @@ if (
   (["all", "send"].includes(scenario) && !agentId)
 ) {
   throw new Error(
-    "Set PASEO_COMPOSER_KEYBOARD_SERVER_ID, _AGENT_ID (an idle chat) and _WORKSPACE_ID (its workspace)",
+    "Set CORSO_COMPOSER_KEYBOARD_SERVER_ID, _AGENT_ID (an idle chat) and _WORKSPACE_ID (its workspace)",
   );
 }
 const draftId = env("DRAFT_ID", "composer-keyboard");
@@ -251,16 +251,16 @@ async function runHost(host) {
 // iPhone for growth and a small phone (SE) for previews, with Codex selected.
 async function runLiveGrowth() {
   await clearInput("live-growth");
-  ad("type", "Please do the following now /paseo");
+  ad("type", "Please do the following now /corso");
   const before = await settledPlacement("live-growth-before", true);
-  assertPlacement("before growth", before, "/paseo");
+  assertPlacement("before growth", before, "/corso");
   const inputHeight = (snap) =>
     snap.data.nodes.find((node) => node.type === "TextView").rect.height;
   ad("type", "--", "-committee");
   const grown = await settledPlacement("live-growth-after", true);
   if (inputHeight(grown) <= inputHeight(before))
     throw new Error("Draft did not wrap onto a new line");
-  assertPlacement("live growth without reopening", grown, "/paseo-committee");
+  assertPlacement("live growth without reopening", grown, "/corso-committee");
   const deleteKey = grown.data.nodes.find(
     (node) => node.type === "Key" && node.label === "delete",
   ).rect;
@@ -276,16 +276,16 @@ async function runLiveGrowth() {
   const shrunk = await settledPlacement("live-growth-shrunk", true);
   if (inputHeight(shrunk) !== inputHeight(before))
     throw new Error("Draft did not shrink back to one line");
-  assertPlacement("live shrink without reopening", shrunk, "/paseo");
+  assertPlacement("live shrink without reopening", shrunk, "/corso");
   ad("type", "--", "-committ");
   const partial = await settledPlacement("live-growth-partial", true);
-  if (!sameText(composerText(partial), "Please do the following now /paseo-committ")) {
+  if (!sameText(composerText(partial), "Please do the following now /corso-committ")) {
     throw new Error("Could not prepare a partial command for selection");
   }
-  const row = assertPlacement("partial command after growth", partial, "/paseo-committee");
+  const row = assertPlacement("partial command after growth", partial, "/corso-committee");
   ad("press", String(row.x), String(row.y));
   await waitFor("live-growth-selected", (snap) =>
-    sameText(composerText(snap), "Please do the following now /paseo-committee "),
+    sameText(composerText(snap), "Please do the following now /corso-committee "),
   );
   await clearInput("live-growth-done");
 }
@@ -308,9 +308,9 @@ async function runBoundedPreview() {
     selectionKeyboard: "hidden",
   });
   await runCase("preview", "longest", {
-    text: `${prefix}/paseo-plug`,
-    expected: "/paseo-plugin",
-    inserted: `${prefix}/paseo-plugin `,
+    text: `${prefix}/corso-plug`,
+    expected: "/corso-plugin",
+    inserted: `${prefix}/corso-plugin `,
     selectionKeyboard: "shown",
   });
   await runCase("preview", "short", {
@@ -621,7 +621,7 @@ async function sendWhileBusy() {
       fileURLToPath(new URL("./stall-hermes.mjs", import.meta.url)),
       env("METRO_PORT", "8082"),
       "1200",
-      env("APP_ID", "sh.paseo.debug"),
+      env("APP_ID", "dev.bbdyno.corso.debug"),
     ],
     { stdio: ["ignore", "pipe", "inherit"] },
   );
@@ -651,7 +651,7 @@ async function sendWhileBusy() {
 }
 
 if (scenario === "send") {
-  ad("open", `paseo://h/${serverId}/agent/${agentId}`, "--platform", "ios", ...deviceArgs);
+  ad("open", `corso://h/${serverId}/agent/${agentId}`, "--platform", "ios", ...deviceArgs);
   const composer = (snap) => nodeById(snap, "message-input-root")?.rect;
   const idle = (snap) =>
     composer(snap) &&
@@ -691,7 +691,7 @@ if (scenario === "send") {
 if (scenario !== "all") {
   ad(
     "open",
-    `paseo://h/${serverId}/workspace/${workspaceId}?open=draft%3A${draftId}`,
+    `corso://h/${serverId}/workspace/${workspaceId}?open=draft%3A${draftId}`,
     "--platform",
     "ios",
     ...deviceArgs,
@@ -703,7 +703,7 @@ if (scenario !== "all") {
   else if (scenario === "fullscreen") {
     await runFullscreenToggles("draft");
     // New workspace hides its header in fullscreen, which resizes the dock on each toggle.
-    ad("open", `paseo://new?serverId=${serverId}`, "--platform", "ios", ...deviceArgs);
+    ad("open", `corso://new?serverId=${serverId}`, "--platform", "ios", ...deviceArgs);
     await waitFor("new-workspace", (snap) => Boolean(nodeById(snap, "message-input-root")), 60_000);
     await runFullscreenToggles("new-workspace");
   } else throw new Error(`Unknown scenario: ${scenario}`);
@@ -712,9 +712,9 @@ if (scenario !== "all") {
 }
 
 const hosts = [
-  ["chat", `paseo://h/${serverId}/agent/${agentId}`],
-  ["workspace-draft", `paseo://h/${serverId}/workspace/${workspaceId}?open=draft%3A${draftId}`],
-  ["new-workspace", `paseo://new?serverId=${serverId}`],
+  ["chat", `corso://h/${serverId}/agent/${agentId}`],
+  ["workspace-draft", `corso://h/${serverId}/workspace/${workspaceId}?open=draft%3A${draftId}`],
+  ["new-workspace", `corso://new?serverId=${serverId}`],
 ];
 for (const [host, url] of hosts) {
   ad("open", url, "--platform", "ios", ...deviceArgs);

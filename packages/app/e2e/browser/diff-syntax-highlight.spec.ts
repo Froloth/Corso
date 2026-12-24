@@ -1,6 +1,6 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { resolveSyntaxColors } from "@getpaseo/highlight/themes";
+import { resolveSyntaxColors } from "@corso/highlight/themes";
 import { expect, test, type Page } from "../support/fixtures";
 import {
   openFileExplorer,
@@ -9,7 +9,7 @@ import {
 } from "../support/helpers/file-explorer";
 import { openAgentRoute, seedMockAgentWorkspace } from "../support/helpers/mock-agent";
 
-const APP_SETTINGS_KEY = "@paseo:app-settings";
+const APP_SETTINGS_KEY = "@corso:app-settings";
 
 /** A `#rrggbb` theme color in the form the browser reports a computed color. */
 function cssColor(hex: string): string {
@@ -37,7 +37,7 @@ const DIFF_FIXTURE = [
   "--- a/README.md",
   "+++ b/README.md",
   "@@ -1,2 +1,2 @@",
-  " # Paseo",
+  " # Corso",
   "-Old description",
   "+New description",
   "```",
@@ -86,7 +86,7 @@ const FILE_DIFF_CONTENT = [
 ].join("\n");
 
 async function saveScreenshot(page: Page, name: string): Promise<void> {
-  const dir = process.env.PASEO_QA_SCREENSHOT_DIR;
+  const dir = process.env.CORSO_QA_SCREENSHOT_DIR;
   if (!dir) return;
   await mkdir(dir, { recursive: true });
   await page.screenshot({ path: path.join(dir, name), fullPage: true });

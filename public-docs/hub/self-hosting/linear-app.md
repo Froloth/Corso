@@ -24,8 +24,8 @@ Linear calls these Hub URLs:
 
 | Setting      | Hub URL                                                |
 | ------------ | ------------------------------------------------------ |
-| Redirect URL | `<PASEO_HUB_APP_URL>/api/integrations/linear/callback` |
-| Webhook URL  | `<PASEO_HUB_APP_URL>/api/integrations/linear/events`   |
+| Redirect URL | `<CORSO_HUB_APP_URL>/api/integrations/linear/callback` |
+| Webhook URL  | `<CORSO_HUB_APP_URL>/api/integrations/linear/events`   |
 
 Hub requests the `read` and `comments:create` OAuth scopes and posts replies as the Linear app. Next, create a workflow with [Linear triggers](/docs/hub/triggers/linear).
 

@@ -15,19 +15,19 @@ import {
   type ProviderSwitchContextSummary,
   type ProviderSwitchTimelineItem,
   type ToolPolicy,
-} from "@getpaseo/protocol/agent-types";
-import type { AgentMessage } from "@getpaseo/protocol/agent-message";
-import type { ProviderInstanceSettingsSnapshot } from "@getpaseo/protocol/provider-config";
-import type { UserMessageAuthor } from "@getpaseo/protocol/agent-types";
-import type { AgentAttachment, ProviderInstallationInspection } from "@getpaseo/protocol/messages";
+} from "@corso/protocol/agent-types";
+import type { AgentMessage } from "@corso/protocol/agent-message";
+import type { ProviderInstanceSettingsSnapshot } from "@corso/protocol/provider-config";
+import type { UserMessageAuthor } from "@corso/protocol/agent-types";
+import type { AgentAttachment, ProviderInstallationInspection } from "@corso/protocol/messages";
 import type {
   ProviderCatalogRefreshMode,
   ProviderInspection,
   ProviderUpdateCheck,
   ProviderUpdateReport,
   ProviderUpdateResult,
-} from "@getpaseo/plugin/server/provider";
-import type { PaseoToolCatalog } from "./tools/types.js";
+} from "@corso/plugin/server/provider";
+import type { CorsoToolCatalog } from "./tools/types.js";
 
 export { AGENT_MODE_PERMISSION_TIERS };
 export type {
@@ -216,9 +216,9 @@ export interface AgentCapabilityFlags {
   supportsSessionListing?: boolean;
   supportsDynamicModes: boolean;
   supportsMcpServers: boolean;
-  /** When false, HTTP MCP servers (such as Paseo's loopback endpoint) are not supported even if stdio MCP works. */
+  /** When false, HTTP MCP servers (such as Corso's loopback endpoint) are not supported even if stdio MCP works. */
   supportsHttpMcpServers?: boolean;
-  supportsNativePaseoTools?: boolean;
+  supportsNativeCorsoTools?: boolean;
   /** When false, launch-only `pluginAppendSystemPrompt` instructions are ignored by this provider. */
   supportsAppendSystemPrompt?: boolean;
   supportsReasoningStream: boolean;
@@ -573,8 +573,8 @@ export type AgentStreamEvent =
       provider: AgentProvider;
       /** The usage source whose report the windows belong to. */
       sourceId: string;
-      windows: import("@getpaseo/plugin/server/usage").UsageWindow[];
-      balances?: import("@getpaseo/plugin/server/usage").UsageBalance[];
+      windows: import("@corso/plugin/server/usage").UsageWindow[];
+      balances?: import("@corso/plugin/server/usage").UsageBalance[];
       planLabel?: string;
     };
 
@@ -740,7 +740,7 @@ export type ConversationRewindCut =
 
 /**
  * How a conversation rewind the provider finished ended: a cut, or `unreported` when the provider
- * finished without saying what it removed. Paseo then judges it from the prompts a resumed
+ * finished without saying what it removed. Corso then judges it from the prompts a resumed
  * session's `streamHistory` replays.
  */
 export type ConversationRewindResult = ConversationRewindCut | { kind: "unreported" };
@@ -763,7 +763,7 @@ export class RewindNotAppliedError extends Error {
 
 /**
  * The provider applied the rewind with a known cut, then failed while refreshing its local
- * session state. Paseo commits the confirmed cut and lets Reload reopen the session.
+ * session state. Corso commits the confirmed cut and lets Reload reopen the session.
  */
 export class RewindAppliedError extends Error {
   constructor(
@@ -828,10 +828,10 @@ export interface AgentLaunchContext {
    */
   approveProjectResources?: boolean;
   /**
-   * Runtime-only internal Paseo tools. This must never be persisted into
+   * Runtime-only internal Corso tools. This must never be persisted into
    * AgentSessionConfig; providers may adapt it to their native tool surface.
    */
-  paseoTools?: PaseoToolCatalog;
+  corsoTools?: CorsoToolCatalog;
 }
 
 export interface AgentCreateSessionOptions {
@@ -908,7 +908,7 @@ export interface AgentPermissionResult {
 }
 
 export interface AgentUsageSession {
-  launch?: import("@getpaseo/plugin/server/provider").ProviderLaunch;
+  launch?: import("@corso/plugin/server/provider").ProviderLaunch;
   provider: string;
   model?: string;
   env: Record<string, string>;
@@ -946,7 +946,7 @@ export interface ProviderUsageEnvironment {
   /** Keys explicitly configured in the provider's own `env` override, when known. */
   configuredEnvKeys?: readonly string[];
   /** Resolved command/args for the provider, used daemon-side to suppress wrapper disk fallback. */
-  launch?: Pick<import("@getpaseo/plugin/server/provider").ProviderLaunch, "command" | "args">;
+  launch?: Pick<import("@corso/plugin/server/provider").ProviderLaunch, "command" | "args">;
 }
 
 export interface AgentSession {
@@ -1032,7 +1032,7 @@ export interface AgentSession {
    * Rewinds the provider conversation to before the prompt `messageId`. Resolves with what the
    * provider actually removed; `void` means exactly the target and everything after it. Rejects
    * with `RewindNotAppliedError` only when the conversation is known to be unchanged; any other
-   * rejection leaves the outcome unknown, and Paseo judges it later from the prompts `streamHistory`
+   * rejection leaves the outcome unknown, and Corso judges it later from the prompts `streamHistory`
    * replays once the session is resumed.
    */
   revertConversation?(input: { messageId: string }): Promise<ConversationRewindResult | void>;
@@ -1096,7 +1096,7 @@ export interface AgentDraftControls {
 }
 
 export interface AgentClientInstallationContext {
-  /** Aborted when Paseo stops waiting for the result. */
+  /** Aborted when Corso stops waiting for the result. */
   signal: AbortSignal;
 }
 
@@ -1148,7 +1148,7 @@ export async function checkClientAvailability(
 
 /** A provider instance that has a directory of its own. */
 export interface NativeSessionStoreInstance {
-  directories: import("@getpaseo/plugin/server/provider").ProviderInstanceContext["directories"];
+  directories: import("@corso/plugin/server/provider").ProviderInstanceContext["directories"];
   /** What the user set in the instance's own `env`. */
   env: Readonly<Record<string, string>>;
 }
@@ -1161,7 +1161,7 @@ export interface AgentClient {
   nativeSessionStoreKey?(instance?: NativeSessionStoreInstance): string;
 
   resolveUsageLaunch?(): Promise<
-    import("@getpaseo/plugin/server/provider").ProviderLaunch | undefined
+    import("@corso/plugin/server/provider").ProviderLaunch | undefined
   >;
   readonly provider: AgentProvider;
   readonly capabilities: AgentCapabilityFlags;
@@ -1266,12 +1266,12 @@ export interface AgentClient {
   readonly installation?: AgentClientInstallation;
   /**
    * Archive a durable native session (best-effort). Runtime release belongs to AgentSession.close().
-   * Called when Paseo archives an agent so the provider's own UI reflects the same state.
+   * Called when Corso archives an agent so the provider's own UI reflects the same state.
    */
   archiveNativeSession?(handle: AgentPersistenceHandle): Promise<void>;
   /**
    * Unarchive a durable native session in the provider.
-   * Called before Paseo clears its archived flag so provider resume can succeed.
+   * Called before Corso clears its archived flag so provider resume can succeed.
    */
   unarchiveNativeSession?(handle: AgentPersistenceHandle): Promise<void>;
   /**

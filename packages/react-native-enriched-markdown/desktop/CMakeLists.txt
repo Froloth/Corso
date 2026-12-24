@@ -14,7 +14,7 @@ set_target_properties(enriched_md_md4c PROPERTIES
   POSITION_INDEPENDENT_CODE ON)
 
 # The consumer app's "enriched-markdown" block picks the grammars, resolved by the
-# same module iOS and Android use. Paseo's GPUI project sits one directory below
+# same module iOS and Android use. Corso's GPUI project sits one directory below
 # the app package.json, so both locations are passed.
 set(_enriched_md_highlight_config "${CMAKE_CURRENT_BINARY_DIR}/highlight-config.cmake")
 find_program(NODE_EXECUTABLE node REQUIRED)

@@ -3,7 +3,7 @@ import {
   DictationStreamChunkMessageSchema,
   DictationStreamFinishMessageSchema,
   DictationStreamFinalMessageSchema,
-} from "@getpaseo/protocol/messages";
+} from "@corso/protocol/messages";
 import { expect, type Page } from "../fixtures";
 import { parseWsJsonFrame } from "./ws-frames";
 

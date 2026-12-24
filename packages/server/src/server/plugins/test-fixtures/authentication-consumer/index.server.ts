@@ -1,6 +1,6 @@
 import { z } from "zod";
-import type { ProviderEvent } from "@getpaseo/plugin/server/provider";
-import type { PluginServerContext } from "@getpaseo/plugin/server";
+import type { ProviderEvent } from "@corso/plugin/server/provider";
+import type { PluginServerContext } from "@corso/plugin/server";
 import { consume } from "./shared/contract.js";
 export default function contribute(server: PluginServerContext) {
   let changes = 0;

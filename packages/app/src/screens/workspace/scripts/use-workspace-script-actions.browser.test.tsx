@@ -1,4 +1,4 @@
-import type { TunnelProviderInfo } from "@getpaseo/protocol/tunnels";
+import type { TunnelProviderInfo } from "@corso/protocol/tunnels";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";

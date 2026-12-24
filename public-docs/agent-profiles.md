@@ -26,15 +26,15 @@ Agent profiles are stored on that host under `daemon.agentProfiles`. Available s
 
 ## Apply settings in one click
 
-When creating an agent session, open the model picker and select a saved entry under **Profiles**. Paseo copies all of the profile's values into the agent controls so you can still adjust any setting before sending your prompt.
+When creating an agent session, open the model picker and select a saved entry under **Profiles**. Corso copies all of the profile's values into the agent controls so you can still adjust any setting before sending your prompt.
 
-The **System prompt** applies to new agent sessions only. Paseo ignores it when you apply an agent profile to a session that is already running.
+The **System prompt** applies to new agent sessions only. Corso ignores it when you apply an agent profile to a session that is already running.
 
 Applying an agent profile writes its values and does not bind the session to that profile. Editing a saved agent profile affects future selections only and does not change running agent sessions.
 
 ## Guide delegation with notes {#guide-delegation-with-notes}
 
-The **When to use** field stores the profile's routing notes. Paseo exposes saved agent profiles and their notes through the [`list_profiles`](/docs/reference/mcp#list_profiles) tool so an orchestrating agent can inspect them before launching a subagent.
+The **When to use** field stores the profile's routing notes. Corso exposes saved agent profiles and their notes through the [`list_profiles`](/docs/reference/mcp#list_profiles) tool so an orchestrating agent can inspect them before launching a subagent.
 
 Give each agent profile a clear specialty:
 
@@ -46,17 +46,17 @@ Give each agent profile a clear specialty:
 
 Each profile can target a different provider and model, or different settings for the same model.
 
-After [enabling Paseo tools](/docs/orchestration#get-started), ask an agent to delegate with your profiles:
+After [enabling Corso tools](/docs/orchestration#get-started), ask an agent to delegate with your profiles:
 
-> Check my Paseo agent profiles and their notes. Choose one for the settings-page UI change, then use a review profile for an independent review of the diff.
+> Check my Corso agent profiles and their notes. Choose one for the settings-page UI change, then use a review profile for an independent review of the diff.
 
 The orchestrator calls [`list_profiles`](/docs/reference/mcp#list_profiles), picks matching settings for each task, and launches the subagents. Notes guide which settings to choose; put the subagent's actual assignment in its task prompt.
 
-The bundled [Paseo skill](/docs/skills#paseo-paseo-reference) instructs agents to check saved profiles and read their notes before delegating. If no profile fits, it directs the agent to inspect configured [providers](/docs/providers) and models and tell you which fallback it used.
+The bundled [Corso skill](/docs/skills#corso-corso-reference) instructs agents to check saved profiles and read their notes before delegating. If no profile fits, it directs the agent to inspect configured [providers](/docs/providers) and models and tell you which fallback it used.
 
 ## Use a custom mode
 
-Profiles apply to the whole host. Paseo loads modes for the profile editor from the daemon user's home directory, so a mode defined only in a project won't appear in the editor.
+Profiles apply to the whole host. Corso loads modes for the profile editor from the daemon user's home directory, so a mode defined only in a project won't appear in the editor.
 
 1. Follow the [OpenCode guide](/docs/providers/opencode#add-a-global-coordinator) to create a global `coordinator` mode.
 2. [Create a profile](#create-an-agent-profile) and select **OpenCode** and the `coordinator` mode.
@@ -65,4 +65,4 @@ Profiles apply to the whole host. Paseo loads modes for the profile editor from 
 
 **When you launch the profile yourself**, leave **Auto Accept** off to review shell commands.
 
-**When delegating**, tell the orchestrator to set `settings.features.auto_accept` explicitly to `false` in `create_agent`. An untouched toggle can leave this option out of the saved profile. If an unattended orchestrator omits it, Paseo automatically approves shell commands.
+**When delegating**, tell the orchestrator to set `settings.features.auto_accept` explicitly to `false` in `create_agent`. An untouched toggle can leave this option out of the saved profile. If an unattended orchestrator omits it, Corso automatically approves shell commands.

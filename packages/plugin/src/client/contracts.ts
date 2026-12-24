@@ -2,8 +2,8 @@ import type { PluginActionContribution, PluginKeybindingContribution } from "./a
 import type { WorkspaceRef, AgentRef, ProjectRef, TerminalRef } from "../refs.js";
 import type { PluginText } from "../text.js";
 import type { ComponentType } from "react";
-import type { PluginPaseoApi } from "./reference-api.js";
-import type { AgentTimelineItem, JsonValue } from "@getpaseo/protocol/agent-types";
+import type { PluginCorsoApi } from "./reference-api.js";
+import type { AgentTimelineItem, JsonValue } from "@corso/protocol/agent-types";
 import type { ZodType, input as ZodInput, output as ZodOutput } from "zod";
 import type { PluginFile } from "./file.js";
 import type { PluginPanelTargetParams, PluginWorkspaceLayout } from "./workspace-layout.js";
@@ -123,7 +123,7 @@ export interface PluginComposerPillItemProps extends PluginHostProps {
 
 /**
  * A pill above an agent's composer, mounted for visible agent tabs on the plugin's host.
- * Render `ComposerPill` from `@getpaseo/plugin/client/ui`, or `null` when there is nothing to show.
+ * Render `ComposerPill` from `@corso/plugin/client/ui`, or `null` when there is nothing to show.
  */
 export interface PluginComposerPillItemContribution<Text extends PluginText = string> {
   id: string;
@@ -419,7 +419,7 @@ export interface PluginClientContext extends PluginCommandCapabilities, PluginCl
    */
   openPanel(id: string, options: PluginClientOpenPanelOptions): void;
   /**
-   * Subscribes to a plugin subscription on this client's host. Paseo re-subscribes after a
+   * Subscribes to a plugin subscription on this client's host. Corso re-subscribes after a
    * reconnect and releases what is left when the plugin stops.
    */
   subscribe<InputSchema extends ZodType, EventSchema extends ZodType>(
@@ -532,7 +532,7 @@ export interface PluginSidebarContribution<Text extends PluginText = string> {
   surface: string;
 }
 
-/** A per-agent surface at the bottom of the scrolling chat, before Paseo's turn status. */
+/** A per-agent surface at the bottom of the scrolling chat, before Corso's turn status. */
 export interface PluginChatFooterItemProps extends PluginHostProps {
   agentId: string;
   openScreen(input: PluginOpenScreenInput): void;
@@ -577,7 +577,7 @@ export interface PluginTimelineRendererContribution<Schema extends ZodType = Zod
 }
 
 export interface PluginCommandCapabilities {
-  paseo: PluginPaseoApi;
+  corso: PluginCorsoApi;
   rpc<InputSchema extends ZodType, OutputSchema extends ZodType>(
     contract: PluginRpcContract<InputSchema, OutputSchema>,
     input: PluginWireInput<ZodInput<InputSchema>>,

@@ -10,7 +10,7 @@ import { z } from "zod";
 import { parseAgentMessage } from "../agent/agent-messages/index.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { createTestAgentClients } from "../test-utils/fake-agent-client.js";
-import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestCorsoDaemon } from "../test-utils/corso-daemon.js";
 import { ownerRequest } from "../test-utils/owner-request.js";
 import { canRunRealProvider, createRealProviderClients } from "./real-provider-test-config.js";
 
@@ -56,7 +56,7 @@ describe("daemon E2E (real claude) - finish notification across a background wak
     const logger = pino({ level: "silent" });
     const cwd = mkdtempSync(path.join(tmpdir(), "daemon-real-claude-finish-wake-"));
     const callerPrompts: string[] = [];
-    const daemon = await createTestPaseoDaemon({
+    const daemon = await createTestCorsoDaemon({
       agentClients: {
         ...createTestAgentClients({
           onStartTurn(prompt, config) {

@@ -18,7 +18,7 @@
 
 import assert from "node:assert";
 import { getAvailablePort } from "./helpers/network.ts";
-import { createTempDirs, runPaseoCli, startTestDaemon } from "./helpers/test-daemon.ts";
+import { createTempDirs, runCorsoCli, startTestDaemon } from "./helpers/test-daemon.ts";
 import { $ } from "zx";
 import { mkdtemp, rm, writeFile } from "fs/promises";
 import { tmpdir } from "os";
@@ -29,21 +29,21 @@ $.verbose = false;
 const TARGET_AGENT_ID = "11111111-2222-4333-8444-555555555555";
 
 /**
- * A PASEO_HOME whose archive-inclusive agent listing overflows one page.
+ * A CORSO_HOME whose archive-inclusive agent listing overflows one page.
  * `fetch_agents` answers at most 200 entries, so the older unarchived agent
  * sits behind 201 newer archived ones and never appears on the first page.
  */
 async function seedHomePastPageCap(
   targetAgentId: string,
   newerAgentCount = 201,
-): Promise<{ paseoHome: string; workDir: string }> {
+): Promise<{ corsoHome: string; workDir: string }> {
   const dirs = await createTempDirs();
   const olderAt = "2026-09-03T18:29:21.949Z";
   const newerAt = "2026-09-10T12:00:00.000Z";
 
   const writeRecord = (record: Record<string, unknown>) =>
     writeFile(
-      join(dirs.paseoHome, "agents", `${record.id as string}.json`),
+      join(dirs.corsoHome, "agents", `${record.id as string}.json`),
       JSON.stringify(record, null, 2),
     );
 
@@ -90,13 +90,13 @@ console.log("=== Agent Archive Command Tests ===\n");
 
 // Allocate an unused endpoint for connection-error and argument-validation checks.
 const port = await getAvailablePort();
-const paseoHome = await mkdtemp(join(tmpdir(), "paseo-test-home-"));
+const corsoHome = await mkdtemp(join(tmpdir(), "corso-test-home-"));
 
 try {
   // Test 1: agent archive --help shows options
   {
     console.log("Test 1: agent archive --help shows options");
-    const result = await $`npx paseo agent archive --help`.nothrow();
+    const result = await $`npx corso agent archive --help`.nothrow();
     assert.strictEqual(result.exitCode, 0, "agent archive --help should exit 0");
     assert(result.stdout.includes("--force"), "help should mention --force flag");
     assert(result.stdout.includes("--host"), "help should mention --host option");
@@ -108,7 +108,7 @@ try {
   {
     console.log("Test 2: agent archive requires ID argument");
     const result =
-      await $`PASEO_HOME=${paseoHome} npx paseo --host localhost:${port} agent archive`.nothrow();
+      await $`CORSO_HOME=${corsoHome} npx corso --host localhost:${port} agent archive`.nothrow();
     assert.notStrictEqual(result.exitCode, 0, "should fail without id");
     const output = result.stdout + result.stderr;
     const hasError =
@@ -123,7 +123,7 @@ try {
   {
     console.log("Test 3: agent archive handles daemon not running");
     const result =
-      await $`PASEO_HOME=${paseoHome} npx paseo --host localhost:${port} agent archive abc123`.nothrow();
+      await $`CORSO_HOME=${corsoHome} npx corso --host localhost:${port} agent archive abc123`.nothrow();
     // Should fail because daemon not running
     assert.notStrictEqual(result.exitCode, 0, "should fail when daemon not running");
     const output = result.stdout + result.stderr;
@@ -139,7 +139,7 @@ try {
   {
     console.log("Test 4: agent archive --force flag is accepted");
     const result =
-      await $`PASEO_HOME=${paseoHome} npx paseo --host localhost:${port} agent archive abc123 --force`.nothrow();
+      await $`CORSO_HOME=${corsoHome} npx corso --host localhost:${port} agent archive abc123 --force`.nothrow();
     const output = result.stdout + result.stderr;
     assert(!output.includes("unknown option"), "should accept --force flag");
     assert(!output.includes("error: option"), "should not have option parsing error");
@@ -150,7 +150,7 @@ try {
   {
     console.log("Test 5: agent archive with ID and --host flag is accepted");
     const result =
-      await $`PASEO_HOME=${paseoHome} npx paseo --host localhost:${port} agent archive abc123 --host localhost:${port}`.nothrow();
+      await $`CORSO_HOME=${corsoHome} npx corso --host localhost:${port} agent archive abc123 --host localhost:${port}`.nothrow();
     const output = result.stdout + result.stderr;
     assert(!output.includes("unknown option"), "should accept --host flag");
     assert(!output.includes("error: option"), "should not have option parsing error");
@@ -160,7 +160,7 @@ try {
   // Test 6: agent shows archive in subcommands
   {
     console.log("Test 6: agent --help shows archive subcommand");
-    const result = await $`npx paseo agent --help`.nothrow();
+    const result = await $`npx corso agent --help`.nothrow();
     assert.strictEqual(result.exitCode, 0, "agent --help should exit 0");
     assert(result.stdout.includes("archive"), "help should mention archive subcommand");
     console.log("✓ agent --help shows archive subcommand\n");
@@ -170,7 +170,7 @@ try {
   {
     console.log("Test 7: -q (quiet) flag is accepted with agent archive");
     const result =
-      await $`PASEO_HOME=${paseoHome} npx paseo --host localhost:${port} -q agent archive abc123`.nothrow();
+      await $`CORSO_HOME=${corsoHome} npx corso --host localhost:${port} -q agent archive abc123`.nothrow();
     const output = result.stdout + result.stderr;
     assert(!output.includes("unknown option"), "should accept -q flag");
     assert(!output.includes("error: option"), "should not have option parsing error");
@@ -183,7 +183,7 @@ try {
     const daemon = await startTestDaemon(await seedHomePastPageCap(TARGET_AGENT_ID));
     const host = `127.0.0.1:${daemon.port}`;
     try {
-      const listed = await runPaseoCli(daemon, [
+      const listed = await runCorsoCli(daemon, [
         "agent",
         "ls",
         "--global",
@@ -197,7 +197,7 @@ try {
         "the agent should be listed before it is archived",
       );
 
-      const detached = await runPaseoCli(daemon, [
+      const detached = await runCorsoCli(daemon, [
         "agent",
         "detach",
         TARGET_AGENT_ID,
@@ -207,7 +207,7 @@ try {
       ]);
       assert.strictEqual(detached.exitCode, 0, detached.stdout + detached.stderr);
 
-      const archived = await runPaseoCli(daemon, [
+      const archived = await runCorsoCli(daemon, [
         "agent",
         "archive",
         TARGET_AGENT_ID,
@@ -220,7 +220,7 @@ try {
       assert.strictEqual(result.agentId, TARGET_AGENT_ID);
       assert.strictEqual(result.status, "archived");
 
-      const remaining = await runPaseoCli(daemon, [
+      const remaining = await runCorsoCli(daemon, [
         "agent",
         "ls",
         "--global",
@@ -236,7 +236,7 @@ try {
         "the archived agent should leave the active list",
       );
 
-      const repeated = await runPaseoCli(daemon, [
+      const repeated = await runCorsoCli(daemon, [
         "agent",
         "archive",
         TARGET_AGENT_ID,
@@ -250,7 +250,7 @@ try {
         "AGENT_ALREADY_ARCHIVED",
       );
 
-      const missing = await runPaseoCli(daemon, [
+      const missing = await runCorsoCli(daemon, [
         "agent",
         "archive",
         "no-such-agent",
@@ -263,7 +263,7 @@ try {
         error: {
           code: "AGENT_NOT_FOUND",
           message: "Agent not found: no-such-agent",
-          details: 'Use "paseo ls" to list available agents',
+          details: 'Use "corso ls" to list available agents',
         },
       });
     } finally {
@@ -277,7 +277,7 @@ try {
     const olderAt = "2026-09-03T18:29:21.949Z";
     const writeAgent = (record: Record<string, unknown>) =>
       writeFile(
-        join(dirs.paseoHome, "agents", `${record.id as string}.json`),
+        join(dirs.corsoHome, "agents", `${record.id as string}.json`),
         JSON.stringify(record, null, 2),
       );
 
@@ -358,7 +358,7 @@ try {
       // Test 9: Keep archive's existing case-insensitive and unique partial-name inputs working.
       for (const entry of identifierCases) {
         console.log(`Test 9: archives by existing identifier form: ${entry.query}`);
-        const archived = await runPaseoCli(daemon, [
+        const archived = await runCorsoCli(daemon, [
           "agent",
           "archive",
           entry.query,
@@ -374,7 +374,7 @@ try {
 
       // Test 10: archives an agent whose workspace no longer exists (omitted from agent ls)
       console.log("Test 10: archives an agent whose workspace was deleted");
-      const listed = await runPaseoCli(daemon, ["agent", "ls", "-ag", "--json", "--host", host]);
+      const listed = await runCorsoCli(daemon, ["agent", "ls", "-ag", "--json", "--host", host]);
       assert.strictEqual(listed.exitCode, 0, listed.stderr);
       const listedIds = new Set(
         (JSON.parse(listed.stdout) as Array<{ id: string }>).map((a) => a.id),
@@ -382,7 +382,7 @@ try {
       assert(!listedIds.has(orphanId), "orphaned agent should be omitted from agent ls");
       assert(!listedIds.has(titledId), "orphaned titled agent should be omitted from agent ls");
 
-      const inspected = await runPaseoCli(daemon, [
+      const inspected = await runCorsoCli(daemon, [
         "agent",
         "inspect",
         orphanId,
@@ -393,7 +393,7 @@ try {
       assert.strictEqual(inspected.exitCode, 0, inspected.stderr);
       assert.strictEqual((JSON.parse(inspected.stdout) as { Archived: boolean }).Archived, false);
 
-      const detached = await runPaseoCli(daemon, [
+      const detached = await runCorsoCli(daemon, [
         "agent",
         "detach",
         orphanId,
@@ -407,7 +407,7 @@ try {
         status: "detached",
       });
 
-      const reloaded = await runPaseoCli(daemon, [
+      const reloaded = await runCorsoCli(daemon, [
         "agent",
         "reload",
         orphanId,
@@ -421,7 +421,7 @@ try {
         "agent_refresh_failed",
       );
 
-      const archivedOrphan = await runPaseoCli(daemon, [
+      const archivedOrphan = await runCorsoCli(daemon, [
         "agent",
         "archive",
         orphanId,
@@ -440,7 +440,7 @@ try {
 
       // Test 11: archives an agent whose provider is not available
       console.log("Test 11: archives an agent whose provider is not available");
-      const archivedMissingProvider = await runPaseoCli(daemon, [
+      const archivedMissingProvider = await runCorsoCli(daemon, [
         "agent",
         "archive",
         missingProviderId,
@@ -462,7 +462,7 @@ try {
       // Test 12: a missing full ID never resolves to an unlisted agent titled with it
       console.log("Test 12: a missing full ID does not archive an agent titled with it");
       for (const command of ["archive", "detach", "reload"]) {
-        const result = await runPaseoCli(daemon, [
+        const result = await runCorsoCli(daemon, [
           "agent",
           command,
           missingId,
@@ -478,7 +478,7 @@ try {
         );
       }
 
-      const titled = await runPaseoCli(daemon, [
+      const titled = await runCorsoCli(daemon, [
         "agent",
         "inspect",
         titledId,
@@ -495,7 +495,7 @@ try {
   }
 } finally {
   // Clean up temp directory
-  await rm(paseoHome, { recursive: true, force: true });
+  await rm(corsoHome, { recursive: true, force: true });
 }
 
 console.log("=== All agent archive tests passed ===");

@@ -6,16 +6,16 @@ import { ed25519 } from "@noble/curves/ed25519.js";
 import { afterEach, describe, expect, test } from "vitest";
 import { join } from "node:path";
 import { WebSocket } from "ws";
-import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
+import { CLIENT_CAPS } from "@corso/protocol/client-capabilities";
 import {
   ACCESS_PERMISSION_PRESETS,
   type AccessAccountEntry,
   type DaemonSessionSummary,
   type ServerInfoStatusPayload,
-} from "@getpaseo/protocol/messages";
+} from "@corso/protocol/messages";
 import { buildDeviceAuthTranscript } from "./access/index.js";
 import { createTestAgentClients } from "./test-utils/fake-agent-client.js";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "./test-utils/paseo-daemon.js";
+import { createTestCorsoDaemon, type TestCorsoDaemon } from "./test-utils/corso-daemon.js";
 import { hashDaemonPassword } from "./auth.js";
 
 const DAEMON_PROTOCOL_VERSION = 1;
@@ -387,7 +387,7 @@ function inviteExistingAccount(owner: RawWsSession, accountId: string): Promise<
 }
 
 describe("daemon accounts & admission integration", () => {
-  const daemons: TestPaseoDaemon[] = [];
+  const daemons: TestCorsoDaemon[] = [];
 
   afterEach(async () => {
     while (daemons.length > 0) {
@@ -395,8 +395,8 @@ describe("daemon accounts & admission integration", () => {
     }
   });
 
-  async function bootDaemon(options?: Parameters<typeof createTestPaseoDaemon>[0]) {
-    const handle = await createTestPaseoDaemon(options);
+  async function bootDaemon(options?: Parameters<typeof createTestCorsoDaemon>[0]) {
+    const handle = await createTestCorsoDaemon(options);
     daemons.push(handle);
     return handle;
   }
@@ -479,7 +479,7 @@ describe("daemon accounts & admission integration", () => {
     expect(await ipcFetch(daemon.ownerEndpoint!, "/_internal/mcp/agents", "POST")).not.toBe(401);
 
     // Remote WS bearer fails with 4401 on protected passwordless daemon
-    const bearerWs = new WebSocket(wsUrl, ["paseo.bearer.not-valid"]);
+    const bearerWs = new WebSocket(wsUrl, ["corso.bearer.not-valid"]);
     const bearerClose = await new Promise<{ code: number }>((resolve) => {
       bearerWs.once("close", (code) => resolve({ code }));
     });
@@ -1188,7 +1188,7 @@ describe("daemon accounts & admission integration", () => {
     const sharedClientId = "cid_shared_in_open_mode";
 
     async function connectOpenModeSocket(
-      daemon: TestPaseoDaemon,
+      daemon: TestCorsoDaemon,
       device?: ReturnType<typeof makeDeviceKeyPair>,
       deviceLabel = "Open Mode Laptop",
     ) {
@@ -1431,7 +1431,7 @@ describe("daemon accounts & admission integration", () => {
   });
 
   test("stamps each person's prompt with the account that sent it, across direct, steered, queued and restart, and never takes an author from the wire", async () => {
-    const root = await createTempDir("paseo-attribution-", { cleanup: "manual" });
+    const root = await createTempDir("corso-attribution-", { cleanup: "manual" });
     const workDir = join(root, "work");
     await mkdir(workDir, { recursive: true });
     let holdTurns = false;
@@ -1452,8 +1452,8 @@ describe("daemon accounts & admission integration", () => {
         return { status: "accepted" };
       },
     });
-    const options = { paseoHomeRoot: root, workDir, cleanup: false, agentClients };
-    const closeDaemon = async (handle: TestPaseoDaemon) => {
+    const options = { corsoHomeRoot: root, workDir, cleanup: false, agentClients };
+    const closeDaemon = async (handle: TestCorsoDaemon) => {
       daemons.splice(daemons.indexOf(handle), 1);
       await handle.close();
     };
@@ -1633,7 +1633,7 @@ describe("daemon accounts & admission integration", () => {
       alex.ws.close();
       await closeDaemon(daemon);
 
-      const restarted = await bootDaemon({ ...options, paseoHomeRoot: root });
+      const restarted = await bootDaemon({ ...options, corsoHomeRoot: root });
       const ownerAgain = await openRawWsSession({
         url: "ws://localhost/ws",
         createConnection: () => connect(restarted.ownerEndpoint!),

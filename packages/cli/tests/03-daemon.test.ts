@@ -3,7 +3,7 @@
 /**
  * Phase 2: Daemon Command Tests
  *
- * Tests daemon commands with an isolated PASEO_HOME.
+ * Tests daemon commands with an isolated CORSO_HOME.
  *
  * Tests:
  * - daemon --help shows subcommands
@@ -25,28 +25,28 @@ import { tmpdir } from "os";
 import { dirname, join } from "path";
 import YAML from "yaml";
 import { isolatedDaemonEnv, removeDaemonHome } from "./helpers/daemon-env.ts";
-import { runLocalPaseo } from "./helpers/local-cli.ts";
+import { runLocalCorso } from "./helpers/local-cli.ts";
 import { terminateChild } from "./helpers/process.ts";
 
 console.log("=== Daemon Commands ===\n");
 
-// Keep restart off default 6767 to avoid collisions with any existing daemon.
+// Keep restart off default 7373 to avoid collisions with any existing daemon.
 const port = 10000 + Math.floor(Math.random() * 50000);
-const paseoHome = await mkdtemp(join(tmpdir(), "paseo-test-home-"));
+const corsoHome = await mkdtemp(join(tmpdir(), "corso-test-home-"));
 const require = createRequire(import.meta.url);
 
 function daemonCommand(args: string[]) {
-  return runLocalPaseo(["daemon", ...args], { PASEO_HOME: paseoHome });
+  return runLocalCorso(["daemon", ...args], { CORSO_HOME: corsoHome });
 }
 
 function resolveDaemonWorkerEntry(): string {
-  let currentDir = dirname(require.resolve("@getpaseo/server"));
+  let currentDir = dirname(require.resolve("@corso/server"));
 
   while (true) {
     const packageJsonPath = join(currentDir, "package.json");
     if (existsSync(packageJsonPath)) {
       const packageJson = JSON.parse(readFileSync(packageJsonPath, "utf-8"));
-      if (packageJson.name === "@getpaseo/server") {
+      if (packageJson.name === "@corso/server") {
         const candidates = [
           join(currentDir, "dist", "server", "server", "daemon-worker.js"),
           join(currentDir, "src", "server", "daemon-worker.ts"),
@@ -62,12 +62,12 @@ function resolveDaemonWorkerEntry(): string {
     currentDir = parentDir;
   }
 
-  throw new Error("Unable to resolve @getpaseo/server package root");
+  throw new Error("Unable to resolve @corso/server package root");
 }
 
 async function tailDaemonLog(): Promise<string> {
   try {
-    const log = await readFile(join(paseoHome, "daemon.log"), "utf-8");
+    const log = await readFile(join(corsoHome, "daemon.log"), "utf-8");
     return log.split("\n").slice(-30).join("\n");
   } catch {
     return "<daemon log unavailable>";
@@ -100,7 +100,7 @@ try {
   // Test 1: daemon --help shows subcommands
   {
     console.log("Test 1: daemon --help shows subcommands");
-    const result = await runLocalPaseo(["daemon", "--help"]);
+    const result = await runLocalCorso(["daemon", "--help"]);
     assert.strictEqual(result.exitCode, 0, "daemon --help should exit 0");
     assert(result.stdout.includes("start"), "help should mention start");
     assert(result.stdout.includes("status"), "help should mention status");
@@ -155,7 +155,7 @@ try {
     const status = JSON.parse(result.stdout);
     assert.strictEqual(status.serverId, undefined, "stopped observation must not invent identity");
     assert.strictEqual(status.localDaemon, "stopped", "json status should report stopped");
-    assert.strictEqual(status.home, paseoHome, "json status should reflect the isolated home");
+    assert.strictEqual(status.home, corsoHome, "json status should reflect the isolated home");
     assert.strictEqual(
       status.hostname,
       null,
@@ -165,8 +165,8 @@ try {
   }
 
   {
-    const result = await runLocalPaseo(["--host", "127.0.0.1:1", "daemon", "status", "--json"], {
-      PASEO_HOME: paseoHome,
+    const result = await runLocalCorso(["--host", "127.0.0.1:1", "daemon", "status", "--json"], {
+      CORSO_HOME: corsoHome,
     });
     assert.strictEqual(result.exitCode, 1, "an explicit endpoint must not report local status");
     assert.match(result.stderr, /127.0.0.1:1/);
@@ -174,15 +174,15 @@ try {
 
   // Combined short flags (-qo json), --home --, and daemon -- status resolve against built CLI
   {
-    const quietCombined = await runLocalPaseo(["daemon", "-qo", "json", "status"], {
-      PASEO_HOME: paseoHome,
+    const quietCombined = await runLocalCorso(["daemon", "-qo", "json", "status"], {
+      CORSO_HOME: corsoHome,
     });
     assert.strictEqual(quietCombined.exitCode, 0, quietCombined.stderr);
     assert.strictEqual(quietCombined.stdout.trim(), "daemon");
 
-    const dashHomeParent = await mkdtemp(join(tmpdir(), "paseo-dash-home-"));
+    const dashHomeParent = await mkdtemp(join(tmpdir(), "corso-dash-home-"));
     try {
-      const dashHomeStatus = await runLocalPaseo(
+      const dashHomeStatus = await runLocalCorso(
         ["--home", "--", "daemon", "status", "--json"],
         {},
         dashHomeParent,
@@ -224,9 +224,9 @@ try {
     console.log("Test 8: daemon status probes live relay state over local IPC");
     const listen =
       process.platform === "win32"
-        ? `\\\\.\\pipe\\paseo-status-${process.pid}-${Date.now()}`
-        : join(paseoHome, "status.sock");
-    const configPath = join(paseoHome, "config.json");
+        ? `\\\\.\\pipe\\corso-status-${process.pid}-${Date.now()}`
+        : join(corsoHome, "status.sock");
+    const configPath = join(corsoHome, "config.json");
     const config = JSON.parse(await readFile(configPath, "utf-8"));
     config.daemon = {
       ...config.daemon,
@@ -234,7 +234,7 @@ try {
       relay: { ...config.daemon?.relay, enabled: false },
     };
     await writeFile(configPath, `${JSON.stringify(config, null, 2)}\n`, "utf-8");
-    // A supervised daemon owns and heartbeats paseo.pid. Launch the worker
+    // A supervised daemon owns and heartbeats corso.pid. Launch the worker
     // directly so this fixture naturally has a reachable daemon without a PID file.
     const workerEntry = resolveDaemonWorkerEntry();
     const workerArgs = workerEntry.endsWith(".ts")
@@ -242,7 +242,7 @@ try {
       : [workerEntry, "--relay"];
     const worker = spawn(process.execPath, workerArgs, {
       cwd: join(import.meta.dirname, ".."),
-      env: isolatedDaemonEnv({ paseoHome, listen }),
+      env: isolatedDaemonEnv({ corsoHome, listen }),
       stdio: "ignore",
     });
 
@@ -297,7 +297,7 @@ try {
       const nestedReload = await daemonCommand(["reload", "--host", listen, "--json"]);
       assert.strictEqual(nestedReload.exitCode, 0, nestedReload.stderr);
       assert.deepStrictEqual(JSON.parse(nestedReload.stdout), {
-        restartCommand: `paseo daemon restart --host ${JSON.stringify(listen)}`,
+        restartCommand: `corso daemon restart --host ${JSON.stringify(listen)}`,
         appliedPaths: ["daemon.browserTools.enabled"],
         restartRequiredPaths: [],
         overrideControlledPaths: ["daemon.listen"],
@@ -305,12 +305,12 @@ try {
 
       reloadConfig.daemon.browserTools.enabled = false;
       await writeFile(configPath, `${JSON.stringify(reloadConfig, null, 2)}\n`, "utf-8");
-      const aliasReload = await runLocalPaseo(["reload", "--host", listen, "--json"], {
-        PASEO_HOME: paseoHome,
+      const aliasReload = await runLocalCorso(["reload", "--host", listen, "--json"], {
+        CORSO_HOME: corsoHome,
       });
       assert.strictEqual(aliasReload.exitCode, 0, aliasReload.stderr);
       assert.deepStrictEqual(JSON.parse(aliasReload.stdout), {
-        restartCommand: `paseo daemon restart --host ${JSON.stringify(listen)}`,
+        restartCommand: `corso daemon restart --host ${JSON.stringify(listen)}`,
         appliedPaths: ["daemon.browserTools.enabled"],
         restartRequiredPaths: [],
         overrideControlledPaths: [],
@@ -319,7 +319,7 @@ try {
       const yamlReload = await daemonCommand(["reload", "--host", listen, "--format", "yaml"]);
       assert.strictEqual(yamlReload.exitCode, 0, yamlReload.stderr);
       assert.deepStrictEqual(YAML.parse(yamlReload.stdout), {
-        restartCommand: `paseo daemon restart --host ${JSON.stringify(listen)}`,
+        restartCommand: `corso daemon restart --host ${JSON.stringify(listen)}`,
         appliedPaths: [],
         restartRequiredPaths: [],
         overrideControlledPaths: [],
@@ -328,16 +328,16 @@ try {
       const humanReload = await daemonCommand(["reload", "--host", listen]);
       assert.match(humanReload.stdout, /Configuration reloaded\./);
 
-      const foreignHome = await mkdtemp(join(tmpdir(), "paseo-test-foreign-home-"));
+      const foreignHome = await mkdtemp(join(tmpdir(), "corso-test-foreign-home-"));
       try {
         await writeFile(
           join(foreignHome, "config.json"),
           `${JSON.stringify({ daemon: { listen, relay: { enabled: false } } }, null, 2)}\n`,
           "utf-8",
         );
-        const foreignPairing = await runLocalPaseo(
+        const foreignPairing = await runLocalCorso(
           ["daemon", "pair", "--home", foreignHome, "--json"],
-          { PASEO_HOME: foreignHome },
+          { CORSO_HOME: foreignHome },
         );
         assert.strictEqual(foreignPairing.exitCode, 1);
         assert.match(foreignPairing.stderr, /RELAY_DISABLED/);
@@ -354,7 +354,7 @@ try {
   // Test 9: explicit offline relay consent persists for subsequent pairing
   {
     console.log("Test 9: daemon pair --relay persists offline relay consent");
-    const configPath = join(paseoHome, "config.json");
+    const configPath = join(corsoHome, "config.json");
     const config = JSON.parse(await readFile(configPath, "utf-8"));
     config.daemon = {
       ...config.daemon,
@@ -384,9 +384,9 @@ try {
   // Test 10: set-password reads a password from a terminal only
   {
     console.log("Test 10: daemon set-password refuses piped stdin");
-    const pipedHome = await mkdtemp(join(tmpdir(), "paseo-piped-password-"));
+    const pipedHome = await mkdtemp(join(tmpdir(), "corso-piped-password-"));
     try {
-      const run = runLocalPaseo(["daemon", "set-password", "--home", pipedHome, "--json"]).quiet();
+      const run = runLocalCorso(["daemon", "set-password", "--home", pipedHome, "--json"]).quiet();
       run.stdin.end("x\nx\n");
       const refused = await run;
 
@@ -394,7 +394,7 @@ try {
       const { error } = JSON.parse(refused.stderr);
       assert.strictEqual(error.code, "PASSWORD_TTY_REQUIRED");
       assert.match(error.message, /needs a terminal/);
-      assert.match(error.details, /PASEO_PASSWORD/);
+      assert.match(error.details, /CORSO_PASSWORD/);
       assert.strictEqual(existsSync(join(pipedHome, "config.json")), false);
     } finally {
       await rm(pipedHome, { recursive: true, force: true });
@@ -405,7 +405,7 @@ try {
   // Best-effort daemon cleanup in case assertions fail before explicit stop.
   await daemonCommand(["stop", "--force"]);
   // Clean up temp directory
-  await removeDaemonHome(paseoHome);
+  await removeDaemonHome(corsoHome);
 }
 
 console.log("=== All daemon tests passed ===");

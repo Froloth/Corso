@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import type { AgentSnapshotPayload } from "@getpaseo/protocol/messages";
+import type { AgentSnapshotPayload } from "@corso/protocol/messages";
 import type { AgentLookupClient } from "../utils/agent-directory.js";
 import { stopAgents } from "./agent/stop.js";
 import { listWorktrees } from "./worktree/ls.js";
@@ -83,7 +83,7 @@ function directory() {
       async cancelAgent(id: string) {
         cancelled.push(id);
       },
-      async getPaseoWorktreeList() {
+      async getCorsoWorktreeList() {
         return {
           worktrees: ["topic", "other", "old"].map((branchName) => ({
             branchName,

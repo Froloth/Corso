@@ -1,6 +1,6 @@
 import { z } from "zod";
-import type { ResolvedProviderInstance } from "@getpaseo/plugin/server/provider";
-import { JsonWireValueSchema, type ProviderConfigField } from "@getpaseo/protocol/provider-config";
+import type { ResolvedProviderInstance } from "@corso/plugin/server/provider";
+import { JsonWireValueSchema, type ProviderConfigField } from "@corso/protocol/provider-config";
 
 /**
  * What a plugin worker process may import. It holds no storage or filesystem code, so the worker

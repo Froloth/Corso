@@ -14,7 +14,7 @@ function makeCandidate(id: string, title: string): SwitcherWorkspaceCandidate {
     workspaceKey: `srv-local:${id}`,
     name: title,
     title,
-    project: { viewKey: "srv-local:proj-1", name: "Paseo", id: "proj-1", repoRoot: "/tmp/paseo" },
+    project: { viewKey: "srv-local:proj-1", name: "Corso", id: "proj-1", repoRoot: "/tmp/corso" },
     currentBranch: `feat/${id}`,
     prHint: null,
     changeRequestNumber: null,
@@ -127,7 +127,7 @@ describe("WorkspaceSwitcherHud focus and ARIA composite-widget behavior", () => 
       '[data-testid="workspace-switcher-row-srv-local:ws-scratch"]',
     );
     expect(row?.querySelector('[data-testid="workspace-switcher-no-project-icon"]')).toBeTruthy();
-    expect(row?.textContent).not.toContain("Paseo");
+    expect(row?.textContent).not.toContain("Corso");
     // The branch leads the meta line, with no separator before it.
     expect(row?.textContent).toContain("Scratch notesfeat/ws-scratch");
   });

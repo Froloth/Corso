@@ -1,7 +1,7 @@
 import { describe, test, expect, beforeEach, afterEach } from "vitest";
 import { writeFileSync, existsSync } from "node:fs";
 import path from "node:path";
-import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
+import type { SessionOutboundMessage } from "@corso/protocol/messages";
 
 import { createTempDirSync } from "../../test-utils/temp-dir.js";
 import { createDaemonTestContext, type DaemonTestContext } from "../test-utils/index.js";

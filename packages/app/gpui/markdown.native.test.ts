@@ -14,16 +14,16 @@ import {
 } from "./driver-client";
 import { MAGENTA_RING_PNG_DATA_URI, RED_PNG_DATA_URI } from "./markdown-image-fixtures";
 
-const endpoint = process.env.PASEO_GPUI_TEST_URL;
-const token = process.env.PASEO_GPUI_TEST_TOKEN;
-const markdownFixture = process.env.PASEO_GPUI_TEST_SCENE === "markdown";
-const driverLogPath = process.env.PASEO_GPUI_DRIVER_LOG;
+const endpoint = process.env.CORSO_GPUI_TEST_URL;
+const token = process.env.CORSO_GPUI_TEST_TOKEN;
+const markdownFixture = process.env.CORSO_GPUI_TEST_SCENE === "markdown";
+const driverLogPath = process.env.CORSO_GPUI_DRIVER_LOG;
 
 let driver: GpuiDriver;
 
 beforeAll(async () => {
   if (!endpoint) return;
-  if (!token) throw new Error("PASEO_GPUI_TEST_TOKEN is required");
+  if (!token) throw new Error("CORSO_GPUI_TEST_TOKEN is required");
   driver = await connectGpuiDriver({ endpoint, token, settleMs: 800 });
 });
 
@@ -286,7 +286,7 @@ async function solidPng(width: number, height: number, color: Rgb) {
 test.skipIf(!endpoint || !markdownFixture)(
   "EnrichedMarkdown paints images from data, file and local HTTP URLs and falls back to alt text",
   async () => {
-    const directory = mkdtempSync(path.join(tmpdir(), "paseo-gpui-markdown-images-"));
+    const directory = mkdtempSync(path.join(tmpdir(), "corso-gpui-markdown-images-"));
     let server: Server | undefined;
 
     try {

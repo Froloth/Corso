@@ -16,7 +16,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@corso/client/internal/daemon-client";
 import { createMemoryRouteLocationStore, RouteLocationProvider } from "@/navigation/route-location";
 import { CoreActionsProvider } from "@/core-actions";
 import {
@@ -58,7 +58,7 @@ import { PENDING_VIEWED_TIMELINE } from "@/test/viewed-timeline";
 import type { HostProfile } from "@/types/host-connection";
 import { WindowChromeProvider } from "@/utils/desktop-window";
 import { workspaceRef } from "@/workspace/ref";
-import { acceptWorkspaceRowPress } from "../../../../../modules/paseo-press-feedback/src/accept";
+import { acceptWorkspaceRowPress } from "../../../../../modules/corso-press-feedback/src/accept";
 import { useSidebarVisualSnapshot } from "./model-provider";
 
 beforeAll(async () => {
@@ -96,9 +96,9 @@ function makeWorkspace(
     createdAt: new Date("2026-12-10T00:00:00.000Z"),
     lastUserMessageAt: new Date("2026-12-10T00:00:00.000Z"),
     projectId: PROJECT_ID,
-    projectDisplayName: "paseo",
-    projectRootPath: "/repo/paseo",
-    workspaceDirectory: `/repo/paseo/${overrides.id}`,
+    projectDisplayName: "corso",
+    projectRootPath: "/repo/corso",
+    workspaceDirectory: `/repo/corso/${overrides.id}`,
     projectKind: "git",
     workspaceKind: "worktree",
     status: "done",
@@ -135,7 +135,7 @@ function makeAgent(id: string): Agent {
     pendingPermissions: [],
     persistence: null,
     title: "Cached Agent",
-    cwd: "/repo/paseo/ws-2",
+    cwd: "/repo/corso/ws-2",
     model: null,
     parentAgentId: null,
     labels: {},

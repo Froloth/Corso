@@ -455,7 +455,7 @@ test.each([
     const agentId = "00000000-0000-4000-8000-000000000602";
     const now = new Date().toISOString();
     try {
-      await withHomeAgentStorage(path.join(root, ".paseo"), (storage) =>
+      await withHomeAgentStorage(path.join(root, ".corso"), (storage) =>
         storage.upsert({
           id: agentId,
           provider: "codex",
@@ -469,7 +469,7 @@ test.each([
         }),
       );
       const ctx = await createDaemonTestContext({
-        paseoHomeRoot: root,
+        corsoHomeRoot: root,
         agentClients: createTestAgentClients({
           historyEvents: [
             {

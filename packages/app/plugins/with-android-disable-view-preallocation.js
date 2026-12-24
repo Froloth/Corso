@@ -17,8 +17,8 @@ const { withMainApplication } = require("expo/config-plugins");
 // before Fabric reads the flag.
 //
 // Remove this plugin once React Native ships facebook/react-native#60019
-// (0.86 pick: reactwg/react-native-releases#1547) and Paseo upgrades to it.
-const MARKER = "// paseo-disable-view-preallocation";
+// (0.86 pick: reactwg/react-native-releases#1547) and Corso upgrades to it.
+const MARKER = "// corso-disable-view-preallocation";
 
 const IMPORTS = [
   "com.facebook.react.internal.featureflags.ReactNativeFeatureFlags",

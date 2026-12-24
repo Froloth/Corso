@@ -10,10 +10,10 @@ import { StyleSheet } from "react-native-unistyles";
 import type { TerminalTheme } from "../../components/terminal-emulator-contract";
 
 import {
-  PaseoTerminalView,
-  type PaseoTerminalCellMetrics,
-  type PaseoTerminalTheme,
-} from "../../../modules/paseo-terminal";
+  CorsoTerminalView,
+  type CorsoTerminalCellMetrics,
+  type CorsoTerminalTheme,
+} from "../../../modules/corso-terminal";
 import { createTerminalCellStyleResolver, NATIVE_TERMINAL_SELECTION_COLORS } from "./colors";
 import { resolveNativeTerminalFontFamily } from "./font.native";
 import type { TerminalViewportState } from "./headless-terminal-state";
@@ -68,7 +68,7 @@ export function TerminalGridView({
     [fontFamily],
   );
   const resolver = useMemo(() => createTerminalCellStyleResolver(terminalTheme), [terminalTheme]);
-  const theme = useMemo<PaseoTerminalTheme>(
+  const theme = useMemo<CorsoTerminalTheme>(
     () => ({
       background: resolver.backgroundColor,
       cursor: resolver.cursorColor,
@@ -83,7 +83,7 @@ export function TerminalGridView({
   );
 
   const handleCellMetrics = useCallback(
-    (metrics: PaseoTerminalCellMetrics) => {
+    (metrics: CorsoTerminalCellMetrics) => {
       const changedMetrics = resolveTerminalGridMetricsMeasurement(
         measuredMetricsRef.current,
         metrics,
@@ -105,7 +105,7 @@ export function TerminalGridView({
 
   return (
     <View onLayout={handleContainerLayout} pointerEvents="none" style={[styles.root, style]}>
-      <PaseoTerminalView
+      <CorsoTerminalView
         frame={frame}
         theme={theme}
         fontFamily={resolvedFontFamily}

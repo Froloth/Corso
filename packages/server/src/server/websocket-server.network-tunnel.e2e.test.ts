@@ -6,21 +6,21 @@ import {
 } from "node:net";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { WebSocket, type RawData } from "ws";
-import { createMemoryDeviceKeyStore } from "@getpaseo/client";
-import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import { buildRelayWebSocketUrl } from "@getpaseo/protocol/daemon-endpoints";
+import { createMemoryDeviceKeyStore } from "@corso/client";
+import { DaemonClient } from "@corso/client/internal/daemon-client";
+import { buildRelayWebSocketUrl } from "@corso/protocol/daemon-endpoints";
 import {
   decodeNetworkTunnelFrame,
   encodeNetworkTunnelFrame,
   NetworkTunnelCloseReason,
   type DecodedNetworkTunnelFrame,
   type NetworkTunnelFrame,
-} from "@getpaseo/protocol/network-tunnel";
+} from "@corso/protocol/network-tunnel";
 import {
   openClientSecureChannel,
   type SecureChannel,
   type Transport as RelayClientTransport,
-} from "@getpaseo/relay/e2ee";
+} from "@corso/relay/e2ee";
 import { loadOrCreateDaemonKeyPair } from "./daemon-keypair.js";
 import { startLocalRelayBridge, type LocalRelayBridge } from "./test-utils/local-relay.js";
 import {
@@ -29,7 +29,7 @@ import {
   type WSOutboundMessage,
   type WSTunnelHandshakeResponse,
 } from "./messages.js";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "./test-utils/index.js";
+import { createTestCorsoDaemon, type TestCorsoDaemon } from "./test-utils/index.js";
 
 const TEST_TIMEOUT_MS = 30_000;
 
@@ -44,7 +44,7 @@ interface TunnelClientHandle {
   close: () => void;
 }
 
-let daemon: TestPaseoDaemon | undefined;
+let daemon: TestCorsoDaemon | undefined;
 const httpServers: HttpServer[] = [];
 const tcpServers: TcpServer[] = [];
 const relays: LocalRelayBridge[] = [];
@@ -477,7 +477,7 @@ describe("WebSocketServer network tunnel E2E", () => {
   ])(
     "$action closes the tunnels opened without credentials after their control session is gone",
     async ({ closeOpenAccess }) => {
-      daemon = await createTestPaseoDaemon();
+      daemon = await createTestCorsoDaemon();
       const admin = await connectDirectDaemonClient(daemon.port, "tunnel-open-mode-admin", {
         deviceKeyStore: createMemoryDeviceKeyStore(),
         reconnect: { enabled: false },
@@ -509,7 +509,7 @@ describe("WebSocketServer network tunnel E2E", () => {
   test(
     "revoking a device credential closes the tunnels it opened after its control session is gone",
     async () => {
-      daemon = await createTestPaseoDaemon();
+      daemon = await createTestCorsoDaemon();
       const owner = await connectDirectDaemonClient(daemon.port, "tunnel-admin", {
         deviceKeyStore: createMemoryDeviceKeyStore(),
         reconnect: { enabled: false },
@@ -559,7 +559,7 @@ describe("WebSocketServer network tunnel E2E", () => {
   test(
     "revoking the credential a device enrolled when protection came on closes the tunnel it opened before",
     async () => {
-      daemon = await createTestPaseoDaemon();
+      daemon = await createTestCorsoDaemon();
       const { client: device, socket: deviceSocket } = await connectDirectDaemonClientWithSocket(
         daemon.port,
         "tunnel-enrolling-device",
@@ -613,14 +613,14 @@ describe("WebSocketServer network tunnel E2E", () => {
     async () => {
       const relay = await startLocalRelayBridge();
       relays.push(relay);
-      daemon = await createTestPaseoDaemon({
+      daemon = await createTestCorsoDaemon({
         relayEnabled: true,
         relayEndpoint: `127.0.0.1:${relay.port}`,
         relayUseTls: false,
         relayRequireProtectedSecurity: true,
       });
       await relay.waitForServerControl();
-      const keyPair = await loadOrCreateDaemonKeyPair(daemon.paseoHome);
+      const keyPair = await loadOrCreateDaemonKeyPair(daemon.corsoHome);
       const direct = await connectDirectDaemonClient(daemon.port, "relay-auth-direct-issuer");
       await direct.setAccessPolicy({ relayRequiresAuth: true });
       const { ticket } = await direct.createNetworkTunnelTicket();
@@ -642,7 +642,7 @@ describe("WebSocketServer network tunnel E2E", () => {
     async () => {
       const httpTarget = await startLocalHttpTarget();
       const tcpTarget = await startLocalHalfCloseTcpTarget();
-      daemon = await createTestPaseoDaemon();
+      daemon = await createTestCorsoDaemon();
 
       const control = await connectDirectDaemonClient(daemon.port, "tunnel-control-client");
       expect(control.getLastServerInfoMessage()?.features?.networkTunnel).toBe(true);
@@ -809,7 +809,7 @@ describe("WebSocketServer network tunnel E2E", () => {
       const relay = await startLocalRelayBridge();
       relays.push(relay);
 
-      daemon = await createTestPaseoDaemon({
+      daemon = await createTestCorsoDaemon({
         relayEnabled: true,
         relayEndpoint: `127.0.0.1:${relay.port}`,
         relayUseTls: false,
@@ -817,7 +817,7 @@ describe("WebSocketServer network tunnel E2E", () => {
       });
       await relay.waitForServerControl();
 
-      const keyPair = await loadOrCreateDaemonKeyPair(daemon.paseoHome);
+      const keyPair = await loadOrCreateDaemonKeyPair(daemon.corsoHome);
       const control = await connectDirectDaemonClient(daemon.port, "relay-tunnel-control");
       const { ticket } = await control.createNetworkTunnelTicket();
 
@@ -858,7 +858,7 @@ describe("WebSocketServer network tunnel E2E", () => {
   test(
     "denies network.tunnel.create_ticket.request when principal lacks workspace.write permission",
     async () => {
-      daemon = await createTestPaseoDaemon();
+      daemon = await createTestCorsoDaemon();
 
       const ws = new WebSocket(`ws://127.0.0.1:${daemon.port}/ws`);
       openWebSockets.push(ws);

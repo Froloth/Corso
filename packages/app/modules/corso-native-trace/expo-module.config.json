@@ -1,0 +1,6 @@
+{
+  "platforms": ["android"],
+  "android": {
+    "modules": ["dev.bbdyno.corso.trace.CorsoNativeTraceModule"]
+  }
+}

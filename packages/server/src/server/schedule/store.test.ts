@@ -2,7 +2,7 @@ import { access, chmod, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { Writable } from "node:stream";
-import type { StoredSchedule } from "@getpaseo/protocol/schedule/types";
+import type { StoredSchedule } from "@corso/protocol/schedule/types";
 import pino from "pino";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { createTestLogger } from "../../test-utils/test-logger.js";
@@ -778,7 +778,7 @@ describe("ScheduleStore", () => {
       const scopedStore = new ScheduleStore(schedulesDir, createTestLogger());
       const configPath = join(tempDir, "config.json");
       const siblingPath = join(tempDir, "sibling.json");
-      const configContent = JSON.stringify({ port: 6767 });
+      const configContent = JSON.stringify({ port: 7373 });
       const siblingContent = JSON.stringify({
         id: "../sibling",
         name: "outside",

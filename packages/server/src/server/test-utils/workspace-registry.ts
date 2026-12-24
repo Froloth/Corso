@@ -19,12 +19,12 @@ export function openTestWorkspaceDatabase(databasePath = ":memory:"): DaemonData
 
 /** Two registries given one `database` behave like one home before and after a restart. */
 export function createTestWorkspaceRegistry(options: {
-  paseoHome: string;
+  corsoHome: string;
   logger?: Logger;
   database?: DaemonDatabase;
 }): SqliteWorkspaceRegistry {
   return new SqliteWorkspaceRegistry({
-    paseoHome: options.paseoHome,
+    corsoHome: options.corsoHome,
     logger: options.logger ?? createTestLogger(),
     database: options.database ?? openTestWorkspaceDatabase(),
   });
@@ -39,9 +39,9 @@ export function explainQuery(
   return { steps, tableScans: steps.filter((step) => /^SCAN workspaces(?! USING)/.test(step)) };
 }
 
-/** The workspaces a daemon has stored in `paseoHome`, read without disturbing it. */
-export function readStoredWorkspaces(paseoHome: string): PersistedWorkspaceRecord[] {
-  const databasePath = path.join(paseoHome, "paseo.db");
+/** The workspaces a daemon has stored in `corsoHome`, read without disturbing it. */
+export function readStoredWorkspaces(corsoHome: string): PersistedWorkspaceRecord[] {
+  const databasePath = path.join(corsoHome, "corso.db");
   const records = readStoredWorkspaceJson(databasePath);
   if (!records) throw new Error(`No stored workspaces at ${databasePath}`);
   return records.map((record) => JSON.parse(record));

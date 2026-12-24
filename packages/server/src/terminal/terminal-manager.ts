@@ -14,9 +14,9 @@ import { type CaptureTerminalLinesResult } from "./terminal-capture.js";
 import { randomBytes, randomUUID } from "node:crypto";
 import { resolve, sep } from "node:path";
 import { assertAbsolutePath, isSameOrDescendantPath } from "../server/path-utils.js";
-import type { TerminalDefaultColors } from "@getpaseo/protocol/messages";
-import type { TerminalActivity, TerminalActivityState } from "@getpaseo/protocol/terminal-activity";
-import { deriveTerminalActivityStatusBucket } from "@getpaseo/protocol/terminal-activity";
+import type { TerminalDefaultColors } from "@corso/protocol/messages";
+import type { TerminalActivity, TerminalActivityState } from "@corso/protocol/terminal-activity";
+import { deriveTerminalActivityStatusBucket } from "@corso/protocol/terminal-activity";
 import type { DaemonCaller } from "../server/authorization/index.js";
 
 export interface TerminalListItem {
@@ -57,8 +57,8 @@ export type TerminalWorkspaceContributionChangedListener = (
 ) => void;
 
 /**
- * Who asked for a terminal: an agent's Paseo tool, a `paseo.json` script or service, or a
- * `paseo.json` worktree terminal; anything else is a client. `input` is the command Paseo types
+ * Who asked for a terminal: an agent's Corso tool, a `corso.json` script or service, or a
+ * `corso.json` worktree terminal; anything else is a client. `input` is the command Corso types
  * into the shell once it starts.
  */
 export interface TerminalOrigin {
@@ -69,7 +69,7 @@ export interface TerminalOrigin {
 
 export interface TerminalManager {
   /**
-   * Set when this host's terminals cannot be served at all (a worker from a newer Paseo holds
+   * Set when this host's terminals cannot be served at all (a worker from a newer Corso holds
    * them). Callers that answer terminal requests report it instead of an empty list.
    */
   getUnavailableError?(): Error | null;
@@ -91,7 +91,7 @@ export interface TerminalManager {
     activityToken?: string;
     activityUrl?: string | null;
     baseEnv?: Record<string, string>;
-    paseoCliPath?: string | null;
+    corsoCliPath?: string | null;
   }): Promise<TerminalSession>;
   registerCwdEnv(options: { cwd: string; env: Record<string, string> }): void;
   validateTerminalActivityToken(terminalId: string, token: string): "valid" | "unknown" | "invalid";
@@ -362,7 +362,7 @@ export function createTerminalManager(
       activityToken?: string;
       activityUrl?: string | null;
       baseEnv?: Record<string, string>;
-      paseoCliPath?: string | null;
+      corsoCliPath?: string | null;
     }): Promise<LocalTerminalSession> {
       assertAbsolutePath(options.cwd);
 
@@ -378,9 +378,9 @@ export function createTerminalManager(
           ? (managerOptions.getTerminalActivityUrl?.() ?? null)
           : options.activityUrl;
       const activityEnv = {
-        PASEO_TERMINAL_ID: terminalId,
-        PASEO_ACTIVITY_TOKEN: activityToken,
-        ...(terminalActivityUrl ? { PASEO_TERMINAL_ACTIVITY_URL: terminalActivityUrl } : {}),
+        CORSO_TERMINAL_ID: terminalId,
+        CORSO_ACTIVITY_TOKEN: activityToken,
+        ...(terminalActivityUrl ? { CORSO_TERMINAL_ACTIVITY_URL: terminalActivityUrl } : {}),
       };
       terminalActivityTokenById.set(terminalId, activityToken);
       let session: LocalTerminalSession;
@@ -399,7 +399,7 @@ export function createTerminalManager(
             ...(options.cols !== undefined ? { cols: options.cols } : {}),
             ...(mergedEnv ? { env: mergedEnv } : {}),
             ...(options.baseEnv ? { baseEnv: options.baseEnv } : {}),
-            ...(options.paseoCliPath === undefined ? {} : { paseoCliPath: options.paseoCliPath }),
+            ...(options.corsoCliPath === undefined ? {} : { corsoCliPath: options.corsoCliPath }),
             activityEnv,
           }),
         );

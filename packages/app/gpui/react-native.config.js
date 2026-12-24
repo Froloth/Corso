@@ -6,18 +6,18 @@ module.exports = {
   commands: ["build-android", "build-ios", "log-android", "log-ios", "run-android", "run-ios"].map(
     (name) => ({
       name,
-      description: `${name} is not configured for Paseo GPUI`,
+      description: `${name} is not configured for Corso GPUI`,
       func: () => {
-        throw new Error(`${name} is not configured for Paseo GPUI`);
+        throw new Error(`${name} is not configured for Corso GPUI`);
       },
     }),
   ),
   project: { desktop: {} },
   dependencies: {
-    "@paseo/gpui-ghostty-terminal": {
-      root: path.resolve(__dirname, "../../paseo-ghostty-terminal"),
+    "@corso/gpui-ghostty-terminal": {
+      root: path.resolve(__dirname, "../../corso-ghostty-terminal"),
     },
-    "@paseo/gpui-masked-view": {
+    "@corso/gpui-masked-view": {
       root: path.resolve(__dirname, "masked-view"),
     },
     "react-native-enriched-markdown": {

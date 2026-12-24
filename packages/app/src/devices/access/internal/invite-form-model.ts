@@ -1,11 +1,11 @@
-import type { AccessAccountsSnapshot } from "@getpaseo/client";
+import type { AccessAccountsSnapshot } from "@corso/client";
 import {
   ACCESS_PERMISSION_PRESETS,
   type AccessInvitationRequest,
   type AccessInvitationSummary,
   type AccessPermissionPreset,
-} from "@getpaseo/protocol/access";
-import { composeInviteLinks, type DirectEndpoint } from "@getpaseo/protocol/invite-links";
+} from "@corso/protocol/access";
+import { composeInviteLinks, type DirectEndpoint } from "@corso/protocol/invite-links";
 import {
   followInvite,
   UNLISTED_INVITE,
@@ -182,7 +182,7 @@ interface Inputs {
 }
 
 /**
- * How the recipient uses a link: `open` is a web link that opens Paseo already paired, `paste` is a
+ * How the recipient uses a link: `open` is a web link that opens Corso already paired, `paste` is a
  * host address that only Add host understands.
  */
 export type InviteLinkKind = "open" | "paste";

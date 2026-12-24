@@ -3,14 +3,14 @@ import { fileURLToPath } from "node:url";
 import { readFile } from "node:fs/promises";
 import pino from "pino";
 import { WebSocket } from "ws";
-import { createPaseoApi } from "@getpaseo/client";
-import type { AuthAttempt, ProviderSnapshotEntry } from "@getpaseo/protocol/messages";
+import { createCorsoApi } from "@corso/client";
+import type { AuthAttempt, ProviderSnapshotEntry } from "@corso/protocol/messages";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import {
   DaemonClient as TransportClient,
   type WebSocketLike,
-} from "@getpaseo/client/internal/daemon-client";
-import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+} from "@corso/client/internal/daemon-client";
+import { createTestCorsoDaemon } from "../test-utils/corso-daemon.js";
 
 const sourcePath = fileURLToPath(new URL("./test-fixtures/authentication-source", import.meta.url));
 const secondPath = fileURLToPath(
@@ -23,7 +23,7 @@ const logPath = "/tmp/plugin-authentication-e2e-daemon.log";
 
 test("separate workers share credentials; remote clients own challenges and reconnect safely", async () => {
   const destination = pino.destination({ dest: logPath, sync: true, append: false });
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestCorsoDaemon({
     pluginsEnabled: true,
     logger: pino({ level: "trace" }, destination),
   });
@@ -75,7 +75,7 @@ test("separate workers share credentials; remote clients own challenges and reco
   try {
     await client.connect();
     await other.connect();
-    const api = createPaseoApi(client);
+    const api = createCorsoApi(client);
     expect("acquire" in api.authentication).toBe(false);
     await client.installDirectoryPlugin(sourcePath);
     await client.installDirectoryPlugin(consumerPath);
@@ -361,7 +361,7 @@ test("separate workers share credentials; remote clients own challenges and reco
 }, 90_000);
 
 test("checked-in synthetic source and independent consumer examples run without a vendor", async () => {
-  const daemon = await createTestPaseoDaemon({ pluginsEnabled: true });
+  const daemon = await createTestCorsoDaemon({ pluginsEnabled: true });
   const client = new DaemonClient({
     url: `ws://127.0.0.1:${daemon.port}/ws`,
     appVersion: "0.11.1",
@@ -468,7 +468,7 @@ const savingRecoveries = [
 test.each(savingRecoveries)(
   "timed-out admitted save keeps writer ownership through $name recovery",
   async ({ rejectWhileFinishing, recover }) => {
-    const daemon = await createTestPaseoDaemon({
+    const daemon = await createTestCorsoDaemon({
       pluginsEnabled: true,
       authenticationOptions: { finalizationMs: 80, retentionMs: 1 },
     });
@@ -519,7 +519,7 @@ test.each(savingRecoveries)(
 test.each(["reference", "compact", "full"])(
   "observing %s client sees source-linked provider catalogs without manual refresh",
   async (encoding) => {
-    const daemon = await createTestPaseoDaemon({ pluginsEnabled: true });
+    const daemon = await createTestCorsoDaemon({ pluginsEnabled: true });
     const client = new DaemonClient({
       url: `ws://127.0.0.1:${daemon.port}/ws`,
       appVersion: "0.11.1",
@@ -594,7 +594,7 @@ test.each(["reference", "compact", "full"])(
 );
 
 test("login-only sources, isLocalClient, env_override, copy_command, and credentialBindingKey siblings work end-to-end", async () => {
-  const daemon = await createTestPaseoDaemon({ pluginsEnabled: true });
+  const daemon = await createTestCorsoDaemon({ pluginsEnabled: true });
   const client = new DaemonClient({
     url: `ws://127.0.0.1:${daemon.port}/ws`,
     appVersion: "0.11.1",
@@ -682,7 +682,7 @@ test("login-only sources, isLocalClient, env_override, copy_command, and credent
       expect.arrayContaining([
         {
           type: "copy_command",
-          command: "paseo auth login synthetic-login-only --method command",
+          command: "corso auth login synthetic-login-only --method command",
           label: "Copy CLI command",
         },
         expect.objectContaining({ type: "show_code", code: "LOCAL-CLIENT" }),

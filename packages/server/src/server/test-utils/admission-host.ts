@@ -3,7 +3,7 @@ import { request } from "node:http";
 import { connect } from "node:net";
 import path from "node:path";
 import { hashSync } from "bcryptjs";
-import { ACCESS_PERMISSION_PRESETS, type AccessPolicy } from "@getpaseo/protocol/access";
+import { ACCESS_PERMISSION_PRESETS, type AccessPolicy } from "@corso/protocol/access";
 import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 import type { DaemonAuthConfig } from "../auth.js";
 import { loadConfig } from "../config.js";
@@ -20,7 +20,7 @@ import {
 } from "./admission-client.js";
 import { DaemonClient } from "./daemon-client.js";
 import { startLocalRelayBridge } from "./local-relay.js";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "./paseo-daemon.js";
+import { createTestCorsoDaemon, type TestCorsoDaemon } from "./corso-daemon.js";
 
 export const PASSWORD = "correct-password";
 export const PASSWORD_HASH = hashPassword(PASSWORD);
@@ -31,7 +31,7 @@ export function hashPassword(password: string): string {
 }
 
 export type StoredAccess = "off" | "relay only" | "everywhere";
-export type PasswordSource = "none" | "config.json" | "PASEO_PASSWORD";
+export type PasswordSource = "none" | "config.json" | "CORSO_PASSWORD";
 
 const STORED_ACCESS_PATCH: Record<
   Exclude<StoredAccess, "off">,
@@ -48,12 +48,12 @@ export function describePolicy(policy: AccessPolicy): StoredAccess {
 
 function passwordAuth(source: PasswordSource): DaemonAuthConfig | undefined {
   if (source === "none") return undefined;
-  return { password: PASSWORD_HASH, managedByEnv: source === "PASEO_PASSWORD" };
+  return { password: PASSWORD_HASH, managedByEnv: source === "CORSO_PASSWORD" };
 }
 
 export interface RunningHost extends DaemonAddress {
   homeRoot: string;
-  paseoHome: string;
+  corsoHome: string;
   /** A client on the local socket, which is always the Owner, to change the host with. */
   operator(): Promise<DaemonClient>;
   connect(route: Route, credentials?: Credentials): Promise<Connection>;
@@ -108,9 +108,9 @@ export interface PasswordInputs {
 }
 
 /** Write a password hash into config.json, as an edit of the file by hand would. */
-function writeConfigPassword(paseoHome: string, hash: string): void {
-  const config = loadPersistedConfig(paseoHome);
-  savePersistedConfig(paseoHome, {
+function writeConfigPassword(corsoHome: string, hash: string): void {
+  const config = loadPersistedConfig(corsoHome);
+  savePersistedConfig(corsoHome, {
     ...config,
     // A reload applies the whole file, so it must keep the relay on as `startHost` has it.
     daemon: { ...config.daemon, auth: { password: hash }, relay: { enabled: true } },
@@ -124,7 +124,7 @@ export function createAdmissionHosts() {
   const running = new Set<RunningHost>();
 
   async function createHome(): Promise<string> {
-    const homeRoot = await createTempDir("paseo-admission-", { cleanup: "manual" });
+    const homeRoot = await createTempDir("corso-admission-", { cleanup: "manual" });
     homes.push(homeRoot);
     return homeRoot;
   }
@@ -159,13 +159,13 @@ export function createAdmissionHosts() {
 
   async function startSeeded(
     stored: StoredAccess,
-    resolveAuth: (paseoHome: string) => DaemonAuthConfig | undefined,
+    resolveAuth: (corsoHome: string) => DaemonAuthConfig | undefined,
   ): Promise<SeededHost> {
     const home = await seed(stored);
     const homeRoot = await createHome();
-    const paseoHome = path.join(homeRoot, ".paseo");
-    await cp(path.join(home.homeRoot, ".paseo"), paseoHome, { recursive: true });
-    const host = await boot(homeRoot, resolveAuth(paseoHome));
+    const corsoHome = path.join(homeRoot, ".corso");
+    await cp(path.join(home.homeRoot, ".corso"), corsoHome, { recursive: true });
+    const host = await boot(homeRoot, resolveAuth(corsoHome));
     return Object.assign(host, { seed: home });
   }
 
@@ -180,10 +180,10 @@ export function createAdmissionHosts() {
       inputs: PasswordInputs,
     ): Promise<{ host: SeededHost; managedByEnv: boolean | undefined }> {
       let managedByEnv: boolean | undefined;
-      const host = await startSeeded(stored, (paseoHome) => {
-        writeConfigPassword(paseoHome, inputs.configFileHash);
-        const env = { PASEO_PASSWORD: inputs.environmentPassword };
-        const { auth } = loadConfig(paseoHome, { env });
+      const host = await startSeeded(stored, (corsoHome) => {
+        writeConfigPassword(corsoHome, inputs.configFileHash);
+        const env = { CORSO_PASSWORD: inputs.environmentPassword };
+        const { auth } = loadConfig(corsoHome, { env });
         managedByEnv = auth?.managedByEnv;
         return auth;
       });
@@ -207,7 +207,7 @@ async function startHost(
   auth: DaemonAuthConfig | undefined,
 ): Promise<RunningHost> {
   const relay = await startLocalRelayBridge();
-  let daemon: TestPaseoDaemon | undefined;
+  let daemon: TestCorsoDaemon | undefined;
   let address: DaemonAddress;
   const clients: Array<{ close(): unknown }> = [];
 
@@ -226,8 +226,8 @@ async function startHost(
   try {
     const workDir = path.join(homeRoot, "work");
     await mkdir(workDir, { recursive: true });
-    daemon = await createTestPaseoDaemon({
-      paseoHomeRoot: homeRoot,
+    daemon = await createTestCorsoDaemon({
+      corsoHomeRoot: homeRoot,
       workDir,
       // The home outlives the daemon so it can be restarted; `dispose` removes it.
       cleanup: false,
@@ -237,10 +237,10 @@ async function startHost(
       relayUseTls: false,
     });
     await relay.waitForServerControl();
-    const { port, paseoHome, ownerEndpoint: socketPath } = daemon;
+    const { port, corsoHome, ownerEndpoint: socketPath } = daemon;
     // Without it the operator would silently use TCP, the path under test.
     if (!socketPath) throw new Error("The test daemon started without its local owner socket");
-    const keyPair = await loadOrCreateDaemonKeyPair(paseoHome);
+    const keyPair = await loadOrCreateDaemonKeyPair(corsoHome);
     address = {
       serverId: daemon.daemon.getServerId(),
       port,
@@ -266,7 +266,7 @@ async function startHost(
     return {
       ...address,
       homeRoot,
-      paseoHome,
+      corsoHome,
       operator: connectOperator,
       connect: (route, credentials = {}) => connectTracked(route, credentials),
       async admissionOutcome(route, credentials = {}) {
@@ -294,7 +294,7 @@ async function startHost(
         });
       },
       async reloadConfigPassword(hash) {
-        writeConfigPassword(paseoHome, hash);
+        writeConfigPassword(corsoHome, hash);
         await (await connectOperator()).reloadDaemonConfig();
       },
       stop,

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { WorkspaceArchiveWarning } from "@getpaseo/protocol/messages";
+import type { WorkspaceArchiveWarning } from "@corso/protocol/messages";
 import { WorkspaceArchiveBlockedError } from "@/workspace/workspace-archive";
 import { useSessionStore, type Agent, type WorkspaceDescriptor } from "@/stores/session-store";
 import type { ToastApi } from "@/components/toast-host";
@@ -758,11 +758,11 @@ describe("archiveSelectedWorkspaces on a host that checks archives", () => {
   it("dispatches nested child workspaces before their enclosing ancestor in bulk archive", async () => {
     const parent = makeEntry({
       workspaceId: "wks_parent",
-      workspaceDirectory: "/home/.paseo/workspaces/wks_parent",
+      workspaceDirectory: "/home/.corso/workspaces/wks_parent",
     });
     const child = makeEntry({
       workspaceId: "wks_child",
-      workspaceDirectory: "/home/.paseo/workspaces/wks_parent/app",
+      workspaceDirectory: "/home/.corso/workspaces/wks_parent/app",
     });
     const host = createInspectingHost({
       wks_parent: [

@@ -1,7 +1,7 @@
-import type { PaseoTerminal } from "@getpaseo/client";
+import type { CorsoTerminal } from "@corso/client";
 import type { OutputSchema } from "../../output/index.js";
 
-export type TerminalRow = PaseoTerminal;
+export type TerminalRow = CorsoTerminal;
 
 export interface TerminalKillRow {
   terminalId: string;

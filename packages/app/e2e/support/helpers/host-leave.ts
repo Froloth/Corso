@@ -82,7 +82,7 @@ export async function expectRemoveHostNeverShown(page: Page): Promise<void> {
   await expect(page.locator("html")).not.toHaveAttribute("data-remove-host-shown");
 }
 
-/** The devices still signed in to an account, as `paseo access ls` reports them. */
+/** The devices still signed in to an account, as `corso access ls` reports them. */
 export async function listAccountDevices(
   daemon: IsolatedHostDaemon,
   account: string,

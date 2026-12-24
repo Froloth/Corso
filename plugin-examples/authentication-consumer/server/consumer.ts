@@ -1,4 +1,4 @@
-import type { PluginServerContext } from "@getpaseo/plugin/server";
+import type { PluginServerContext } from "@corso/plugin/server";
 import { z } from "zod";
 import { summary } from "../shared/summary";
 export function registerConsumer(server: PluginServerContext) {

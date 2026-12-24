@@ -3,14 +3,14 @@ import type {
   AgentStreamEventPayload,
   CreateAgentWorktreeTarget,
   HubExecutionControlAction,
-} from "@getpaseo/protocol/messages";
-import type { ProviderOptions, ToolPolicy } from "@getpaseo/protocol/agent-types";
+} from "@corso/protocol/messages";
+import type { ProviderOptions, ToolPolicy } from "@corso/protocol/agent-types";
 
 import type { AgentManager, AgentManagerEvent, ManagedAgent } from "../agent/agent-manager.js";
 import type { McpServerConfig } from "../agent/agent-sdk-types.js";
 import type { AgentStorage, StoredAgentRecord } from "../agent/agent-storage.js";
 import type { BoundCreateAgentCommand } from "../agent/create-agent/create.js";
-import type { CreatePaseoWorktreeWorkflowResult } from "../worktree-session.js";
+import type { CreateCorsoWorktreeWorkflowResult } from "../worktree-session.js";
 import type { AgentProjector } from "../agent/agent-projections.js";
 import { serializeAgentSnapshot, serializeAgentStreamEvent } from "../messages.js";
 import { daemonExecutionKey, type DaemonAgentOwner } from "../agent/agent-owner.js";
@@ -64,7 +64,7 @@ interface DaemonExecutionsOptions {
     options?: { actorAgentId?: string },
   ) => Promise<unknown>;
   cleanupFailedCreate?: (input: {
-    createdWorktree: CreatePaseoWorktreeWorkflowResult | null;
+    createdWorktree: CreateCorsoWorktreeWorkflowResult | null;
     createdAgentId: string | null;
   }) => Promise<void>;
 }
@@ -187,7 +187,7 @@ export class DaemonExecutions implements HubExecutionAgents {
     requireHubMcpNamespace(input.mcpServers);
     requireToolPolicyServers(input.toolPolicy, input.mcpServers);
 
-    let createdWorktree: CreatePaseoWorktreeWorkflowResult | null = null;
+    let createdWorktree: CreateCorsoWorktreeWorkflowResult | null = null;
     let createdAgentId: string | null = null;
     let result: Awaited<ReturnType<BoundCreateAgentCommand>>;
     try {
@@ -364,8 +364,8 @@ export class DaemonExecutions implements HubExecutionAgents {
 }
 
 function requireHubMcpNamespace(mcpServers: Record<string, McpServerConfig> | undefined): void {
-  if (mcpServers && Object.hasOwn(mcpServers, "paseo")) {
-    throw new Error('Hub execution MCP server name "paseo" is reserved by the daemon');
+  if (mcpServers && Object.hasOwn(mcpServers, "corso")) {
+    throw new Error('Hub execution MCP server name "corso" is reserved by the daemon');
   }
 }
 
@@ -390,8 +390,8 @@ function requireToolPolicyServers(
 }
 
 function ownedCreatedWorktree(
-  worktree: CreatePaseoWorktreeWorkflowResult | null,
-): CreatePaseoWorktreeWorkflowResult | null {
+  worktree: CreateCorsoWorktreeWorkflowResult | null,
+): CreateCorsoWorktreeWorkflowResult | null {
   return worktree?.created === true ? worktree : null;
 }
 

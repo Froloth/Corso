@@ -1,4 +1,4 @@
-import type { ProviderEvent, ProviderRegistration } from "@getpaseo/plugin/server/provider";
+import type { ProviderEvent, ProviderRegistration } from "@corso/plugin/server/provider";
 
 export interface CatalogConnectionOptions {
   /** The one model the connection's catalogue offers. */

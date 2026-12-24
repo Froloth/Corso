@@ -133,7 +133,7 @@ async function runningAgentIds(
       const error: CommandError = {
         code: "AGENT_NOT_FOUND",
         message: `No agent found matching: ${selection.id}`,
-        details: "Use `paseo ls` to list available agents",
+        details: "Use `corso ls` to list available agents",
       };
       throw error;
     }

@@ -42,7 +42,7 @@ function createTestPlugin(): InstalledPlugin {
     {
       i18n: {} as never,
       playAudio: async () => {},
-      paseo: {} as never,
+      corso: {} as never,
       rpc: (async () => null) as never,
       openSettings: () => {},
       openScreen: () => {},
@@ -61,7 +61,7 @@ function createTestPlugin(): InstalledPlugin {
     lifetime: new AbortController(),
     locale: "en",
     i18n: {} as never,
-    paseo: {} as never,
+    corso: {} as never,
     invoke: async () => null,
     subscribe: (() => () => {}) as never,
     serverId: "srv",

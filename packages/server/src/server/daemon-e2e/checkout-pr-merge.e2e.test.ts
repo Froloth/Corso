@@ -12,7 +12,7 @@ import {
   type DaemonTestContext,
 } from "../test-utils/index.js";
 import { createWorktree as createWorktreePrimitive } from "../../utils/worktree.js";
-import type { PullRequestMergeable } from "@getpaseo/protocol/messages";
+import type { PullRequestMergeable } from "@corso/protocol/messages";
 
 const GhPrViewSchema = z.object({
   state: z.string(),
@@ -194,7 +194,7 @@ describe("daemon checkout PR merge loop", () => {
             branchName: "merge-pr-squash",
           },
 
-          paseoHome: ctx.daemon.paseoHome,
+          corsoHome: ctx.daemon.corsoHome,
         });
         worktreePath = worktree.worktreePath;
 
@@ -262,7 +262,7 @@ describe("daemon checkout PR merge loop", () => {
         });
         expect(readFetchedFile(repoDir, "feature.txt")).toBe("squash merge\n");
 
-        const archiveResult = await ctx.client.archivePaseoWorktree({
+        const archiveResult = await ctx.client.archiveCorsoWorktree({
           worktreePath: worktree.worktreePath,
         });
         expect(archiveResult.error).toBeNull();
@@ -275,7 +275,7 @@ describe("daemon checkout PR merge loop", () => {
         agentId = null;
       } finally {
         if (worktreePath) {
-          await ctx.client.archivePaseoWorktree({ worktreePath }).catch(() => undefined);
+          await ctx.client.archiveCorsoWorktree({ worktreePath }).catch(() => undefined);
         }
         if (agentId) {
           await ctx.client.deleteAgent(agentId).catch(() => undefined);

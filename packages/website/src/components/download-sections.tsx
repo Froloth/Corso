@@ -157,7 +157,7 @@ export function NightlyDownloadContent({ nightly }: { nightly: NightlyRelease })
         <div className="divide-y divide-border">
           <PlatformRow icon={TerminalIcon} label="npm" version={nightly.npm}>
             {nightly.npm ? (
-              <CodeBlock size="sm">npm install -g @getpaseo/cli@nightly && paseo</CodeBlock>
+              <CodeBlock size="sm">npm install -g @corso/cli@nightly && corso</CodeBlock>
             ) : (
               unavailable
             )}

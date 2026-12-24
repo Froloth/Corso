@@ -1,4 +1,4 @@
-import type { ProviderOptions } from "@getpaseo/protocol/agent-types";
+import type { ProviderOptions } from "@corso/protocol/agent-types";
 import type { AgentSnapshotPayload } from "../../messages.js";
 import { AgentProjector } from "../agent-projections.js";
 import type { AgentProvider } from "../agent-sdk-types.js";

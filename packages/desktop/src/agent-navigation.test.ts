@@ -2,27 +2,27 @@ import { describe, expect, it } from "vitest";
 import { InternalNavigationInbox, parseInternalLinkFromArgv } from "./agent-navigation.js";
 
 describe("desktop internal navigation", () => {
-  it("finds navigable paseo:// links among Electron launch arguments", () => {
+  it("finds navigable corso:// links among Electron launch arguments", () => {
     expect(
       parseInternalLinkFromArgv([
-        "/Applications/Paseo.app/Contents/MacOS/Paseo",
+        "/Applications/Corso.app/Contents/MacOS/Corso",
         "--no-sandbox",
-        "paseo://h/server-1/agent/agent-2",
+        "corso://h/server-1/agent/agent-2",
       ]),
     ).toEqual({ kind: "agent", serverId: "server-1", agentId: "agent-2" });
 
-    expect(parseInternalLinkFromArgv(["paseo", "paseo://h/server-1/workspace/ws-3"])).toEqual({
+    expect(parseInternalLinkFromArgv(["corso", "corso://h/server-1/workspace/ws-3"])).toEqual({
       kind: "workspace",
       serverId: "server-1",
       workspaceId: "ws-3",
     });
 
-    expect(parseInternalLinkFromArgv(["paseo", "paseo://settings/general"])).toEqual({
+    expect(parseInternalLinkFromArgv(["corso", "corso://settings/general"])).toEqual({
       kind: "route",
       route: "/settings/general",
     });
 
-    expect(parseInternalLinkFromArgv(["paseo", "paseo://pair#offer=secret"])).toBeNull();
+    expect(parseInternalLinkFromArgv(["corso", "corso://pair#offer=secret"])).toBeNull();
   });
 
   it("holds navigation until the existing renderer is ready", () => {

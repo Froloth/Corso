@@ -1,14 +1,14 @@
 import { getPluginClientApi } from "./client-state/api";
 import { QueryClientProvider } from "@tanstack/react-query";
 import {
-  PaseoApiProvider,
+  CorsoApiProvider,
   PluginClientStateProvider,
   PluginComposersProvider,
   PluginRpcProvider,
   PluginTranslationProvider,
   PluginWorkspaceLayoutProvider,
   type PluginClientStateSource,
-} from "@getpaseo/plugin/client/host";
+} from "@corso/plugin/client/host";
 import React, { createContext, useCallback, useContext, useMemo, type ReactNode } from "react";
 import {
   MarkdownOccurrenceContext,
@@ -57,7 +57,7 @@ function PluginHandleSources({
 }
 
 /**
- * Every plugin surface renders under its installation: one query cache, one Paseo client, RPCs,
+ * Every plugin surface renders under its installation: one query cache, one Corso client, RPCs,
  * and the state the plugin state hooks read. That state is scoped to the installation's host
  * unless the surface passes its own, as a sidebar view does to span every connected host.
  */
@@ -106,11 +106,11 @@ export function PluginInstallationProvider({
     <PluginInstallationServerIdContext.Provider value={plugin.serverId}>
       <MarkdownOccurrenceContext.Provider value={occurrenceContext}>
         <QueryClientProvider client={plugin.queryClient}>
-          <PaseoApiProvider paseo={getPluginClientApi(plugin).paseo}>
+          <CorsoApiProvider corso={getPluginClientApi(plugin).corso}>
             <PluginRuntimeProviders plugin={plugin} state={state}>
               {children}
             </PluginRuntimeProviders>
-          </PaseoApiProvider>
+          </CorsoApiProvider>
         </QueryClientProvider>
       </MarkdownOccurrenceContext.Provider>
     </PluginInstallationServerIdContext.Provider>

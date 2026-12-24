@@ -11,7 +11,7 @@ interface HardwareKeyboardModule {
     handler: (event: HardwareKeyboardEvent) => void,
   ): { remove(): void };
 }
-const module = requireNativeModule<HardwareKeyboardModule>("PaseoHardwareKeyboard");
+const module = requireNativeModule<HardwareKeyboardModule>("CorsoHardwareKeyboard");
 const claimBridge = createIosHardwareClaimBridge(module);
 export const hardwareKeyboardClaimPolicy: ShortcutClaimPolicy = "typing-keys";
 export function subscribeHardwareKeyboardClaimedShortcuts(

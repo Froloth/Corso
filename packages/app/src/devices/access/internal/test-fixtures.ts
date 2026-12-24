@@ -2,7 +2,7 @@ import {
   ACCESS_PERMISSION_PRESETS,
   type AccessAccountEntry,
   type AccessCredentialSummary,
-} from "@getpaseo/protocol/access";
+} from "@corso/protocol/access";
 
 export function credential(
   id: string,

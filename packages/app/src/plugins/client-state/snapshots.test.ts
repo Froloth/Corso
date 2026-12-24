@@ -22,9 +22,9 @@ describe("plugin context snapshots", () => {
     expect(snapshot).toMatchObject({
       id: "workspace-1",
       projectId: "project-1",
-      projectDisplayName: "Paseo",
-      projectRootPath: "/repo/paseo",
-      directory: "/repo/paseo/review",
+      projectDisplayName: "Corso",
+      projectRootPath: "/repo/corso",
+      directory: "/repo/corso/review",
       projectKind: "git",
       kind: "worktree",
       name: "Review",
@@ -61,7 +61,7 @@ describe("plugin context snapshots", () => {
       updatedAt: "2026-08-16T10:02:00.000Z",
       lastActivityAt: "2026-08-16T10:03:00.000Z",
       title: "Implement plugin panels",
-      cwd: "/repo/paseo/review",
+      cwd: "/repo/corso/review",
       model: "gpt-5.6",
       currentModeId: "code",
       thinkingOptionId: "high",
@@ -174,9 +174,9 @@ describe("sidebar entity snapshots", () => {
     const normalized = normalizeWorkspaceDescriptor({
       id: "workspace-meta",
       projectId: "project-1",
-      projectDisplayName: "Paseo",
-      projectRootPath: "/repo/paseo",
-      workspaceDirectory: "/repo/paseo/review",
+      projectDisplayName: "Corso",
+      projectRootPath: "/repo/corso",
+      workspaceDirectory: "/repo/corso/review",
       projectKind: "git",
       workspaceKind: "worktree",
       name: "Review",
@@ -187,13 +187,13 @@ describe("sidebar entity snapshots", () => {
       archivingAt: null,
       scripts: [],
       metadata: {
-        issues: ["https://github.com/getpaseo/paseo/issues/42"],
+        issues: ["https://github.com/bbdyno/Corso/issues/42"],
         body: "Track progress",
       },
     });
     const snapshot = createPluginWorkspaceSnapshot(normalized, "host-1");
     expect(snapshot.metadata).toEqual({
-      issues: ["https://github.com/getpaseo/paseo/issues/42"],
+      issues: ["https://github.com/bbdyno/Corso/issues/42"],
       body: "Track progress",
     });
     expect(Object.isFrozen(snapshot.metadata)).toBe(true);
@@ -245,7 +245,7 @@ it("preserves the host-qualified parent of a remotely delegated agent", () => {
     ...agent,
     serverId: "host-2",
     parentAgentId: null,
-    labels: { "paseo.parent-server-id": "host-1", "paseo.parent-agent-id": "parent" },
+    labels: { "corso.parent-server-id": "host-1", "corso.parent-agent-id": "parent" },
   };
   expect(createPluginAgentSnapshot(child, workspace.id).parentAgent).toMatchObject({
     hostId: "host-1",

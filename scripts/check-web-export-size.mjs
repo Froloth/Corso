@@ -2,7 +2,7 @@ import { readdir, stat } from "node:fs/promises";
 import path from "node:path";
 import { isMainModule } from "./is-main-module.mjs";
 
-// Cloudflare Pages (app.paseo.sh) rejects any file over 25 MiB. The ceiling leaves 1 MiB of
+// Cloudflare Pages (app.corso.invalid) rejects any file over 25 MiB. The ceiling leaves 1 MiB of
 // headroom so a regression fails in pull-request CI instead of at release-tag deploy time.
 export const WEB_EXPORT_FILE_CEILING_BYTES = 24 * 1024 * 1024;
 

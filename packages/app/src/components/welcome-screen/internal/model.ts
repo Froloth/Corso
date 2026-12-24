@@ -36,17 +36,17 @@ export function connectButtonRows({ scan, ssh }: AddHostCapabilities): ConnectBu
 export const INSTALL_METHODS = ["npm", "docker", "desktop"] as const;
 export type InstallMethod = (typeof INSTALL_METHODS)[number];
 
-export const DOWNLOAD_URL = "https://paseo.sh/download";
-export const DOCKER_GUIDE_URL = "https://paseo.sh/docs/server/docker";
+export const DOWNLOAD_URL = "https://corso.invalid/download";
+export const DOCKER_GUIDE_URL = "https://corso.invalid/docs/server/docker";
 
 // A shell reads the angle brackets as redirections, so pasting this without filling in a password
 // starts nothing. A plain example value would publish a daemon anyone could sign in to.
-const DOCKER_COMMAND = `docker run -d --name paseo \\
-  -p 6767:6767 \\
-  -e PASEO_PASSWORD=<your-password> \\
-  -v "$PWD/paseo-home:/home/paseo" \\
+const DOCKER_COMMAND = `docker run -d --name corso \\
+  -p 7373:7373 \\
+  -e CORSO_PASSWORD=<your-password> \\
+  -v "$PWD/corso-home:/home/corso" \\
   -v "$PWD:/workspace" \\
-  ghcr.io/getpaseo/paseo:latest`;
+  ghcr.io/bbdyno/Corso:latest`;
 
 export type InstallStepDetail =
   /** Text to copy. `copies` is what lands on the clipboard when it is more than what is shown. */
@@ -77,9 +77,9 @@ export function installSteps(
       return [
         {
           textKey: "onboarding.install.npm.install",
-          detail: { kind: "copy", text: "npm install -g @getpaseo/cli" },
+          detail: { kind: "copy", text: "npm install -g @corso/cli" },
         },
-        { textKey: "onboarding.install.npm.start", detail: { kind: "copy", text: "paseo" } },
+        { textKey: "onboarding.install.npm.start", detail: { kind: "copy", text: "corso" } },
         {
           textKey: canScan
             ? "onboarding.install.npm.getQrCode"
@@ -103,7 +103,7 @@ export function installSteps(
         {
           textKey: "onboarding.install.desktop.install",
           detail: onPhone
-            ? { kind: "copy", text: "paseo.sh/download", copies: DOWNLOAD_URL }
+            ? { kind: "copy", text: "corso.invalid/download", copies: DOWNLOAD_URL }
             : { kind: "download" },
         },
         { textKey: "onboarding.install.desktop.openSettings" },

@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import type { HighlightToken } from "@getpaseo/highlight/themes";
+import type { HighlightToken } from "@corso/highlight/themes";
 import {
   MAX_HIGHLIGHT_CHARS,
   tokenizeToLines,

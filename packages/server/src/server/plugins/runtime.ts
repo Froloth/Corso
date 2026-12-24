@@ -1,12 +1,12 @@
 import type { WorkerInstanceRequest } from "../agent/provider-instances/worker.js";
 import { validateWorktreePath } from "../../utils/worktree-path.js";
-import type { DaemonPermission } from "@getpaseo/protocol/daemon-permissions";
+import type { DaemonPermission } from "@corso/protocol/daemon-permissions";
 import type {
   PluginAccount,
   PluginCallOrigin,
   PluginHookPayload,
   PluginServerHost,
-} from "@getpaseo/plugin/server";
+} from "@corso/plugin/server";
 import type {
   PluginLifecycleBeforeName,
   PluginLifecycleEmitContext,
@@ -19,7 +19,7 @@ import {
   AuthenticationService,
   createAuthenticationPluginBridge,
 } from "../authentication/index.js";
-import type { UsageScope } from "@getpaseo/plugin/server/usage";
+import type { UsageScope } from "@corso/plugin/server/usage";
 import {
   ProviderInspectionSchema,
   ProviderUpdateCheckSchema,
@@ -34,7 +34,7 @@ import {
   type ProviderUpdateCheckContext,
   type ProviderStatus,
   type ProviderStatusRequest,
-} from "@getpaseo/plugin/server/provider";
+} from "@corso/plugin/server/provider";
 import {
   applyAdmissionStateToRequest,
   combineAdmissionDecisions,
@@ -67,7 +67,7 @@ import type {
   TunnelEvent,
   TunnelProviderStatus,
   TunnelTarget,
-} from "@getpaseo/plugin/server";
+} from "@corso/plugin/server";
 import { z } from "zod";
 import {
   validateArchiveCheckResult,
@@ -88,11 +88,11 @@ import {
   type ProviderConnection,
   type ProviderEvent,
   type ProviderInput,
-} from "@getpaseo/plugin/server/provider";
-import type { PluginLogEntry } from "@getpaseo/protocol/messages";
+} from "@corso/plugin/server/provider";
+import type { PluginLogEntry } from "@corso/protocol/messages";
 import { compileDirectoryPlugin } from "./compiler.js";
 import { loadBuiltinPlugin, type BuiltinPlugin } from "./builtin/index.js";
-import type { PluginRequirements, WorkspaceArchiveWarning } from "@getpaseo/protocol/messages";
+import type { PluginRequirements, WorkspaceArchiveWarning } from "@corso/protocol/messages";
 import type {
   PluginProcessMessage,
   PluginProcessRequest,
@@ -147,7 +147,7 @@ export interface PluginScopedSessionIdentity {
   authMethod: AccessAuthMethod;
   permissions: readonly DaemonPermission[];
   permissionCeiling?: readonly DaemonPermission[];
-  scope?: import("@getpaseo/protocol/session-scope").SessionScope;
+  scope?: import("@corso/protocol/session-scope").SessionScope;
   parentSessionId?: string;
   transport?: AccessTransport;
 }
@@ -298,7 +298,7 @@ interface PluginFrameInput {
   session: PluginSessionBinding;
   pluginId: string;
   child: PluginChild;
-  sessionHost: PluginPaseoSessionHost;
+  sessionHost: PluginCorsoSessionHost;
   frame: string | Uint8Array;
   isBinary: boolean;
   callScopeId?: string;
@@ -336,14 +336,14 @@ interface RemoteTunnelExposure {
 interface PluginRuntimeDependencies {
   authenticationOptions?: ConstructorParameters<typeof AuthenticationService>[0];
   settingsDirectory?: string;
-  /** Holds one writable directory per plugin, which Paseo never deletes. */
+  /** Holds one writable directory per plugin, which Corso never deletes. */
   dataDirectory: string;
   onSettingsChanged?: (pluginId: string, settingsId: string) => void;
   onTunnelProvidersChanged?: (pluginId: string) => void;
   onUnexpectedExit?: (pluginId: string, reason: string) => void;
   isPluginRequired?: (pluginId: string) => boolean;
   spawnChild?: () => PluginChild;
-  sessionHost?: PluginPaseoSessionHost;
+  sessionHost?: PluginCorsoSessionHost;
   /** How many plugin processes may be initializing at once. */
   launchSlots?: LimitFunction;
   /** Compiles a built-in that ships without prebuilt bundles. */
@@ -426,7 +426,7 @@ class PluginOutputCapture {
   }
 }
 
-export interface PluginPaseoSessionHost {
+export interface PluginCorsoSessionHost {
   describeHost(): PluginServerHost;
   attachPluginSocket(
     pluginId: string,
@@ -537,7 +537,7 @@ export class PluginRuntime {
   private readonly logTails = new Map<string, PluginLogTail>();
   private readonly logger: pino.Logger;
   private readonly spawnChild: () => PluginChild;
-  private sessionHost: PluginPaseoSessionHost | null;
+  private sessionHost: PluginCorsoSessionHost | null;
   private readonly listeners = new Set<(pluginId: string, error?: string) => void>();
   private readonly unexpectedExitListeners = new Set<(pluginId: string, reason: string) => void>();
   private readonly notifications: PluginNotificationDispatcher;
@@ -569,12 +569,12 @@ export class PluginRuntime {
     );
   }
 
-  private requireSessionHost(): PluginPaseoSessionHost {
-    if (!this.sessionHost) throw new Error("Plugin Paseo session host is not attached");
+  private requireSessionHost(): PluginCorsoSessionHost {
+    if (!this.sessionHost) throw new Error("Plugin Corso session host is not attached");
     return this.sessionHost;
   }
 
-  bindPaseoSessionHost(sessionHost: PluginPaseoSessionHost): void {
+  bindCorsoSessionHost(sessionHost: PluginCorsoSessionHost): void {
     if (this.plugins.size > 0)
       throw new Error("Cannot replace the plugin session host while running");
     this.sessionHost = sessionHost;
@@ -597,13 +597,13 @@ export class PluginRuntime {
     publishTurn: Promise<unknown> = Promise.resolve(),
   ): Promise<void> {
     if (this.plugins.has(pluginId)) throw new Error(`Plugin is already running: ${pluginId}`);
-    this.appendLog(pluginId, "stdout", "[paseo] Loading plugin");
+    this.appendLog(pluginId, "stdout", "[corso] Loading plugin");
     const loaded = await this.loadDirectoryPlugin(pluginId, configuredPath, canPublish).catch(
       (error) => {
         this.appendLog(
           pluginId,
           "stderr",
-          `[paseo] Plugin failed to load: ${describeError(error)}`,
+          `[corso] Plugin failed to load: ${describeError(error)}`,
         );
         throw error;
       },
@@ -616,7 +616,7 @@ export class PluginRuntime {
     publishTurn: Promise<unknown> = Promise.resolve(),
   ): Promise<void> {
     if (this.plugins.has(input.id)) throw new Error(`Plugin is already running: ${input.id}`);
-    this.appendLog(input.id, "stdout", "[paseo] Loading plugin");
+    this.appendLog(input.id, "stdout", "[corso] Loading plugin");
     const directory = path.resolve(input.directory);
     const bundles = await loadBuiltinPlugin({
       plugin: { id: input.id, directory },
@@ -659,7 +659,7 @@ export class PluginRuntime {
       throw error;
     }
     this.plugins.set(loaded.id, loaded);
-    this.appendLog(loaded.id, "stdout", "[paseo] Plugin ready");
+    this.appendLog(loaded.id, "stdout", "[corso] Plugin ready");
   }
 
   async validatePlugin(configuredPath: string): Promise<void> {
@@ -1883,7 +1883,7 @@ export class PluginRuntime {
             }
             const message = parsed.data;
             if (authenticationBridge.receive(message)) return;
-            if (message.type === "paseo_frame") {
+            if (message.type === "corso_frame") {
               this.routePluginFrame({
                 session,
                 pluginId,
@@ -1893,7 +1893,7 @@ export class PluginRuntime {
                 isBinary: message.isBinary,
                 callScopeId: message.callScopeId,
               });
-            } else if (message.type === "paseo_close") {
+            } else if (message.type === "corso_close") {
               if (message.callScopeId !== undefined) {
                 if (loaded) this.closeCallScope(loaded, message.callScopeId);
               } else {
@@ -2014,7 +2014,7 @@ export class PluginRuntime {
     const loaded = session.plugin;
     const scope = loaded?.callScopes.get(callScopeId);
     if (!loaded || !scope || scope.closed || !sessionHost.attachPluginScopedSocket) {
-      void send(child, { type: "paseo_close", callScopeId }).catch(() => undefined);
+      void send(child, { type: "corso_close", callScopeId }).catch(() => undefined);
       return;
     }
     if (scope.socket && scope.socket.readyState === 1) {
@@ -2075,10 +2075,10 @@ export class PluginRuntime {
         session.plugin.sessionClosed = attachment.closed;
       }
       replacement.receive(frame, isBinary);
-      this.appendLog(pluginId, "stdout", "[paseo] Re-attached plugin session");
+      this.appendLog(pluginId, "stdout", "[corso] Re-attached plugin session");
     } catch (error) {
       const reason = error instanceof Error ? error.message : String(error);
-      this.appendLog(pluginId, "stderr", `[paseo] Failed to re-attach plugin session: ${reason}`);
+      this.appendLog(pluginId, "stderr", `[corso] Failed to re-attach plugin session: ${reason}`);
       this.logger.warn({ pluginId, err: error }, "Failed to re-attach a plugin session");
       this.notify(pluginId, `Plugin session could not be re-attached: ${pluginId}`);
     }
@@ -2455,7 +2455,7 @@ export class PluginRuntime {
     const connectionId = readConnectionId(rawMessage);
     const state = connectionId ? loaded.providerConnections.get(connectionId) : undefined;
     if (!connectionId || !state) {
-      this.appendLog(loaded.id, "stderr", `[paseo] ${error.message}`);
+      this.appendLog(loaded.id, "stderr", `[corso] ${error.message}`);
       terminatePluginChild(loaded.child!);
       return;
     }
@@ -2514,7 +2514,7 @@ export class PluginRuntime {
 
   private async stopPlugin(loaded: LoadedPlugin): Promise<void> {
     loaded.authenticationBridge?.withdraw();
-    this.appendLog(loaded.id, "stdout", "[paseo] Stopping plugin");
+    this.appendLog(loaded.id, "stdout", "[corso] Stopping plugin");
     for (const [connectionId, state] of loaded.providerConnections) {
       if (state.connected) continue;
       this.abandonProviderConnect(
@@ -2526,14 +2526,14 @@ export class PluginRuntime {
     }
     const { child, sessionSocket, sessionClosed } = loaded;
     if (!child || !sessionSocket || !sessionClosed) {
-      this.appendLog(loaded.id, "stdout", "[paseo] Plugin stopped");
+      this.appendLog(loaded.id, "stdout", "[corso] Plugin stopped");
       return;
     }
     // A child that is already gone emits no further "close" to wait for.
     if (child.killed || loaded.processExited) {
       sessionSocket.peerClosed();
       await sessionClosed;
-      this.appendLog(loaded.id, "stdout", "[paseo] Plugin stopped");
+      this.appendLog(loaded.id, "stdout", "[corso] Plugin stopped");
       return;
     }
     const closed = new Promise<void>((resolve) =>
@@ -2555,7 +2555,7 @@ export class PluginRuntime {
     });
     sessionSocket.peerClosed();
     await sessionClosed;
-    this.appendLog(loaded.id, "stdout", "[paseo] Plugin stopped");
+    this.appendLog(loaded.id, "stdout", "[corso] Plugin stopped");
   }
 
   /** Rejects in-flight requests and closes open subscriptions with the reason. */

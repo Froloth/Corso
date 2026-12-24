@@ -1,4 +1,4 @@
-import { defineRpc } from "@getpaseo/plugin";
+import { defineRpc } from "@corso/plugin";
 import { z } from "zod";
 
 export const FindingSchema = z.object({

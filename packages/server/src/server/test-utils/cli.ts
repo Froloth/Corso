@@ -1,9 +1,9 @@
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import type { TestPaseoDaemon } from "./paseo-daemon.js";
+import type { TestCorsoDaemon } from "./corso-daemon.js";
 
 interface CliOptions {
-  daemon: Pick<TestPaseoDaemon, "port" | "paseoHome">;
+  daemon: Pick<TestCorsoDaemon, "port" | "corsoHome">;
   args: string[];
   agentId?: string;
   cwd?: string;
@@ -15,7 +15,7 @@ interface CliResult {
   stderr: string;
 }
 
-export function runPaseoCli({ daemon, args, agentId, cwd }: CliOptions): Promise<CliResult> {
+export function runCorsoCli({ daemon, args, agentId, cwd }: CliOptions): Promise<CliResult> {
   return new Promise((resolve, reject) => {
     const child = spawn(
       process.execPath,
@@ -33,10 +33,10 @@ export function runPaseoCli({ daemon, args, agentId, cwd }: CliOptions): Promise
         cwd,
         env: {
           ...Object.fromEntries(
-            Object.entries(process.env).filter(([key]) => !key.startsWith("PASEO_")),
+            Object.entries(process.env).filter(([key]) => !key.startsWith("CORSO_")),
           ),
-          PASEO_AGENT_ID: agentId,
-          PASEO_HOME: daemon.paseoHome,
+          CORSO_AGENT_ID: agentId,
+          CORSO_HOME: daemon.corsoHome,
         },
         stdio: ["ignore", "pipe", "pipe"],
         timeout: 20_000,

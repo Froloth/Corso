@@ -1,4 +1,4 @@
-import type { WorkspaceSetupSnapshot } from "@getpaseo/protocol/messages";
+import type { WorkspaceSetupSnapshot } from "@corso/protocol/messages";
 import { expect, test } from "vitest";
 import { WorkspaceSetupObservation } from "./workspace-setup-observation.js";
 

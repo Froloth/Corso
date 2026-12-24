@@ -29,13 +29,13 @@ import {
   type Stream,
 } from "@agentclientprotocol/sdk";
 import { z } from "zod";
-import type { JsonValue } from "@getpaseo/protocol/agent-types";
-import { renderPromptAttachmentAsText } from "@getpaseo/protocol/prompt-attachment-text";
+import type { JsonValue } from "@corso/protocol/agent-types";
+import { renderPromptAttachmentAsText } from "@corso/protocol/prompt-attachment-text";
 import {
   createBoundedNdJsonStream,
   ProviderStreamLimitError,
-} from "@getpaseo/protocol/provider-line-reader";
-import { parseMcpToolName } from "@getpaseo/protocol/mcp-tool-name";
+} from "@corso/protocol/provider-line-reader";
+import { parseMcpToolName } from "@corso/protocol/mcp-tool-name";
 import type {
   AcpConfigAccess,
   AcpConfigChange,
@@ -111,8 +111,8 @@ function readPluginPackageVersion(): string {
 }
 
 const DEFAULT_CLIENT_INFO: ProviderClientInfo = {
-  name: "paseo",
-  title: "Paseo",
+  name: "corso",
+  title: "Corso",
   version: readPluginPackageVersion(),
 };
 
@@ -238,7 +238,7 @@ export async function createAcpProviderConnection(
       input = parseProviderInput(input);
       validateAdmission(input, { capabilities, sessions });
       if (input.type === "request.cancel") {
-        cancellable.get(input.requestId)?.abort(new Error("Paseo canceled the request"));
+        cancellable.get(input.requestId)?.abort(new Error("Corso canceled the request"));
         return;
       }
       const admitted = input;
@@ -3274,10 +3274,10 @@ function ownConnectorStream(source: Stream): {
     async close(options?: { force?: boolean; timeoutMs?: number }) {
       if (!closing) {
         const closeWrite = options?.force
-          ? writer.abort(new Error("Paseo aborted the ACP connector"))
+          ? writer.abort(new Error("Corso aborted the ACP connector"))
           : writer.close();
         closing = Promise.allSettled([
-          reader.cancel(new Error("Paseo closed the ACP connector")),
+          reader.cancel(new Error("Corso closed the ACP connector")),
           closeWrite,
         ]).then((results) => {
           if (options?.timeoutMs === undefined) return undefined;

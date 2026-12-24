@@ -7,7 +7,7 @@ import type {
   AccessInvitationRequest,
   AccessInvitationSummary,
   AccessPolicy,
-} from "@getpaseo/protocol/messages";
+} from "@corso/protocol/messages";
 import { DaemonPasswordStore } from "../auth/daemon-password-store.js";
 import { OWNER_PERMISSIONS } from "../authorization/index.js";
 import { openDaemonDatabase } from "../database/index.js";
@@ -46,16 +46,16 @@ export function isAccessError(error: unknown): error is AccessError {
 }
 
 // A damaged config file must not block recovery; the daemon reports it on its next start.
-function readPasswordHash(paseoHome: string): string | undefined {
+function readPasswordHash(corsoHome: string): string | undefined {
   try {
-    return readPersistedConfig(paseoHome).daemon?.auth?.password;
+    return readPersistedConfig(corsoHome).daemon?.auth?.password;
   } catch {
     return undefined;
   }
 }
 
 /**
- * Opens the access state in `$PASEO_HOME/paseo.db` for a daemon that is not running, so the
+ * Opens the access state in `$CORSO_HOME/corso.db` for a daemon that is not running, so the
  * owner can recover from a lockout. The next daemon start reads whatever this wrote.
  * Callers must not use it while a daemon owns the home.
  *
@@ -63,11 +63,11 @@ function readPasswordHash(paseoHome: string): string | undefined {
  * which an offline home never does, so a damaged key or server id file cannot block recovery.
  * The password in config.json is read when it can be, so the same changes are refused as live.
  */
-export async function openOfflineAccess(input: { paseoHome: string }): Promise<OfflineAccess> {
-  await mkdir(input.paseoHome, { recursive: true });
+export async function openOfflineAccess(input: { corsoHome: string }): Promise<OfflineAccess> {
+  await mkdir(input.corsoHome, { recursive: true });
   const logger = pino({ level: "silent" });
   const database = openDaemonDatabase({
-    path: path.join(input.paseoHome, "paseo.db"),
+    path: path.join(input.corsoHome, "corso.db"),
     modules: [accessSchema],
     logger,
   });
@@ -75,11 +75,11 @@ export async function openOfflineAccess(input: { paseoHome: string }): Promise<O
   try {
     service = new AccessService({
       database,
-      paseoHome: input.paseoHome,
+      corsoHome: input.corsoHome,
       serverId: "",
       daemonPublicKeyB64: "",
       passwordStore: new DaemonPasswordStore({
-        initialHash: readPasswordHash(input.paseoHome),
+        initialHash: readPasswordHash(input.corsoHome),
       }),
       logger,
     });

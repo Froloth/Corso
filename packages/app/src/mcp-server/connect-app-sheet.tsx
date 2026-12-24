@@ -2,7 +2,7 @@ import { useCallback, useMemo, useState } from "react";
 import { View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
-import type { McpServerStatus } from "@getpaseo/protocol/messages";
+import type { McpServerStatus } from "@corso/protocol/messages";
 import { AdaptiveModalSheet, type SheetHeader } from "@/components/adaptive-modal-sheet";
 import { SettingsCard, SettingsDetailRow } from "@/components/settings";
 import { Alert as InlineAlert } from "@/components/ui/alert";
@@ -27,7 +27,7 @@ function useAppName(): (app: ConnectApp) => string {
   return useCallback((app: ConnectApp) => app.name ?? t("mcpServer.connect.other"), [t]);
 }
 
-/** Setup guides for adding Paseo to an MCP client, for tokens, sign-in, or neither. */
+/** Setup guides for adding Corso to an MCP client, for tokens, sign-in, or neither. */
 export function ConnectAppSheet({
   model,
   status,

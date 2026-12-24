@@ -5,7 +5,7 @@ import { z } from "zod";
 
 import type { AgentBackgroundWorkInput } from "../../background-work/index.js";
 
-export const OMP_BACKGROUND_WORK_STATUS_KEY = "paseo:background-work";
+export const OMP_BACKGROUND_WORK_STATUS_KEY = "corso:background-work";
 
 export interface OmpIntegrationExtensionFile {
   path: string;
@@ -33,7 +33,7 @@ function renderExtension(systemPrompt: string | undefined): string {
   return `const STATUS_KEY = ${JSON.stringify(OMP_BACKGROUND_WORK_STATUS_KEY)};
 const POLL_INTERVAL_MS = 250;
 
-export default function paseoIntegration(pi) {
+export default function corsoIntegration(pi) {
   let ctx;
   let timer;
   let lastText;
@@ -75,7 +75,7 @@ export default function paseoIntegration(pi) {
 
   ${
     systemPrompt
-      ? `// Let OMP discover its own APPEND_SYSTEM.md before adding Paseo's instructions.
+      ? `// Let OMP discover its own APPEND_SYSTEM.md before adding Corso's instructions.
   pi.on("before_agent_start", (event) => {
     const append = ${JSON.stringify(systemPrompt)};
     return {
@@ -96,8 +96,8 @@ export default function paseoIntegration(pi) {
 export async function createOmpIntegrationExtensionFile(
   systemPrompt?: string,
 ): Promise<OmpIntegrationExtensionFile> {
-  const dir = await mkdtemp(join(tmpdir(), "paseo-omp-integration-"));
-  const path = join(dir, "paseo-integration.mjs");
+  const dir = await mkdtemp(join(tmpdir(), "corso-omp-integration-"));
+  const path = join(dir, "corso-integration.mjs");
   const cleanup = () => rm(dir, { recursive: true, force: true });
   try {
     await writeFile(path, renderExtension(systemPrompt), { mode: 0o600 });

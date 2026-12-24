@@ -3,7 +3,7 @@ import {
   visibleProviderConfigFields,
   type ProviderConfigField,
   type ProviderInstanceSettingsSnapshot,
-} from "@getpaseo/protocol/provider-config";
+} from "@corso/protocol/provider-config";
 import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {

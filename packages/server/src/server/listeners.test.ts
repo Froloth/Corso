@@ -11,10 +11,10 @@ import {
 } from "./listeners.js";
 
 test.each([
-  "/tmp/paseo,qa.sock",
-  "unix:///tmp/paseo,127.0.0.1:12345",
-  String.raw`\\.\pipe\paseo,qa`,
-  String.raw`pipe://\\.\pipe\paseo,qa`,
+  "/tmp/corso,qa.sock",
+  "unix:///tmp/corso,127.0.0.1:12345",
+  String.raw`\\.\pipe\corso,qa`,
+  String.raw`pipe://\\.\pipe\corso,qa`,
 ])("preserves the legacy socket or pipe path %s", (listen) => {
   expect(splitListen(listen)).toEqual([listen]);
 });
@@ -85,22 +85,22 @@ test.each(["100.101.102.103", "0.0.0.0"])(
   (host) => {
     const listeners = createDaemonListeners({
       http: createServer(),
-      listen: `${host}:6767`,
+      listen: `${host}:7373`,
       overridden: false,
-      getMain: () => ({ type: "tcp", host, port: 6767 }),
+      getMain: () => ({ type: "tcp", host, port: 7373 }),
       getTailscaleNetwork: () => ({ addresses: ["100.101.102.103"], otherAddresses: new Set() }),
     });
     expect(listeners.status().tailscale).toMatchObject({
       state: "on",
-      address: "100.101.102.103:6767",
+      address: "100.101.102.103:7373",
       lockedBy: "main",
     });
   },
 );
 
 test.each([
-  { type: "socket", path: "/tmp/paseo.sock" },
-  { type: "pipe", path: String.raw`\\.\pipe\paseo` },
+  { type: "socket", path: "/tmp/corso.sock" },
+  { type: "pipe", path: String.raw`\\.\pipe\corso` },
 ] as const)("reports a $type main listener separately from TCP", (main) => {
   const listeners = createDaemonListeners({
     http: createServer(),
@@ -118,13 +118,13 @@ test.each([
 });
 
 test("shows the saved Tailscale listener waiting when the host has no Tailscale interface yet", async () => {
-  const address = "100.127.255.254:6767";
-  const listen = `127.0.0.1:6767,${address}`;
+  const address = "100.127.255.254:7373";
+  const listen = `127.0.0.1:7373,${address}`;
   const listeners = createDaemonListeners({
     http: createServer(),
     listen,
     overridden: false,
-    getMain: () => ({ type: "tcp", host: "127.0.0.1", port: 6767 }),
+    getMain: () => ({ type: "tcp", host: "127.0.0.1", port: 7373 }),
     getTailscaleNetwork: () => ({ addresses: [], otherAddresses: new Set() }),
   });
   try {
@@ -134,7 +134,7 @@ test("shows the saved Tailscale listener waiting when the host has no Tailscale 
       extraListeners: [{ address, state: "waiting" }],
     });
     const change = listeners.prepareTailscaleChange(listen, false, undefined, false);
-    expect(change).toMatchObject({ confirmationRequired: false, listen: "127.0.0.1:6767" });
+    expect(change).toMatchObject({ confirmationRequired: false, listen: "127.0.0.1:7373" });
     if (change.confirmationRequired) throw new Error("Unexpected confirmation");
     await change.apply();
     expect(listeners.status()).toMatchObject({
@@ -148,13 +148,13 @@ test("shows the saved Tailscale listener waiting when the host has no Tailscale 
 
 test("does not count an extra listener on a non-Tailscale interface in the shared range", async () => {
   const address = "100.127.255.254";
-  const endpoint = `${address}:6767`;
-  const listen = `127.0.0.1:6767,${endpoint}`;
+  const endpoint = `${address}:7373`;
+  const listen = `127.0.0.1:7373,${endpoint}`;
   const listeners = createDaemonListeners({
     http: createServer(),
     listen,
     overridden: false,
-    getMain: () => ({ type: "tcp", host: "127.0.0.1", port: 6767 }),
+    getMain: () => ({ type: "tcp", host: "127.0.0.1", port: 7373 }),
     getTailscaleNetwork: () => ({ addresses: [], otherAddresses: new Set([address]) }),
   });
   try {

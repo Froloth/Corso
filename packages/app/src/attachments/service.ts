@@ -1,4 +1,4 @@
-import type { UploadedFileAttachment } from "@getpaseo/protocol/messages";
+import type { UploadedFileAttachment } from "@corso/protocol/messages";
 import {
   collectPinnedUploadAttachmentIds,
   collectRetainedAttachmentIds,

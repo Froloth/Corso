@@ -1,6 +1,6 @@
 ---
 title: Providers
-description: Run installed coding agents in Paseo with native integrations, the ACP catalog, custom providers, and provider plugins.
+description: Run installed coding agents in Corso with native integrations, the ACP catalog, custom providers, and provider plugins.
 nav: Providers
 order: 12
 category: Features
@@ -8,23 +8,23 @@ category: Features
 
 # Providers
 
-Paseo runs coding agents that you install and sign in to on your daemon host. You can [run parallel tasks](/docs/workspaces#run-parallel-tasks) across workspaces, choose a provider for each session, and review their changes in one app while keeping your existing accounts, subscriptions, API keys, configuration, skills, and MCP servers intact.
+Corso runs coding agents that you install and sign in to on your daemon host. You can [run parallel tasks](/docs/workspaces#run-parallel-tasks) across workspaces, choose a provider for each session, and review their changes in one app while keeping your existing accounts, subscriptions, API keys, configuration, skills, and MCP servers intact.
 
 ## How providers work
 
-A provider is the contract between Paseo and an external agent CLI: how the daemon launches the binary, streams output, sends follow-ups, and exposes permission modes and models. The CLI lives on your daemon host and runs as a local subprocess.
+A provider is the contract between Corso and an external agent CLI: how the daemon launches the binary, streams output, sends follow-ups, and exposes permission modes and models. The CLI lives on your daemon host and runs as a local subprocess.
 
-Paseo connects to coding agents in three ways:
+Corso connects to coding agents in three ways:
 
-- **Native providers**: Paseo ships structured integrations for 11 agents, including permission mode metadata, session import, and usage reporting where the CLI supports them.
-- **ACP catalog agents**: Paseo runs any agent that speaks the [Agent Client Protocol](https://agentclientprotocol.com) (ACP) through a generic adapter. The in-app catalog lists 37+ ACP agents that you can add from Settings.
+- **Native providers**: Corso ships structured integrations for 11 agents, including permission mode metadata, session import, and usage reporting where the CLI supports them.
+- **ACP catalog agents**: Corso runs any agent that speaks the [Agent Client Protocol](https://agentclientprotocol.com) (ACP) through a generic adapter. The in-app catalog lists 37+ ACP agents that you can add from Settings.
 - **Custom providers and provider plugins**: Configure extra provider entries, alternative API endpoints, custom binaries, or unlisted ACP agents in [Custom providers](/docs/providers/custom), or build and install [provider plugins](/docs/plugins/providers).
 
-In every case, you install and authenticate the underlying CLI on your daemon host, and Paseo launches it. Save reusable provider, model, and permission presets with [agent profiles](/docs/agent-profiles). If an installed CLI does not appear, inspect the daemon `PATH` and diagnostic output under [troubleshooting missing providers](/docs/troubleshooting#paseo-cannot-find-a-provider).
+In every case, you install and authenticate the underlying CLI on your daemon host, and Corso launches it. Save reusable provider, model, and permission presets with [agent profiles](/docs/agent-profiles). If an installed CLI does not appear, inspect the daemon `PATH` and diagnostic output under [troubleshooting missing providers](/docs/troubleshooting#corso-cannot-find-a-provider).
 
 ## Native providers
 
-Most native providers appear in Paseo automatically after you install and sign in to the CLI on your daemon host. Open a provider page for setup steps, permission modes, and defaults.
+Most native providers appear in Corso automatically after you install and sign in to the CLI on your daemon host. Open a provider page for setup steps, permission modes, and defaults.
 
 | Provider                                         | CLI                         | Availability       | Summary                                                           |
 | ------------------------------------------------ | --------------------------- | ------------------ | ----------------------------------------------------------------- |
@@ -42,12 +42,12 @@ Most native providers appear in Paseo automatically after you install and sign i
 
 ## ACP catalog agents
 
-Paseo runs any agent that speaks the [Agent Client Protocol](https://agentclientprotocol.com) (ACP). The in-app catalog lists 37+ agents ready to add.
+Corso runs any agent that speaks the [Agent Client Protocol](https://agentclientprotocol.com) (ACP). The in-app catalog lists 37+ agents ready to add.
 
 To add one from the catalog:
 
 1. If the agent does not launch through `npx` or `uvx`, install its CLI on your daemon host.
-2. Open **Settings → Host → Providers** in Paseo.
+2. Open **Settings → Host → Providers** in Corso.
 3. Select **+ Provider**, find the agent, and select **Add**.
 
 Entries that launch through `npx` or `uvx` need only that tool on your daemon host. If a CLI is missing, the provider page shows **Not installed**, and **Install** opens its install instructions.
@@ -71,9 +71,9 @@ Entries that launch through `npx` or `uvx` need only that tool on your daemon ho
 - [Gajae Code](https://gajae-code.com), subscription-based coding agent with plan-before-mutation workflows.
 - [Gemini CLI](https://geminicli.com), Google's official Gemini CLI.
 - [GLM Agent](https://github.com/stefandevo/glm-acp-agent), Zhipu AI's GLM coding agent.
-- [goose](https://block.github.io/goose/), Block's local open-source AI agent. Paseo lists models from all providers configured in goose when goose supports model inventory discovery.
+- [goose](https://block.github.io/goose/), Block's local open-source AI agent. Corso lists models from all providers configured in goose when goose supports model inventory discovery.
 - [Grok](https://docs.x.ai/build/overview), xAI's Grok Build agentic coding CLI.
-- [Hermes Agent](https://hermes-agent.nousresearch.com/docs/user-guide/features/acp), Nous Research's self-improving agent. Paseo shows the full command of each terminal call.
+- [Hermes Agent](https://hermes-agent.nousresearch.com/docs/user-guide/features/acp), Nous Research's self-improving agent. Corso shows the full command of each terminal call.
 - [Junie](https://junie.jetbrains.com/docs/junie-cli-acp.html), JetBrains' coding agent.
 - [Kilo Code](https://kilo.ai/docs/code-with-ai/platforms/cli), open-source coding agent.
 - [Kimi Code CLI](https://github.com/MoonshotAI/kimi-code), Moonshot AI's coding assistant.
@@ -89,4 +89,4 @@ Entries that launch through `npx` or `uvx` need only that tool on your daemon ho
 - [TRAE CLI](https://docs.trae.cn/cli_get-started-with-trae-cli), ByteDance's official TRAE coding agent.
 - [VT Code](https://github.com/vinhnx/VTCode/blob/main/docs/guides/zed-acp.md), open-source multi-provider coding agent.
 
-The in-app catalog is the version-pinned source of this list, and [paseo.sh/agents](/agents) provides dedicated pages for supported coding agents. Add an unlisted ACP agent through [custom ACP providers](/docs/providers/custom#acp-providers).
+The in-app catalog is the version-pinned source of this list, and [corso.invalid/agents](/agents) provides dedicated pages for supported coding agents. Add an unlisted ACP agent through [custom ACP providers](/docs/providers/custom#acp-providers).

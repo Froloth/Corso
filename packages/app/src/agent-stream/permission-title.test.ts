@@ -16,13 +16,13 @@ describe("permissionRequestTitle", () => {
     expect(title).toBe("test_mcp.echo_ping");
   });
 
-  it("labels a Paseo tool the same way its timeline row does", () => {
+  it("labels a Corso tool the same way its timeline row does", () => {
     const title = permissionRequestTitle({
       id: "permission-1",
       provider: "claude",
       kind: "tool",
-      name: "mcp__paseo__create_agent",
-      mcp: { server: "paseo", tool: "create_agent" },
+      name: "mcp__corso__create_agent",
+      mcp: { server: "corso", tool: "create_agent" },
     });
 
     expect(title).toBe("Create agent");

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { AuthenticationSource } from "@getpaseo/plugin/server";
+import type { AuthenticationSource } from "@corso/plugin/server";
 
 /** Synthetic, memory-only credentials. No vendor login or network exchange. */
 export function createSyntheticSource(): AuthenticationSource<{
@@ -36,7 +36,7 @@ export function createSyntheticSource(): AuthenticationSource<{
             : [
                 {
                   type: "copy_command" as const,
-                  // A command from the vendor's own tool. `paseo auth login` would start a second
+                  // A command from the vendor's own tool. `corso auth login` would start a second
                   // attempt on this source while this one waits, and the daemon rejects it as busy.
                   command: "synthetic-vendor login",
                   label: "Copy vendor login command",
@@ -111,7 +111,7 @@ export function createLoginOnlySource(): AuthenticationSource {
         actions: [
           {
             type: "copy_command",
-            // A command from the vendor's own tool, not `paseo auth login`, which would start a
+            // A command from the vendor's own tool, not `corso auth login`, which would start a
             // second attempt on this source while this one waits.
             command: "synthetic-vendor login",
             label: "Copy vendor login command",

@@ -38,16 +38,16 @@ describe("native-end-pin (default)", () => {
     const { container, rerender } = render(
       <EndPinnedScrollView endPinMode="initial">{child}</EndPinnedScrollView>,
     );
-    expect(container.querySelector("#paseo-initial-end-pin")).not.toBeNull();
-    expect(container.querySelector("#paseo-end-pin")).toBeNull();
+    expect(container.querySelector("#corso-initial-end-pin")).not.toBeNull();
+    expect(container.querySelector("#corso-end-pin")).toBeNull();
 
     rerender(<EndPinnedScrollView endPinMode="following">{child}</EndPinnedScrollView>);
-    expect(container.querySelector("#paseo-end-pin")).not.toBeNull();
-    expect(container.querySelector("#paseo-initial-end-pin")).toBeNull();
+    expect(container.querySelector("#corso-end-pin")).not.toBeNull();
+    expect(container.querySelector("#corso-initial-end-pin")).toBeNull();
 
     rerender(<EndPinnedScrollView endPinMode="off">{child}</EndPinnedScrollView>);
-    expect(container.querySelector("#paseo-initial-end-pin")).toBeNull();
-    expect(container.querySelector("#paseo-end-pin")).toBeNull();
+    expect(container.querySelector("#corso-initial-end-pin")).toBeNull();
+    expect(container.querySelector("#corso-end-pin")).toBeNull();
   });
 });
 
@@ -84,8 +84,8 @@ describe("native-end-pin (gpui)", () => {
         mode === "off" ? MVCP : undefined,
       );
       expect(ref.current).not.toBeNull();
-      expect(container.querySelector("#paseo-initial-end-pin")).toBeNull();
-      expect(container.querySelector("#paseo-end-pin")).toBeNull();
+      expect(container.querySelector("#corso-initial-end-pin")).toBeNull();
+      expect(container.querySelector("#corso-end-pin")).toBeNull();
       expect(container.querySelector('[data-testid="chat-row"]')).not.toBeNull();
     },
   );

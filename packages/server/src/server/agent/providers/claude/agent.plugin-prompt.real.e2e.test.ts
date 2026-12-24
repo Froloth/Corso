@@ -6,7 +6,7 @@ import { withTimeout } from "../../../../utils/promise-timeout.js";
 import type { AgentStreamEvent } from "../../agent-sdk-types.js";
 import { ClaudeAgentClient } from "./agent.js";
 
-const claudeBinary = process.env.PASEO_E2E_CLAUDE_PLUGIN_BIN;
+const claudeBinary = process.env.CORSO_E2E_CLAUDE_PLUGIN_BIN;
 
 test.skipIf(!claudeBinary)("streams the prompt of a Claude plugin's idle turn", async () => {
   const artifacts = path.resolve("../../.artifacts");
@@ -19,7 +19,7 @@ test.skipIf(!claudeBinary)("streams the prompt of a Claude plugin's idle turn", 
   await mkdir(path.join(pluginDir, "hooks"));
   await writeFile(
     path.join(pluginDir, ".claude-plugin", "plugin.json"),
-    JSON.stringify({ name: "paseo-prompt-probe", version: "0.1.0" }),
+    JSON.stringify({ name: "corso-prompt-probe", version: "0.1.0" }),
   );
   await writeFile(
     path.join(pluginDir, "hooks", "hooks.json"),

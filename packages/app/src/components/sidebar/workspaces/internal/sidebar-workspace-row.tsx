@@ -1,5 +1,5 @@
 import { sidebarMetrics, SIDEBAR_CONTENT_END_INSET } from "@/components/sidebar/sidebar-metrics";
-import { useWorkspaceRowPress } from "../../../../../modules/paseo-press-feedback";
+import { useWorkspaceRowPress } from "../../../../../modules/corso-press-feedback";
 import { memo, useCallback, useMemo, useState, type ReactNode, type Ref } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
@@ -172,7 +172,7 @@ function SidebarWorkspaceRowBound({
   }, [onToggleWorkspacePin, workspace]);
   const onTogglePin = canPin ? handleTogglePin : undefined;
 
-  const archiveShortcutKeys = useShortcutKeys("paseo/workspace.archive");
+  const archiveShortcutKeys = useShortcutKeys("corso/workspace.archive");
   const { hasClearableAttention, canMarkUnread, clearAttention, markUnread } =
     useWorkspaceReadState({
       serverId: workspace.serverId,

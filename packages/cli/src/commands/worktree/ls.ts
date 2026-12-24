@@ -52,7 +52,7 @@ export async function listWorktrees(
   options: WorktreeLsOptions,
   connect: (options: Parameters<typeof connectToDaemon>[0]) => Promise<
     AgentDirectoryClient & {
-      getPaseoWorktreeList(options: { cwd: string }): Promise<{
+      getCorsoWorktreeList(options: { cwd: string }): Promise<{
         error?: { message: string } | null;
         worktrees: { worktreePath: string; branchName?: string | null }[];
       }>;
@@ -65,7 +65,7 @@ export async function listWorktrees(
   try {
     const worktreeAgentMap = await worktreeAgents(client);
     // Get worktree list from daemon
-    const response = await client.getPaseoWorktreeList({ cwd });
+    const response = await client.getCorsoWorktreeList({ cwd });
 
     await client.close();
 

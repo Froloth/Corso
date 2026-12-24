@@ -1,6 +1,6 @@
 import type { TFunction } from "i18next";
 import type { z } from "zod";
-import { pluginOverviewUrl } from "@getpaseo/protocol/plugin-overview";
+import { pluginOverviewUrl } from "@corso/protocol/plugin-overview";
 import {
   pluginAuthorCount,
   pluginFirstMediaImage,
@@ -17,8 +17,8 @@ import {
   selectRelatedPlugins,
   type PublishedPluginDetailSchema,
   type PublishedPluginSchema,
-} from "@getpaseo/protocol/plugin-registry";
-import { scoreTextFields } from "@getpaseo/protocol/search/text-match";
+} from "@corso/protocol/plugin-registry";
+import { scoreTextFields } from "@corso/protocol/search/text-match";
 import { DEFAULT_LOCALE, type Locale } from "~/i18n";
 import type { LocalizedMarkdown } from "~/markdown-content";
 import {
@@ -118,7 +118,7 @@ export function getPluginsByAuthor(plugins: Plugin[], owner: string): Plugin[] {
   return plugins.filter((plugin) => pluginOwner(plugin) === owner);
 }
 export function installCommand(plugin: Plugin): string {
-  return `paseo plugin add ${plugin.id}`;
+  return `corso plugin add ${plugin.id}`;
 }
 export function pluginVersion(plugin: Plugin): string {
   return plugin.artifact.kind === "npm"

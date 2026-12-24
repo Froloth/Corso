@@ -1,13 +1,13 @@
 // A real test daemon in its own Node process, for packages that cannot compile the daemon's source.
 //
-// argv: <JSON createTestPaseoDaemon options>
+// argv: <JSON createTestCorsoDaemon options>
 import { loadOrCreateDaemonKeyPair } from "../daemon-keypair.js";
 import { daemonProcessOptionsSchema, type DaemonProcessReady } from "./daemon-process-contract.js";
-import { createTestPaseoDaemon } from "./paseo-daemon.js";
+import { createTestCorsoDaemon } from "./corso-daemon.js";
 
 const options = daemonProcessOptionsSchema.parse(JSON.parse(process.argv[2] ?? "{}"));
-const daemon = await createTestPaseoDaemon(options);
-const { publicKeyB64 } = await loadOrCreateDaemonKeyPair(daemon.paseoHome);
+const daemon = await createTestCorsoDaemon(options);
+const { publicKeyB64 } = await loadOrCreateDaemonKeyPair(daemon.corsoHome);
 const ready: DaemonProcessReady = {
   port: daemon.port,
   serverId: daemon.daemon.getServerId(),

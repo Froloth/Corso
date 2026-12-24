@@ -3,14 +3,14 @@ import {
   type AuthFlowContext,
   type AuthStep,
   type AuthenticationSource,
-} from "@getpaseo/plugin/server/authentication";
+} from "@corso/plugin/server/authentication";
 import {
   AuthProblemSchema,
   AuthSourceSchema,
   AuthStatusSchema,
   type AuthSource,
-} from "@getpaseo/protocol/messages";
-import type { JsonValue } from "@getpaseo/protocol/agent-types";
+} from "@corso/protocol/messages";
+import type { JsonValue } from "@corso/protocol/agent-types";
 import { z } from "zod";
 
 export type AuthSourceMetadata = Omit<AuthSource, "status">;

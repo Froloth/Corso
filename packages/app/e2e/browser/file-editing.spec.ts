@@ -19,7 +19,7 @@ import { gotoWorkspace } from "../support/helpers/launcher";
 import { openAgentRoute, seedMockAgentWorkspace } from "../support/helpers/mock-agent";
 import { seedWorkspace, type SeededWorkspace } from "../support/helpers/seed-client";
 
-const APP_SETTINGS_KEY = "@paseo:app-settings";
+const APP_SETTINGS_KEY = "@corso:app-settings";
 
 function hasHorizontalOverflow(element: HTMLElement): boolean {
   return element.scrollWidth > element.clientWidth;
@@ -57,15 +57,15 @@ async function recordFileCallouts(page: Page): Promise<void> {
     };
     const observer = new MutationObserver(record);
     observer.observe(document.body, { childList: true, subtree: true, characterData: true });
-    Object.assign(globalThis, { __PASEO_RECORDED_FILE_CALLOUTS__: callouts });
+    Object.assign(globalThis, { __CORSO_RECORDED_FILE_CALLOUTS__: callouts });
   });
 }
 
 function recordedFileCallouts(page: Page): Promise<string[]> {
   return page.evaluate(
     () =>
-      (globalThis as typeof globalThis & { __PASEO_RECORDED_FILE_CALLOUTS__?: string[] })
-        .__PASEO_RECORDED_FILE_CALLOUTS__ ?? [],
+      (globalThis as typeof globalThis & { __CORSO_RECORDED_FILE_CALLOUTS__?: string[] })
+        .__CORSO_RECORDED_FILE_CALLOUTS__ ?? [],
   );
 }
 
@@ -114,8 +114,8 @@ async function recordPreSaveReplay(
     const observer = new MutationObserver(sample);
     observer.observe(document.body, { childList: true, subtree: true, characterData: true });
     Object.assign(globalThis, {
-      __PASEO_REPLAY_STATE__: state,
-      __PASEO_REPLAY_OBSERVER__: observer,
+      __CORSO_REPLAY_STATE__: state,
+      __CORSO_REPLAY_OBSERVER__: observer,
     });
   }, input);
 }
@@ -126,20 +126,20 @@ async function expectNoPreSaveReplay(page: Page, finalText: string): Promise<voi
       page.evaluate(() => {
         const state = (
           globalThis as typeof globalThis & {
-            __PASEO_REPLAY_STATE__?: { replays: string[]; sawFinalText: boolean };
+            __CORSO_REPLAY_STATE__?: { replays: string[]; sawFinalText: boolean };
           }
-        ).__PASEO_REPLAY_STATE__;
+        ).__CORSO_REPLAY_STATE__;
         return state?.sawFinalText ?? false;
       }),
     )
     .toBe(true);
   const result = await page.evaluate(() => {
     const globals = globalThis as typeof globalThis & {
-      __PASEO_REPLAY_STATE__?: { replays: string[]; sawFinalText: boolean };
-      __PASEO_REPLAY_OBSERVER__?: MutationObserver;
+      __CORSO_REPLAY_STATE__?: { replays: string[]; sawFinalText: boolean };
+      __CORSO_REPLAY_OBSERVER__?: MutationObserver;
     };
-    globals.__PASEO_REPLAY_OBSERVER__?.disconnect();
-    return globals.__PASEO_REPLAY_STATE__ ?? null;
+    globals.__CORSO_REPLAY_OBSERVER__?.disconnect();
+    return globals.__CORSO_REPLAY_STATE__ ?? null;
   });
   expect(result, "pre-save replay recorder state should exist").not.toBeNull();
   expect(result!.sawFinalText, `recorder should observe "${finalText}"`).toBe(true);
@@ -388,7 +388,7 @@ test.describe("CodeMirror workspace file editing", () => {
 
   test("applies the interface font to portaled tooltips", async ({ page, withWorkspace }) => {
     await page.addInitScript(() => {
-      localStorage.setItem("@paseo:app-settings", JSON.stringify({ uiFontFamily: "monospace" }));
+      localStorage.setItem("@corso:app-settings", JSON.stringify({ uiFontFamily: "monospace" }));
     });
     const relativePath = "tooltip-font.txt";
     await openTrackedFile(page, withWorkspace, {

@@ -1,6 +1,6 @@
 ---
 title: Self-hosted web UI
-description: Serve the Paseo web app from your own daemon and reach it over your LAN, VPN, reverse proxy, or tunnel.
+description: Serve the Corso web app from your own daemon and reach it over your LAN, VPN, reverse proxy, or tunnel.
 nav: Self-hosted web UI
 order: 64
 category: Server
@@ -8,7 +8,7 @@ category: Server
 
 # Self-hosted web UI
 
-The Paseo daemon can serve the browser web app from the same address it uses for the API. You do not need the hosted app at [app.paseo.sh](https://app.paseo.sh). Point a browser at your daemon to get the full UI connected to your agents on infrastructure you control.
+The Corso daemon can serve the browser web app from the same address it uses for the API. You do not need the hosted app at [app.corso.invalid](https://app.corso.invalid). Point a browser at your daemon to get the full UI connected to your agents on infrastructure you control.
 
 The web app ships inside the daemon package, so the served UI always matches your daemon version with no separate build or version skew to manage.
 
@@ -17,17 +17,17 @@ The web app ships inside the daemon package, so the served UI always matches you
 The bundled web UI is disabled by default. Enable it in `config.json`, then restart the daemon if it is already running (or start it if stopped):
 
 ```bash
-paseo daemon config set features.webUi.enabled true
-paseo daemon restart   # or `paseo daemon start` if the daemon is stopped
+corso daemon config set features.webUi.enabled true
+corso daemon restart   # or `corso daemon start` if the daemon is stopped
 ```
 
-For foreground deployments managed by systemd or a container supervisor, pass `PASEO_WEB_UI_ENABLED=true` to `paseo daemon run`:
+For foreground deployments managed by systemd or a container supervisor, pass `CORSO_WEB_UI_ENABLED=true` to `corso daemon run`:
 
 ```bash
-PASEO_WEB_UI_ENABLED=true paseo daemon run
+CORSO_WEB_UI_ENABLED=true corso daemon run
 ```
 
-You can also set it directly in `$PASEO_HOME/config.json`:
+You can also set it directly in `$CORSO_HOME/config.json`:
 
 ```json
 {
@@ -42,7 +42,7 @@ You can also set it directly in `$PASEO_HOME/config.json`:
 Then open the daemon address in a browser:
 
 ```text
-http://localhost:6767/
+http://localhost:7373/
 ```
 
 ## How the connection works
@@ -55,7 +55,7 @@ To reach a different daemon from the same browser session, add that daemon as an
 
 Three common ways to expose the self-hosted UI, ordered by exposure:
 
-- **Same machine**: Daemon and browser run on one host. Open `http://localhost:6767/` with no extra configuration.
+- **Same machine**: Daemon and browser run on one host. Open `http://localhost:7373/` with no extra configuration.
 - **Private network (LAN or VPN)**: Reach the daemon from other devices on a trusted LAN or [Tailscale](https://tailscale.com) tailnet. See [Remote access](/docs/server/remote-access#tailscale) for direct Tailscale setup.
 - **Public reverse proxy or tunnel**: Serve the UI on a domain over HTTPS, terminating TLS at a reverse proxy or tunnel while keeping the daemon bound to localhost.
 
@@ -63,21 +63,21 @@ Verify that a direct local connection works before placing a proxy in front of t
 
 ## Exposing beyond localhost
 
-By default, the daemon listens on `127.0.0.1:6767`, which is reachable only from the same machine. To accept connections from other devices directly, bind to a network interface:
+By default, the daemon listens on `127.0.0.1:7373`, which is reachable only from the same machine. To accept connections from other devices directly, bind to a network interface:
 
 ```bash
-paseo daemon config set daemon.listen 0.0.0.0:6767
-paseo daemon restart
+corso daemon config set daemon.listen 0.0.0.0:7373
+corso daemon restart
 ```
 
-> **Anyone who can reach the listening address can control your agents.** Before binding beyond localhost, set a daemon password and review your host allowlist. Using the [Paseo relay](/docs/server/remote-access#paseo-relay) or keeping the daemon on localhost behind a proxy avoids direct exposure.
+> **Anyone who can reach the listening address can control your agents.** Before binding beyond localhost, set a daemon password and review your host allowlist. Using the [Corso relay](/docs/server/remote-access#corso-relay) or keeping the daemon on localhost behind a proxy avoids direct exposure.
 
 Configure two controls before exposing the daemon directly:
 
 1. **Set a daemon password** so only authorized clients can connect:
 
    ```bash
-   paseo daemon set-password
+   corso daemon set-password
    ```
 
    See [Access & permissions](/docs/server/access-and-permissions#daemon-password) for password behavior and rate limits. Password authentication controls access but does not encrypt traffic, so terminate TLS in front of the daemon on untrusted networks.
@@ -85,8 +85,8 @@ Configure two controls before exposing the daemon directly:
 2. **Allow your hostname** so DNS rebinding protection accepts requests for your domain:
 
    ```bash
-   paseo daemon config set daemon.hostnames '[".example.com"]'
-   paseo daemon restart
+   corso daemon config set daemon.hostnames '[".example.com"]'
+   corso daemon restart
    ```
 
    See [DNS rebinding protection](/docs/security#dns-rebinding-protection) for how the allowlist works.
@@ -95,7 +95,7 @@ Configure two controls before exposing the daemon directly:
 
 ## Reverse proxy
 
-To serve the web UI on a custom domain over HTTPS, terminate TLS at a reverse proxy and forward traffic to the daemon on `127.0.0.1:6767`.
+To serve the web UI on a custom domain over HTTPS, terminate TLS at a reverse proxy and forward traffic to the daemon on `127.0.0.1:7373`.
 
 Your reverse proxy must:
 
@@ -115,15 +115,15 @@ map $http_upgrade $connection_upgrade {
 
 server {
   listen 443 ssl;
-  server_name paseo.example.com;
+  server_name corso.example.com;
 
-  ssl_certificate     /etc/letsencrypt/live/paseo.example.com/fullchain.pem;
-  ssl_certificate_key /etc/letsencrypt/live/paseo.example.com/privkey.pem;
+  ssl_certificate     /etc/letsencrypt/live/corso.example.com/fullchain.pem;
+  ssl_certificate_key /etc/letsencrypt/live/corso.example.com/privkey.pem;
 
   client_max_body_size 100m;
 
   location / {
-    proxy_pass http://127.0.0.1:6767;
+    proxy_pass http://127.0.0.1:7373;
     proxy_http_version 1.1;
 
     # WebSocket upgrade
@@ -148,14 +148,14 @@ server {
 Caddy handles TLS certificates, WebSocket upgrades, header forwarding, and unbuffered streaming automatically:
 
 ```caddy
-paseo.example.com {
-  reverse_proxy 127.0.0.1:6767
+corso.example.com {
+  reverse_proxy 127.0.0.1:7373
 }
 ```
 
 ## HTTPS and TLS
 
-Terminate TLS at your reverse proxy or tunnel and forward plain HTTP to `127.0.0.1:6767`. When the proxy passes `X-Forwarded-Proto: https`, the web app connects back over `wss://` automatically.
+Terminate TLS at your reverse proxy or tunnel and forward plain HTTP to `127.0.0.1:7373`. When the proxy passes `X-Forwarded-Proto: https`, the web app connects back over `wss://` automatically.
 
 The daemon trusts `X-Forwarded-*` headers from loopback proxies by default. If your proxy reaches the daemon from a non-loopback address (for example, another Docker container, a LAN host, or a load balancer), list the trusted proxy ranges in `config.json`:
 
@@ -167,10 +167,10 @@ The daemon trusts `X-Forwarded-*` headers from loopback proxies by default. If y
 }
 ```
 
-`PASEO_TRUSTED_PROXIES` accepts the same comma-separated values in foreground deployments:
+`CORSO_TRUSTED_PROXIES` accepts the same comma-separated values in foreground deployments:
 
 ```bash
-PASEO_TRUSTED_PROXIES=loopback,172.16.0.0/12 PASEO_WEB_UI_ENABLED=true paseo daemon run
+CORSO_TRUSTED_PROXIES=loopback,172.16.0.0/12 CORSO_WEB_UI_ENABLED=true corso daemon run
 ```
 
 Only set `trustedProxies` to `true` when your final trusted proxy overwrites client-supplied `X-Forwarded-*` headers. Otherwise a client can spoof forwarded header values.
@@ -184,7 +184,7 @@ A tunnel provides an HTTPS URL forwarding to your local daemon without managing 
 - **Tailscale Serve** keeps access private to your tailnet and manages TLS automatically:
 
   ```bash
-  tailscale serve --bg http://127.0.0.1:6767
+  tailscale serve --bg http://127.0.0.1:7373
   ```
 
   Open `https://<your-machine>.<tailnet>.ts.net/`. Only devices on your tailnet can reach it.
@@ -192,7 +192,7 @@ A tunnel provides an HTTPS URL forwarding to your local daemon without managing 
 - **Cloudflare Tunnel** exposes the UI on a public hostname with TLS and WebSocket support:
 
   ```bash
-  cloudflared tunnel --url http://localhost:6767
+  cloudflared tunnel --url http://localhost:7373
   ```
 
   Cloudflare terminates TLS and forwards `X-Forwarded-Proto: https`. Because the tunnel URL is public, set a daemon password before starting it.
@@ -203,18 +203,18 @@ When you self-host the web UI, you control network exposure and authentication:
 
 - **Set a daemon password before exposing the daemon beyond localhost.** See [Access & permissions](/docs/server/access-and-permissions#daemon-password).
 - **Use HTTPS on every untrusted network.** Password authentication restricts access but does not encrypt traffic.
-- **Keep the daemon bound to `127.0.0.1:6767`** whenever possible, and expose only your reverse proxy or tunnel.
+- **Keep the daemon bound to `127.0.0.1:7373`** whenever possible, and expose only your reverse proxy or tunnel.
 - **Configure `daemon.hostnames`** for every custom domain pointing at the daemon.
 
 See [Security overview](/docs/security) and [Relay encryption](/docs/security/relay-encryption) for the full threat model.
 
 ## Troubleshooting
 
-- **Blank page or 404 at `/`**: The web UI is not enabled. Set `features.webUi.enabled` to `true` (or run with `PASEO_WEB_UI_ENABLED=true`), restart the daemon, and confirm with `paseo daemon status`.
+- **Blank page or 404 at `/`**: The web UI is not enabled. Set `features.webUi.enabled` to `true` (or run with `CORSO_WEB_UI_ENABLED=true`), restart the daemon, and confirm with `corso daemon status`.
 - **Page loads but never connects**: The proxy is not forwarding WebSocket upgrades or is stripping the `Host` header. Verify `Upgrade` and `Connection` headers in your proxy configuration.
 - **Connects, then output freezes**: Response buffering is enabled or read timeouts are too short. Disable proxy buffering and increase timeouts.
 - **"Mixed content" or blocked WebSocket over HTTPS**: The app fell back to `ws://`. Forward `X-Forwarded-Proto: https` and configure `daemon.trustedProxies` if the proxy is not on loopback.
-- **`403 Host not allowed`**: Add your domain to `daemon.hostnames` or `PASEO_HOSTNAMES`. See [DNS rebinding protection](/docs/security#dns-rebinding-protection).
+- **`403 Host not allowed`**: Add your domain to `daemon.hostnames` or `CORSO_HOSTNAMES`. See [DNS rebinding protection](/docs/security#dns-rebinding-protection).
 - **Large prompts or uploads fail**: Raise the proxy request body limit (`client_max_body_size` in Nginx).
 
 ## See also
@@ -222,5 +222,5 @@ See [Security overview](/docs/security) and [Relay encryption](/docs/security/re
 - [Docker](/docs/server/docker): Official container image with the bundled web UI enabled by default.
 - [Access & permissions](/docs/server/access-and-permissions): Daemon passwords, access control, and device invitations.
 - [Configuration](/docs/configuration): `config.json` settings and environment variables.
-- [CLI reference](/docs/reference/cli): Complete `paseo daemon` commands.
+- [CLI reference](/docs/reference/cli): Complete `corso daemon` commands.
 - [Community projects](/docs/community): Community-built self-hosting tools.

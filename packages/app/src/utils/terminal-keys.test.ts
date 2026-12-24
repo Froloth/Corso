@@ -11,7 +11,7 @@ import {
   resolvePendingModifierDataInput,
   shouldInterceptDomTerminalKey,
 } from "./terminal-keys";
-import macEditingKeys from "../../../paseo-ghostty-terminal/fixtures/mac-editing-keys.json";
+import macEditingKeys from "../../../corso-ghostty-terminal/fixtures/mac-editing-keys.json";
 
 const IPAD_UA =
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.4 Safari/605.1.15";

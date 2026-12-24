@@ -1,5 +1,5 @@
-import { validatePort, validateSshHost } from "@getpaseo/protocol/ssh-transport";
-import { readDaemonInstance, resolvePaseoHome } from "@getpaseo/server/daemon-files";
+import { validatePort, validateSshHost } from "@corso/protocol/ssh-transport";
+import { readDaemonInstance, resolveCorsoHome } from "@corso/server/daemon-files";
 import { connect } from "node:net";
 import type { WebContents } from "electron";
 import { WebSocket, type RawData } from "ws";
@@ -165,12 +165,12 @@ export function buildSshArgs(target: SshTransportTarget): string[] {
 
 export { buildSshSpawnEnv, resolveSshFailureDetail };
 
-const WINDOWS_OWNER_PIPE_PREFIX = "\\\\.\\pipe\\paseo-owner-";
+const WINDOWS_OWNER_PIPE_PREFIX = "\\\\.\\pipe\\corso-owner-";
 
 /**
  * Windows workers allocate a fresh random owner pipe on each start. When a
  * Desktop client reconnects to a saved owner pipe for this home's daemon,
- * follow the live `ownerEndpoint` published in `paseo.pid` without falling back
+ * follow the live `ownerEndpoint` published in `corso.pid` without falling back
  * to TCP. Custom pipes and other daemon identities dial `transportPath` as-is.
  */
 export async function resolveLocalTransportSocketPath(
@@ -178,7 +178,7 @@ export async function resolveLocalTransportSocketPath(
   readCurrentInstance: () => Promise<{
     serverId?: string | null;
     ownerEndpoint?: string;
-  } | null> = () => readDaemonInstance(resolvePaseoHome(process.env)),
+  } | null> = () => readDaemonInstance(resolveCorsoHome(process.env)),
 ): Promise<string> {
   if (
     target.transportType !== "pipe" ||
@@ -487,7 +487,7 @@ export function registerTransportWindow(contents: WebContents): void {
       timeout.unref();
       return () => clearTimeout(timeout);
     },
-    emitEvent: (payload) => contents.send("paseo:event:local-daemon-transport-event", payload),
+    emitEvent: (payload) => contents.send("corso:event:local-daemon-transport-event", payload),
   });
   windowTransports.set(id, manager);
 

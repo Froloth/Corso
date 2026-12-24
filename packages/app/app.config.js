@@ -10,9 +10,9 @@ const withAndroidSplashWindowBackground = require("./plugins/with-android-splash
 const withAndroidTransparentNavigationBar = require("./plugins/with-android-transparent-navigation-bar");
 const withFdroidAutolinking = require("./plugins/with-fdroid-autolinking");
 const withPasteInput = require("./plugins/with-paste-input");
-const withAndroidScroll = require("./modules/paseo-scroll/app.plugin");
-const withAndroidDisplayMetrics = require("./modules/paseo-display-metrics/app.plugin");
-const withAndroidSavedState = require("./modules/paseo-saved-state/app.plugin");
+const withAndroidScroll = require("./modules/corso-scroll/app.plugin");
+const withAndroidDisplayMetrics = require("./modules/corso-display-metrics/app.plugin");
+const withAndroidSavedState = require("./modules/corso-saved-state/app.plugin");
 const { getAppConfigVersion } = require("./native-release-version");
 
 function readTrimmedEnv(key) {
@@ -84,8 +84,8 @@ function resolveBuildProfile(isFdroidBuild) {
 function resolveVariant(appVariant, isAndroidNightly) {
   if (isAndroidNightly) {
     return {
-      name: "Paseo Nightly",
-      packageId: "sh.paseo.nightly",
+      name: "Corso Nightly",
+      packageId: "dev.bbdyno.corso.nightly",
       googleServicesFile: resolveSecretFile({
         envKey: "GOOGLE_SERVICES_FILE_NIGHTLY",
         fallbackRelativePath: "./.secrets/google-services.nightly.json",
@@ -96,8 +96,8 @@ function resolveVariant(appVariant, isAndroidNightly) {
 
   const variants = {
     production: {
-      name: "Paseo",
-      packageId: "sh.paseo",
+      name: "Corso",
+      packageId: "dev.bbdyno.corso",
       googleServicesFile: resolveSecretFile({
         envKey: "GOOGLE_SERVICES_FILE_PROD",
         fallbackRelativePath: "./.secrets/google-services.prod.json",
@@ -108,8 +108,8 @@ function resolveVariant(appVariant, isAndroidNightly) {
       }),
     },
     development: {
-      name: "Paseo Debug",
-      packageId: "sh.paseo.debug",
+      name: "Corso Debug",
+      packageId: "dev.bbdyno.corso.debug",
       googleServicesFile: resolveSecretFile({
         envKey: "GOOGLE_SERVICES_FILE_DEBUG",
         fallbackRelativePath: "./.secrets/google-services.debug.json",
@@ -126,17 +126,17 @@ function resolveVariant(appVariant, isAndroidNightly) {
 
 module.exports = ({ config } = {}) => {
   const appVariant = process.env.APP_VARIANT ?? "production";
-  const isFdroidBuild = process.env.PASEO_FDROID_BUILD === "1";
-  const isWatchdogBuild = process.env.PASEO_WATCHDOG_BUILD === "1";
-  const isProfileBuild = process.env.PASEO_PROFILE_BUILD === "1";
-  const isIosNightly = process.env.PASEO_IOS_NIGHTLY === "1";
-  const isAndroidNightly = process.env.PASEO_ANDROID_NIGHTLY === "1";
+  const isFdroidBuild = process.env.CORSO_FDROID_BUILD === "1";
+  const isWatchdogBuild = process.env.CORSO_WATCHDOG_BUILD === "1";
+  const isProfileBuild = process.env.CORSO_PROFILE_BUILD === "1";
+  const isIosNightly = process.env.CORSO_IOS_NIGHTLY === "1";
+  const isAndroidNightly = process.env.CORSO_ANDROID_NIGHTLY === "1";
   const isMobileNightly = isIosNightly || isAndroidNightly;
 
   const nightlyVersionInput = isMobileNightly
-    ? (readTrimmedEnv("PASEO_NIGHTLY_VERSION") ?? config?.version ?? pkg.version)
+    ? (readTrimmedEnv("CORSO_NIGHTLY_VERSION") ?? config?.version ?? pkg.version)
     : (config?.version ?? pkg.version);
-  const nightlyCommit = readTrimmedEnv("PASEO_NIGHTLY_COMMIT");
+  const nightlyCommit = readTrimmedEnv("CORSO_NIGHTLY_COMMIT");
 
   const buildProfile = resolveBuildProfile(isFdroidBuild);
   const variant = resolveVariant(appVariant, isAndroidNightly);
@@ -151,11 +151,11 @@ module.exports = ({ config } = {}) => {
     version: appConfigVersion.version,
     orientation: "default",
     icon: "./assets/images/icon.png",
-    scheme: "paseo",
+    scheme: "corso",
     userInterfaceStyle: "automatic",
     newArchEnabled: true,
     ios: {
-      icon: "./assets/images/Paseo.icon",
+      icon: "./assets/images/Corso.icon",
       supportsTablet: true,
       infoPlist: {
         NSMicrophoneUsageDescription: "This app needs access to the microphone for voice commands.",
@@ -195,7 +195,7 @@ module.exports = ({ config } = {}) => {
       searchPaths: ["../../node_modules", "./node_modules"],
     },
     plugins: [
-      "./modules/paseo-hardware-keyboard/app.plugin",
+      "./modules/corso-hardware-keyboard/app.plugin",
       "expo-router",
       withPasteInput,
       withAndroidScroll,
@@ -259,13 +259,13 @@ module.exports = ({ config } = {}) => {
         ? { nightlyVersion: appConfigVersion.nightlyVersion }
         : {}),
       ...(nightlyCommit ? { nightlyCommit } : {}),
-      diagnosticRevision: process.env.PASEO_DIAGNOSTIC_REVISION,
-      diagnosticBuildTime: process.env.PASEO_DIAGNOSTIC_BUILD_TIME,
+      diagnosticRevision: process.env.CORSO_DIAGNOSTIC_REVISION,
+      diagnosticBuildTime: process.env.CORSO_DIAGNOSTIC_BUILD_TIME,
       router: {},
       eas: {
         projectId: "0e7f65ce-0367-46c8-a238-2b65963d235a",
       },
     },
-    owner: "getpaseo",
+    owner: "bbdyno",
   };
 };

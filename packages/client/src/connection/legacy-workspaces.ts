@@ -1,8 +1,8 @@
-import type { AgentSnapshotPayload, SessionOutboundMessage } from "@getpaseo/protocol/messages";
+import type { AgentSnapshotPayload, SessionOutboundMessage } from "@corso/protocol/messages";
 import {
   deriveAgentStateBucket,
   getWorkspaceStateBucketPriority,
-} from "@getpaseo/protocol/agent-state-bucket";
+} from "@corso/protocol/agent-state-bucket";
 
 type AgentEntry = Extract<
   SessionOutboundMessage,
@@ -247,7 +247,7 @@ function projectsEqual(a: AgentProject, b: AgentProject): boolean {
       currentBranch: ac.currentBranch === bc.currentBranch,
       remoteUrl: ac.remoteUrl === bc.remoteUrl,
       worktreeRoot: ac.worktreeRoot === bc.worktreeRoot,
-      isPaseoOwnedWorktree: ac.isPaseoOwnedWorktree === bc.isPaseoOwnedWorktree,
+      isCorsoOwnedWorktree: ac.isCorsoOwnedWorktree === bc.isCorsoOwnedWorktree,
       mainRepoRoot: ac.mainRepoRoot === bc.mainRepoRoot,
     } satisfies Record<keyof AgentProject["checkout"], boolean>).every(Boolean);
   return Object.values({
@@ -289,7 +289,7 @@ function workspaceId(entry: AgentEntry): string {
 
 function workspaceKind(checkout: AgentProject["checkout"]): Workspace["workspaceKind"] {
   if (!checkout.isGit) return "directory";
-  if (checkout.isPaseoOwnedWorktree) return "worktree";
+  if (checkout.isCorsoOwnedWorktree) return "worktree";
   return "checkout";
 }
 
@@ -306,7 +306,7 @@ function gitRuntime(checkout: AgentProject["checkout"]): Workspace["gitRuntime"]
   return {
     currentBranch: checkout.currentBranch,
     remoteUrl: checkout.remoteUrl,
-    isPaseoOwnedWorktree: checkout.isPaseoOwnedWorktree,
+    isCorsoOwnedWorktree: checkout.isCorsoOwnedWorktree,
     isDirty: null,
     aheadBehind: null,
     aheadOfOrigin: null,

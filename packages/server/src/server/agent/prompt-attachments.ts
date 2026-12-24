@@ -3,8 +3,8 @@ import type {
   FirstAgentContext,
   UploadedFileAttachment,
   UploadedImage,
-} from "@getpaseo/protocol/messages";
-import { renderPromptAttachmentAsText } from "@getpaseo/protocol/prompt-attachment-text";
+} from "@corso/protocol/messages";
+import { renderPromptAttachmentAsText } from "@corso/protocol/prompt-attachment-text";
 import type { Logger } from "pino";
 import { readUploadedImageFile, writeUploadedImage } from "../file-upload/index.js";
 import type { AgentPromptContentBlock, AgentPromptInput } from "./agent-sdk-types.js";
@@ -69,19 +69,19 @@ function isUploadedImageAttachment(
  * Inline images are saved as uploaded files, so history records name a file instead of its bytes.
  */
 export async function resolveAgentPrompt(input: {
-  paseoHome?: string;
+  corsoHome?: string;
   text: string;
   images?: Array<{ data: string; mimeType: string }>;
   attachments?: AgentAttachment[];
   logger?: Logger;
 }): Promise<ResolvedAgentPrompt> {
   const inlineImages = input.images ?? [];
-  if (inlineImages.length > 0 && !input.paseoHome) {
-    throw new Error("paseoHome is required to save inline images.");
+  if (inlineImages.length > 0 && !input.corsoHome) {
+    throw new Error("corsoHome is required to save inline images.");
   }
   const savedInlineImages = await Promise.all(
     inlineImages.map((image) =>
-      writeUploadedImage({ paseoHome: input.paseoHome as string, ...image }),
+      writeUploadedImage({ corsoHome: input.corsoHome as string, ...image }),
     ),
   );
   const attachments = [...savedInlineImages, ...(input.attachments ?? [])];
@@ -98,8 +98,8 @@ export async function resolveAgentPrompt(input: {
 
   const uploadedPayloads: Array<{ data: string; mimeType: string }> = [];
   if (uploadedImageAttachments.length > 0) {
-    if (!input.paseoHome) {
-      throw new Error("paseoHome is required to resolve uploaded image attachments.");
+    if (!input.corsoHome) {
+      throw new Error("corsoHome is required to resolve uploaded image attachments.");
     }
     for (const attachment of uploadedImageAttachments) {
       const uploadedImage: UploadedImage = {
@@ -110,7 +110,7 @@ export async function resolveAgentPrompt(input: {
         path: attachment.path,
       };
       const file = await readUploadedImageFile({
-        paseoHome: input.paseoHome,
+        corsoHome: input.corsoHome,
         uploadedImage,
       });
       const storedMimeType = sniffRasterMimeType(file.bytes) ?? attachment.mimeType;

@@ -8,7 +8,7 @@ import type { OpenCodeBridge } from "../bridge.js";
 import { AbortGroup } from "./abort-scope.js";
 import { resolveOpenCodeHomeDir } from "../paths.js";
 import { openCodeConfigDirectory, provisionLocalBridge } from "./bridge-provisioning.js";
-import { awaitPaseoPlugin } from "./readiness.js";
+import { awaitCorsoPlugin } from "./readiness.js";
 import {
   compatibleVersion,
   isLocalOpenCodeHost,
@@ -60,7 +60,7 @@ export async function connectSharedService(
     ...(authorization ? { headers: { Authorization: authorization } } : {}),
     fetch: lifetime.createFetch({
       onFetchError: (error) => {
-        // Paseo does not own this process, so a refused connection is its only exit signal.
+        // Corso does not own this process, so a refused connection is its only exit signal.
         if (isConnectionRefused(error)) markExited(error);
       },
     }),
@@ -103,8 +103,8 @@ export async function connectSharedService(
     });
   }
   const advertised =
-    options.settings?.env?.PASEO_OPENCODE_BRIDGE_URL ??
-    globalThis.process.env.PASEO_OPENCODE_BRIDGE_URL;
+    options.settings?.env?.CORSO_OPENCODE_BRIDGE_URL ??
+    globalThis.process.env.CORSO_OPENCODE_BRIDGE_URL;
   validateBridgeAddress(selection, bridge, advertised);
   const generation: SharedService = {
     client,
@@ -137,15 +137,15 @@ function validateBridgeAddress(
     try {
       bridgeUrl = new URL(advertised);
     } catch {
-      throw new Error("PASEO_OPENCODE_BRIDGE_URL must be an absolute HTTP or HTTPS URL");
+      throw new Error("CORSO_OPENCODE_BRIDGE_URL must be an absolute HTTP or HTTPS URL");
     }
     if (bridgeUrl.protocol !== "http:" && bridgeUrl.protocol !== "https:")
-      throw new Error("PASEO_OPENCODE_BRIDGE_URL must be an absolute HTTP or HTTPS URL");
+      throw new Error("CORSO_OPENCODE_BRIDGE_URL must be an absolute HTTP or HTTPS URL");
   }
   const hostname = new URL(selection.server.url).hostname;
   if (bridge && selection.kind === "explicit" && !advertised && !isLocalOpenCodeHost(hostname))
     throw new Error(
-      "Remote OpenCode requires PASEO_OPENCODE_BRIDGE_URL pointing to a reachable Paseo bridge tunnel and the Paseo plugin installed on the server",
+      "Remote OpenCode requires CORSO_OPENCODE_BRIDGE_URL pointing to a reachable Corso bridge tunnel and the Corso plugin installed on the server",
     );
 }
 
@@ -166,25 +166,25 @@ export function bridgeBindings(
       const location = { directory: cwd };
       let result: Awaited<ReturnType<typeof client.rpc.call>>;
       try {
-        await awaitPaseoPlugin({ client, location });
+        await awaitCorsoPlugin({ client, location });
         result = await client.rpc.call({
           location,
-          rpcID: "paseo.bridge",
+          rpcID: "corso.bridge",
           method: "bind",
           input: { sessionID: sessionId, ...bridge.sharedV2Connection(advertised) },
         });
       } catch (error) {
         throw new Error(
-          `Cannot connect the Paseo tool bridge to OpenCode. Install the plugin from ${pluginDirectory ?? "Paseo's runtime directory"} and configure a reachable bridge URL: ${error instanceof Error ? error.message : String(error)}`,
+          `Cannot connect the Corso tool bridge to OpenCode. Install the plugin from ${pluginDirectory ?? "Corso's runtime directory"} and configure a reachable bridge URL: ${error instanceof Error ? error.message : String(error)}`,
           { cause: error },
         );
       }
       const output = result.output as BindOutput | undefined;
       if (output?.error !== undefined) throw new Error(String(output.error));
-      // An OpenCode older than 2.0.29, or a plugin from an older Paseo, ignores MCP tools.
+      // An OpenCode older than 2.0.29, or a plugin from an older Corso, ignores MCP tools.
       if (bridge.hasMcpTools(sessionId) && output?.features?.mcpTools !== true)
         throw new Error(
-          `This OpenCode server cannot run the agent's MCP servers. Update OpenCode to 2.0.29 or newer${pluginDirectory ? `, install the Paseo plugin from ${pluginDirectory}, and restart the server` : ""}.`,
+          `This OpenCode server cannot run the agent's MCP servers. Update OpenCode to 2.0.29 or newer${pluginDirectory ? `, install the Corso plugin from ${pluginDirectory}, and restart the server` : ""}.`,
         );
     },
     unbindSession: async (sessionId, cwd) => {
@@ -192,7 +192,7 @@ export function bridgeBindings(
         await client.rpc.call(
           {
             location: { directory: cwd },
-            rpcID: "paseo.bridge",
+            rpcID: "corso.bridge",
             method: "unbind",
             input: { sessionID: sessionId, ...bridge.sharedV2Connection(advertised) },
           },
@@ -202,9 +202,9 @@ export function bridgeBindings(
     refreshLocation: async (cwd, signal) => {
       if (!bridge) return;
       const location = { directory: cwd };
-      await awaitPaseoPlugin({ client, location, signal });
+      await awaitCorsoPlugin({ client, location, signal });
       await client.rpc.call(
-        { location, rpcID: "paseo.bridge", method: "refresh", input: {} },
+        { location, rpcID: "corso.bridge", method: "refresh", input: {} },
         { signal },
       );
     },

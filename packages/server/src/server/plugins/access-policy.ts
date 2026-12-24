@@ -1,16 +1,16 @@
 import type { IncomingHttpHeaders } from "node:http";
-import type { JsonValue } from "@getpaseo/protocol/agent-types";
+import type { JsonValue } from "@corso/protocol/agent-types";
 import {
   DaemonPermissionSchema,
   type DaemonPermission,
-} from "@getpaseo/protocol/daemon-permissions";
+} from "@corso/protocol/daemon-permissions";
 import {
   HelloRejectedOpenUrlActionSchema,
   SessionScopeSchema,
   parseHelloRejectedAction,
   type HelloRejectedAction,
   type SessionScope,
-} from "@getpaseo/protocol/access";
+} from "@corso/protocol/access";
 import type {
   PluginAccessAdmitDecision,
   PluginAccessAdmitRequest,
@@ -25,7 +25,7 @@ import type {
   PluginAgentPermissionDecision,
   PluginCallOrigin,
   PluginHookChecks,
-} from "@getpaseo/plugin/server";
+} from "@corso/plugin/server";
 import { z } from "zod";
 import { intersectPermissions, intersectSessionScopes } from "../authorization/index.js";
 

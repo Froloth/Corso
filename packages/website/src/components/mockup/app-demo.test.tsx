@@ -39,7 +39,7 @@ function expectRequestOnFirstFrame(clock: ReturnType<typeof handTurnedFrames>) {
   act(() => {
     clock.turn();
   });
-  expect(screen.getByText("/paseo-plugin")).toBeTruthy();
+  expect(screen.getByText("/corso-plugin")).toBeTruthy();
   expect(screen.getByText("Build a release radar for PRs and failing checks.")).toBeTruthy();
 }
 

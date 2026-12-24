@@ -1,5 +1,5 @@
-import type { WorkspaceDescriptorPayload } from "@getpaseo/protocol/messages";
-import { resolveWorkspaceIsolation } from "@getpaseo/protocol/workspace-isolation";
+import type { WorkspaceDescriptorPayload } from "@corso/protocol/messages";
+import { resolveWorkspaceIsolation } from "@corso/protocol/workspace-isolation";
 import type { OutputSchema } from "../../output/index.js";
 
 export interface WorkspaceRow {

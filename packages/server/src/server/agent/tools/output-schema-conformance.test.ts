@@ -11,9 +11,9 @@ import {
   type BrowserAutomationDialogEvent,
   type BrowserAutomationErrorCode,
   type BrowserAutomationResult,
-} from "@getpaseo/protocol/browser-automation/rpc-schemas";
-import type { AgentProfile } from "@getpaseo/protocol/messages";
-import type { StoredSchedule } from "@getpaseo/protocol/schedule/types";
+} from "@corso/protocol/browser-automation/rpc-schemas";
+import type { AgentProfile } from "@corso/protocol/messages";
+import type { StoredSchedule } from "@corso/protocol/schedule/types";
 import { afterAll, describe, expect, test } from "vitest";
 
 import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
@@ -41,21 +41,21 @@ import type { ChangeRequestWatches } from "../change-request-watches/index.js";
 import type { ToolHosts } from "../host-operations/index.js";
 import { createAgentMcpServer } from "../mcp-server.js";
 import type { ProviderSnapshotManager } from "../provider-snapshot-manager.js";
-import { createPaseoToolCatalog, type PaseoToolHostDependencies } from "./paseo-tools.js";
+import { createCorsoToolCatalog, type CorsoToolHostDependencies } from "./corso-tools.js";
 import {
-  serializePaseoToolOutputSchema,
-  toPaseoToolOutputZodSchema,
-} from "./paseo-tool-serialization.js";
+  serializeCorsoToolOutputSchema,
+  toCorsoToolOutputZodSchema,
+} from "./corso-tool-serialization.js";
 import type { AgentSession } from "../agent-sdk-types.js";
 import { BUILTIN_TOOL_METADATA, isToolAllowedInScope } from "./tool-metadata.js";
-import type { PaseoToolDefinition } from "./types.js";
+import type { CorsoToolDefinition } from "./types.js";
 
 const SERVER_ID = "server-local";
 const CALLER_AGENT_ID = "11111111-1111-4111-8111-111111111111";
 const TARGET_AGENT_ID = "22222222-2222-4222-8222-222222222222";
 const WORKSPACE_ID = "wks-local-1";
 const PROJECT_ID = "prj-local-1";
-const REPO_CWD = createTempDirSync("paseo-conformance-repo-", { cleanup: "manual" });
+const REPO_CWD = createTempDirSync("corso-conformance-repo-", { cleanup: "manual" });
 const NOW_ISO = "2026-12-20T00:00:00.000Z";
 const BROWSER_ID = "33333333-3333-4333-8333-333333333333";
 
@@ -81,7 +81,7 @@ function createAgent(id: string, overrides: Partial<IdleManagedAgent> = {}): Idl
     pendingTurnClaim: null,
     currentModeId: "default",
     availableModes: [{ id: "default", label: "Default" }],
-    labels: id === TARGET_AGENT_ID ? { "paseo.parent-agent-id": CALLER_AGENT_ID } : {},
+    labels: id === TARGET_AGENT_ID ? { "corso.parent-agent-id": CALLER_AGENT_ID } : {},
     pendingPermissions: new Map(),
     bufferedPermissionResolutions: new Map(),
     inFlightPermissionResponses: new Set(),
@@ -128,7 +128,7 @@ function createWorkspaceRecord(
     kind: "directory",
     displayName: "Conformance Workspace",
     title: "Conformance Workspace",
-    isPaseoOwnedDirectory: false,
+    isCorsoOwnedDirectory: false,
     background: false,
     metadata: {},
     createdAt: NOW_ISO,
@@ -308,7 +308,7 @@ function createBrowserToolsBrokerFixture(
 function createConformanceDeps(options?: {
   archiveBlocked?: boolean;
   browser?: BrowserBrokerFixtureOptions;
-}): PaseoToolHostDependencies {
+}): CorsoToolHostDependencies {
   const callerAgent = createAgent(CALLER_AGENT_ID);
   const targetAgent = createAgent(TARGET_AGENT_ID, {
     pendingPermissions: new Map([
@@ -594,7 +594,7 @@ function createConformanceDeps(options?: {
 
   const changeRequestWatches = {
     subscribe: async () => ({
-      url: "https://github.com/getpaseo/paseo/pull/1",
+      url: "https://github.com/bbdyno/Corso/pull/1",
       state: "open",
       headSha: "deadbeef",
       checksState: "passed",
@@ -604,7 +604,7 @@ function createConformanceDeps(options?: {
       stale: false,
     }),
     unsubscribe: async () => ({
-      url: "https://github.com/getpaseo/paseo/pull/1",
+      url: "https://github.com/bbdyno/Corso/pull/1",
       removed: true,
     }),
   } satisfies Pick<
@@ -671,7 +671,7 @@ function createConformanceDeps(options?: {
     providerSnapshotManager,
     daemonConfigStore: {
       get: () => ({ agentProfiles: [profile] }),
-    } as PaseoToolHostDependencies["daemonConfigStore"],
+    } as CorsoToolHostDependencies["daemonConfigStore"],
     workspaceRegistry,
     projectRegistry,
     workspaceScripts,
@@ -776,8 +776,8 @@ const TOOL_INPUTS: Record<string, Record<string, unknown>> = {
   update_schedule: { id: "sch-1", name: "Updated check" },
   schedule_logs: { id: "sch-1" },
   run_schedule_once: { id: "sch-1" },
-  subscribe_change_request: { url: "https://github.com/getpaseo/paseo/pull/1" },
-  unsubscribe_change_request: { url: "https://github.com/getpaseo/paseo/pull/1" },
+  subscribe_change_request: { url: "https://github.com/bbdyno/Corso/pull/1" },
+  unsubscribe_change_request: { url: "https://github.com/bbdyno/Corso/pull/1" },
 };
 
 const EXPECTED_TOOL_NAMES = Object.entries(BUILTIN_TOOL_METADATA)
@@ -797,18 +797,18 @@ const WORKSPACE_BROWSER_TOOL_NAMES = Object.entries(BUILTIN_TOOL_METADATA)
 
 function assertOutputSchemaConforms(
   name: string,
-  tool: Pick<PaseoToolDefinition, "outputSchema">,
+  tool: Pick<CorsoToolDefinition, "outputSchema">,
   payload: unknown,
 ): void {
   expect(tool.outputSchema, `${name} missing outputSchema`).toBeDefined();
-  const zodSchema = toPaseoToolOutputZodSchema(tool.outputSchema!);
+  const zodSchema = toCorsoToolOutputZodSchema(tool.outputSchema!);
   const zodCheck = zodSchema.safeParse(payload);
   expect(
     zodCheck.success,
     zodCheck.success ? undefined : `${name}: Zod failed: ${zodCheck.error.message}`,
   ).toBe(true);
 
-  const serialized = serializePaseoToolOutputSchema(tool);
+  const serialized = serializeCorsoToolOutputSchema(tool);
   expect(serialized, `${name}: serialized outputSchema was undefined`).toBeDefined();
   const validate = conformanceAjv.getValidator(
     serialized as Parameters<AjvJsonSchemaValidator["getValidator"]>[0],
@@ -819,7 +819,7 @@ function assertOutputSchemaConforms(
 
 const conformanceAjv = new AjvJsonSchemaValidator();
 
-describe("Paseo built-in tool output schema conformance", () => {
+describe("Corso built-in tool output schema conformance", () => {
   test("fixture table covers every built-in agent tool", () => {
     expect(Object.keys(TOOL_INPUTS).sort()).toEqual(EXPECTED_TOOL_NAMES);
   });
@@ -827,7 +827,7 @@ describe("Paseo built-in tool output schema conformance", () => {
   test.each(EXPECTED_TOOL_NAMES)(
     "%s returns structuredContent valid under both Zod and AJV",
     async (name) => {
-      const catalog = createPaseoToolCatalog(createConformanceDeps());
+      const catalog = createCorsoToolCatalog(createConformanceDeps());
       const tool = catalog.getTool(name);
       expect(tool, `${name} missing from catalog`).toBeDefined();
       expect(tool?.outputSchema, `${name} missing outputSchema`).toBeDefined();
@@ -900,7 +900,7 @@ describe("Paseo built-in tool output schema conformance", () => {
   test.each(WORKSPACE_BROWSER_TOOL_NAMES)(
     "%s returns ok: false structured error valid under both Zod and AJV",
     async (name) => {
-      const catalog = createPaseoToolCatalog(
+      const catalog = createCorsoToolCatalog(
         createConformanceDeps({
           browser: {
             hostError: {
@@ -916,7 +916,7 @@ describe("Paseo built-in tool output schema conformance", () => {
       expect(tool, `${name} missing from catalog`).toBeDefined();
       expect(tool?.outputSchema, `${name} missing outputSchema`).toBeDefined();
 
-      const serialized = serializePaseoToolOutputSchema(tool!) as {
+      const serialized = serializeCorsoToolOutputSchema(tool!) as {
         type?: unknown;
         oneOf?: unknown[];
       };
@@ -940,7 +940,7 @@ describe("Paseo built-in tool output schema conformance", () => {
   );
 
   test("browser_new_tab browser_host_ambiguous error with browserHosts validates under Zod and AJV", async () => {
-    const catalog = createPaseoToolCatalog(
+    const catalog = createCorsoToolCatalog(
       createConformanceDeps({
         browser: { registerSecondHost: true },
       }),
@@ -964,11 +964,11 @@ describe("Paseo built-in tool output schema conformance", () => {
   });
 
   test("browser tool schemas preserve discriminated ok branches and strip screenshot dataBase64", () => {
-    const catalog = createPaseoToolCatalog(createConformanceDeps());
+    const catalog = createCorsoToolCatalog(createConformanceDeps());
     const shotTool = catalog.getTool("browser_screenshot")!;
-    const shotZod = toPaseoToolOutputZodSchema(shotTool.outputSchema!);
+    const shotZod = toCorsoToolOutputZodSchema(shotTool.outputSchema!);
     const shotValidate = conformanceAjv.getValidator(
-      serializePaseoToolOutputSchema(shotTool) as Parameters<
+      serializeCorsoToolOutputSchema(shotTool) as Parameters<
         AjvJsonSchemaValidator["getValidator"]
       >[0],
     );
@@ -998,7 +998,7 @@ describe("Paseo built-in tool output schema conformance", () => {
   });
 
   test("browser_screenshot inlineImageOutput conforms under Zod and AJV without leaking dataBase64", async () => {
-    const okCatalog = createPaseoToolCatalog(createConformanceDeps());
+    const okCatalog = createCorsoToolCatalog(createConformanceDeps());
     const okTool = okCatalog.getTool("browser_screenshot")!;
     expect(okTool.inlineImageOutput).toBeDefined();
 
@@ -1025,7 +1025,7 @@ describe("Paseo built-in tool output schema conformance", () => {
     );
 
     const inlineValidate = conformanceAjv.getValidator(
-      serializePaseoToolOutputSchema(okTool.inlineImageOutput!) as Parameters<
+      serializeCorsoToolOutputSchema(okTool.inlineImageOutput!) as Parameters<
         AjvJsonSchemaValidator["getValidator"]
       >[0],
     );
@@ -1037,7 +1037,7 @@ describe("Paseo built-in tool output schema conformance", () => {
       },
     };
     expect(
-      toPaseoToolOutputZodSchema(okTool.inlineImageOutput!.outputSchema).safeParse(
+      toCorsoToolOutputZodSchema(okTool.inlineImageOutput!.outputSchema).safeParse(
         leakedResultBase64,
       ).success,
     ).toBe(false);
@@ -1057,7 +1057,7 @@ describe("Paseo built-in tool output schema conformance", () => {
     expect(nonPngProjected).toEqual(okRawSnapshot.structuredContent);
     expect(nonPngProjected).not.toHaveProperty("image");
 
-    const errorCatalog = createPaseoToolCatalog(
+    const errorCatalog = createCorsoToolCatalog(
       createConformanceDeps({
         browser: {
           hostError: {
@@ -1095,11 +1095,11 @@ describe("Paseo built-in tool output schema conformance", () => {
   });
 
   test("list_providers explicitly declares status and error in its serialized outputSchema", async () => {
-    const catalog = createPaseoToolCatalog(createConformanceDeps());
+    const catalog = createCorsoToolCatalog(createConformanceDeps());
     const tool = catalog.getTool("list_providers");
     expect(tool).toBeDefined();
 
-    const serialized = serializePaseoToolOutputSchema(tool!) as {
+    const serialized = serializeCorsoToolOutputSchema(tool!) as {
       properties?: {
         providers?: {
           items?: {

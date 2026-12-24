@@ -1,13 +1,13 @@
 import type { DaemonClientCore } from "../daemon-client-core.js";
 
-export interface PaseoTerminal {
+export interface CorsoTerminal {
   id: string;
   workspaceId: string;
   cwd: string;
   name: string;
 }
 
-function parseTerminal(value: unknown): PaseoTerminal {
+function parseTerminal(value: unknown): CorsoTerminal {
   if (!value || typeof value !== "object" || Array.isArray(value)) {
     throw new Error("Invalid terminal payload");
   }
@@ -28,7 +28,7 @@ function parseTerminal(value: unknown): PaseoTerminal {
   };
 }
 
-export interface PaseoTerminalCreateOptions {
+export interface CorsoTerminalCreateOptions {
   workspaceId: string;
   /** Process working directory; defaults to the workspace directory. */
   cwd?: string;
@@ -39,7 +39,7 @@ export interface PaseoTerminalCreateOptions {
   requestId?: string;
 }
 
-export interface PaseoTerminalListOptions {
+export interface CorsoTerminalListOptions {
   /** Ownership filter. When supplied, cwd does not restrict the results. */
   workspaceId?: string;
   /** Workspace root directory filter for unscoped listings. */
@@ -47,41 +47,41 @@ export interface PaseoTerminalListOptions {
   requestId?: string;
 }
 
-export interface PaseoTerminalListResult {
-  entries: PaseoTerminal[];
+export interface CorsoTerminalListResult {
+  entries: CorsoTerminal[];
   requestId: string;
 }
 
-export interface PaseoTerminalCaptureOptions {
+export interface CorsoTerminalCaptureOptions {
   start?: number;
   end?: number;
   stripAnsi?: boolean;
   requestId?: string;
 }
 
-export type PaseoTerminalCaptureResult = Awaited<ReturnType<DaemonClientCore["captureTerminal"]>>;
+export type CorsoTerminalCaptureResult = Awaited<ReturnType<DaemonClientCore["captureTerminal"]>>;
 
-export interface PaseoTerminalHandle {
+export interface CorsoTerminalHandle {
   readonly id: string;
-  current(): PaseoTerminal | null;
-  refresh(options?: { requestId?: string }): Promise<PaseoTerminal | null>;
+  current(): CorsoTerminal | null;
+  refresh(options?: { requestId?: string }): Promise<CorsoTerminal | null>;
   /** Sends literal input and returns its UTF-16 length. Does not await command execution. */
   write(data: string): number;
   /** Expands CLI key tokens; other strings are literal. Returns the input's UTF-16 length. */
   sendKeys(keys: readonly string[]): number;
-  capture(options?: PaseoTerminalCaptureOptions): Promise<PaseoTerminalCaptureResult>;
+  capture(options?: CorsoTerminalCaptureOptions): Promise<CorsoTerminalCaptureResult>;
   kill(requestId?: string): Promise<void>;
 }
 
-export interface PaseoTerminalActions {
-  create(options: PaseoTerminalCreateOptions): Promise<PaseoTerminalHandle>;
-  list(options?: PaseoTerminalListOptions): Promise<PaseoTerminalListResult>;
-  ref(terminal: string | PaseoTerminal): PaseoTerminalHandle;
+export interface CorsoTerminalActions {
+  create(options: CorsoTerminalCreateOptions): Promise<CorsoTerminalHandle>;
+  list(options?: CorsoTerminalListOptions): Promise<CorsoTerminalListResult>;
+  ref(terminal: string | CorsoTerminal): CorsoTerminalHandle;
 }
 
-export interface PaseoWorkspaceTerminalActions {
-  create(options?: Omit<PaseoTerminalCreateOptions, "workspaceId">): Promise<PaseoTerminalHandle>;
-  list(options?: { requestId?: string }): Promise<PaseoTerminalListResult>;
+export interface CorsoWorkspaceTerminalActions {
+  create(options?: Omit<CorsoTerminalCreateOptions, "workspaceId">): Promise<CorsoTerminalHandle>;
+  list(options?: { requestId?: string }): Promise<CorsoTerminalListResult>;
 }
 
 type TerminalClient = Pick<
@@ -99,7 +99,7 @@ type TerminalClient = Pick<
 export function createTerminalActions(
   daemonClient: TerminalClient,
   resolveWorkspaceDirectory: (workspaceId: string) => Promise<string>,
-): PaseoTerminalActions {
+): CorsoTerminalActions {
   function client(): TerminalClient {
     daemonClient.ensureConnected();
     // COMPAT(workspaceTerminals): added in v0.7.3, remove gate after 2027-09-05.
@@ -109,7 +109,7 @@ export function createTerminalActions(
     return daemonClient;
   }
 
-  const list = async (options: PaseoTerminalListOptions = {}): Promise<PaseoTerminalListResult> => {
+  const list = async (options: CorsoTerminalListOptions = {}): Promise<CorsoTerminalListResult> => {
     const result = await client().listTerminals(options.cwd, options.requestId, {
       workspaceId: options.workspaceId,
     });
@@ -119,7 +119,7 @@ export function createTerminalActions(
     };
   };
 
-  const ref = (terminal: string | PaseoTerminal): PaseoTerminalHandle => {
+  const ref = (terminal: string | CorsoTerminal): CorsoTerminalHandle => {
     const id = typeof terminal === "string" ? terminal : terminal.id;
     let current = typeof terminal === "string" ? null : terminal;
     const write = (data: string): number => {

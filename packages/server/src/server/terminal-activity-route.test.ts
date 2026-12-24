@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { gzipSync } from "node:zlib";
 import { createTerminalManager, type TerminalManager } from "../terminal/terminal-manager.js";
 import { createTerminalActivityRouteHandler } from "./bootstrap.js";
-import { createTestPaseoDaemon } from "./test-utils/paseo-daemon.js";
+import { createTestCorsoDaemon } from "./test-utils/corso-daemon.js";
 
 interface MockResponse {
   statusCode: number;
@@ -90,7 +90,7 @@ it("accepts terminalId and token reports through the route into the tracker", as
   temporaryDirs.push(cwd);
   const envPath = join(cwd, "activity-env.json");
   manager = createTerminalManager({
-    getTerminalActivityUrl: () => "http://127.0.0.1:6767/api/terminal-activity",
+    getTerminalActivityUrl: () => "http://127.0.0.1:7373/api/terminal-activity",
   });
 
   const session = await manager.createTerminal({
@@ -101,7 +101,7 @@ it("accepts terminalId and token reports through the route into the tracker", as
       `
         const fs = require("node:fs");
         const envPath = ${JSON.stringify(envPath)};
-        fs.writeFileSync(envPath + ".tmp", JSON.stringify({ terminalId: process.env.PASEO_TERMINAL_ID, token: process.env.PASEO_ACTIVITY_TOKEN, url: process.env.PASEO_TERMINAL_ACTIVITY_URL }));
+        fs.writeFileSync(envPath + ".tmp", JSON.stringify({ terminalId: process.env.CORSO_TERMINAL_ID, token: process.env.CORSO_ACTIVITY_TOKEN, url: process.env.CORSO_TERMINAL_ACTIVITY_URL }));
         fs.renameSync(envPath + ".tmp", envPath);
         setInterval(() => {}, 1000);
       `,
@@ -123,7 +123,7 @@ it("accepts terminalId and token reports through the route into the tracker", as
   );
 
   expect(env.terminalId).toBe(session.id);
-  expect(env.url).toBe("http://127.0.0.1:6767/api/terminal-activity");
+  expect(env.url).toBe("http://127.0.0.1:7373/api/terminal-activity");
   expect(response.statusCode).toBe(204);
   expect(session.getActivity()?.state).toBe("working");
 });
@@ -203,7 +203,7 @@ async function postTerminalActivityRaw(input: {
 }
 
 it("rejects compressed request bodies on /api/terminal-activity with 415 without affecting daemon health", async () => {
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestCorsoDaemon({
     mcpEnabled: false,
     relayEnabled: false,
     lazyTerminalWorker: true,

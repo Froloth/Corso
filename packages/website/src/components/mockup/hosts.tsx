@@ -68,7 +68,7 @@ const CONNECTED_HOSTS: ConnectedHost[] = [
     device: Server,
     tone: HOST_TONE.devbox,
     link: "relay",
-    endpoint: "relay.paseo.sh",
+    endpoint: "relay.corso.invalid",
     latency: "38ms",
   },
   {
@@ -76,7 +76,7 @@ const CONNECTED_HOSTS: ConnectedHost[] = [
     device: Computer,
     tone: HOST_TONE["mac-mini"],
     link: "tailscale",
-    endpoint: "mac-mini:6767",
+    endpoint: "mac-mini:7373",
     latency: "12ms",
   },
   {

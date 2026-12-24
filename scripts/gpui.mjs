@@ -26,7 +26,7 @@ const localRuntimePackages = ["cli", "codegen", "core", "hermes", "v8"];
 const gpuiCli = "node_modules/@react-native-gpui/cli/bin/react-native-gpui.js";
 const v8FetchBinariesScript = "node_modules/@react-native-gpui/v8/scripts/fetch-binaries.mjs";
 
-export const LINUX_APP_ID = "sh.paseo.gpui";
+export const LINUX_APP_ID = "dev.bbdyno.corso.gpui";
 export const LINUX_DESKTOP_ENTRY_NAME = `${LINUX_APP_ID}.desktop`;
 export const LINUX_HICOLOR_ICONS = [
   { source: "32x32.png", size: "32x32" },
@@ -40,10 +40,10 @@ export function renderLinuxDesktopEntry() {
   return `${[
     "[Desktop Entry]",
     "Type=Application",
-    "Name=Paseo GPUI",
+    "Name=Corso GPUI",
     "GenericName=AI Coding Agents",
     "Comment=Self-hosted daemon for AI coding agents",
-    "Exec=paseo-gpui",
+    "Exec=corso-gpui",
     `Icon=${LINUX_APP_ID}`,
     "Terminal=false",
     "Categories=Development;",
@@ -51,7 +51,7 @@ export function renderLinuxDesktopEntry() {
   ].join("\n")}\n`;
 }
 
-export function renderLinuxLauncher(binaryName = "react-native-gpui-paseo-gpui") {
+export function renderLinuxLauncher(binaryName = "react-native-gpui-corso-gpui") {
   return [
     "#!/bin/sh",
     "set -eu",
@@ -117,8 +117,8 @@ export function verifyLinuxDesktopAssets(extractedDir, binaryName, repoRoot = ro
   }
   const desktopEntry = readFileSync(desktopEntryPath, "utf8");
   for (const expectedLine of [
-    "Name=Paseo GPUI",
-    "Exec=paseo-gpui",
+    "Name=Corso GPUI",
+    "Exec=corso-gpui",
     `Icon=${LINUX_APP_ID}`,
     `StartupWMClass=${LINUX_APP_ID}`,
   ]) {
@@ -265,7 +265,7 @@ function run(command, args, env = {}) {
     stdio: "inherit",
     env: {
       ...process.env,
-      PASEO_RENDERER: "gpui",
+      CORSO_RENDERER: "gpui",
       RN_GPUI_JS_ENGINE: process.env.RN_GPUI_JS_ENGINE ?? "v8",
       CARGO_BUILD_JOBS: process.env.CARGO_BUILD_JOBS ?? "4",
       ...env,
@@ -276,7 +276,7 @@ function run(command, args, env = {}) {
 }
 
 function parseLocalInstallArg(args) {
-  let localRepo = process.env.PASEO_GPUI_LOCAL?.trim() || "";
+  let localRepo = process.env.CORSO_GPUI_LOCAL?.trim() || "";
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
     if (arg === "--local") {
@@ -299,7 +299,7 @@ function installLocalRuntime(localRepo) {
     }
   }
 
-  const stage = mkdtempSync(path.join(os.tmpdir(), "paseo-gpui-local-"));
+  const stage = mkdtempSync(path.join(os.tmpdir(), "corso-gpui-local-"));
   try {
     for (const name of localRuntimePackages) {
       const pkgDir = path.join(localRepo, "packages", name);
@@ -336,7 +336,7 @@ function jsEngineBundle() {
 function compiledBundlePath(artifacts) {
   const engine = jsEngineBundle();
   if (typeof engine?.compile !== "function") return null;
-  return path.join(artifacts, `paseo${engine.bundleExtension}`);
+  return path.join(artifacts, `corso${engine.bundleExtension}`);
 }
 
 function isProductionBundle(args) {
@@ -361,7 +361,7 @@ function ensureV8Binaries() {
 function compileBundle(artifacts, sourceBundle, extra) {
   const output = compiledBundlePath(artifacts);
   if (!output) {
-    rmSync(path.join(artifacts, "paseo.hbc"), { force: true });
+    rmSync(path.join(artifacts, "corso.hbc"), { force: true });
     return;
   }
   rmSync(output, { force: true });
@@ -400,7 +400,7 @@ function applyMacosAssetCatalogIcon(appPath, { adhocResign = false } = {}) {
     return false;
   }
 
-  const workDir = mkdtempSync(path.join(os.tmpdir(), "paseo-gpui-actool-"));
+  const workDir = mkdtempSync(path.join(os.tmpdir(), "corso-gpui-actool-"));
   try {
     const iconCopy = path.join(workDir, "Icon.icon");
     const outDir = path.join(workDir, "out");
@@ -481,10 +481,10 @@ function packageMacosDmg(appPath, outDir) {
     throw new Error(`Missing canonical macOS .icns: ${canonicalIcns}`);
   }
 
-  const workDir = mkdtempSync(path.join(os.tmpdir(), "paseo-gpui-dmg-"));
+  const workDir = mkdtempSync(path.join(os.tmpdir(), "corso-gpui-dmg-"));
   const dmgStage = path.join(workDir, "stage");
   const mountDir = path.join(workDir, "mount");
-  const rwDmg = path.join(workDir, "Paseo-GPUI-rw.dmg");
+  const rwDmg = path.join(workDir, "Corso-GPUI-rw.dmg");
   let mountedDir = null;
   try {
     mkdirSync(dmgStage, { recursive: true });
@@ -501,7 +501,7 @@ function packageMacosDmg(appPath, outDir) {
       [
         "create",
         "-volname",
-        "Paseo GPUI",
+        "Corso GPUI",
         "-srcfolder",
         dmgStage,
         "-ov",
@@ -529,8 +529,8 @@ function packageMacosDmg(appPath, outDir) {
     execFileSync("hdiutil", ["detach", mountDir], { stdio: "inherit" });
     mountedDir = null;
 
-    const dmgPath = path.join(resolvedOut, "Paseo-GPUI-experimental-macos-arm64.dmg");
-    const zipPath = path.join(resolvedOut, "Paseo-GPUI-experimental-macos-arm64.zip");
+    const dmgPath = path.join(resolvedOut, "Corso-GPUI-experimental-macos-arm64.dmg");
+    const zipPath = path.join(resolvedOut, "Corso-GPUI-experimental-macos-arm64.zip");
     rmSync(dmgPath, { force: true });
     rmSync(zipPath, { force: true });
 
@@ -605,14 +605,14 @@ function bundleApp(artifacts, sourceBundle, extra) {
     "--bundle-output",
     sourceBundle,
     "--sourcemap-output",
-    path.join(artifacts, "paseo.bundle.map"),
+    path.join(artifacts, "corso.bundle.map"),
     "--assets-dest",
     path.join(artifacts, "assets"),
     "--max-workers",
     "2",
     ...extra,
   ]);
-  const map = JSON.parse(readFileSync(path.join(artifacts, "paseo.bundle.map"), "utf8"));
+  const map = JSON.parse(readFileSync(path.join(artifacts, "corso.bundle.map"), "utf8"));
   const sources = map.sections
     ? map.sections.flatMap((section) => section.map.sources)
     : map.sources;
@@ -624,7 +624,7 @@ function bundleApp(artifacts, sourceBundle, extra) {
     "src/app/h/[serverId]/workspace/[workspaceId]/index.tsx",
   ]) {
     if (!sources.some((source) => source.endsWith(route)))
-      throw new Error(`GPUI bundle is missing Paseo route: ${route}`);
+      throw new Error(`GPUI bundle is missing Corso route: ${route}`);
   }
   if (isProductionBundle(extra)) {
     verifyAsciiBundle(sourceBundle);
@@ -668,8 +668,8 @@ function verifyExtractedLinuxArchive(archivePath, verifyRoot, packageName, binar
   const extracted = path.join(verifyRoot, packageName);
   const extractedBinary = path.join(extracted, "bin", binaryName);
   for (const required of [
-    path.join(extracted, "paseo-gpui"),
-    path.join(extracted, "bin/paseo-gpui"),
+    path.join(extracted, "corso-gpui"),
+    path.join(extracted, "bin/corso-gpui"),
     extractedBinary,
     path.join(extracted, "lib/libv8.so"),
     path.join(extracted, "lib", binaryName, "index.bundle"),
@@ -681,11 +681,11 @@ function verifyExtractedLinuxArchive(archivePath, verifyRoot, packageName, binar
   verifyAsciiBundle(path.join(extracted, "lib", binaryName, "index.bundle"));
   verifyLinuxDesktopAssets(extracted, binaryName);
 
-  // Verify symlinked PATH invocation (e.g. ~/.local/bin/paseo-gpui -> <extracted>/paseo-gpui).
+  // Verify symlinked PATH invocation (e.g. ~/.local/bin/corso-gpui -> <extracted>/corso-gpui).
   const symlinkBinDir = path.join(verifyRoot, "path-bin");
   mkdirSync(symlinkBinDir, { recursive: true });
-  const symlinkLauncher = path.join(symlinkBinDir, "paseo-gpui");
-  symlinkSync(path.join(extracted, "paseo-gpui"), symlinkLauncher);
+  const symlinkLauncher = path.join(symlinkBinDir, "corso-gpui");
+  symlinkSync(path.join(extracted, "corso-gpui"), symlinkLauncher);
   const resolvedLauncher = execFileSync("readlink", ["-f", "--", symlinkLauncher], {
     encoding: "utf8",
   }).trim();
@@ -735,17 +735,17 @@ async function packageLinux(artifacts, sourceBundle, extra) {
       .href
   );
   const crateDir = path.join(project, "desktop");
-  const binaryName = "react-native-gpui-paseo-gpui";
+  const binaryName = "react-native-gpui-corso-gpui";
   const builtBinary = path.join(targetProfileDir(crateDir, "release"), binaryName);
   if (!existsSync(builtBinary)) {
     throw new Error(`Release GPUI binary not found: ${builtBinary}`);
   }
 
   const archLabel = process.arch === "arm64" ? "arm64" : "x64";
-  const packageName = `paseo-gpui-linux-${archLabel}`;
-  const archiveName = `paseo-gpui-experimental-linux-${archLabel}.tar.gz`;
-  const stageRoot = mkdtempSync(path.join(os.tmpdir(), "paseo-gpui-linux-pkg-"));
-  const verifyRoot = mkdtempSync(path.join(os.tmpdir(), "paseo-gpui-linux-verify-"));
+  const packageName = `corso-gpui-linux-${archLabel}`;
+  const archiveName = `corso-gpui-experimental-linux-${archLabel}.tar.gz`;
+  const stageRoot = mkdtempSync(path.join(os.tmpdir(), "corso-gpui-linux-pkg-"));
+  const verifyRoot = mkdtempSync(path.join(os.tmpdir(), "corso-gpui-linux-verify-"));
   try {
     const pkgDir = path.join(stageRoot, packageName);
     const binDir = path.join(pkgDir, "bin");
@@ -786,10 +786,10 @@ async function packageLinux(artifacts, sourceBundle, extra) {
 
     stageLinuxDesktopAssets(pkgDir, resourceDir);
 
-    writeFileSync(path.join(binDir, "paseo-gpui"), renderLinuxLauncher(binaryName), {
+    writeFileSync(path.join(binDir, "corso-gpui"), renderLinuxLauncher(binaryName), {
       mode: 0o755,
     });
-    symlinkSync("bin/paseo-gpui", path.join(pkgDir, "paseo-gpui"));
+    symlinkSync("bin/corso-gpui", path.join(pkgDir, "corso-gpui"));
 
     mkdirSync(outDir, { recursive: true });
     const archivePath = path.join(outDir, archiveName);
@@ -810,7 +810,7 @@ async function main() {
   const action = process.argv[2] ?? "run";
   const extra = process.argv.slice(3);
   const artifacts = path.join(root, ".artifacts/gpui");
-  const sourceBundle = path.join(artifacts, "paseo.bundle");
+  const sourceBundle = path.join(artifacts, "corso.bundle");
   process.env.RN_GPUI_JS_ENGINE ??= "v8";
   mkdirSync(artifacts, { recursive: true });
 

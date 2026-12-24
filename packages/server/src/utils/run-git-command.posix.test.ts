@@ -10,7 +10,7 @@ import { runGitCommand } from "./run-git-command.js";
 const tempDirs: string[] = [];
 
 function makeTempRepo(): string {
-  const repo = mkdtempSync(path.join(tmpdir(), "paseo-git-process-tree-"));
+  const repo = mkdtempSync(path.join(tmpdir(), "corso-git-process-tree-"));
   tempDirs.push(repo);
   return repo;
 }
@@ -43,7 +43,7 @@ printf 'too much output'
 exec sleep 10
 `,
   );
-  const command = runGitCommand(["-c", `alias.paseo-helper=!sh '${script}'`, "paseo-helper"], {
+  const command = runGitCommand(["-c", `alias.corso-helper=!sh '${script}'`, "corso-helper"], {
     cwd: repo,
     timeout,
     maxOutputBytes,

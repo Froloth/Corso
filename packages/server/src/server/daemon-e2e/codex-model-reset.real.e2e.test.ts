@@ -6,7 +6,7 @@ import { expect, test } from "vitest";
 
 import { CodexAppServerAgentClient } from "../agent/providers/codex-app-server-agent.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
-import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestCorsoDaemon } from "../test-utils/corso-daemon.js";
 import { canRunRealProvider } from "./real-provider-test-config.js";
 
 test("continues an existing Codex chat after clearing the model preference", async (context) => {
@@ -19,7 +19,7 @@ test("continues an existing Codex chat after clearing the model preference", asy
   const cwd = await mkdtemp(path.join(artifacts, "codex-model-reset-"));
   const logger = pino({ level: "silent" });
   try {
-    const daemon = await createTestPaseoDaemon({
+    const daemon = await createTestCorsoDaemon({
       agentClients: { codex: new CodexAppServerAgentClient(logger) },
       logger,
     });

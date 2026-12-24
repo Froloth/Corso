@@ -115,9 +115,9 @@ export function parseSymrefLine(
   return { kind: "symref", target };
 }
 
-const SYNTHETIC_PR_REMOTE_PREFIX = "paseo-pr-";
+const SYNTHETIC_PR_REMOTE_PREFIX = "corso-pr-";
 
-/** Returns true for synthetic per-PR remotes created by Paseo (e.g. `paseo-pr-123`). */
+/** Returns true for synthetic per-PR remotes created by Corso (e.g. `corso-pr-123`). */
 export function isSyntheticPrRemote(remote: string): boolean {
   return remote.startsWith(SYNTHETIC_PR_REMOTE_PREFIX);
 }

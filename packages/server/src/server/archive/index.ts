@@ -2,7 +2,7 @@ import {
   ARCHIVE_HEAD_LIMIT,
   ArchivedAgentHead,
   ArchivedWorkspaceHead,
-} from "@getpaseo/protocol/sync/resources";
+} from "@corso/protocol/sync/resources";
 import type {
   ArchivedAgentHeadItem,
   ArchivedWorkspaceHeadItem,

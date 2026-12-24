@@ -408,7 +408,7 @@ async function expectNewLauncher(page: Page): Promise<void> {
   ).toBeVisible();
   await expect(draftTabChip(page)).toHaveCount(0);
   await expect(page.getByRole("textbox", { name: "Message agent..." })).toHaveCount(0);
-  await expect(page.getByText("Paseo ran into a problem.", { exact: true })).toHaveCount(0);
+  await expect(page.getByText("Corso ran into a problem.", { exact: true })).toHaveCount(0);
 }
 
 async function openAgentDraftFromLauncher(page: Page): Promise<void> {
@@ -596,11 +596,11 @@ test.describe("Explorer sidebar", () => {
       await writeFile(`${workspace.repoPath}/appearance.ts`, source);
       await page.addInitScript(() => {
         localStorage.setItem(
-          "@paseo:app-settings",
+          "@corso:app-settings",
           JSON.stringify({ codeFontSize: 13, theme: "light" }),
         );
         localStorage.setItem(
-          "@paseo:changes-preferences",
+          "@corso:changes-preferences",
           JSON.stringify({ inlineDiff: true, layout: "unified" }),
         );
       });

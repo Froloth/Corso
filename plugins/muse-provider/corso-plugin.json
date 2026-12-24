@@ -1,0 +1,1 @@
+{ "id": "muse-provider", "requirements": { "corso": ">=0.11.0" } }

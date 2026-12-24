@@ -1,7 +1,7 @@
-import { createPaseoApi } from "@getpaseo/client";
-import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import type { ProjectRef } from "@getpaseo/plugin/client";
-import { PluginTranslationRuntime } from "@getpaseo/plugin/client/host";
+import { createCorsoApi } from "@corso/client";
+import { DaemonClient } from "@corso/client/internal/daemon-client";
+import type { ProjectRef } from "@corso/plugin/client";
+import { PluginTranslationRuntime } from "@corso/plugin/client/host";
 import { QueryClient } from "@tanstack/react-query";
 import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -57,7 +57,7 @@ function makePlugin(serverId: string): InstalledPlugin {
     lifetime: new AbortController(),
     locale: "en",
     i18n: new PluginTranslationRuntime({ getLocale: () => "en", subscribe: () => () => {} }),
-    paseo: createPaseoApi(
+    corso: createCorsoApi(
       new DaemonClient({
         url: "ws://127.0.0.1:1",
         clientId: "project-icon-test",
@@ -115,12 +115,12 @@ afterEach(async () => {
 });
 
 describe("plugin <ProjectIcon />", () => {
-  it("exposes ProjectIcon from @getpaseo/plugin/client/ui, renders fallback, and reuses Paseo icon cache", async () => {
+  it("exposes ProjectIcon from @corso/plugin/client/ui, renders fallback, and reuses Corso icon cache", async () => {
     const evaluated = runPluginClientBundle(
       { serverId: HOST_ID, pluginId: "project-icon-test" },
       `(function(require) {
         const React = require("react");
-        const { ProjectIcon } = require("@getpaseo/plugin/client/ui");
+        const { ProjectIcon } = require("@corso/plugin/client/ui");
         return {
           default: function(client) {
             client.addScreen({
@@ -196,7 +196,7 @@ describe("plugin <ProjectIcon />", () => {
     });
     setHostRuntimeSnapshot(HOST_ID, { client: fakeClient, connectionStatus: "online" });
 
-    // Seed Paseo's shared queryClient for proj-beta so ProjectIcon reuses it without fetching.
+    // Seed Corso's shared queryClient for proj-beta so ProjectIcon reuses it without fetching.
     queryClient.setQueryData(["projectIcon", HOST_ID, "proj-beta", "rev-2"], {
       mimeType: "image/png",
       data: ONE_PIXEL_PNG_BASE64,
@@ -211,7 +211,7 @@ describe("plugin <ProjectIcon />", () => {
     document.body.appendChild(container);
     root = createRoot(container);
 
-    // 1. Cached icon in Paseo queryClient renders immediately without RPC fetch.
+    // 1. Cached icon in Corso queryClient renders immediately without RPC fetch.
     await act(async () => {
       root?.render(
         <PluginInstallationProvider plugin={plugin}>

@@ -10,7 +10,7 @@ import { publishWorkerOwnerEndpoint } from "./worker-owner-endpoint.js";
 const tempHomes: string[] = [];
 
 function createTempHome(): string {
-  const dir = mkdtempSync(path.join(tmpdir(), "paseo-daemon-files-"));
+  const dir = mkdtempSync(path.join(tmpdir(), "corso-daemon-files-"));
   tempHomes.push(dir);
   return dir;
 }
@@ -24,10 +24,10 @@ afterEach(() => {
 });
 
 describe("daemon-files config readers", () => {
-  it("defaults configured listen to 127.0.0.1:6767 only when config.json is missing", async () => {
+  it("defaults configured listen to 127.0.0.1:7373 only when config.json is missing", async () => {
     const home = createTempHome();
     await expect(readDaemonConfigSummary(home)).resolves.toEqual({
-      configuredListen: "127.0.0.1:6767",
+      configuredListen: "127.0.0.1:7373",
       logPath: path.join(home, "daemon.log"),
     });
     await expect(daemonLogPath(home)).resolves.toBe(path.join(home, "daemon.log"));
@@ -104,18 +104,18 @@ describe("daemon-files config readers", () => {
 
 // COMPAT(legacySupervisorOwnerEndpoint): added in v0.22.0, remove after 2027-06-15.
 describe("readDaemonInstance under a supervisor that does not publish ownerEndpoint", () => {
-  const ownerEndpoint = "/run/user/1000/paseo/owner-0123456789abcdef.sock";
+  const ownerEndpoint = "/run/user/1000/corso/owner-0123456789abcdef.sock";
 
   function writeSupervisorLock(home: string, fields: Record<string, unknown> = {}) {
     const bootId = currentBootId();
     writeFileSync(
-      path.join(home, "paseo.pid"),
+      path.join(home, "corso.pid"),
       JSON.stringify({
         pid: process.pid,
         startedAt: new Date().toISOString(),
         hostname: "test",
         uid: 0,
-        listen: "127.0.0.1:6767",
+        listen: "127.0.0.1:7373",
         serverId: "srv_a",
         ...(bootId ? { bootId } : {}),
         ...fields,
@@ -186,11 +186,11 @@ describe("readDaemonInstance under a supervisor that does not publish ownerEndpo
 
   it("keeps the supervisor's own owner endpoint and ignores the worker record", async () => {
     const home = createTempHome();
-    writeSupervisorLock(home, { ownerEndpoint: "/run/user/1000/paseo/owner-supervisor.sock" });
+    writeSupervisorLock(home, { ownerEndpoint: "/run/user/1000/corso/owner-supervisor.sock" });
     writeWorkerRecord(home, {});
 
     await expect(readDaemonInstance(home)).resolves.toMatchObject({
-      ownerEndpoint: "/run/user/1000/paseo/owner-supervisor.sock",
+      ownerEndpoint: "/run/user/1000/corso/owner-supervisor.sock",
     });
   });
 
@@ -198,7 +198,7 @@ describe("readDaemonInstance under a supervisor that does not publish ownerEndpo
     const home = createTempHome();
     writeSupervisorLock(home);
     const withdrawEarlier = await publishWorkerOwnerEndpoint(home, {
-      ownerEndpoint: "/run/user/1000/paseo/owner-earlier.sock",
+      ownerEndpoint: "/run/user/1000/corso/owner-earlier.sock",
       serverId: "srv_a",
       supervisorPid: process.pid,
     });

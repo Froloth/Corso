@@ -1,8 +1,8 @@
 import { z } from "zod";
-import { CHECK_TRAIT_ACTION_REQUIRED, CHECK_TRAIT_WARNING } from "@getpaseo/protocol/check-traits";
-import { mapGiteaCommitState } from "@getpaseo/protocol/gitea-status";
+import { CHECK_TRAIT_ACTION_REQUIRED, CHECK_TRAIT_WARNING } from "@corso/protocol/check-traits";
+import { mapGiteaCommitState } from "@corso/protocol/gitea-status";
 import pLimit from "p-limit";
-import { parseGitHubRemoteIdentity, parseGitRemoteLocation } from "@getpaseo/protocol/git-remote";
+import { parseGitHubRemoteIdentity, parseGitRemoteLocation } from "@corso/protocol/git-remote";
 import { createRunGitCommand } from "../utils/run-git-command.js";
 import {
   describeHeadRepository,
@@ -1060,7 +1060,7 @@ function redactTeaArgs(args: string[]): string[] {
 }
 
 /**
- * Probe whether a host is a Gitea instance Paseo can talk to. tea has no
+ * Probe whether a host is a Gitea instance Corso can talk to. tea has no
  * per-repo auth check (it keeps per-instance logins), so a configured tea login
  * for the host is the signal: it means tea both recognizes the host as Gitea and
  * holds a usable token for it. Mirrors the role of `glab auth status` for GitLab.
@@ -1192,7 +1192,7 @@ const inFlightFamilyProbes = new Map<string, Promise<GiteaFamilySoftware | null>
 
 /**
  * Resolve which Gitea-family forge id a host maps to for the open registry:
- * null when there is no usable `tea` login (Paseo cannot operate the host),
+ * null when there is no usable `tea` login (Corso cannot operate the host),
  * otherwise the detected software. Concurrent calls for the same host — the
  * gitea and forgejo registrations probing in parallel — share one probe so
  * detection runs once.

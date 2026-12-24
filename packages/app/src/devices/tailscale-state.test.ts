@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { TailscaleStatus } from "@getpaseo/protocol/messages";
+import type { TailscaleStatus } from "@corso/protocol/messages";
 import { resolveTailscaleControlState, type TailscaleControlStateInput } from "./tailscale-state";
 
 const baseInput: TailscaleControlStateInput = {
@@ -14,9 +14,9 @@ const baseInput: TailscaleControlStateInput = {
 };
 
 const unavailable: TailscaleStatus = { ip: null, address: null, state: "unavailable" };
-const waiting: TailscaleStatus = { ip: null, address: "100.101.102.103:6767", state: "waiting" };
+const waiting: TailscaleStatus = { ip: null, address: "100.101.102.103:7373", state: "waiting" };
 const off: TailscaleStatus = { ip: "100.101.102.103", address: null, state: "off" };
-const on: TailscaleStatus = { ip: "100.101.102.103", address: "100.101.102.103:6767", state: "on" };
+const on: TailscaleStatus = { ip: "100.101.102.103", address: "100.101.102.103:7373", state: "on" };
 
 describe("resolveTailscaleControlState", () => {
   it("reserves the switch space without Refresh during initial load", () => {
@@ -101,7 +101,7 @@ describe("resolveTailscaleControlState", () => {
       switchDisabled: false,
       showRefresh: false,
       showInstallLink: false,
-      address: "100.101.102.103:6767",
+      address: "100.101.102.103:7373",
     });
   });
 

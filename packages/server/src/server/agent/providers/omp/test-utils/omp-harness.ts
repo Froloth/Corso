@@ -11,7 +11,7 @@ import type {
   AgentStreamEvent,
   AgentTimelineItem,
 } from "../../../agent-sdk-types.js";
-import type { PaseoToolCatalog } from "../../../tools/types.js";
+import type { CorsoToolCatalog } from "../../../tools/types.js";
 import {
   OmpAgentClient,
   OmpAgentSession,
@@ -27,7 +27,7 @@ import type {
 } from "../rpc-types.js";
 import { FakeOmp, type FakeOmpBackgroundJob } from "./fake-omp.js";
 
-const CWD = "/tmp/paseo-omp-agent-test";
+const CWD = "/tmp/corso-omp-agent-test";
 
 interface OmpHistoryMessage {
   id: string;
@@ -40,7 +40,7 @@ interface OmpResumeHistory {
 }
 
 async function writeOmpHistory(history: OmpResumeHistory): Promise<string> {
-  const directory = await mkdtemp(join(tmpdir(), "paseo-omp-resume-"));
+  const directory = await mkdtemp(join(tmpdir(), "corso-omp-resume-"));
   const sessionFile = join(directory, "session.jsonl");
   const entries = [
     { type: "session", id: "session-root", parentId: null },
@@ -115,12 +115,12 @@ export class OmpHarness {
 
   async start(
     config: Partial<AgentSessionConfig> = {},
-    paseoTools?: PaseoToolCatalog,
+    corsoTools?: CorsoToolCatalog,
     env?: Record<string, string>,
   ): Promise<void> {
     const session = await this.client.createSession(
       { provider: "omp", cwd: CWD, ...config },
-      paseoTools || env ? { paseoTools, env } : undefined,
+      corsoTools || env ? { corsoTools, env } : undefined,
     );
     if (!(session instanceof OmpAgentSession)) {
       throw new Error("OMP client returned a non-OMP session");

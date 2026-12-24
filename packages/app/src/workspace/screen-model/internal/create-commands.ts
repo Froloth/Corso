@@ -2,7 +2,7 @@ import { generateDraftId } from "@/stores/draft-keys";
 import { FOCUSED_PANE_PLACEMENT, paneLocalPlacement } from "@/stores/workspace-layout-store";
 import type { WorkspaceTab } from "@/workspace-tabs/model";
 import type { NewTabSelection } from "@/workspace-tabs/new-tab";
-import type { TerminalProfile } from "@getpaseo/protocol/messages";
+import type { TerminalProfile } from "@corso/protocol/messages";
 import type {
   WorkspaceCommandContext,
   WorkspaceTabLaunchDestination,

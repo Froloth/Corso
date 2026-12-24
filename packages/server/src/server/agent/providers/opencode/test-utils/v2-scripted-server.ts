@@ -7,7 +7,7 @@ import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 
 /** A real OpenCode v2 binary; local end-to-end tests run against whatever this resolves to. */
-export const OPENCODE_V2_COMMAND = process.env.PASEO_OPENCODE_V2_BIN ?? "opencode";
+export const OPENCODE_V2_COMMAND = process.env.CORSO_OPENCODE_V2_BIN ?? "opencode";
 export const SCRIPTED_MODEL = "test/test-model";
 
 export interface ScriptedTool {
@@ -33,7 +33,7 @@ export function scriptedCall(tool: string, input: Record<string, unknown> = {}):
 }
 
 interface StartOptions {
-  /** Installs Paseo's plugin before the service starts, as a user does for an explicit server. */
+  /** Installs Corso's plugin before the service starts, as a user does for an explicit server. */
   beforeStart?: (paths: { configDirectory: string }) => Promise<void>;
   /** The user's own OpenCode MCP servers, in OpenCode's `mcp.servers` configuration shape. */
   mcpServers?: Record<string, unknown>;
@@ -56,7 +56,7 @@ export class ScriptedOpenCodeService {
   ) {}
 
   static async start(options: StartOptions = {}): Promise<ScriptedOpenCodeService> {
-    const root = await mkdtemp(path.join(tmpdir(), "paseo-opencode-v2-service-"));
+    const root = await mkdtemp(path.join(tmpdir(), "corso-opencode-v2-service-"));
     const configDirectory = path.join(root, "config");
     await mkdir(configDirectory, { recursive: true });
     const requests: ScriptedRequest[] = [];
@@ -157,7 +157,7 @@ export class ScriptedOpenCodeService {
     }
   }
 
-  /** Provider environment that lets Paseo discover this service, as with the user's own. */
+  /** Provider environment that lets Corso discover this service, as with the user's own. */
   get discoveryEnvironment(): Record<string, string> {
     return {
       XDG_STATE_HOME: path.join(this.root, "state"),
@@ -167,7 +167,7 @@ export class ScriptedOpenCodeService {
   }
 
   /**
-   * Provider environment for a server Paseo starts itself with this service's model. It keeps the
+   * Provider environment for a server Corso starts itself with this service's model. It keeps the
    * service's state directory, so the service's registration is present but must not be used.
    */
   get ownedEnvironment(): Record<string, string> {

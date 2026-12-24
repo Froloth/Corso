@@ -66,7 +66,7 @@ describe("HtmlFrame on web", () => {
     const messages: unknown[] = [];
     await mount({
       html: `<p id="p">hi</p><script>
-        window.parent.postMessage({ platform: document.documentElement.dataset.paseoPlatform }, "*");
+        window.parent.postMessage({ platform: document.documentElement.dataset.corsoPlatform }, "*");
         window.parent.postMessage([1, 2, 3], "*");
       </script>`,
       onMessage: (message) => messages.push(message),
@@ -145,7 +145,7 @@ describe("HtmlFrame on web", () => {
     await mount({
       html: `<script>
         for (var i = 0; i < 40; i++) {
-          window.parent.postMessage({ __paseoHtmlFrame: { type: "error", message: "spam-" + i } }, "*");
+          window.parent.postMessage({ __corsoHtmlFrame: { type: "error", message: "spam-" + i } }, "*");
         }
       </script>`,
       onError: (event) => errors.push(event),

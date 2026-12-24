@@ -2,15 +2,15 @@
 
 ## App variants
 
-Controlled by `APP_VARIANT` and `PASEO_ANDROID_NIGHTLY` in `packages/app/app.config.js` (vanilla Expo, no custom Gradle plugin):
+Controlled by `APP_VARIANT` and `CORSO_ANDROID_NIGHTLY` in `packages/app/app.config.js` (vanilla Expo, no custom Gradle plugin):
 
 | Variant       | App name      | Package ID         | Firebase config secret         |
 | ------------- | ------------- | ------------------ | ------------------------------ |
-| `production`  | Paseo         | `sh.paseo`         | `GOOGLE_SERVICES_FILE_PROD`    |
-| `development` | Paseo Debug   | `sh.paseo.debug`   | `GOOGLE_SERVICES_FILE_DEBUG`   |
-| `nightly`     | Paseo Nightly | `sh.paseo.nightly` | `GOOGLE_SERVICES_FILE_NIGHTLY` |
+| `production`  | Corso         | `dev.bbdyno.corso`         | `GOOGLE_SERVICES_FILE_PROD`    |
+| `development` | Corso Debug   | `dev.bbdyno.corso.debug`   | `GOOGLE_SERVICES_FILE_DEBUG`   |
+| `nightly`     | Corso Nightly | `dev.bbdyno.corso.nightly` | `GOOGLE_SERVICES_FILE_NIGHTLY` |
 
-Set `PASEO_ANDROID_NIGHTLY=1` (as the `nightly-apk` EAS profile does) for the side-by-side Nightly build.
+Set `CORSO_ANDROID_NIGHTLY=1` (as the `nightly-apk` EAS profile does) for the side-by-side Nightly build.
 
 EAS profiles: `development`, `production`, `production-apk`, and `nightly-apk` in `packages/app/eas.json`.
 
@@ -48,8 +48,8 @@ mise install        # java 21 + android-sdk 21.0 command-line tools
 sdkmanager --licenses
 sdkmanager "platform-tools" "emulator" "platforms;android-35" "build-tools;35.0.0" \
            "system-images;android-35;google_apis;arm64-v8a"
-avdmanager create avd -n paseo -k "system-images;android-35;google_apis;arm64-v8a" -d pixel_7
-emulator @paseo     # start it; leave running
+avdmanager create avd -n corso -k "system-images;android-35;google_apis;arm64-v8a" -d pixel_7
+emulator @corso     # start it; leave running
 ```
 
 On an Intel Mac, use the `x86_64` system image:
@@ -58,8 +58,8 @@ On an Intel Mac, use the `x86_64` system image:
 sdkmanager --licenses
 sdkmanager "platform-tools" "emulator" "platforms;android-35" "build-tools;35.0.0" \
            "system-images;android-35;google_apis;x86_64"
-avdmanager create avd -n paseo -k "system-images;android-35;google_apis;x86_64" -d pixel_7
-emulator @paseo     # start it; leave running
+avdmanager create avd -n corso -k "system-images;android-35;google_apis;x86_64" -d pixel_7
+emulator @corso     # start it; leave running
 ```
 
 Gradle auto-fetches the platform/build-tools it needs once licenses are accepted, so adjust `android-35` only if it asks for a different level.
@@ -119,11 +119,11 @@ npm run dev:android     # Build/install the debug app and start development
 npm run dev:ios         # Build/install the iOS development app
 ```
 
-`build:apk` writes `artifacts/paseo-dogfood-universal.apk`; `build:apk:arm64` writes
-`artifacts/paseo-dogfood-arm64.apk`. Neither command launches or installs on a device. Both enable
-`PASEO_WATCHDOG_BUILD=1`, the production React profiling renderer, and Android's shell-profileable
-flag. These builds keep the production package ID (`sh.paseo`) and release optimizations. Use this APK for
-personal dogfooding. Android system-trace spans require the separate `PASEO_PROFILE_BUILD=1` flag;
+`build:apk` writes `artifacts/corso-dogfood-universal.apk`; `build:apk:arm64` writes
+`artifacts/corso-dogfood-arm64.apk`. Neither command launches or installs on a device. Both enable
+`CORSO_WATCHDOG_BUILD=1`, the production React profiling renderer, and Android's shell-profileable
+flag. These builds keep the production package ID (`dev.bbdyno.corso`) and release optimizations. Use this APK for
+personal dogfooding. Android system-trace spans require the separate `CORSO_PROFILE_BUILD=1` flag;
 watchdog recording does not send duplicate spans to that sink by default. Normal store/release
 workflows leave diagnostics disabled.
 
@@ -131,18 +131,18 @@ The older `android`, `android:development`, and `ios` commands remain aliases fo
 `android:production` still builds and installs a release through Expo; use `build:apk` when you
 need an artifact. `android:clear` removes the generated Android project.
 
-Run `npm run test:android --workspace=@getpaseo/app` explicitly with a local Android toolchain to prebuild Android and run native module unit tests. Ordinary CI does not prebuild Android or run these tests.
+Run `npm run test:android --workspace=@corso/app` explicitly with a local Android toolchain to prebuild Android and run native module unit tests. Ordinary CI does not prebuild Android or run these tests.
 
 With an emulator or device connected, run the hardware keyboard's window-dispatch regression tests
 from `packages/app/android`:
 
 ```bash
-./gradlew :paseo-hardware-keyboard:connectedDebugAndroidTest --no-daemon --max-workers=2 -Dorg.gradle.parallel=false
+./gradlew :corso-hardware-keyboard:connectedDebugAndroidTest --no-daemon --max-workers=2 -Dorg.gradle.parallel=false
 ```
 
 These check terminal arrow ownership, held-key repeats and modifiers, and ordinary text-field editing.
 
-Run the terminal module's tests the same way with `:paseo-terminal:connectedDebugAndroidTest`. Besides
+Run the terminal module's tests the same way with `:corso-terminal:connectedDebugAndroidTest`. Besides
 row layout, they check that the terminal input asks the keyboard not to learn what is typed
 (`IME_FLAG_NO_PERSONALIZED_LEARNING`), so passwords typed at a prompt stay out of Gboard's
 suggestions in other apps. React Native's TextInput has no prop for that flag, and it replaces
@@ -151,24 +151,24 @@ suggestions in other apps. React Native's TextInput has no prop for that flag, a
 Run the display density regression tests the same way:
 
 ```bash
-./gradlew :paseo-display-metrics:connectedDebugAndroidTest --no-daemon --max-workers=2 -Dorg.gradle.parallel=false
+./gradlew :corso-display-metrics:connectedDebugAndroidTest --no-daemon --max-workers=2 -Dorg.gradle.parallel=false
 ```
 
 These check that React Native sizes text at the window's density when the window is on another display, such as Samsung DeX.
 
-`modules/paseo-saved-state` makes `MainActivity` save nothing. The activity calls `onCreate(null)`, so it
+`modules/corso-saved-state` makes `MainActivity` save nothing. The activity calls `onCreate(null)`, so it
 never restores state, but Android still parcels the window's view hierarchy into the binder
 transaction of `onStop()`, and a large view tree overflows it (`TransactionTooLargeException`).
 Its test mounts a view tree that parcels to over 500 KB and checks that the override leaves a
 near-empty bundle:
 
 ```bash
-./gradlew :paseo-saved-state:connectedDebugAndroidTest --no-daemon --max-workers=2 -Dorg.gradle.parallel=false
+./gradlew :corso-saved-state:connectedDebugAndroidTest --no-daemon --max-workers=2 -Dorg.gradle.parallel=false
 ```
 
 ### Diagnostic logs without ADB
 
-In a dogfood build, open Android's Files app → Downloads → **Paseo diagnostics** and share all
+In a dogfood build, open Android's Files app → Downloads → **Corso diagnostics** and share all
 retained `.jsonl` files. No app screen, storage permission, or attached debugger is required.
 The recorder retains eight files of about 5 MiB each across reconnects and app restarts. Rotation
 replaces the oldest files, so collect them soon after reproducing a freeze. Uninstall/reinstall
@@ -197,32 +197,32 @@ of activity. Storage failure stops recording rather than blocking the app.
 For an ordinary release APK with system trace markers only:
 
 ```bash
-PASEO_PROFILE_BUILD=1 npm run android:production
+CORSO_PROFILE_BUILD=1 npm run android:production
 ```
 
-Those markers emit only while a system trace records `sh.paseo` (`perfetto -a sh.paseo ...`);
+Those markers emit only while a system trace records `dev.bbdyno.corso` (`perfetto -a dev.bbdyno.corso ...`);
 they do not produce Downloads files.
 
 ## Running on an emulator against a worktree daemon
 
-`npm run android` builds and installs the dev client, but two connections have to reach your Mac from inside the emulator — Metro (the JS bundle) and the Paseo daemon — and **the emulator does not share the host's loopback**: `localhost` inside the emulator is the emulator itself. Reach the host at `10.0.2.2` (the standard AVD's host alias) for both:
+`npm run android` builds and installs the dev client, but two connections have to reach your Mac from inside the emulator — Metro (the JS bundle) and the Corso daemon — and **the emulator does not share the host's loopback**: `localhost` inside the emulator is the emulator itself. Reach the host at `10.0.2.2` (the standard AVD's host alias) for both:
 
 ```bash
 REACT_NATIVE_PACKAGER_HOSTNAME=10.0.2.2 \
-  EXPO_PUBLIC_LOCAL_DAEMON=10.0.2.2:$PASEO_SERVICE_DAEMON_PORT \
+  EXPO_PUBLIC_LOCAL_DAEMON=10.0.2.2:$CORSO_SERVICE_DAEMON_PORT \
   npm run android
 ```
 
 - **`REACT_NATIVE_PACKAGER_HOSTNAME=10.0.2.2`** — without it, Expo bakes your Mac's LAN IP into the dev client's Metro URL, which the emulator can't route to, and the app dies with `Failed to connect to /<lan-ip>:8081` before any JS loads.
-- **`EXPO_PUBLIC_LOCAL_DAEMON=10.0.2.2:<port>`** — the client's daemon endpoint (`packages/app/src/runtime/host-runtime.ts`); when unset it defaults to `localhost:6767`, the production daemon. Use `$PASEO_SERVICE_DAEMON_PORT` for a worktree daemon running as a Paseo service, or `6768` for a standalone `npm run dev:server`. It is inlined into the JS bundle at Metro bundle time, so set it on the build command and clear the Metro cache (`npx expo start -c`) if a change doesn't take.
+- **`EXPO_PUBLIC_LOCAL_DAEMON=10.0.2.2:<port>`** — the client's daemon endpoint (`packages/app/src/runtime/host-runtime.ts`); when unset it defaults to `localhost:7373`, the production daemon. Use `$CORSO_SERVICE_DAEMON_PORT` for a worktree daemon running as a Corso service, or `7374` for a standalone `npm run dev:server`. It is inlined into the JS bundle at Metro bundle time, so set it on the build command and clear the Metro cache (`npx expo start -c`) if a change doesn't take.
 
 **Alternative — `adb reverse` + `localhost`** (if `10.0.2.2` misbehaves):
 
 ```bash
 adb reverse tcp:8081 tcp:8081
-adb reverse tcp:$PASEO_SERVICE_DAEMON_PORT tcp:$PASEO_SERVICE_DAEMON_PORT
+adb reverse tcp:$CORSO_SERVICE_DAEMON_PORT tcp:$CORSO_SERVICE_DAEMON_PORT
 REACT_NATIVE_PACKAGER_HOSTNAME=localhost \
-  EXPO_PUBLIC_LOCAL_DAEMON=localhost:$PASEO_SERVICE_DAEMON_PORT \
+  EXPO_PUBLIC_LOCAL_DAEMON=localhost:$CORSO_SERVICE_DAEMON_PORT \
   npm run android
 ```
 
@@ -230,7 +230,7 @@ This is the Android counterpart of the iOS local-simulator flow in [development.
 
 ## Scroll view corrections
 
-`modules/paseo-scroll` replaces React Native's vertical scroll view with `PaseoScrollView`, which
+`modules/corso-scroll` replaces React Native's vertical scroll view with `CorsoScrollView`, which
 keeps React Native's scroll manager interface and corrects how the chat timeline holds its position.
 [agent-stream-disclosure.md](agent-stream-disclosure.md#scroll-view-corrections) lists the
 corrections and the React Native issues they work around. Its instrumentation tests run the scroll
@@ -238,7 +238,7 @@ view in a real window, mounting through React Native's own mounting manager and 
 
 ```bash
 cd packages/app/android
-./gradlew :paseo-scroll:connectedDebugAndroidTest --no-daemon --max-workers=2 -Dorg.gradle.parallel=false
+./gradlew :corso-scroll:connectedDebugAndroidTest --no-daemon --max-workers=2 -Dorg.gradle.parallel=false
 ```
 
 Register this package before React Native's core package through its Expo config plugin. Normal
@@ -263,7 +263,7 @@ only that flag. It runs before the lazy `reactHost` exists and before Fabric rea
 Remove the plugin and its `app.config.js` entry when React Native ships the fix
 ([react-native#60019](https://github.com/facebook/react-native/pull/60019), 0.86 pick
 [react-native-releases#1547](https://github.com/reactwg/react-native-releases/issues/1547)) and
-Paseo upgrades to it. The same flag does not cover the touch-deferred delete variant
+Corso upgrades to it. The same flag does not cover the touch-deferred delete variant
 (react-native#60660).
 
 ## F-Droid / source-only Android builds
@@ -272,33 +272,33 @@ F-Droid prebuild edits `packages/app/package.json` in place to add `expo.autolin
 
 Run local F-Droid builds in a disposable copy of the repository so your working checkout stays clean even if the build fails mid-way (F-Droid's build server already uses a fresh checkout per build). `git clone --local --no-hardlinks` copies only committed files. When testing uncommitted tracked edits, apply them to the clone with `git diff HEAD | git -C "$BUILD_DIR" apply` (and copy any untracked files), or commit them on a temporary branch before cloning.
 
-Set `PASEO_FDROID_BUILD=1` for `npm ci` (or `npm install`), Expo prebuild, and Gradle:
+Set `CORSO_FDROID_BUILD=1` for `npm ci` (or `npm install`), Expo prebuild, and Gradle:
 
 ```bash
 BUILD_DIR="$(mktemp -d)"
 git clone --local --no-hardlinks . "$BUILD_DIR"
 cd "$BUILD_DIR"
-PASEO_FDROID_BUILD=1 npm ci
+CORSO_FDROID_BUILD=1 npm ci
 npm run build:app-deps
 cd packages/app
-PASEO_FDROID_BUILD=1 APP_VARIANT=production npx expo prebuild --platform android --clean --non-interactive
+CORSO_FDROID_BUILD=1 APP_VARIANT=production npx expo prebuild --platform android --clean --non-interactive
 cd android
-PASEO_FDROID_BUILD=1 ./gradlew assembleRelease --no-daemon --max-workers=1 -Dorg.gradle.parallel=false
+CORSO_FDROID_BUILD=1 ./gradlew assembleRelease --no-daemon --max-workers=1 -Dorg.gradle.parallel=false
 ```
 
-Setting `PASEO_FDROID_BUILD=1` during install makes `packages/react-native-enriched-markdown/postinstall.mjs` skip downloading the prebuilt iOS RaTeX XCFramework into the source tree. The flag must also be present for both prebuild and Gradle because Gradle starts Metro for the release bundle. Keep the source build serial and daemon-free as shown above: compiling every Expo module can exhaust memory when Gradle workers run in parallel. The profile enables source-built Expo modules, excludes the proprietary camera, Firebase notification, and Expo development-client native modules, disables Gradle dependency metadata, and substitutes JavaScript stubs for camera and notifications. The resulting app supports direct and pasted-link pairing but not QR scanning or push notifications. Setting `PASEO_FDROID_BUILD=1` also disables native RaTeX math in `react-native-enriched-markdown` and falls back to raw LaTeX text without requiring a Rust toolchain.
+Setting `CORSO_FDROID_BUILD=1` during install makes `packages/react-native-enriched-markdown/postinstall.mjs` skip downloading the prebuilt iOS RaTeX XCFramework into the source tree. The flag must also be present for both prebuild and Gradle because Gradle starts Metro for the release bundle. Keep the source build serial and daemon-free as shown above: compiling every Expo module can exhaust memory when Gradle workers run in parallel. The profile enables source-built Expo modules, excludes the proprietary camera, Firebase notification, and Expo development-client native modules, disables Gradle dependency metadata, and substitutes JavaScript stubs for camera and notifications. The resulting app supports direct and pasted-link pairing but not QR scanning or push notifications. Setting `CORSO_FDROID_BUILD=1` also disables native RaTeX math in `react-native-enriched-markdown` and falls back to raw LaTeX text without requiring a Rust toolchain.
 
 For a single-ABI APK, pass React Native's architecture property to Gradle:
 
 ```bash
-PASEO_FDROID_BUILD=1 ./gradlew assembleRelease \
+CORSO_FDROID_BUILD=1 ./gradlew assembleRelease \
   -PreactNativeArchitectures=arm64-v8a \
   --no-daemon --max-workers=1 -Dorg.gradle.parallel=false
 ```
 
 Supported values are `armeabi-v7a`, `arm64-v8a`, `x86`, and `x86_64`. The F-Droid profile filters native libraries to that ABI and changes the APK version code to `baseVersionCode * 10 + abiSuffix`, where the suffixes are ordered `1` through `4` in that same sequence. F-Droid metadata should use four build blocks with `VercodeOperation` entries `10 * %c + 1` through `10 * %c + 4` and pass the matching `reactNativeArchitectures` value in each build command. Builds without a single architecture keep the base version code.
 
-Keep the excluded npm packages installed. Normal builds use them, while the F-Droid profile removes only their Android native modules and config plugins. Paseo always applies `expo-gradle-jvmargs` with `-Xmx4096m` and `-XX:MaxMetaspaceSize=1024m` so local Expo prebuilds have enough Gradle heap whether they use precompiled AARs or source-built Expo modules.
+Keep the excluded npm packages installed. Normal builds use them, while the F-Droid profile removes only their Android native modules and config plugins. Corso always applies `expo-gradle-jvmargs` with `-Xmx4096m` and `-XX:MaxMetaspaceSize=1024m` so local Expo prebuilds have enough Gradle heap whether they use precompiled AARs or source-built Expo modules.
 
 The EAS `production-apk` profile uses the large Android resource class. Release builds compile the native ABIs and run Hermes bundling in the same Gradle invocation; the default worker can exhaust its remaining memory and kill Hermes with exit code 137 even when Gradle's own heap is correctly sized.
 
@@ -355,7 +355,7 @@ Stable tag pushes like `v0.1.0` trigger:
 
 iOS distributes the same build to external TestFlight testers and App Store review; see [Mobile builds (EAS)](release.md#mobile-builds-eas) for the review paths. Android auto-submits to the Play Store via EAS-managed credentials.
 
-Nightly builds run via `.github/workflows/nightly.yml`, which dispatches `.github/workflows/android-apk-release.yml` in Nightly mode (`nightly-apk` profile, `sh.paseo.nightly`) and attaches `Paseo-<version>-android.apk` with `SHA256SUMS-<version>-android.txt` to that Nightly's `v<version>` GitHub prerelease.
+Nightly builds run via `.github/workflows/nightly.yml`, which dispatches `.github/workflows/android-apk-release.yml` in Nightly mode (`nightly-apk` profile, `dev.bbdyno.corso.nightly`) and attaches `Corso-<version>-android.apk` with `SHA256SUMS-<version>-android.txt` to that Nightly's `v<version>` GitHub prerelease.
 
 Beta tags like `v0.1.1-beta.1` trigger the GitHub APK workflow and publish a GitHub prerelease APK without submitting to production stores. Manual `Release iOS Beta` is retired; iOS early builds ship through [Nightly](release.md#nightly).
 

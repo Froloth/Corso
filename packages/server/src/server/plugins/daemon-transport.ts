@@ -1,4 +1,4 @@
-import type { DaemonTransportFactory } from "@getpaseo/client/internal/daemon-client-transport-types";
+import type { DaemonTransportFactory } from "@corso/client/internal/daemon-client-transport-types";
 import type { PluginProcessMessage, PluginProcessRequest } from "./plugin-process-protocol.js";
 
 interface PluginProcessPort {
@@ -25,10 +25,10 @@ export function createPluginDaemonTransportFactory(
     const closeHandlers = new Set<(event?: unknown) => void>();
     let isOpen = true;
     const unsubscribe = port.onMessage((message) => {
-      if (message.type === "paseo_frame" && message.callScopeId === callScopeId) {
+      if (message.type === "corso_frame" && message.callScopeId === callScopeId) {
         for (const handler of messageHandlers) handler(message.data, message.isBinary);
       }
-      if (message.type === "paseo_close" && message.callScopeId === callScopeId) {
+      if (message.type === "corso_close" && message.callScopeId === callScopeId) {
         closeTransport();
       }
     });
@@ -50,7 +50,7 @@ export function createPluginDaemonTransportFactory(
         if (!isOpen) throw new Error("Plugin daemon transport is closed");
         const frame = normalizeFrame(data);
         port.send({
-          type: "paseo_frame",
+          type: "corso_frame",
           data: frame,
           isBinary: typeof frame !== "string",
           ...scopeField,
@@ -58,7 +58,7 @@ export function createPluginDaemonTransportFactory(
       },
       close() {
         if (!isOpen) return;
-        port.send({ type: "paseo_close", ...scopeField });
+        port.send({ type: "corso_close", ...scopeField });
         closeTransport();
       },
       onMessage(handler) {

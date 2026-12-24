@@ -1,5 +1,5 @@
 import nodePath from "node:path";
-import type { AgentPersistenceHandle } from "@getpaseo/protocol/agent-types";
+import type { AgentPersistenceHandle } from "@corso/protocol/agent-types";
 import type { SessionInboundMessage, SessionOutboundMessage } from "../messages.js";
 import {
   normalizeScopePath,
@@ -543,7 +543,7 @@ export const INBOUND_SCOPE_CHECKERS: {
   "agent.create.request": checkAgentCreate,
   // Enforced in Session.handleCreationSubscription once the snapshot is resolved.
   "creation.subscribe.request": "unrestricted",
-  create_paseo_worktree_request: loc,
+  create_corso_worktree_request: loc,
   create_terminal_request: (msg, ctx) =>
     checkTypedLocation(
       { workspaceId: msg.workspaceId, cwd: msg.cwd, agentId: msg.agentId },
@@ -613,8 +613,8 @@ export const INBOUND_SCOPE_CHECKERS: {
   "network.tunnel.create_ticket.request": "unrestricted",
   open_in_editor_request: loc,
   open_project_request: loc,
-  paseo_worktree_archive_request: loc,
-  paseo_worktree_list_request: loc,
+  corso_worktree_archive_request: loc,
+  corso_worktree_list_request: loc,
   ping: "unrestricted",
   "plugin.catalog.get.request": "unrestricted",
   "plugin.directory.inspect.request": "unrestricted",
@@ -973,7 +973,7 @@ const OUTBOUND_FILTERS: {
   checkout_switch_branch_response: "unrestricted",
   clear_agent_attention_response: "unrestricted",
   close_items_response: "unrestricted",
-  create_paseo_worktree_response: "unrestricted",
+  create_corso_worktree_response: "unrestricted",
   create_terminal_response: "unrestricted",
   "creation.subscribe.response": (msg, ctx) =>
     msg.payload.snapshot === null || allowsCreationSnapshot(msg.payload.snapshot, ctx)
@@ -1091,8 +1091,8 @@ const OUTBOUND_FILTERS: {
   "network.tunnel.create_ticket.response": "unrestricted",
   open_in_editor_response: "unrestricted",
   open_project_response: "unrestricted",
-  paseo_worktree_archive_response: "unrestricted",
-  paseo_worktree_list_response: (msg, ctx) => ({
+  corso_worktree_archive_response: "unrestricted",
+  corso_worktree_list_response: (msg, ctx) => ({
     ...msg,
     payload: {
       ...msg.payload,

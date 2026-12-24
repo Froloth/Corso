@@ -43,7 +43,7 @@ export interface ReceiptStoreMeta {
 
 export interface ReceiptLifecycleOptions {
   meta: ReceiptStoreMeta;
-  /** Where the store kept one JSON file per receipt before `paseo.db`. */
+  /** Where the store kept one JSON file per receipt before `corso.db`. */
   legacyDirectory: string;
   /**
    * Copies `legacyDirectory` into the store. Must be safe to repeat after a crash, and must write
@@ -112,7 +112,7 @@ export class ReceiptLifecycle {
     signal.throwIfAborted();
     const marker: LegacyImport = { ...counts, legacyDir: "pending" };
     this.writeLegacyImport(marker);
-    logger.info({ ...counts, legacyDirectory }, "Imported receipts into paseo.db");
+    logger.info({ ...counts, legacyDirectory }, "Imported receipts into corso.db");
     return marker;
   }
 

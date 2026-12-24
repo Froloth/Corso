@@ -1,10 +1,10 @@
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { StoredScheduleSchema } from "@getpaseo/protocol/schedule/types";
+import { StoredScheduleSchema } from "@corso/protocol/schedule/types";
 import { expect, test } from "vitest";
 import { createTestLogger } from "../../../../test-utils/test-logger.js";
-import { createPaseoToolCatalog } from "../../tools/paseo-tools.js";
+import { createCorsoToolCatalog } from "../../tools/corso-tools.js";
 import { AgentManager } from "../../agent-manager.js";
 import { TestAgentStorage as AgentStorage } from "../../../test-utils/agent-storage.js";
 import { ProviderSnapshotManager } from "../../provider-snapshot-manager.js";
@@ -18,22 +18,22 @@ import { createTestAgentMessages } from "../../../test-utils/agent-messages.js";
 import { createTestWorkspaceRegistry } from "../../../test-utils/workspace-registry.js";
 
 test("bridge preserves tool failure messages and classifies invalid requests as client errors", async () => {
-  const paseoHome = await mkdtemp(path.join(tmpdir(), "paseo-7045-"));
+  const corsoHome = await mkdtemp(path.join(tmpdir(), "corso-7045-"));
   const logger = createTestLogger();
   const providerSnapshotManager = new ProviderSnapshotManager({ logger });
-  const agentStorage = new AgentStorage(paseoHome, logger);
+  const agentStorage = new AgentStorage(corsoHome, logger);
   const agentManager = new AgentManager({ logger, registry: agentStorage });
   const unused = async (): Promise<never> => {
     throw new Error("Unexpected workspace or agent creation");
   };
   const scheduleService = new ScheduleService({
-    paseoHome,
+    corsoHome,
     logger,
     agentManager,
     agentStorage,
     createAgent: unused,
     createDirectoryWorkspace: unused,
-    createPaseoWorktreeWorkspace: unused,
+    createCorsoWorktreeWorkspace: unused,
     archiveWorkspace: unused,
     runner: async () => ({ agentId: null, output: "done" }),
   });
@@ -41,7 +41,7 @@ test("bridge preserves tool failure messages and classifies invalid requests as 
     scriptRuntimeStore: new WorkspaceScriptRuntimeStore(),
     terminalManager: createTerminalManager(),
     projectConfigStore: createTestProjectConfigStore(),
-    workspaceRegistry: createTestWorkspaceRegistry({ paseoHome, logger }),
+    workspaceRegistry: createTestWorkspaceRegistry({ corsoHome, logger }),
     workspaceRuntimeStore: {
       get: () => {
         throw new Error("Unexpected git lookup");
@@ -67,7 +67,7 @@ test("bridge preserves tool failure messages and classifies invalid requests as 
       },
     },
   }) as ScheduleService;
-  const catalog = createPaseoToolCatalog({
+  const catalog = createCorsoToolCatalog({
     workspaceScripts,
     agentManager,
     agentStorage,
@@ -77,7 +77,7 @@ test("bridge preserves tool failure messages and classifies invalid requests as 
     projectConfigStore: createTestProjectConfigStore(),
     logger,
   });
-  const bridge = new OpenCodeBridge({ paseoHome, logger });
+  const bridge = new OpenCodeBridge({ corsoHome, logger });
   try {
     await scheduleService.start();
     await bridge.start();
@@ -89,7 +89,7 @@ test("bridge preserves tool failure messages and classifies invalid requests as 
       prompt: "Run once",
       name: "Daily check",
       cadence: { type: "cron", expression: "0 0 * * *" },
-      target: { type: "new-agent", config: { provider: "codex", cwd: paseoHome } },
+      target: { type: "new-agent", config: { provider: "codex", cwd: corsoHome } },
       maxRuns: 1,
       runOnCreate: true,
     });
@@ -203,6 +203,6 @@ test("bridge preserves tool failure messages and classifies invalid requests as 
     await bridge.close();
     await scheduleService.stop();
     await providerSnapshotManager.shutdown();
-    await rm(paseoHome, { recursive: true, force: true });
+    await rm(corsoHome, { recursive: true, force: true });
   }
 });

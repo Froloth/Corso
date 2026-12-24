@@ -95,7 +95,7 @@ export function verifyMacosAppIcon(
     );
   }
 
-  assert.ok(existsSync(canonicalIcnsPath), `Missing canonical Paseo .icns: ${canonicalIcnsPath}`);
+  assert.ok(existsSync(canonicalIcnsPath), `Missing canonical Corso .icns: ${canonicalIcnsPath}`);
   const canonicalIcns = readFileSync(canonicalIcnsPath);
   assert.ok(
     actualIcns.equals(canonicalIcns),

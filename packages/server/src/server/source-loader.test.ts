@@ -7,7 +7,7 @@ import { sourceLoaderExecArgv } from "./source-loader.js";
 
 const dirs: string[] = [];
 const tempDir = () => {
-  const dir = mkdtempSync(path.join(tmpdir(), "paseo-local-daemon-"));
+  const dir = mkdtempSync(path.join(tmpdir(), "corso-local-daemon-"));
   dirs.push(dir);
   return dir;
 };

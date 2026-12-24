@@ -9,7 +9,7 @@ import type {
   BrowserAutomationConsoleLogEntry,
   BrowserAutomationDialogEvent,
   BrowserAutomationExecuteRequest,
-} from "@getpaseo/protocol/browser-automation/rpc-schemas";
+} from "@corso/protocol/browser-automation/rpc-schemas";
 import type { BrowserWorkspaceScope } from "../browser-webviews/registry.js";
 import { BrowserSnapshotEngine } from "./snapshot-engine.js";
 import type {
@@ -150,7 +150,7 @@ class FakeTab implements TabContents {
     if (code.includes("document.body.innerText")) {
       return this.bodyText;
     }
-    if (code.includes("__PASEO_ARIA_SNAPSHOT__")) {
+    if (code.includes("__CORSO_ARIA_SNAPSHOT__")) {
       return JSON.stringify(snapshotResult(this.snapshotNodes));
     }
     if (code.includes("Timed out waiting") || code.includes("performance.now()")) {
@@ -168,7 +168,7 @@ class FakeTab implements TabContents {
     if (code.includes("element.focus({ preventScroll: true })")) {
       return { focused: this.focusAcceptsTarget, editable: this.keypressTargetEditable };
     }
-    if (code.includes("__PASEO_BROWSER_EVALUATE__")) {
+    if (code.includes("__CORSO_BROWSER_EVALUATE__")) {
       if (this.evaluateScriptThrows) {
         throw new Error(this.evaluateScriptErrorMessage);
       }
@@ -485,7 +485,7 @@ function snapshotResult(nodes: FakeTab["snapshotNodes"]) {
       : [],
   );
   return {
-    marker: "__PASEO_ARIA_SNAPSHOT__",
+    marker: "__CORSO_ARIA_SNAPSHOT__",
     root: {
       kind: "role",
       role: "document",
@@ -561,7 +561,7 @@ function browserEvaluatingIn(page: (script: string) => unknown) {
   const browser = new BrowserAutomationHarness();
   const fakeAnswer = browser.tab.executeJavaScript.bind(browser.tab);
   browser.tab.executeJavaScript = async (script: string) => {
-    if (!script.includes("__PASEO_BROWSER_EVALUATE__")) return fakeAnswer(script);
+    if (!script.includes("__CORSO_BROWSER_EVALUATE__")) return fakeAnswer(script);
     browser.tab.scripts.push(script);
     return page(script);
   };
@@ -1699,7 +1699,7 @@ describe("executeAutomationCommand", () => {
         truncated: false,
       },
     });
-    expect(containsScript(browser.tab, "__PASEO_BROWSER_EVALUATE__", "() => 42")).toBe(true);
+    expect(containsScript(browser.tab, "__CORSO_BROWSER_EVALUATE__", "() => 42")).toBe(true);
   });
 
   test("evaluate returns object JSON from the page context", async () => {
@@ -1747,7 +1747,7 @@ describe("executeAutomationCommand", () => {
         truncated: false,
       },
     });
-    expect(containsScript(browser.tab, '"@e1"', "__PASEO_BROWSER_AUTOMATION__?.resolve")).toBe(
+    expect(containsScript(browser.tab, '"@e1"', "__CORSO_BROWSER_AUTOMATION__?.resolve")).toBe(
       true,
     );
   });
@@ -1827,7 +1827,7 @@ describe("executeAutomationCommand", () => {
     });
 
     expect(
-      containsScript(browser.tab, "__PASEO_BROWSER_EVALUATE__", "resultJson.length <= 80000"),
+      containsScript(browser.tab, "__CORSO_BROWSER_EVALUATE__", "resultJson.length <= 80000"),
     ).toBe(true);
     expect(containsScript(browser.tab, "resultJson.slice(0, 79000)")).toBe(true);
   });
@@ -1875,14 +1875,14 @@ describe("executeAutomationCommand", () => {
         value: "page value",
         resultJson: "page json",
         userFunction: "page function",
-        __paseoEvaluate: "page wrapper",
+        __corsoEvaluate: "page wrapper",
         readFunction: "page reader",
       };
       const browser = browserEvaluatingIn(pageRunningInjectedScripts({ allowEval, globals }));
 
       const result = await evaluate(
         browser,
-        "() => [element, args, value, resultJson, userFunction, __paseoEvaluate, readFunction]",
+        "() => [element, args, value, resultJson, userFunction, __corsoEvaluate, readFunction]",
       );
 
       expect(result).toMatchObject({
@@ -1921,7 +1921,7 @@ describe("executeAutomationCommand", () => {
         ok: false,
         error: { code: "browser_unknown_error", message: expect.stringMatching(/^Unexpected /) },
       });
-      expect(containsScript(browser.tab, "__PASEO_BROWSER_EVALUATE__")).toBe(false);
+      expect(containsScript(browser.tab, "__CORSO_BROWSER_EVALUATE__")).toBe(false);
     });
   });
 
@@ -2265,7 +2265,7 @@ describe("executeAutomationCommand", () => {
   });
 
   test("upload resolves regular workspace files inside uploadRoot, including subdirectory cwd", async () => {
-    const tempRoot = mkdtempSync(joinPath(tmpdir(), "paseo-upload-test-"));
+    const tempRoot = mkdtempSync(joinPath(tmpdir(), "corso-upload-test-"));
     try {
       const workspaceRoot = joinPath(tempRoot, "workspace");
       const subDir = joinPath(workspaceRoot, "packages", "web");
@@ -2308,7 +2308,7 @@ describe("executeAutomationCommand", () => {
           command: "Runtime.evaluate",
           params: {
             expression: expect.stringContaining('"@e1"'),
-            objectGroup: "paseo-browser-automation",
+            objectGroup: "corso-browser-automation",
             returnByValue: false,
           },
         },
@@ -2324,7 +2324,7 @@ describe("executeAutomationCommand", () => {
   });
 
   test("upload rejects symlinks escaping uploadRoot, outside cwd, directories, and missing files", async () => {
-    const tempRoot = mkdtempSync(joinPath(tmpdir(), "paseo-upload-containment-"));
+    const tempRoot = mkdtempSync(joinPath(tmpdir(), "corso-upload-containment-"));
     try {
       const workspaceRoot = joinPath(tempRoot, "workspace");
       const outsideDir = joinPath(tempRoot, "outside");
@@ -2391,7 +2391,7 @@ describe("executeAutomationCommand", () => {
   });
 
   test("upload fails closed when uploadRoot is null without calling DOM.setFileInputFiles", async () => {
-    const tempRoot = mkdtempSync(joinPath(tmpdir(), "paseo-upload-null-root-"));
+    const tempRoot = mkdtempSync(joinPath(tmpdir(), "corso-upload-null-root-"));
     try {
       const localFile = joinPath(tempRoot, "local.txt");
       writeFileSync(localFile, "local");
@@ -2535,7 +2535,7 @@ describe("executeAutomationCommand", () => {
       focusScript!,
       createContext({
         window: {
-          __PASEO_BROWSER_AUTOMATION__: {
+          __CORSO_BROWSER_AUTOMATION__: {
             resolve: () => ({ ok: true, element: inputElement }),
           },
         },
@@ -2580,7 +2580,7 @@ describe("executeAutomationCommand", () => {
       focusScript!,
       createContext({
         window: {
-          __PASEO_BROWSER_AUTOMATION__: {
+          __CORSO_BROWSER_AUTOMATION__: {
             resolve: () => ({ ok: true, element: editableDiv }),
           },
         },
@@ -2607,7 +2607,7 @@ describe("executeAutomationCommand", () => {
       focusScript!,
       createContext({
         window: {
-          __PASEO_BROWSER_AUTOMATION__: {
+          __CORSO_BROWSER_AUTOMATION__: {
             resolve: () => ({ ok: true, element: unfocusable }),
           },
         },

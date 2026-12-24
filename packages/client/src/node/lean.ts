@@ -1,5 +1,5 @@
-import { createNodeDeflateRawCodec } from "@getpaseo/protocol/node-frame-codec";
-import { parseHostTarget } from "@getpaseo/protocol/host-target";
+import { createNodeDeflateRawCodec } from "@corso/protocol/node-frame-codec";
+import { parseHostTarget } from "@corso/protocol/host-target";
 import { DaemonClientCore, type DaemonClientConfig } from "../daemon-client-core.js";
 import { leanProtocolCodec } from "../daemon-protocol-codec-lean.js";
 import { HostTransportBudget } from "./buffering.js";
@@ -8,7 +8,7 @@ import { createHostTransportFactory, type HostTransportOptions } from "./transpo
 export { parseHostTarget };
 export { HostTransportBudget } from "./buffering.js";
 export { createHostTransportFactory, type HostTransportOptions } from "./transport.js";
-export type { HostTransportSpec } from "@getpaseo/protocol/host-target";
+export type { HostTransportSpec } from "@corso/protocol/host-target";
 export type { DaemonTransport } from "../daemon-client-transport-types.js";
 export type { SshTunnel, SshTunnelOptions } from "./ssh-tunnel.js";
 export { createSshTunnel, resolveSshFailureDetail } from "./ssh-tunnel.js";
@@ -21,8 +21,8 @@ export {
 } from "./device-key-store.js";
 export {
   createTerminalActions,
-  type PaseoTerminal,
-  type PaseoTerminalActions,
+  type CorsoTerminal,
+  type CorsoTerminalActions,
 } from "../terminals/index.js";
 
 /**

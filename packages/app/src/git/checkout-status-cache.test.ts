@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { QueryClient, QueryObserver } from "@tanstack/react-query";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { CheckoutStatusUpdate } from "@getpaseo/protocol/messages";
+import type { CheckoutStatusUpdate } from "@corso/protocol/messages";
 import {
   checkoutCommitsQueryKey,
   checkoutPrStatusQueryKey,
@@ -42,7 +42,7 @@ function checkoutStatus(overrides: Partial<CheckoutStatusPayload> = {}): Checkou
     error: null,
     requestId: "checkout-status-1",
     isGit: true,
-    isPaseoOwnedWorktree: false,
+    isCorsoOwnedWorktree: false,
     repoRoot: cwd,
     currentBranch: "main",
     isDirty: false,
@@ -51,7 +51,7 @@ function checkoutStatus(overrides: Partial<CheckoutStatusPayload> = {}): Checkou
     aheadOfOrigin: 0,
     behindOfOrigin: 0,
     hasRemote: true,
-    remoteUrl: "git@github.com:getpaseo/paseo.git",
+    remoteUrl: "git@github.com:bbdyno/Corso.git",
     ...overrides,
   } as CheckoutStatusPayload;
 }
@@ -61,7 +61,7 @@ function prStatus(overrides: Partial<CheckoutPrStatusPayload> = {}): CheckoutPrS
     cwd,
     status: {
       forge: "github",
-      url: "https://github.com/getpaseo/paseo/pull/42",
+      url: "https://github.com/bbdyno/Corso/pull/42",
       title: "My PR",
       state: "open",
       baseRefName: "main",
@@ -320,15 +320,15 @@ describe("applyCheckoutStatusUpdateFromEvent", () => {
 
   it("keeps distinct Windows worktrees, drive roots, UNC paths, and POSIX case sensitivity separate", () => {
     const queryClient = createQueryClient();
-    const worktreeA = "F:\\repo\\.paseo\\worktrees\\feat-a\\";
-    const worktreeB = "f:\\repo\\.paseo\\worktrees\\feat-b";
+    const worktreeA = "F:\\repo\\.corso\\worktrees\\feat-a\\";
+    const worktreeB = "f:\\repo\\.corso\\worktrees\\feat-b";
     queryClient.setQueryData(
       checkoutStatusQueryKey(serverId, worktreeA),
-      checkoutStatus({ cwd: "F:/repo/.paseo/worktrees/feat-a", isDirty: false }),
+      checkoutStatus({ cwd: "F:/repo/.corso/worktrees/feat-a", isDirty: false }),
     );
     queryClient.setQueryData(
       checkoutStatusQueryKey(serverId, worktreeB),
-      checkoutStatus({ cwd: "F:/repo/.paseo/worktrees/feat-b", isDirty: false }),
+      checkoutStatus({ cwd: "F:/repo/.corso/worktrees/feat-b", isDirty: false }),
     );
     queryClient.setQueryData(
       checkoutStatusQueryKey(serverId, "C:/"),
@@ -359,7 +359,7 @@ describe("applyCheckoutStatusUpdateFromEvent", () => {
       queryClient,
       serverId,
       message: checkoutStatusUpdate(
-        checkoutStatus({ cwd: "f:/repo/.paseo/worktrees/feat-a", isDirty: true }),
+        checkoutStatus({ cwd: "f:/repo/.corso/worktrees/feat-a", isDirty: true }),
       ),
     });
     applyCheckoutStatusUpdateFromEvent({
@@ -421,20 +421,20 @@ describe("applyCheckoutStatusUpdateFromEvent", () => {
     const queryClient = createQueryClient();
     queryClient.setQueryData(
       checkoutStatusQueryKey(serverId, "f:/repo"),
-      checkoutStatus({ cwd: "F:/repo", currentBranch: "chore/build-paseo" }),
+      checkoutStatus({ cwd: "F:/repo", currentBranch: "chore/build-corso" }),
     );
     const thisCheckout = draftAgentCommandsQueryKey({
       serverId,
       draftConfig: { provider: "claude", cwd: "F:\\repo\\", model: "haiku" },
     });
-    queryClient.setQueryData(thisCheckout, [{ name: "build-paseo" }]);
+    queryClient.setQueryData(thisCheckout, [{ name: "build-corso" }]);
 
     // Unchanged branch with mismatched Windows spelling must not spuriously invalidate commands.
     applyCheckoutStatusUpdateFromEvent({
       queryClient,
       serverId,
       message: checkoutStatusUpdate(
-        checkoutStatus({ cwd: "f:\\repo", currentBranch: "chore/build-paseo", isDirty: true }),
+        checkoutStatus({ cwd: "f:\\repo", currentBranch: "chore/build-corso", isDirty: true }),
       ),
     });
     expect(queryClient.getQueryState(thisCheckout)?.isInvalidated).toBe(false);
@@ -471,7 +471,7 @@ describe("applyCheckoutStatusUpdateFromEvent", () => {
     const queryClient = createQueryClient();
     queryClient.setQueryData(
       checkoutStatusQueryKey(serverId, cwd),
-      checkoutStatus({ currentBranch: "chore/build-paseo" }),
+      checkoutStatus({ currentBranch: "chore/build-corso" }),
     );
     const thisCheckout = draftAgentCommandsQueryKey({
       serverId,
@@ -481,8 +481,8 @@ describe("applyCheckoutStatusUpdateFromEvent", () => {
       serverId,
       draftConfig: { provider: "claude", cwd: "/repo2", model: "haiku" },
     });
-    queryClient.setQueryData(thisCheckout, [{ name: "build-paseo" }]);
-    queryClient.setQueryData(otherCheckout, [{ name: "build-paseo" }]);
+    queryClient.setQueryData(thisCheckout, [{ name: "build-corso" }]);
+    queryClient.setQueryData(otherCheckout, [{ name: "build-corso" }]);
 
     applyCheckoutStatusUpdateFromEvent({
       queryClient,
@@ -490,10 +490,10 @@ describe("applyCheckoutStatusUpdateFromEvent", () => {
       message: checkoutStatusUpdate(checkoutStatus({ currentBranch: "main" })),
     });
 
-    expect(queryClient.getQueryData(thisCheckout)).toEqual([{ name: "build-paseo" }]);
+    expect(queryClient.getQueryData(thisCheckout)).toEqual([{ name: "build-corso" }]);
     expect(queryClient.getQueryState(thisCheckout)?.isInvalidated).toBe(true);
     expect(queryClient.getQueryState(otherCheckout)?.isInvalidated).toBe(false);
-    expect(queryClient.getQueryData(otherCheckout)).toEqual([{ name: "build-paseo" }]);
+    expect(queryClient.getQueryData(otherCheckout)).toEqual([{ name: "build-corso" }]);
   });
 
   it("keeps the checkout's draft slash commands when a push leaves its branch unchanged", () => {
@@ -503,7 +503,7 @@ describe("applyCheckoutStatusUpdateFromEvent", () => {
       serverId,
       draftConfig: { provider: "claude", cwd, model: "haiku" },
     });
-    queryClient.setQueryData(thisCheckout, [{ name: "build-paseo" }]);
+    queryClient.setQueryData(thisCheckout, [{ name: "build-corso" }]);
 
     applyCheckoutStatusUpdateFromEvent({
       queryClient,
@@ -511,7 +511,7 @@ describe("applyCheckoutStatusUpdateFromEvent", () => {
       message: checkoutStatusUpdate(checkoutStatus({ isDirty: true })),
     });
 
-    expect(queryClient.getQueryData(thisCheckout)).toEqual([{ name: "build-paseo" }]);
+    expect(queryClient.getQueryData(thisCheckout)).toEqual([{ name: "build-corso" }]);
   });
 
   it("writes the PR status cache when prStatus is present, and skips it otherwise", () => {

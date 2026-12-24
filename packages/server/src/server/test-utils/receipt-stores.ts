@@ -34,14 +34,14 @@ export function openTestReceiptDatabase(path = ":memory:"): DaemonDatabase {
   return database;
 }
 
-/** Instances made for one `paseoHome` share receipts, like a daemon before and after a restart. */
-export function createTestMessageReceipts(paseoHome: string): MessageReceipts {
-  const database = homes.get(paseoHome) ?? openTestReceiptDatabase();
-  homes.set(paseoHome, database);
+/** Instances made for one `corsoHome` share receipts, like a daemon before and after a restart. */
+export function createTestMessageReceipts(corsoHome: string): MessageReceipts {
+  const database = homes.get(corsoHome) ?? openTestReceiptDatabase();
+  homes.set(corsoHome, database);
   return closeAfterTest(
     new MessageReceipts({
       database,
-      legacyDirectory: join(paseoHome, "agent-requests"),
+      legacyDirectory: join(corsoHome, "agent-requests"),
       logger: createTestLogger(),
     }),
   );

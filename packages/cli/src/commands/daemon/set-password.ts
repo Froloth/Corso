@@ -1,14 +1,14 @@
 import path from "node:path";
 import type { Command } from "commander";
 import { isCancel, password as passwordPrompt } from "@clack/prompts";
-import { DaemonRpcError } from "@getpaseo/client/internal/daemon-client-core";
-import { DAEMON_PASSWORD_MAX_UTF8_BYTES, hashDaemonPassword } from "@getpaseo/server/auth";
+import { DaemonRpcError } from "@corso/client/internal/daemon-client-core";
+import { DAEMON_PASSWORD_MAX_UTF8_BYTES, hashDaemonPassword } from "@corso/server/auth";
 import {
   readPersistedConfig,
   savePersistedConfig,
   type PersistedConfig,
-} from "@getpaseo/server/configuration";
-import { readDaemonInstance, resolvePaseoHome } from "@getpaseo/server/daemon-control";
+} from "@corso/server/configuration";
+import { readDaemonInstance, resolveCorsoHome } from "@corso/server/daemon-control";
 import { connectToDaemon, resolveDaemonPassword } from "../../utils/client.js";
 import type {
   CommandError,
@@ -76,8 +76,8 @@ function terminalPasswordPrompt(): PromptPassword {
   if (!process.stdin.isTTY) {
     throw createCommandError(
       "PASSWORD_TTY_REQUIRED",
-      "paseo daemon set-password needs a terminal to read the password",
-      "Run it in an interactive terminal, or set PASEO_PASSWORD in the daemon's environment instead.",
+      "corso daemon set-password needs a terminal to read the password",
+      "Run it in an interactive terminal, or set CORSO_PASSWORD in the daemon's environment instead.",
     );
   }
   return (message) => passwordPrompt({ message });
@@ -117,9 +117,9 @@ async function promptForPassword(promptPassword: PromptPassword): Promise<string
   return first;
 }
 
-export function persistDaemonPasswordHash(paseoHome: string, hash: string | null): string {
-  const configPath = path.join(paseoHome, CONFIG_FILENAME);
-  const persisted = readPersistedConfig(paseoHome);
+export function persistDaemonPasswordHash(corsoHome: string, hash: string | null): string {
+  const configPath = path.join(corsoHome, CONFIG_FILENAME);
+  const persisted = readPersistedConfig(corsoHome);
   const nextDaemon: NonNullable<PersistedConfig["daemon"]> = { ...persisted.daemon };
   if (hash !== null) {
     nextDaemon.auth = { ...nextDaemon.auth, password: hash };
@@ -136,7 +136,7 @@ export function persistDaemonPasswordHash(paseoHome: string, hash: string | null
     Object.keys(nextDaemon).length > 0
       ? { ...restPersisted, daemon: nextDaemon }
       : (restPersisted as PersistedConfig);
-  savePersistedConfig(paseoHome, nextConfig);
+  savePersistedConfig(corsoHome, nextConfig);
   return configPath;
 }
 
@@ -147,12 +147,12 @@ export async function setDaemonPasswordInConfig(
   if (newPassword !== null) {
     validatePasswordBytes(newPassword);
   }
-  const paseoHome = resolvePaseoHome({ PASEO_HOME: options.home });
+  const corsoHome = resolveCorsoHome({ CORSO_HOME: options.home });
   const configPath = persistDaemonPasswordHash(
-    paseoHome,
+    corsoHome,
     newPassword === null ? null : hashDaemonPassword(newPassword),
   );
-  const restartCommand = `paseo daemon restart --home ${JSON.stringify(paseoHome)}`;
+  const restartCommand = `corso daemon restart --home ${JSON.stringify(corsoHome)}`;
   const isRemove = newPassword === null;
   const baseLine = isRemove
     ? `Password removed from ${configPath}`
@@ -230,8 +230,8 @@ function toPasswordRpcCommandError(error: DaemonRpcError): CommandError {
   if (error.code === "managed_by_env") {
     return createCommandError(
       "PASSWORD_MANAGED_BY_ENV",
-      "Daemon password is controlled by PASEO_PASSWORD",
-      "Update or unset PASEO_PASSWORD in the daemon's environment and restart.",
+      "Daemon password is controlled by CORSO_PASSWORD",
+      "Update or unset CORSO_PASSWORD in the daemon's environment and restart.",
     );
   }
   return createCommandError(
@@ -254,8 +254,8 @@ export async function runSetPasswordCommand(
       );
 
   const home = options.daemonTarget.kind === "instance" ? options.daemonTarget.home : undefined;
-  const paseoHome = resolvePaseoHome({ PASEO_HOME: home });
-  const configPath = path.join(paseoHome, CONFIG_FILENAME);
+  const corsoHome = resolveCorsoHome({ CORSO_HOME: home });
+  const configPath = path.join(corsoHome, CONFIG_FILENAME);
 
   const liveConnection = await tryConnectLiveClient(options);
   if (liveConnection) {
@@ -286,7 +286,7 @@ export async function runSetPasswordCommand(
         throw createCommandError(
           "DAEMON_UPDATE_REQUIRED",
           "Remote daemon does not support live password updates",
-          "Update the remote daemon or run paseo daemon set-password directly on that host.",
+          "Update the remote daemon or run corso daemon set-password directly on that host.",
         );
       }
       // Older running daemon does not support live password management; write config.json and advise restart.

@@ -287,11 +287,11 @@ test("canceling a completion wait leaves queued delivery intact", async () => {
 test("batches retain each sender's attachment context and image order", async () => {
   let prompt: AgentPromptInput = "";
   const clock = createClock();
-  const paseoHome = await mkdtemp(join(tmpdir(), "paseo-delivery-images-"));
-  onTestFinished(() => rm(paseoHome, { recursive: true, force: true }));
+  const corsoHome = await mkdtemp(join(tmpdir(), "corso-delivery-images-"));
+  onTestFinished(() => rm(corsoHome, { recursive: true, force: true }));
   const delivery = createAgentMessageDelivery({
     store: createMemoryAgentMessageQueueStore(),
-    paseoHome,
+    corsoHome,
     schedule: clock.schedule,
     dispatch: async (request) => {
       prompt = request.prompt;
@@ -303,13 +303,13 @@ test("batches retain each sender's attachment context and image order", async ()
   });
   const firstImage = { type: "image" as const, data: "Zmlyc3Q=", mimeType: "image/png" };
   const secondImage = { type: "image" as const, data: "c2Vjb25k", mimeType: "image/png" };
-  const secondUpload = await writeUploadedImage({ paseoHome, ...secondImage });
+  const secondUpload = await writeUploadedImage({ corsoHome, ...secondImage });
   const first = await delivery.enqueue({
     recipientId: "parent",
     messageId: "first",
     source: { kind: "agent-message", agentId: "one" },
     text: "First",
-    attachments: [await writeUploadedImage({ paseoHome, ...firstImage })],
+    attachments: [await writeUploadedImage({ corsoHome, ...firstImage })],
   });
   const second = await delivery.enqueue({
     recipientId: "parent",
@@ -334,12 +334,12 @@ test("batches retain each sender's attachment context and image order", async ()
   expect(prompt).toEqual([
     {
       type: "text",
-      text: 'First\n\n<paseo-message kind="agent-message" message-id="first" source-agent-id="one" length="5"/>',
+      text: 'First\n\n<corso-message kind="agent-message" message-id="first" source-agent-id="one" length="5"/>',
     },
     firstImage,
     {
       type: "text",
-      text: 'Second\n\nGitHub Issue #42: Context\nhttps://example.com/42\n\nAttached\n\n<paseo-message kind="agent-message" message-id="second" source-agent-id="two" length="66"/>',
+      text: 'Second\n\nGitHub Issue #42: Context\nhttps://example.com/42\n\nAttached\n\n<corso-message kind="agent-message" message-id="second" source-agent-id="two" length="66"/>',
     },
     secondImage,
   ]);
@@ -2394,7 +2394,7 @@ test("a non-agent queued message waits behind a running turn and delivers unwrap
       clearPendingPermissions: false,
     },
   ]);
-  expect(String(sent[0]?.prompt)).not.toContain("<paseo-system");
+  expect(String(sent[0]?.prompt)).not.toContain("<corso-system");
   await delivery.close();
 });
 
@@ -4239,8 +4239,8 @@ test("promote reports only the host-determined dispatched batch when sessionMode
 
 test("multi-message batches carry per-message uploadedImagesByMessageId without leaking images across rows", async () => {
   const clock = createClock();
-  const paseoHome = await mkdtemp(join(tmpdir(), "paseo-delivery-per-row-images-"));
-  onTestFinished(() => rm(paseoHome, { recursive: true, force: true }));
+  const corsoHome = await mkdtemp(join(tmpdir(), "corso-delivery-per-row-images-"));
+  onTestFinished(() => rm(corsoHome, { recursive: true, force: true }));
   let running = true;
   let wake!: (recipientId: string) => void;
   const requests: Array<{
@@ -4250,7 +4250,7 @@ test("multi-message batches carry per-message uploadedImagesByMessageId without 
   }> = [];
   const delivery = createAgentMessageDelivery({
     store: createMemoryAgentMessageQueueStore(),
-    paseoHome,
+    corsoHome,
     schedule: clock.schedule,
     isRunning: () => running,
     subscribe: (listener) => {
@@ -4267,7 +4267,7 @@ test("multi-message batches carry per-message uploadedImagesByMessageId without 
   });
 
   const uploaded = await writeUploadedImage({
-    paseoHome,
+    corsoHome,
     data: "Zmlyc3Q=",
     mimeType: "image/png",
   });

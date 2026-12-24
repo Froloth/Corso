@@ -7,16 +7,16 @@ const offer = {
   v: 2 as const,
   serverId: "srv_test",
   daemonPublicKeyB64: "pubkey",
-  relay: { endpoint: "relay.paseo.sh:443" },
+  relay: { endpoint: "relay.corso.invalid:443" },
 };
-const relayPairingUrl = `https://app.paseo.sh/#offer=${encodeConnectionOffer(offer)}`;
+const relayPairingUrl = `https://app.corso.invalid/#offer=${encodeConnectionOffer(offer)}`;
 
 describe("composeInviteLinks", () => {
   it("carries the invite on every relay link and keeps the app origin", () => {
     const links = composeInviteLinks({ token: "tok", relayPairingUrl, directEndpoint: null });
 
     expect(parseConnectionOfferFromUrl(links.app!)?.invite).toBe("tok");
-    expect(links.app).toMatch(/^https:\/\/app\.paseo\.sh\/#offer=/);
+    expect(links.app).toMatch(/^https:\/\/app\.corso\.sh\/#offer=/);
     expect(parseHostTarget(links.relay!)).toMatchObject({ kind: "socket", invite: "tok" });
     expect(links.relay).toMatch(/^relay:\/\/.*[?&]invite=tok(&|$)/);
     expect(links.direct).toBeUndefined();
@@ -26,10 +26,10 @@ describe("composeInviteLinks", () => {
     const links = composeInviteLinks({
       token: "tok",
       relayPairingUrl: null,
-      directEndpoint: { hostPort: "100.64.0.7:6767", useTls: false },
+      directEndpoint: { hostPort: "100.64.0.7:7373", useTls: false },
     });
 
-    expect(links).toEqual({ direct: "tcp://100.64.0.7:6767?invite=tok" });
+    expect(links).toEqual({ direct: "tcp://100.64.0.7:7373?invite=tok" });
     expect(parseHostTarget(links.direct!)).toMatchObject({ kind: "socket", invite: "tok" });
   });
 
@@ -51,25 +51,25 @@ describe("composeInviteLinks", () => {
     const links = composeInviteLinks({
       token: "tok",
       relayPairingUrl: null,
-      directEndpoint: { hostPort: "[2001:db8::7]:6767", useTls: false },
+      directEndpoint: { hostPort: "[2001:db8::7]:7373", useTls: false },
     });
 
     expect(parseHostTarget(links.direct!)).toMatchObject({
-      url: "ws://[2001:db8::7]:6767/ws",
+      url: "ws://[2001:db8::7]:7373/ws",
       invite: "tok",
     });
   });
 
   it.each([
-    "127.0.0.1:6767",
-    "localhost:6767",
-    "[::1]:6767",
-    "0.0.0.0:6767",
-    "[::]:6767",
-    "[0:0:0:0:0:0:0:0]:6767",
-    "[::ffff:127.0.0.1]:6767",
-    "[::ffff:0.0.0.0]:6767",
-    "/run/paseo.sock",
+    "127.0.0.1:7373",
+    "localhost:7373",
+    "[::1]:7373",
+    "0.0.0.0:7373",
+    "[::]:7373",
+    "[0:0:0:0:0:0:0:0]:7373",
+    "[::ffff:127.0.0.1]:7373",
+    "[::ffff:0.0.0.0]:7373",
+    "/run/corso.sock",
   ])("omits the direct link for %s", (hostPort) => {
     expect(
       composeInviteLinks({
@@ -91,7 +91,7 @@ describe("composeInviteLinks", () => {
       composeInviteLinks({
         token: "tok",
         relayPairingUrl: null,
-        directEndpoint: { hostPort: "2001:db8::7:6767", useTls: false },
+        directEndpoint: { hostPort: "2001:db8::7:7373", useTls: false },
       }),
     ).toEqual({});
   });
@@ -99,7 +99,7 @@ describe("composeInviteLinks", () => {
   it("has no relay links when the pairing URL carries no offer fragment", () => {
     const withoutFragment = composeInviteLinks({
       token: "tok",
-      relayPairingUrl: "https://app.paseo.sh/",
+      relayPairingUrl: "https://app.corso.invalid/",
       directEndpoint: null,
     });
     expect(withoutFragment).toEqual({});

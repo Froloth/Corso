@@ -1,5 +1,5 @@
 import { realpath } from "node:fs/promises";
-import type { ProviderUpdateCheck } from "@getpaseo/plugin/server/provider";
+import type { ProviderUpdateCheck } from "@corso/plugin/server/provider";
 
 /**
  * Returns the newest version a provider's release channel offers for the installed executable.
@@ -76,7 +76,7 @@ export function homebrewCaskOf(executablePath: string): string | null {
 }
 
 function fetchRelease(url: string, signal: AbortSignal): Promise<Response> {
-  return fetch(url, { signal, headers: { "User-Agent": "paseo" } });
+  return fetch(url, { signal, headers: { "User-Agent": "corso" } });
 }
 
 function checkedRelease(url: string, response: Response): Response {
@@ -102,7 +102,7 @@ async function githubRedirectTag(page: string, signal: AbortSignal): Promise<str
     method: "HEAD",
     redirect: "manual",
     signal,
-    headers: { "User-Agent": "paseo" },
+    headers: { "User-Agent": "corso" },
   });
   const location = response.headers.get("location");
   if (response.status !== 302 || !location) {

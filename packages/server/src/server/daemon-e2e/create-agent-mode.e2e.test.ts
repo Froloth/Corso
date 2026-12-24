@@ -12,7 +12,7 @@ test("an attended MCP caller can discover and supply a cross-provider child mode
   const root = await createTempDir("create-agent-mode-");
   const workDir = await createTempDir("create-agent-mode-work-");
   const ctx = await createDaemonTestContext({
-    paseoHomeRoot: root,
+    corsoHomeRoot: root,
     workDir,
     cleanup: false,
     mcpEnabled: true,
@@ -76,7 +76,7 @@ test("an attended MCP caller can discover and supply a cross-provider child mode
   }
 }, 30_000);
 
-// Advertises the modes `agy acp` does, none of which carries Paseo metadata over ACP.
+// Advertises the modes `agy acp` does, none of which carries Corso metadata over ACP.
 const FAKE_AGY = `
 const { createInterface } = require("node:readline");
 if (process.argv.includes("--version")) {
@@ -112,7 +112,7 @@ createInterface({ input: process.stdin }).on("line", (line) => {
 `;
 
 async function connectAgentMcp(
-  daemon: { port: number; paseoHome: string },
+  daemon: { port: number; corsoHome: string },
   callerAgentId: string,
 ): Promise<Client> {
   const mcp = new Client({ name: "agent-caller-policy-test", version: "1" });
@@ -139,7 +139,7 @@ test("a constrained caller creates Antigravity agents in any mode the harness al
   const agy = path.join(root, "agy.cjs");
   await writeFile(agy, FAKE_AGY);
   const ctx = await createDaemonTestContext({
-    paseoHomeRoot: root,
+    corsoHomeRoot: root,
     workDir,
     cleanup: false,
     mcpEnabled: true,
@@ -218,7 +218,7 @@ test("a resumed Antigravity agent cannot raise its own mode after a daemon resta
   await writeFile(agy, FAKE_AGY);
   const startDaemon = () =>
     createDaemonTestContext({
-      paseoHomeRoot: root,
+      corsoHomeRoot: root,
       workDir,
       cleanup: false,
       mcpEnabled: true,

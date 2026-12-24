@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { AuthenticationError } from "@getpaseo/plugin/server/authentication";
-import type { PluginServerContext, AuthenticationSource } from "@getpaseo/plugin/server";
+import { AuthenticationError } from "@corso/plugin/server/authentication";
+import type { PluginServerContext, AuthenticationSource } from "@corso/plugin/server";
 import { control } from "../shared/control.js";
 export function registerSource(server: PluginServerContext) {
   let browserUrl = "https://example.com/SECRET_CHALLENGE";
@@ -211,7 +211,7 @@ export function registerSource(server: PluginServerContext) {
         actions: [
           {
             type: "copy_command",
-            command: `paseo auth login synthetic-login-only --method ${method}`,
+            command: `corso auth login synthetic-login-only --method ${method}`,
             label: "Copy CLI command",
           },
           ...(flow.isLocalClient
@@ -270,7 +270,7 @@ export function registerSource(server: PluginServerContext) {
         actions: [
           {
             type: "copy_command",
-            command: "paseo auth login synthetic-sibling",
+            command: "corso auth login synthetic-sibling",
             label: "Copy sibling command",
           },
         ],

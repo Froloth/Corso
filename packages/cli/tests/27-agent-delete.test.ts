@@ -11,9 +11,9 @@
  */
 
 import assert from "node:assert";
-import { runLocalPaseo } from "./helpers/local-cli.ts";
+import { runLocalCorso } from "./helpers/local-cli.ts";
 import { getAvailablePort } from "./helpers/network.ts";
-import { createTempDirs, runPaseoCli, startTestDaemon } from "./helpers/test-daemon.ts";
+import { createTempDirs, runCorsoCli, startTestDaemon } from "./helpers/test-daemon.ts";
 import { mkdir, mkdtemp, rm, writeFile } from "fs/promises";
 import { tmpdir } from "os";
 import { join } from "path";
@@ -21,10 +21,10 @@ import { join } from "path";
 console.log("=== Delete Command Tests ===\n");
 
 const port = await getAvailablePort();
-const paseoHome = await mkdtemp(join(tmpdir(), "paseo-delete-test-home-"));
+const corsoHome = await mkdtemp(join(tmpdir(), "corso-delete-test-home-"));
 
 async function runCli(args: string[]) {
-  return runLocalPaseo(["--host", `localhost:${port}`, ...args], { PASEO_HOME: paseoHome });
+  return runLocalCorso(["--host", `localhost:${port}`, ...args], { CORSO_HOME: corsoHome });
 }
 
 async function runDelete(args: string[]) {
@@ -98,11 +98,11 @@ try {
   }
 
   {
-    console.log("Test 7: paseo --help shows delete command");
+    console.log("Test 7: corso --help shows delete command");
     const result = await runCli(["--help"]);
-    assert.strictEqual(result.exitCode, 0, "paseo --help should exit 0");
+    assert.strictEqual(result.exitCode, 0, "corso --help should exit 0");
     assert(result.stdout.includes("delete"), "help should mention delete command");
-    console.log("✓ paseo --help shows delete command\n");
+    console.log("✓ corso --help shows delete command\n");
   }
 
   {
@@ -118,7 +118,7 @@ try {
     console.log("Test 9: delete reports AGENT_NOT_FOUND for an unknown ID");
     const daemon = await startTestDaemon();
     try {
-      const result = await runPaseoCli(daemon, [
+      const result = await runCorsoCli(daemon, [
         "agent",
         "delete",
         "does-not-exist",
@@ -129,7 +129,7 @@ try {
       assert.notStrictEqual(result.exitCode, 0, "delete should fail for an unknown ID");
       const { error } = JSON.parse(result.stderr);
       assert.strictEqual(error.code, "AGENT_NOT_FOUND", result.stderr);
-      assert.match(error.details, /paseo ls/);
+      assert.match(error.details, /corso ls/);
     } finally {
       await daemon.stop();
     }
@@ -150,7 +150,7 @@ try {
       [otherId, dirs.workDir + "-other", "Other project"],
     ] as const) {
       await writeFile(
-        join(dirs.paseoHome, "agents", `${id}.json`),
+        join(dirs.corsoHome, "agents", `${id}.json`),
         JSON.stringify(
           {
             id,
@@ -171,7 +171,7 @@ try {
     const host = `127.0.0.1:${daemon.port}`;
     try {
       for (const command of ["inspect", "delete"]) {
-        const result = await runPaseoCli(daemon, [
+        const result = await runCorsoCli(daemon, [
           "agent",
           command,
           missingId,
@@ -193,7 +193,7 @@ try {
         [missingId, "--cwd", dirs.workDir],
       ]) {
         for (const command of ["delete", "stop"]) {
-          const result = await runPaseoCli(daemon, [command, ...args, "--json"]);
+          const result = await runCorsoCli(daemon, [command, ...args, "--json"]);
           assert.strictEqual(result.exitCode, 1, result.stdout);
           assert.strictEqual(
             JSON.parse(result.stderr).error.code,
@@ -203,11 +203,11 @@ try {
         }
       }
 
-      const deleted = await runPaseoCli(daemon, ["delete", "--cwd", dirs.workDir, "--json"]);
+      const deleted = await runCorsoCli(daemon, ["delete", "--cwd", dirs.workDir, "--json"]);
       assert.strictEqual(deleted.exitCode, 0, deleted.stderr);
       assert.deepStrictEqual(JSON.parse(deleted.stdout).agentIds, [titledId]);
 
-      const other = await runPaseoCli(daemon, [
+      const other = await runCorsoCli(daemon, [
         "agent",
         "inspect",
         otherId,
@@ -224,7 +224,7 @@ try {
     console.log("✓ conflicts preserve both agents and directory deletion removes only its match\n");
   }
 } finally {
-  await rm(paseoHome, { recursive: true, force: true });
+  await rm(corsoHome, { recursive: true, force: true });
 }
 
 console.log("=== All delete tests passed ===");

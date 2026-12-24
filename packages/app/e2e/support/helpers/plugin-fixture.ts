@@ -1,14 +1,14 @@
 import { cp, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@corso/client/internal/daemon-client";
 import type { Page } from "@playwright/test";
 import { z } from "zod";
 import appPackage from "../../../package.json";
 import { connectDaemonClient } from "./daemon-client-loader";
 import { parseWsJsonFrame } from "./ws-frames";
 
-export const pluginRequirements = { paseo: `>=${appPackage.version}` };
+export const pluginRequirements = { corso: `>=${appPackage.version}` };
 
 export interface PreparedDirectoryPlugin {
   id: string;
@@ -67,10 +67,10 @@ export async function withInstalledDirectoryPlugins(
   const prepared: PreparedDirectoryPlugin[] = [];
   try {
     for (const plugin of plugins) {
-      const directory = await mkdtemp(path.join(tmpdir(), `paseo-${plugin.id}-`));
+      const directory = await mkdtemp(path.join(tmpdir(), `corso-${plugin.id}-`));
       directories.push(directory);
       await writeFile(
-        path.join(directory, "paseo-plugin.json"),
+        path.join(directory, "corso-plugin.json"),
         JSON.stringify({ id: plugin.id, requirements: pluginRequirements }),
       );
       await writeFile(path.join(directory, plugin.entryFile ?? "index.client.tsx"), plugin.source);
@@ -103,12 +103,12 @@ export function trackReleasedSubscriptions(page: Page): Set<string> {
 }
 
 export async function copyPluginExample(name: string) {
-  const directory = await mkdtemp(path.join(tmpdir(), "paseo-plugin-example-"));
+  const directory = await mkdtemp(path.join(tmpdir(), "corso-plugin-example-"));
   try {
     await cp(path.resolve(__dirname, "../../../../../plugin-examples", name), directory, {
       recursive: true,
     });
-    const manifestPath = path.join(directory, "paseo-plugin.json");
+    const manifestPath = path.join(directory, "corso-plugin.json");
     const manifest = z
       .record(z.string(), z.unknown())
       .parse(JSON.parse(await readFile(manifestPath, "utf8")));

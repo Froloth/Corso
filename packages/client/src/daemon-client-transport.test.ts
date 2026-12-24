@@ -1,7 +1,7 @@
 import { EventEmitter } from "node:events";
 import { describe, expect, test, vi } from "vitest";
 import { WebSocketServer, type WebSocket as ServerSocket } from "ws";
-import { exportPublicKey, generateKeyPair } from "@getpaseo/relay/e2ee";
+import { exportPublicKey, generateKeyPair } from "@corso/relay/e2ee";
 import { DaemonClient, DaemonConnectionError } from "./daemon-client.js";
 import { createHostChannelTransport } from "./hosts/index.js";
 import { defaultWebSocketFactory } from "./daemon-client-websocket-transport.js";
@@ -83,12 +83,12 @@ describe("daemon-client transport helpers", () => {
     createWebSocketTransportFactory(socketFactory)({
       url: "ws://example.test",
       headers: { Authorization: "Bearer shared-secret" },
-      protocols: ["paseo.bearer.shared-secret"],
+      protocols: ["corso.bearer.shared-secret"],
     });
 
     expect(socketFactory).toHaveBeenCalledWith("ws://example.test", {
       headers: { Authorization: "Bearer shared-secret" },
-      protocols: ["paseo.bearer.shared-secret"],
+      protocols: ["corso.bearer.shared-secret"],
     });
   });
 
@@ -207,12 +207,12 @@ test("native drain capability survives WebSocket and encryption wrappers", async
 test("WebSocket transports report whether their bytes stay on this machine", () => {
   const factory = createWebSocketTransportFactory(() => ({ readyState: 1, send() {}, close() {} }));
   const local = (url: string) => factory({ url }).local;
-  expect(local("ws://127.0.0.1:6767/ws")).toBe(true);
-  expect(local("ws://localhost:6767/ws")).toBe(true);
-  expect(local("ws://[::1]:6767/ws")).toBe(true);
-  expect(local("ws+unix:///tmp/paseo.sock:/ws")).toBe(true);
-  expect(local("ws://192.168.1.12:6767/ws")).toBe(false);
-  expect(local("wss://relay.paseo.sh/ws?serverId=srv")).toBe(false);
+  expect(local("ws://127.0.0.1:7373/ws")).toBe(true);
+  expect(local("ws://localhost:7373/ws")).toBe(true);
+  expect(local("ws://[::1]:7373/ws")).toBe(true);
+  expect(local("ws+unix:///tmp/corso.sock:/ws")).toBe(true);
+  expect(local("ws://192.168.1.12:7373/ws")).toBe(false);
+  expect(local("wss://relay.corso.invalid/ws?serverId=srv")).toBe(false);
   // A relay forwards to a daemon that may be anywhere, even when the relay itself is local.
   const encrypted = createEncryptedTransport(factory({ url: "ws://127.0.0.1:8787/ws" }), {
     daemonPublicKeyB64: "unused-key",
@@ -323,7 +323,7 @@ describe("abandoned connections close their WebSocket", () => {
 
 describe("relay route", () => {
   const relayUrl = "wss://relay.test/ws?serverId=srv&role=client&v=2";
-  const directUrl = "ws://127.0.0.1:6767/ws";
+  const directUrl = "ws://127.0.0.1:7373/ws";
   const client = (url: string) => new DaemonClient({ url, clientId: "cid_route" });
 
   test("a client knows whether its own connection crosses a relay", () => {

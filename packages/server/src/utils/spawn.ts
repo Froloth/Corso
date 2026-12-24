@@ -1,10 +1,10 @@
 import type { ChildProcess } from "node:child_process";
-import { setProcessSpawnBackend } from "@getpaseo/plugin/internal/process-backend";
+import { setProcessSpawnBackend } from "@corso/plugin/internal/process-backend";
 import {
   spawnProcess as spawnCli,
   execCommand as execCli,
   type SpawnProcessOptions as CliSpawnOptions,
-} from "@getpaseo/plugin/server";
+} from "@corso/plugin/server";
 import {
   invalidateExecutableCache,
   isExecutableLaunchFailure,
@@ -16,11 +16,11 @@ import {
 } from "../process-launcher/index.js";
 import {
   createExternalCommandProcessEnv,
-  createPaseoInternalEnv,
+  createCorsoInternalEnv,
   stripAppImageRuntimeEnv,
   stripLinuxDesktopRuntimeEnv,
   type ProcessEnvRecord,
-} from "../server/paseo-env.js";
+} from "../server/corso-env.js";
 
 export { stripAppImageRuntimeEnv, stripLinuxDesktopRuntimeEnv };
 
@@ -39,7 +39,7 @@ let activeLauncherLease: ActiveLauncherLease | null = null;
 
 /**
  * Acquires a ref-counted lease on the daemon's `ProcessLauncher` and binds it as
- * the process spawn backend for `@getpaseo/plugin/server` (no-op in direct mode).
+ * the process spawn backend for `@corso/plugin/server` (no-op in direct mode).
  *
  * When multiple daemons run concurrently in one Node process (such as multi-daemon
  * E2E tests), they share the active launcher instance and the first lease's
@@ -160,7 +160,7 @@ export function spawnProcess(
   const resolvedBaseEnv = env ?? baseEnv ?? process.env;
   const childEnv =
     options?.envMode === "internal"
-      ? createPaseoInternalEnv({ ...resolvedBaseEnv, ...envOverlay })
+      ? createCorsoInternalEnv({ ...resolvedBaseEnv, ...envOverlay })
       : createExternalCommandProcessEnv(
           command,
           resolvedBaseEnv,
@@ -189,7 +189,7 @@ export async function execCommand(
   const resolvedBaseEnv = env ?? baseEnv ?? process.env;
   const childEnv =
     options?.envMode === "internal"
-      ? createPaseoInternalEnv({ ...resolvedBaseEnv, ...envOverlay })
+      ? createCorsoInternalEnv({ ...resolvedBaseEnv, ...envOverlay })
       : createExternalCommandProcessEnv(
           command,
           resolvedBaseEnv,

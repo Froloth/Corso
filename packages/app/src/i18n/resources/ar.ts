@@ -314,7 +314,7 @@ export const ar: TranslationResources = {
     errors: {
       removePluginCommandAttachments: "أزل المرفقات لتشغيل الأمر /{{command}}.",
       failedToSend: "فشل في إرسال الرسالة",
-      sendConnectionLost: "انقطع الاتصال. لم يتمكن Paseo من تأكيد إرسال رسالتك.",
+      sendConnectionLost: "انقطع الاتصال. لم يتمكن Corso من تأكيد إرسال رسالتك.",
       failedToCreateAgent: "فشل في إنشاء الوكيل",
       noHostSelected: "لم يتم تحديد مضيف",
       initialPromptRequired: "مطلوب موجه الأولي",
@@ -486,7 +486,7 @@ export const ar: TranslationResources = {
       details: "تفاصيل",
     },
     dictation: {
-      insecureContext: "افتح Paseo عبر HTTPS أو localhost لاستخدام الميكروفون.",
+      insecureContext: "افتح Corso عبر HTTPS أو localhost لاستخدام الميكروفون.",
       unsupported: "الإملاء غير متاح في هذا المتصفح.",
       noMicrophone: "صِل ميكروفونًا وحاول مرة أخرى.",
       permissionDenied: "اسمح بالوصول إلى الميكروفون وحاول مرة أخرى.",
@@ -634,7 +634,7 @@ export const ar: TranslationResources = {
       copied: "تم النسخ",
     },
     linkActions: {
-      openInPaseo: "فتح في Paseo",
+      openInCorso: "فتح في Corso",
       openInDefaultBrowser: "فتح في المتصفح الافتراضي",
       openInExternalApp: "فتح في تطبيق خارجي",
       copyLink: "نسخ الرابط",
@@ -1123,7 +1123,7 @@ export const ar: TranslationResources = {
           updateCurrent: "التحديث غير متاح لأن هذا الفرع محدث بالفعل باستخدام{{baseRef}}",
           mergePrNoGithub: "دمج PR غير متاح الآن لأن GitHub غير متصل",
           archiveNotWorktree:
-            "الأرشيف غير متاح هنا لأنه لم يتم إنشاء مساحة العمل هذه كشجرة عمل Paseo",
+            "الأرشيف غير متاح هنا لأنه لم يتم إنشاء مساحة العمل هذه كشجرة عمل Corso",
           mergePrNoForge: "دمج {{noun}} غير متاح الآن لأن {{brand}} غير متصل",
           mergePrMissing: "دمج PR غير متاح لأنه لا يوجد طلب سحب حتى الآن",
           mergePrDraft: "دمج PR غير متاح لأن طلب السحب لا يزال مسودة",
@@ -1537,7 +1537,7 @@ export const ar: TranslationResources = {
       discord: "Discord",
       github: "إنشاء مشكلة على GitHub",
       whatsNew: "ما الجديد",
-      appName: "Paseo",
+      appName: "Corso",
     },
     sections: {
       search: "بحث",
@@ -1563,7 +1563,7 @@ export const ar: TranslationResources = {
       confirmations: {
         removeTitle: "هل تريد إزالة المشروع؟",
         removeMessage:
-          'هل تريد إزالة "{{projectName}}"؟\n\nسيؤدي هذا إلى إزالة المشروع من Paseo. لن يتم تغيير الملفات الموجودة على القرص.',
+          'هل تريد إزالة "{{projectName}}"؟\n\nسيؤدي هذا إلى إزالة المشروع من Corso. لن يتم تغيير الملفات الموجودة على القرص.',
         removeMessageWithWorkspaces:
           'هل تريد إزالة "{{projectName}}"؟\n\nسيؤدي هذا إلى أرشفة {{workspaces}} وإغلاق الطرفيات. لن يتم تغيير الملفات الموجودة على القرص.',
         removeMessageWithAgents:
@@ -1571,9 +1571,9 @@ export const ar: TranslationResources = {
         removeMessageWithRunningAgents:
           'هل تريد إزالة "{{projectName}}"؟\n\nسيؤدي هذا إلى أرشفة {{workspaces}} وإيقاف {{runningAgents}} (مع أرشفة {{agents}} وإغلاق الطرفيات). لن يتم تغيير الملفات الموجودة على القرص.',
         removeMessageDisposingWorktrees:
-          'هل تريد إزالة "{{projectName}}"؟\n\nسيؤدي هذا إلى أرشفة {{workspaces}} وإغلاق الطرفيات وحذف worktrees الخاصة بـ Paseo. لن يتم تغيير مجلد مشروعك.',
+          'هل تريد إزالة "{{projectName}}"؟\n\nسيؤدي هذا إلى أرشفة {{workspaces}} وإغلاق الطرفيات وحذف worktrees الخاصة بـ Corso. لن يتم تغيير مجلد مشروعك.',
         removeMessageDisposingWorktreesWithAgents:
-          'هل تريد إزالة "{{projectName}}"؟\n\nسيؤدي هذا إلى أرشفة {{workspaces}} و{{agents}} وإغلاق الطرفيات وحذف worktrees الخاصة بـ Paseo. لن يتم تغيير مجلد مشروعك.',
+          'هل تريد إزالة "{{projectName}}"؟\n\nسيؤدي هذا إلى أرشفة {{workspaces}} و{{agents}} وإغلاق الطرفيات وحذف worktrees الخاصة بـ Corso. لن يتم تغيير مجلد مشروعك.',
         removeMessageWithWarnings: 'هل تريد إزالة "{{projectName}}"؟\n\n{{warnings}}',
         workspaceCount_zero: "{{count}} مساحة عمل",
         workspaceCount_one: "{{count}} مساحة عمل",
@@ -1759,7 +1759,7 @@ export const ar: TranslationResources = {
       close: "إغلاق النافذة",
     },
     quitting: {
-      title: "جارٍ إنهاء Paseo...",
+      title: "جارٍ إنهاء Corso...",
       detail: "إيقاف البرنامج الخفي المحلي.",
     },
     daemon: {
@@ -1774,20 +1774,20 @@ export const ar: TranslationResources = {
       },
       management: {
         title: "إدارة البرنامج الخفي المدمج",
-        hint: "اسمح لـ Paseo ببدء تشغيل البرنامج الخفي المدمج وإيقافه",
+        hint: "اسمح لـ Corso ببدء تشغيل البرنامج الخفي المدمج وإيقافه",
         pauseTitle: "وقفة المدمج في البرنامج الخفي",
         pauseMessage:
           "سيؤدي هذا إلى إيقاف البرنامج الخفي المدمج على الفور. سيتم إيقاف تشغيل الوكلاء والمحطات الطرفية المتصلة بالبرنامج الخفي المدمج.",
         pauseAndStop: "وقفة وتوقف",
         registrationFailed:
-          "Built-in daemon started, but Paseo could not save the localhost connection. Toggle daemon management off and on again, or add localhost manually.",
+          "Built-in daemon started, but Corso could not save the localhost connection. Toggle daemon management off and on again, or add localhost manually.",
         pausedStopFailed:
-          "تم إيقاف إدارة البرنامج الخفي المضمنة مؤقتًا، لكن لم يتمكن Paseo من إيقاف البرنامج الخفي.",
+          "تم إيقاف إدارة البرنامج الخفي المضمنة مؤقتًا، لكن لم يتمكن Corso من إيقاف البرنامج الخفي.",
         updateFailed: "غير قادر على تحديث إدارة البرنامج الخفي المضمنة.",
       },
       keepRunning: {
         title: "استمر في تشغيل البرنامج الخفي بعد الإقلاع عن التدخين",
-        hint: "يستمر تشغيل Daemon عند إنهاء Paseo",
+        hint: "يستمر تشغيل Daemon عند إنهاء Corso",
       },
       logs: {
         title: "ملف السجل",
@@ -1802,7 +1802,7 @@ export const ar: TranslationResources = {
       fullStatus: {
         title: "الوضع الكامل",
         modalTitle: "حالة Daemon",
-        hint: "يقوم بتشغيل`paseo daemon status`ويظهر الإخراج",
+        hint: "يقوم بتشغيل`corso daemon status`ويظهر الإخراج",
         view: "عرض الحالة",
         copied: "تم نسخ الحالة إلى الحافظة.",
         fetchFailed: "فشل جلب حالة البرنامج الخفي:{{message}}",
@@ -1870,7 +1870,7 @@ export const ar: TranslationResources = {
     },
     rosetta: {
       title: "قم بتنزيل نسخة Apple Silicon",
-      runningIntel: "أنت تقوم بتشغيل إصدار Intel من Paseo ضمن Rosetta على Apple Silicon.",
+      runningIntel: "أنت تقوم بتشغيل إصدار Intel من Corso ضمن Rosetta على Apple Silicon.",
       highCpu:
         "يؤدي هذا إلى ارتفاع استخدام وحدة المعالجة المركزية. قم بتنزيل إصدار Apple Silicon لإصلاحه.",
       download: "تحميل",
@@ -1913,7 +1913,7 @@ export const ar: TranslationResources = {
         microphone: "لم يتم التحقق من حالة الميكروفون بعد.",
       },
       testNotification: {
-        title: "اختبار الإخطار Paseo",
+        title: "اختبار الإخطار Corso",
         body: "إذا كان بإمكانك رؤية ذلك، فهذا يعني أن إشعارات سطح المكتب تعمل.",
         notDelivered: "لم يتم تسليم الإخطار. تحقق من إعدادات النظام > الإشعارات.",
         failed: "فشل في إرسال الإخطار.",
@@ -1922,14 +1922,14 @@ export const ar: TranslationResources = {
     integrations: {
       cli: {
         statusFailed: "غير قادر على التحقق من حالة تثبيت CLI.",
-        installFailed: "غير قادر على تثبيت PaseoCLI.",
-        uninstallFailed: "تعذر إلغاء تثبيت Paseo CLI.",
-        keptForeign: "تم الإبقاء على أمر paseo لم يثبته Paseo. احذفه بنفسك لإلغاء تثبيته.",
+        installFailed: "غير قادر على تثبيت CorsoCLI.",
+        uninstallFailed: "تعذر إلغاء تثبيت Corso CLI.",
+        keptForeign: "تم الإبقاء على أمر corso لم يثبته Corso. احذفه بنفسك لإلغاء تثبيته.",
       },
     },
   },
   rootError: {
-    title: "واجه Paseo مشكلة.",
+    title: "واجه Corso مشكلة.",
     body: "جرّب مرة أخرى لإعادة تحميل التطبيق. إذا استمر حدوث ذلك، فأرفق التفاصيل أدناه عند الإبلاغ عنه.",
     details: "التفاصيل",
   },
@@ -2011,7 +2011,7 @@ export const ar: TranslationResources = {
   },
   onboarding: {
     setup: {
-      title: "Paseo",
+      title: "Corso",
       stepCounter: "الخطوة {{current}} من {{total}}",
       skip: "تخطي الإعداد",
       continue: "متابعة",
@@ -2019,13 +2019,13 @@ export const ar: TranslationResources = {
       steps: {
         appearance: {
           label: "المظهر",
-          title: "مرحبًا بك في Paseo",
+          title: "مرحبًا بك في Corso",
           description: "لنبدأ باختيار المظهر",
         },
         providers: {
           label: "المزوّدون",
           title: "مزوّدوك",
-          description: "يشغّل Paseo أدوات CLI للوكلاء المثبتة على هذا الكمبيوتر",
+          description: "يشغّل Corso أدوات CLI للوكلاء المثبتة على هذا الكمبيوتر",
         },
         projects: {
           label: "المشاريع",
@@ -2049,27 +2049,27 @@ export const ar: TranslationResources = {
         },
         orchestration: {
           label: "التنسيق",
-          title: "اسمح للوكلاء باستخدام Paseo",
+          title: "اسمح للوكلاء باستخدام Corso",
           description: "اسمح لوكلائك بإنشاء مساحات عمل والتحدث مع وكلاء آخرين",
         },
         phone: {
           label: "الجوال",
           title: "خذ وكلاءك معك",
           description:
-            "يتيح لك تطبيق الجوال الأصلي كامل الميزات التحكم في أي كمبيوتر يعمل عليه Paseo من هاتفك",
+            "يتيح لك تطبيق الجوال الأصلي كامل الميزات التحكم في أي كمبيوتر يعمل عليه Corso من هاتفك",
           appStore: "App Store",
           googlePlay: "Google Play",
         },
       },
     },
-    title: "مرحبا بكم في Paseo",
+    title: "مرحبا بكم في Corso",
     subtitle: "قم بتوصيل جهاز الكمبيوتر الخاص بك للبدء",
     actions: {
       settings: "إعدادات",
     },
     install: {
       npm: {
-        install: "ثبّت Paseo على جهاز الكمبيوتر",
+        install: "ثبّت Corso على جهاز الكمبيوتر",
         start: "شغّله",
         getPairingLink: "فعّل الترحيل للحصول على رابط اقتران",
         getQrCode: "فعّل الترحيل للحصول على رمز QR",
@@ -2088,7 +2088,7 @@ export const ar: TranslationResources = {
         pairDevice: "اختر «{{label}}»",
       },
     },
-    alreadyRunning: "هل يعمل Paseo لديك بالفعل؟",
+    alreadyRunning: "هل يعمل Corso لديك بالفعل؟",
   },
   modelSelector: {
     title: "حدد المزود",
@@ -2224,10 +2224,10 @@ export const ar: TranslationResources = {
       relayOff: "الترحيل متوقف على هذا المضيف",
       noAddress: "لا يملك هذا المضيف عنوانًا للمشاركة",
       connectionLost: "{{connection}} لم يعد متاحًا. اختر اتصالًا آخر.",
-      shareHint: "امسح هذا بتطبيق Paseo أو افتح الرابط",
-      shareHintNamed: "يمكن لـ {{name}} مسح هذا بتطبيق Paseo أو فتح الرابط",
-      shareHintAddress: "امسح هذا بتطبيق Paseo أو الصق الرابط في «أضف مضيفًا»",
-      shareHintAddressNamed: "يمكن لـ {{name}} مسح هذا بتطبيق Paseo أو لصق الرابط في «أضف مضيفًا»",
+      shareHint: "امسح هذا بتطبيق Corso أو افتح الرابط",
+      shareHintNamed: "يمكن لـ {{name}} مسح هذا بتطبيق Corso أو فتح الرابط",
+      shareHintAddress: "امسح هذا بتطبيق Corso أو الصق الرابط في «أضف مضيفًا»",
+      shareHintAddressNamed: "يمكن لـ {{name}} مسح هذا بتطبيق Corso أو لصق الرابط في «أضف مضيفًا»",
       expiresMinutes: "استخدام واحد · تنتهي خلال {{count}} د",
       expiresHours: "استخدام واحد · تنتهي خلال {{count}} س",
       expiresDays: "استخدام واحد · تنتهي خلال {{count}} يوم",
@@ -2247,13 +2247,13 @@ export const ar: TranslationResources = {
       passwordSetSummary: "مضبوطة",
       passwordSetHint: "مطلوبة للاتصالات البعيدة",
       passwordEnvSummary: "مضبوطة عبر البيئة",
-      passwordEnvHint: "يتم التحكم بها عبر PASEO_PASSWORD على هذا المضيف",
+      passwordEnvHint: "يتم التحكم بها عبر CORSO_PASSWORD على هذا المضيف",
       yourAccountTitle: "حسابك",
       sharedTitle: "الوصول المشترك",
       enableLabel: "تفعيل التحكم في الوصول",
       enableHint: "الحسابات المدعوة فقط يمكنها الاتصال",
       enableHintPassword: "يمكن للحسابات المدعوة ولمن لديه كلمة المرور الاتصال",
-      enableEnvHint: "يتحكم فيه PASEO_PASSWORD",
+      enableEnvHint: "يتحكم فيه CORSO_PASSWORD",
       relayUpgradeLabel: "روابط الترحيل القديمة لا تزال تتصل بدون دعوة.",
       relayUpgradeAction: "طلب الدعوات عبر الترحيل",
       relayLatchWarning: "إذا عطّلت التحكم في الوصول لاحقًا، فستظل اتصالات الترحيل تتطلب دعوة.",
@@ -2444,9 +2444,9 @@ export const ar: TranslationResources = {
       description: "رفض هذا المضيف كلمة المرور المحفوظة.",
     },
     updateRequired: {
-      title: "حدّث Paseo للاتصال",
-      incompatibleDescription: "يتطلب هذا المضيف إصدارًا أحدث من Paseo.",
-      unsupportedAuthDescription: "يتطلب هذا المضيف طريقة تسجيل دخول لا يدعمها هذا الإصدار من Paseo.",
+      title: "حدّث Corso للاتصال",
+      incompatibleDescription: "يتطلب هذا المضيف إصدارًا أحدث من Corso.",
+      unsupportedAuthDescription: "يتطلب هذا المضيف طريقة تسجيل دخول لا يدعمها هذا الإصدار من Corso.",
     },
     pairingRequired: {
       title: "الإقران مطلوب",
@@ -2537,7 +2537,7 @@ export const ar: TranslationResources = {
       keyChanged: {
         title: "تغيّرت هوية المضيف",
         description:
-          "يستخدم هذا الرابط معرّف المضيف نفسه الخاص بـ «{{label}}»، لكن بمفتاح تشفير مختلف. يحدث هذا إذا أعدت ضبط Paseo على ذلك الجهاز، أو إذا كان شخص ما يحاول انتحال هوية مضيفك.",
+          "يستخدم هذا الرابط معرّف المضيف نفسه الخاص بـ «{{label}}»، لكن بمفتاح تشفير مختلف. يحدث هذا إذا أعدت ضبط Corso على ذلك الجهاز، أو إذا كان شخص ما يحاول انتحال هوية مضيفك.",
         passwordNote:
           "يؤدي استبدال الهوية إلى مسح أي كلمة مرور محفوظة لهذا المضيف. تابع فقط إذا أعدت ضبط هذا المضيف بنفسك.",
         savedKeyLabel: "المفتاح المحفوظ",
@@ -2612,7 +2612,7 @@ export const ar: TranslationResources = {
     },
     remoteSsh: {
       title: "SSH عن بُعد",
-      helper: "الاتصال بخادم Paseo يعمل على المضيف البعيد.",
+      helper: "الاتصال بخادم Corso يعمل على المضيف البعيد.",
       fields: {
         target: "مضيف SSH",
         password: "كلمة مرور الدايمون",
@@ -2672,7 +2672,7 @@ export const ar: TranslationResources = {
       enableDescription:
         "يتيح التتابع لهذا الجهاز الاتصال من أي مكان. حركة مرور الإقران مشفرة من طرف إلى طرف.",
       relayDocs: "كيفية عمل التتابع",
-      relayDocsAccessibility: "اقرأ كيفية عمل تتابع Paseo",
+      relayDocsAccessibility: "اقرأ كيفية عمل تتابع Corso",
       enableRelay: "تمكين التتابع",
       enablingRelay: "جارٍ التمكين...",
       notNow: "ليس الآن",
@@ -2680,9 +2680,9 @@ export const ar: TranslationResources = {
         "بدون التتابع، اتصل مباشرة عبر TCP أو Tailscale أو شبكة VPN أخرى. لن يتم إنشاء رمز QR.",
       tailscaleDocs: "إعداد Tailscale",
       tailscaleDocsAccessibility: "اقرأ كيفية الاتصال عبر Tailscale",
-      updateRequired: "حدّث المضيف لتمكين التتابع من Paseo Desktop.",
+      updateRequired: "حدّث المضيف لتمكين التتابع من Corso Desktop.",
       unavailable: "عرض الاقتران غير متاح.",
-      hint: "قم بمسح رمز QR هذا باستخدام Paseo على هاتفك، أو انسخ الرابط أدناه.",
+      hint: "قم بمسح رمز QR هذا باستخدام Corso على هاتفك، أو انسخ الرابط أدناه.",
       securityWarning:
         "تعامل مع رابط الاقتران هذا ككلمة مرور. يمكن لأي شخص يملكه الوصول إلى هذا البرنامج الخفي.",
       passwordProtected:
@@ -2720,7 +2720,7 @@ export const ar: TranslationResources = {
   serviceUrl: {
     title: "افتح الخدمة URL",
     message: "افتح{{url}}؟",
-    inPaseo: "في Paseo",
+    inCorso: "في Corso",
     externalBrowser: "متصفح خارجي",
     dontAskAgain: "لا تسأل مرة أخرى",
   },
@@ -2778,7 +2778,7 @@ export const ar: TranslationResources = {
         alwaysUseFilename: "استخدام دائمًا لـ {{filename}}",
         option: "{{title}} — {{owner}}",
         builtin: {
-          owner: "Paseo",
+          owner: "Corso",
           markdown: "Markdown",
           html: "HTML",
           image: "صورة",
@@ -2874,9 +2874,9 @@ export const ar: TranslationResources = {
       one: "استخدم {{count}} أداة أخرى",
       other: "استخدم {{count}} أدوات أخرى",
     },
-    paseoCalls: {
-      one: "استدعى Paseo {{count}} مرة",
-      other: "استدعى Paseo {{count}} مرات",
+    corsoCalls: {
+      one: "استدعى Corso {{count}} مرة",
+      other: "استدعى Corso {{count}} مرات",
     },
     and: "و",
   },
@@ -3085,7 +3085,7 @@ export const ar: TranslationResources = {
       backToHosts: "العودة إلى المضيفين",
       routesTitle: "كيف يتصل هذا الجهاز",
       routesInfo:
-        "المسارات المحفوظة التي يستخدمها هذا الجهاز للوصول إلى هذا المضيف. يختار Paseo أسرع مسار متاح.",
+        "المسارات المحفوظة التي يستخدمها هذا الجهاز للوصول إلى هذا المضيف. يختار Corso أسرع مسار متاح.",
       addRoute: "إضافة مسار",
       activeRoute: "نشط",
     },
@@ -3164,7 +3164,7 @@ export const ar: TranslationResources = {
       send: "إرسال",
       sending: "جارٍ الإرسال...",
       sentTitle: "تم إرسال إشعار الاختبار",
-      sentDescription: "سلّم Paseo الإشعار إلى نظام التشغيل.",
+      sentDescription: "سلّم Corso الإشعار إلى نظام التشغيل.",
       sendFailedTitle: "تعذر إرسال إشعار الاختبار",
     },
     hostSections: {
@@ -3187,14 +3187,14 @@ export const ar: TranslationResources = {
     metadataGeneration: {
       title: "إنشاء البيانات الوصفية",
       description:
-        "اختر النموذج والتعليمات التي يستخدمها Paseo لعناوين مساحات العمل وأسماء الفروع ورسائل الالتزام ومسودات طلبات السحب",
+        "اختر النموذج والتعليمات التي يستخدمها Corso لعناوين مساحات العمل وأسماء الفروع ورسائل الالتزام ومسودات طلبات السحب",
       selection: "اختيار النموذج",
       automatic: "تلقائي",
       preferred: "يدوي",
-      automaticHint: "يختار Paseo نموذجًا سريعًا متاحًا",
-      preferredHint: "اختر النموذج الذي يستخدمه Paseo",
+      automaticHint: "يختار Corso نموذجًا سريعًا متاحًا",
+      preferredHint: "اختر النموذج الذي يستخدمه Corso",
       model: "النموذج",
-      modelHint: "يُستخدم هذا النموذج فقط. إذا فشل، لا يجرّب Paseo نموذجًا آخر",
+      modelHint: "يُستخدم هذا النموذج فقط. إذا فشل، لا يجرّب Corso نموذجًا آخر",
       instructions: "التعليمات",
       instructionsHint: "تُطبَّق على جميع البيانات الوصفية المنشأة على هذا المضيف",
       instructionsPlaceholder:
@@ -3276,10 +3276,10 @@ export const ar: TranslationResources = {
       pluginExecutionBypass: {
         label: "تشغيل الإضافات دون سؤال",
         description:
-          "يمكن لأي مضيف متصل تشغيل تعليمات الإضافات داخل Paseo والوصول إلى المضيفين الآخرين",
+          "يمكن لأي مضيف متصل تشغيل تعليمات الإضافات داخل Corso والوصول إلى المضيفين الآخرين",
         confirmTitle: "تشغيل الإضافات دون سؤال؟",
         confirmMessage:
-          "يمكن لأي مضيف متصل تشغيل تعليمات الإضافات داخل Paseo والوصول إلى المضيفين المتصلين الآخرين. فعّل هذا الخيار فقط إذا كنت تثق بكل مضيف تتصل به.",
+          "يمكن لأي مضيف متصل تشغيل تعليمات الإضافات داخل Corso والوصول إلى المضيفين المتصلين الآخرين. فعّل هذا الخيار فقط إذا كنت تثق بكل مضيف تتصل به.",
         confirmAction: "تفعيل",
       },
       externalAppLinks: {
@@ -3354,7 +3354,7 @@ export const ar: TranslationResources = {
       serviceUrls: {
         options: {
           ask: "بسأل",
-          inApp: "في Paseo",
+          inApp: "في Corso",
           external: "متصفح خارجي",
         },
       },
@@ -3435,7 +3435,7 @@ export const ar: TranslationResources = {
         viewChanges: "عرض التغييرات",
         confirmTitle: "التبديل إلى Nightly؟",
         confirmMessage:
-          "يُبنى إصدار Nightly جديد من main في الأيام التي يتغير فيها. قد تتعطل بعض الأشياء. اختر Stable إذا كنت تعتمد على Paseo في عملك اليومي.",
+          "يُبنى إصدار Nightly جديد من main في الأيام التي يتغير فيها. قد تتعطل بعض الأشياء. اختر Stable إذا كنت تعتمد على Corso في عملك اليومي.",
         confirmLabel: "استخدام Nightly",
       },
       autoUpdate: {
@@ -3455,13 +3455,13 @@ export const ar: TranslationResources = {
         label: "تحديثات التطبيق",
         readyToInstall: "جاهز للتثبيت:{{version}}",
         downloadTitle: "تنزيل تحديث سطح المكتب",
-        downloadMessage: "سيؤدي هذا إلى تنزيل تحديث Paseo وتثبيته على هذا الكمبيوتر",
+        downloadMessage: "سيؤدي هذا إلى تنزيل تحديث Corso وتثبيته على هذا الكمبيوتر",
         downloadConfirm: "تنزيل وتثبيت",
         download: "تنزيل",
         downloadTo: "تنزيل {{version}}",
         downloading: "جارٍ التنزيل...",
         installTitle: "تثبيت تحديث سطح المكتب",
-        installMessage: "يؤدي هذا إلى تحديث Paseo على هذا الكمبيوتر",
+        installMessage: "يؤدي هذا إلى تحديث Corso على هذا الكمبيوتر",
         installConfirm: "تثبيت التحديث",
         update: "تحديث",
         updateTo: "التحديث إلى{{version}}",
@@ -3649,7 +3649,7 @@ export const ar: TranslationResources = {
       commandLine: {
         title: "سطر الأوامر",
         description: "وكلاء التحكم والبرنامج النصي من المحطة الطرفية الخاصة بك",
-        accessibilityLabel: "تثبيت Paseo CLI",
+        accessibilityLabel: "تثبيت Corso CLI",
       },
     },
     permissions: {
@@ -3754,12 +3754,12 @@ export const ar: TranslationResources = {
         ...en.settings.host.skills,
         sectionTitle: "مهارات التنسيق",
         title: "مهارات التنسيق",
-        description: "علّم وكلاءك كيفية استخدام أدوات Paseo",
+        description: "علّم وكلاءك كيفية استخدام أدوات Corso",
         updateAvailable: "التحديث متاح",
-        updateTitle: "تحديث مهارات Paseo ؟",
-        uninstallTitle: "إلغاء تثبيت مهارات Paseo ؟",
+        updateTitle: "تحديث مهارات Corso ؟",
+        uninstallTitle: "إلغاء تثبيت مهارات Corso ؟",
         uninstallMessage:
-          "يزيل جميع مهارات تنسيق Paseo من ~/.agents و~/.claude و~/.codex و~/.gemini/config.",
+          "يزيل جميع مهارات تنسيق Corso من ~/.agents و~/.claude و~/.codex و~/.gemini/config.",
         choose: "اختيار المهارات",
         chooseAll: "كل المهارات",
         chooseAllHint: "أبقِ جميع المهارات المرفقة مثبتة، بما فيها ما يُضاف لاحقًا.",
@@ -3808,7 +3808,7 @@ export const ar: TranslationResources = {
           },
           browser: {
             title: "المتصفح",
-            hint: "التحكم في علامات تبويب متصفح Paseo بما في ذلك الجلسات المسجّل الدخول إليها. فعّل هذا الخيار فقط للوكلاء الموثوقين.",
+            hint: "التحكم في علامات تبويب متصفح Corso بما في ذلك الجلسات المسجّل الدخول إليها. فعّل هذا الخيار فقط للوكلاء الموثوقين.",
           },
         },
       },
@@ -3817,7 +3817,7 @@ export const ar: TranslationResources = {
         unavailable: "اتصل بهذا المضيف لإدارة التنسيق",
         enableTools: {
           title: "تمكين الأدوات",
-          hint: "يسمح لـ Paseo والإضافات بتوفير الأدوات للوكلاء.",
+          hint: "يسمح لـ Corso والإضافات بتوفير الأدوات للوكلاء.",
           accessibilityLabel: "تمكين الأدوات",
           updateFailed: "تعذر تحديث الأدوات.",
         },
@@ -3967,10 +3967,10 @@ export const ar: TranslationResources = {
             "هذا المضيف غير متصل. انتظر حتى يصبح متصلاً بالإنترنت قبل إعادة التشغيل.",
           offlineTitle: "Host غير متصل",
           offlineMessage:
-            "هذا المضيف غير متصل.  يقوم Paseo بإعادة الاتصال تلقائيًا - انتظر حتى يتم الاتصال بالإنترنت مرة أخرى قبل إعادة التشغيل.",
+            "هذا المضيف غير متصل.  يقوم Corso بإعادة الاتصال تلقائيًا - انتظر حتى يتم الاتصال بالإنترنت مرة أخرى قبل إعادة التشغيل.",
           requestFailedTitle: "خطأ",
           requestFailedMessage:
-            "فشل في إرسال طلب إعادة التشغيل.  يقوم Paseo بإعادة الاتصال تلقائيًا - حاول مرة أخرى بمجرد ظهور المضيف على أنه متصل بالإنترنت.",
+            "فشل في إرسال طلب إعادة التشغيل.  يقوم Corso بإعادة الاتصال تلقائيًا - حاول مرة أخرى بمجرد ظهور المضيف على أنه متصل بالإنترنت.",
           closeTerminals: "إعادة التشغيل وإغلاق الطرفيات",
           closeTerminalsHint: "يعيد التشغيل ويغلق أيضًا كل الطرفيات المفتوحة على هذا المضيف.",
           closeTerminalsConfirmMessage:
@@ -3979,7 +3979,7 @@ export const ar: TranslationResources = {
         },
         update: {
           desktopManagedHint:
-            "يدير Paseo Desktop هذا البرنامج الخفي. حدّث Paseo Desktop على المضيف.",
+            "يدير Corso Desktop هذا البرنامج الخفي. حدّث Corso Desktop على المضيف.",
           title: "Update daemon",
           hint: "Update the daemon to the latest version and restart it",
           confirm: "Update",
@@ -4065,12 +4065,12 @@ export const ar: TranslationResources = {
         defaultMode: "افتراضي",
         managedMode: "مُدار",
         customMode: "مخصص",
-        managedHint: "يدير Paseo هذا المجلد ويحذفه عند إزالة المزوّد.",
+        managedHint: "يدير Corso هذا المجلد ويحذفه عند إزالة المزوّد.",
         folderPath: "مسار المجلد",
         copyField: "نسخ {{label}}",
-        customHint: "تبقى المجلدات خارج المجلد الذي يديره Paseo.",
+        customHint: "تبقى المجلدات خارج المجلد الذي يديره Corso.",
         removeDirectory:
-          "يحذف المزوّد ومفاتيحه المحفوظة وأي مجلد يديره Paseo له. تبقى المجلدات الأخرى.",
+          "يحذف المزوّد ومفاتيحه المحفوظة وأي مجلد يديره Corso له. تبقى المجلدات الأخرى.",
         signInTitle: "تسجيل الدخول من الطرفية",
         command: "الأمر",
         copySignInCommand: "نسخ أمر تسجيل الدخول",
@@ -4190,13 +4190,13 @@ export const ar: TranslationResources = {
         savedToast: "تم تحديث المشروع",
       },
       readFailures: {
-        invalidTitle: "تعذر تحليل paseo.json",
+        invalidTitle: "تعذر تحليل corso.json",
         invalidDescription: "قم بإصلاح الملف على القرص، ثم أعد تحميله.",
         missingTitle: "هذا المضيف ليس لديه هذا المشروع",
         missingSingleHost: "المضيف المحدد ليس لديه سجل لهذا المشروع.",
-        transportTitle: "تعذر تحميل paseo.json",
+        transportTitle: "تعذر تحميل corso.json",
         transportFallback: "المضيف لم يستجب.",
-        failedTitle: "تعذر تحميل paseo.json",
+        failedTitle: "تعذر تحميل corso.json",
         failedDescription: "أعد التحميل للمحاولة مرة أخرى.",
       },
       worktree: {
@@ -4206,7 +4206,7 @@ export const ar: TranslationResources = {
         docsTooltip: "راجع المستندات لمزيد من التفاصيل ومتغيرات البيئة المتاحة لهذه الأوامر",
         setup: "يثبت",
         setupAccessibility: "أوامر إعداد شجرة العمل",
-        uncommittedTitle: "ثبّت تغييرات paseo.json",
+        uncommittedTitle: "ثبّت تغييرات corso.json",
         uncommittedDescription:
           "تستخدم أشجار العمل الجديدة نص الإعداد البرمجي من الفرع الأساسي الذي تحدده.",
         teardown: "هدم",
@@ -4231,7 +4231,7 @@ export const ar: TranslationResources = {
         newScript: "نص جديد",
         editScript: "تحرير{{name}}",
         runAsService: "تشغيل كخدمة",
-        serviceHint: "يشرف Paseo على العملية ويعين منفذًا عبر $PASEO_PORT",
+        serviceHint: "يشرف Corso على العملية ويعين منفذًا عبر $CORSO_PORT",
         actions: {
           add: "إضافة البرنامج النصي",
           edit: "يحرر",
@@ -4240,7 +4240,7 @@ export const ar: TranslationResources = {
       },
       metadata: {
         title: "توليد البيانات الوصفية",
-        info: "تعليمات خاصة بالمشروع يتم إدخالها في الذكاء الاصطناعي الذي يستخدمه Paseo لإنشاء بيانات التعريف - استخدمها لفرض اصطلاحات فريقك مثل تسمية الفرع أو نمط الالتزام أو تنسيق PR",
+        info: "تعليمات خاصة بالمشروع يتم إدخالها في الذكاء الاصطناعي الذي يستخدمه Corso لإنشاء بيانات التعريف - استخدمها لفرض اصطلاحات فريقك مثل تسمية الفرع أو نمط الالتزام أو تنسيق PR",
         branchName: "اسماء الفروع",
         branchNamePlaceholder: "بادئة الفروع بـ fet/ أو Fix/, mb/ للفروع الشخصية",
         commitMessage: "ارتكاب الرسائل",
@@ -4250,8 +4250,8 @@ export const ar: TranslationResources = {
       },
       writeFailures: {
         staleTitle: "تم تغيير التكوين على القرص",
-        staleDescription: "أعد التحميل لجلب أحدث ملف paseo.json قبل الحفظ.",
-        failedTitle: "تعذر حفظ paseo.json",
+        staleDescription: "أعد التحميل لجلب أحدث ملف corso.json قبل الحفظ.",
+        failedTitle: "تعذر حفظ corso.json",
         failedDescription: "حاول مرة أخرى، أو أعد تحميل الإصدار الأحدث من القرص.",
       },
       actions: {
@@ -4263,7 +4263,7 @@ export const ar: TranslationResources = {
         cancel: "يلغي",
       },
       dangerZone: "منطقة الخطر",
-      removeHint: "يزيل هذا المشروع من Paseo دون حذف الملفات على القرص",
+      removeHint: "يزيل هذا المشروع من Corso دون حذف الملفات على القرص",
     },
   },
   externalProtocolPrompt: {

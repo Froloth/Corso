@@ -6,4 +6,4 @@ Plugins
 - Fixed the model picker in plugin <AgentChat> views staying stuck on Loading... after the provider catalog loads
 - Fixed plugins failing with Unknown agent when appending timeline items to an unloaded agent after a daemon restart
 
-Full notes: https://paseo.sh/changelog
+Full notes: https://corso.invalid/changelog

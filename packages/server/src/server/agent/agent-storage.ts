@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { Logger } from "pino";
-import type { JsonValue } from "@getpaseo/protocol/agent-types";
+import type { JsonValue } from "@corso/protocol/agent-types";
 
 import type { DaemonDatabase } from "../database/index.js";
 import { moveToBackup } from "../file-backup.js";
@@ -32,7 +32,7 @@ import {
 } from "./agent-sdk-types.js";
 import { AGENT_MODE_OBJECT_SCHEMA } from "./provider-catalog-cache.js";
 import { AgentOwnerSchema, type DaemonAgentOwner } from "./agent-owner.js";
-import { controlsFromFeatures } from "@getpaseo/protocol/option-controls";
+import { controlsFromFeatures } from "@corso/protocol/option-controls";
 import { foldFeatureValues } from "./option-controls.js";
 
 const SERIALIZABLE_CONFIG_SCHEMA = z
@@ -78,7 +78,7 @@ const STORED_CAPABILITY_FLAGS_SCHEMA: z.ZodType<AgentCapabilityFlags> = z
     supportsDynamicModes: z.boolean(),
     supportsMcpServers: z.boolean(),
     supportsHttpMcpServers: z.boolean().optional(),
-    supportsNativePaseoTools: z.boolean().optional(),
+    supportsNativeCorsoTools: z.boolean().optional(),
     supportsAppendSystemPrompt: z.boolean().optional(),
     supportsReasoningStream: z.boolean(),
     supportsToolInvocations: z.boolean(),

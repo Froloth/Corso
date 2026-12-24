@@ -1,11 +1,11 @@
 {
-  "name": "@getpaseo/relay",
+  "name": "@corso/relay",
   "version": "0.22.4",
-  "description": "Paseo relay for bridging daemon and client connections",
+  "description": "Corso relay for bridging daemon and client connections",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/getpaseo/paseo.git",
+    "url": "git+https://github.com/bbdyno/Corso.git",
     "directory": "packages/relay"
   },
   "files": [

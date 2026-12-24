@@ -5,9 +5,9 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import Copy from "lucide-react-native/icons/copy";
 import { openRecoveryStore } from "./recovery";
 import { openAuthenticationUrl, copyAuthenticationValue } from "./actions";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import type { AuthAttempt, AuthStep, AuthSource } from "@getpaseo/protocol/authentication";
-import type { ProviderSnapshotEntry } from "@getpaseo/protocol/agent-types";
+import type { DaemonClient } from "@corso/client/internal/daemon-client";
+import type { AuthAttempt, AuthStep, AuthSource } from "@corso/protocol/authentication";
+import type { ProviderSnapshotEntry } from "@corso/protocol/agent-types";
 import { Button } from "@/components/ui/button";
 import { Alert } from "@/components/ui/alert";
 import { Field, FormTextInput } from "@/components/ui/form-field";
@@ -74,7 +74,7 @@ function Account({
   const [model, setModel] = useState<AuthenticationModel | null>(null);
   useEffect(() => {
     const key = getOrCreateClientId().then(
-      (id) => `@paseo:authentication-attempt:${JSON.stringify([serverId, id, link.sourceId])}`,
+      (id) => `@corso:authentication-attempt:${JSON.stringify([serverId, id, link.sourceId])}`,
     );
     const opened = openAuthentication(link.sourceId, link.credentialType, {
       client,

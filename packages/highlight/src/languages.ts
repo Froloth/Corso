@@ -3,7 +3,7 @@ import { PIERRE_LANGUAGE_NAMES } from "./generated/pierre-assets.js";
 import { createLanguageRegistry } from "./language-registry.js";
 
 // Which Pierre language highlights each file. Pierre's own names and aliases double as file
-// extensions; Paseo's aliases go over them.
+// extensions; Corso's aliases go over them.
 
 type Language = () => string;
 

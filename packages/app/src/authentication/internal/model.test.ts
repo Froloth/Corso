@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import type { AuthAttempt, AuthSource } from "@getpaseo/protocol/authentication";
+import type { AuthAttempt, AuthSource } from "@corso/protocol/authentication";
 import { openAuthentication, type AuthenticationPorts } from "./model";
 import { openRecoveryStore } from "./recovery";
 

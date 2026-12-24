@@ -1,15 +1,15 @@
 import {
   AgentQueueCollection,
   type CollectionState,
-  type PaseoAgentQueueItem,
+  type CorsoAgentQueueItem,
   type SyncOptimisticHandle,
-} from "@getpaseo/client";
+} from "@corso/client";
 import type { SyncClient } from "@/sync";
 
-type QueueCollectionState = CollectionState<PaseoAgentQueueItem, { held: boolean }>;
+type QueueCollectionState = CollectionState<CorsoAgentQueueItem, { held: boolean }>;
 
 function buildQueueState(
-  byId: Map<string, PaseoAgentQueueItem>,
+  byId: Map<string, CorsoAgentQueueItem>,
   meta: { held: boolean },
 ): QueueCollectionState {
   const items = Array.from(byId.values());
@@ -24,7 +24,7 @@ function buildQueueState(
 export function optimisticEnqueueAgentMessage(
   client: Pick<SyncClient, "sync">,
   agentId: string,
-  item: Omit<PaseoAgentQueueItem, "seq">,
+  item: Omit<CorsoAgentQueueItem, "seq">,
 ): SyncOptimisticHandle {
   return client.sync(AgentQueueCollection, { agentId }).optimistic({
     key: item.id,

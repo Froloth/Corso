@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import type { ParsedDiffFile } from "@getpaseo/protocol/messages";
+import type { ParsedDiffFile } from "@corso/protocol/messages";
 import { ToastApiProvider } from "@/contexts/toast-context";
 import { SILENT_TOASTS, surfaceProps } from "./gpui-surface-fixtures";
 import { DiffSurface } from "./surface.gpui";

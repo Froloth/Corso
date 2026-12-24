@@ -14,8 +14,8 @@ import { CopyableLink } from "./copyable-link";
 import { PairingQrTile } from "./pairing-qr-tile";
 import { useRelayPairing, type RelayOfferState } from "./use-relay-pairing";
 
-const RELAY_DOCS_URL = "https://paseo.sh/docs/security";
-export const CONNECTIVITY_DOCS_URL = "https://paseo.sh/docs/connectivity";
+const RELAY_DOCS_URL = "https://corso.invalid/docs/security";
+export const CONNECTIVITY_DOCS_URL = "https://corso.invalid/docs/connectivity";
 const TAILSCALE_DOCS_URL = `${CONNECTIVITY_DOCS_URL}#tailscale`;
 const FLEX_ONE_STYLE = { flex: 1 } as const;
 const ThemedShieldCheck = withUnistyles(ShieldCheck);

@@ -1,4 +1,4 @@
-import type { CheckoutPrStatusResponse, ForgeAuthState } from "@getpaseo/protocol/messages";
+import type { CheckoutPrStatusResponse, ForgeAuthState } from "@corso/protocol/messages";
 import { parseForgeAuthState } from "@/git/forge";
 import { normalizeWorkspacePath } from "@/utils/workspace-identity";
 

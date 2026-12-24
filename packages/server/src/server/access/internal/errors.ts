@@ -1,4 +1,4 @@
-import type { DaemonPermission } from "@getpaseo/protocol/messages";
+import type { DaemonPermission } from "@corso/protocol/messages";
 
 export type AccessDenialRequirement =
   | { readonly kind: "any_permission"; readonly permissions: readonly DaemonPermission[] }

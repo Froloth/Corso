@@ -1,8 +1,8 @@
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { runAcpProvider } from "@getpaseo/plugin/server/acp";
-import type { ProviderEvent, ProviderLaunch } from "@getpaseo/plugin/server/provider";
+import { runAcpProvider } from "@corso/plugin/server/acp";
+import type { ProviderEvent, ProviderLaunch } from "@corso/plugin/server/provider";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createMistralVibeProvider } from "./provider.js";
 
@@ -120,7 +120,7 @@ async function launchAgent(source: string): Promise<{
   directory: string;
   launch: ProviderLaunch;
 }> {
-  const directory = await mkdtemp(path.join(tmpdir(), "paseo-mistral-vibe-acp-"));
+  const directory = await mkdtemp(path.join(tmpdir(), "corso-mistral-vibe-acp-"));
   directories.push(directory);
   const executable = path.join(directory, "vibe-acp.cjs");
   await writeFile(executable, source);
@@ -367,7 +367,7 @@ describe("createMistralVibeProvider", () => {
       await connection.send({
         type: "session.open",
         requestId: "open-1",
-        sessionId: "paseo-vibe-1",
+        sessionId: "corso-vibe-1",
         config: {
           cwd: directory,
           env: {},
@@ -517,7 +517,7 @@ describe("createMistralVibeProvider", () => {
       await connection.send({
         type: "session.open",
         requestId: "open-shell",
-        sessionId: "paseo-shell-1",
+        sessionId: "corso-shell-1",
         config: { cwd: directory, env: {}, mcpServers: {}, settings: {}, persist: false },
         history: "skip",
       });
@@ -525,7 +525,7 @@ describe("createMistralVibeProvider", () => {
 
       await connection.send({
         type: "session.prompt",
-        sessionId: "paseo-shell-1",
+        sessionId: "corso-shell-1",
         prompt: {
           clientMessageId: "msg-1",
           delivery: "auto",
@@ -564,7 +564,7 @@ describe("createMistralVibeProvider", () => {
 
   it("exposes docsUrl and inspects installed, outdated, and missing binaries", async () => {
     const provider = createMistralVibeProvider();
-    expect(provider.docsUrl).toBe("https://paseo.sh/docs/providers/mistral-vibe");
+    expect(provider.docsUrl).toBe("https://corso.invalid/docs/providers/mistral-vibe");
     expect(provider.installation?.installUrl).toBe(
       "https://docs.mistral.ai/mistral-vibe/introduction/install",
     );
@@ -689,7 +689,7 @@ describe("createMistralVibeProvider", () => {
       await connection.send({
         type: "session.open",
         requestId: "open-unauth",
-        sessionId: "paseo-unauth-1",
+        sessionId: "corso-unauth-1",
         config: { cwd: directory, env: {}, mcpServers: {}, settings: {}, persist: false },
         history: "skip",
       });
@@ -726,14 +726,14 @@ describe("createMistralVibeProvider", () => {
       await connection.send({
         type: "session.open",
         requestId: "open-prompt-unauth",
-        sessionId: "paseo-prompt-unauth",
+        sessionId: "corso-prompt-unauth",
         config: { cwd: directory, env: {}, mcpServers: {}, settings: {}, persist: false },
         history: "skip",
       });
       await expect.poll(() => events.some(isSessionReady), { timeout: 5_000 }).toBe(true);
       await connection.send({
         type: "session.prompt",
-        sessionId: "paseo-prompt-unauth",
+        sessionId: "corso-prompt-unauth",
         prompt: {
           clientMessageId: "msg-unauth",
           delivery: "auto",

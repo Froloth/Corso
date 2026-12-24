@@ -91,7 +91,7 @@ function createWorkspaceRuntimeSnapshot(
       mainRepoRoot: null,
       currentBranch: "main",
       remoteUrl: "https://github.com/acme/repo.git",
-      isPaseoOwnedWorktree: false,
+      isCorsoOwnedWorktree: false,
       isDirty: false,
       baseRef: "main",
       aheadBehind: { ahead: 0, behind: 0 },
@@ -255,8 +255,8 @@ function createSessionForWorkspaceGitWatchTests(options?: {
     logger: createStub<pino.Logger>(logger),
     downloadTokenStore: createStub<SessionOptions["downloadTokenStore"]>({}),
     pushNotifications: createStub<SessionOptions["pushNotifications"]>({}),
-    paseoHome: "/tmp/paseo-test",
-    projectIconStore: new ProjectIconStore({ paseoHome: "/tmp/paseo-test" }),
+    corsoHome: "/tmp/corso-test",
+    projectIconStore: new ProjectIconStore({ corsoHome: "/tmp/corso-test" }),
     agentManager: createStub<SessionOptions["agentManager"]>({
       subscribe: () => () => {},
       listAgents: () => Array.from(options?.liveAgents?.values() ?? []),
@@ -339,7 +339,7 @@ function createSessionForWorkspaceGitWatchTests(options?: {
     tunnelManager: options?.tunnelManager,
     scriptRuntimeStore: options?.scriptRuntimeStore,
     onBranchChanged: options?.onBranchChanged,
-    getDaemonTcpPort: () => 6767,
+    getDaemonTcpPort: () => 7373,
   });
 
   asInternals<SessionInternals>(session).listAgentPayloads = async (): Promise<
@@ -562,7 +562,7 @@ describe("workspace git watch targets", () => {
       behindOfOrigin: 1,
       hasRemote: true,
       remoteUrl: "https://github.com/acme/repo.git",
-      isPaseoOwnedWorktree: false,
+      isCorsoOwnedWorktree: false,
       error: null,
       requestId: REPO_SUBSCRIPTION_REQUEST_ID,
     });

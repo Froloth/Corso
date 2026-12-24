@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { defaultHostAppearance } from "@/hosts/appearance";
-import { parseHostTarget } from "@getpaseo/protocol/host-target";
+import { parseHostTarget } from "@corso/protocol/host-target";
 import {
   createRemoteSshHostConnection,
   hostConnectionUri,
@@ -63,21 +63,21 @@ describe("normalizeStoredHostProfile", () => {
       label: "Old Host",
       connections: [
         {
-          id: "direct:127.0.0.1:6767",
+          id: "direct:127.0.0.1:7373",
           type: "directTcp",
-          endpoint: "127.0.0.1:6767",
+          endpoint: "127.0.0.1:7373",
         },
       ],
-      preferredConnectionId: "direct:127.0.0.1:6767",
+      preferredConnectionId: "direct:127.0.0.1:7373",
       createdAt: "2026-01-01T00:00:00.000Z",
       updatedAt: "2026-01-02T00:00:00.000Z",
     });
 
     expect(profile).not.toBeNull();
     expect(profile?.connections[0]).toEqual({
-      id: "direct:localhost:6767",
+      id: "direct:localhost:7373",
       type: "directTcp",
-      endpoint: "localhost:6767",
+      endpoint: "localhost:7373",
       useTls: false,
     });
     expect(profile?.connections[0]).not.toHaveProperty("password");
@@ -86,7 +86,7 @@ describe("normalizeStoredHostProfile", () => {
   it("moves a stored direct TCP password to the host profile", () => {
     const profile = normalizeStoredHostProfile({
       serverId: "srv_legacy",
-      connections: [{ type: "directTcp", endpoint: "localhost:6767", password: "old-secret" }],
+      connections: [{ type: "directTcp", endpoint: "localhost:7373", password: "old-secret" }],
     });
     expect(profile?.password).toBe("old-secret");
     expect(profile?.connections[0]).not.toHaveProperty("password");
@@ -98,17 +98,17 @@ describe("normalizeStoredHostProfile", () => {
       password: "secret",
       connections: [
         { id: "future:1", type: "futureKind", address: "future.example.com" },
-        { id: "direct:lan:6767", type: "directTcp", endpoint: "lan:6767", futureField: true },
-        { id: "direct:remote:6767", type: "directTcp", endpoint: "remote:6767" },
+        { id: "direct:lan:7373", type: "directTcp", endpoint: "lan:7373", futureField: true },
+        { id: "direct:remote:7373", type: "directTcp", endpoint: "remote:7373" },
       ],
-      preferredConnectionId: "direct:remote:6767",
+      preferredConnectionId: "direct:remote:7373",
     });
 
     expect(profile?.password).toBe("secret");
     expect(profile?.connections).toEqual([
-      { id: "direct:remote:6767", type: "directTcp", endpoint: "remote:6767", useTls: false },
+      { id: "direct:remote:7373", type: "directTcp", endpoint: "remote:7373", useTls: false },
     ]);
-    expect(profile?.preferredConnectionId).toBe("direct:remote:6767");
+    expect(profile?.preferredConnectionId).toBe("direct:remote:7373");
   });
 
   it("preserves legacy relay ids when TLS is absent", () => {
@@ -159,7 +159,7 @@ describe("normalizeStoredHostProfile", () => {
     const profile = normalizeStoredHostProfile({
       serverId: "srv_old",
       connections: [
-        { id: "socket:/tmp/paseo.sock", type: "directSocket", path: "/tmp/paseo.sock" },
+        { id: "socket:/tmp/corso.sock", type: "directSocket", path: "/tmp/corso.sock" },
       ],
     });
 
@@ -172,7 +172,7 @@ describe("normalizeStoredHostProfile", () => {
       serverId: "srv_new",
       appearance: { color: "teal", icon: "laptop", badgeDisplay: "icon" },
       connections: [
-        { id: "socket:/tmp/paseo.sock", type: "directSocket", path: "/tmp/paseo.sock" },
+        { id: "socket:/tmp/corso.sock", type: "directSocket", path: "/tmp/corso.sock" },
       ],
     });
 
@@ -184,7 +184,7 @@ describe("normalizeStoredHostProfile", () => {
       serverId: "srv_future_icon",
       appearance: { color: "violet", icon: "future-device", badgeDisplay: "name" },
       connections: [
-        { id: "socket:/tmp/paseo.sock", type: "directSocket", path: "/tmp/paseo.sock" },
+        { id: "socket:/tmp/corso.sock", type: "directSocket", path: "/tmp/corso.sock" },
       ],
     });
 
@@ -220,9 +220,9 @@ describe("normalizeStoredHostProfile", () => {
 
 describe("readHostRegistry and writeHostRegistry", () => {
   const direct: HostConnection = {
-    id: "direct:lan:6767",
+    id: "direct:lan:7373",
     type: "directTcp",
-    endpoint: "lan:6767",
+    endpoint: "lan:7373",
     useTls: false,
   };
   const future = { id: "future:1", type: "futureKind", address: "future.example.com" };
@@ -261,7 +261,7 @@ describe("readHostRegistry and writeHostRegistry", () => {
     const registry = readHostRegistry([
       {
         serverId: "srv_legacy",
-        connections: [future, { type: "directTcp", endpoint: "lan:6767", password: "old-secret" }],
+        connections: [future, { type: "directTcp", endpoint: "lan:7373", password: "old-secret" }],
       },
     ]);
 
@@ -296,9 +296,9 @@ describe("createRemoteSshHostConnection", () => {
 
 describe("upsertHostConnectionInProfiles", () => {
   const connection: HostConnection = {
-    id: "socket:/tmp/paseo.sock",
+    id: "socket:/tmp/corso.sock",
     type: "directSocket",
-    path: "/tmp/paseo.sock",
+    path: "/tmp/corso.sock",
   };
 
   it.each([false, true])(
@@ -306,14 +306,14 @@ describe("upsertHostConnectionInProfiles", () => {
     (savedC) => {
       const route: HostConnection = { id: "via:srv_a", type: "routed", originServerId: "srv_a" };
       const directB: HostConnection = {
-        id: "direct:b:6767",
+        id: "direct:b:7373",
         type: "directTcp",
-        endpoint: "b:6767",
+        endpoint: "b:7373",
       };
       const directC: HostConnection = {
-        id: "direct:c:6767",
+        id: "direct:c:7373",
         type: "directTcp",
-        endpoint: "c:6767",
+        endpoint: "c:7373",
       };
       const b: HostProfile = {
         ...makeHost("srv_b"),
@@ -389,9 +389,9 @@ describe("upsertHostConnectionInProfiles", () => {
 
   it("replaces a direct connection when its settings change", () => {
     const existingConnection: HostConnection = {
-      id: "direct:example.test:6767",
+      id: "direct:example.test:7373",
       type: "directTcp",
-      endpoint: "example.test:6767",
+      endpoint: "example.test:7373",
       useTls: false,
     };
     const existing: HostProfile = {
@@ -422,11 +422,11 @@ describe("upsertHostConnectionInProfiles", () => {
 });
 
 describe("relay daemon identity", () => {
-  const direct: HostConnection = { id: "direct:lan:6767", type: "directTcp", endpoint: "lan:6767" };
+  const direct: HostConnection = { id: "direct:lan:7373", type: "directTcp", endpoint: "lan:7373" };
   const savedRelay: HostConnection = {
-    id: "relay:wss:relay.paseo.sh:443",
+    id: "relay:wss:relay.corso.invalid:443",
     type: "relay",
-    relayEndpoint: "relay.paseo.sh:443",
+    relayEndpoint: "relay.corso.invalid:443",
     useTls: true,
     daemonPublicKeyB64: "pk_saved",
   };
@@ -762,13 +762,13 @@ describe("resolveActiveHostServerId", () => {
 
 describe("hostConnectionUri", () => {
   it.each<[HostConnection, string]>([
-    [{ id: "d", type: "directTcp", endpoint: "10.0.0.5:6767" }, "tcp://10.0.0.5:6767"],
+    [{ id: "d", type: "directTcp", endpoint: "10.0.0.5:7373" }, "tcp://10.0.0.5:7373"],
     [
-      { id: "d", type: "directTcp", endpoint: "[::1]:6767", useTls: true },
-      "tcp://[::1]:6767?ssl=true",
+      { id: "d", type: "directTcp", endpoint: "[::1]:7373", useTls: true },
+      "tcp://[::1]:7373?ssl=true",
     ],
-    [{ id: "s", type: "directSocket", path: "/tmp/paseo.sock" }, "unix:///tmp/paseo.sock"],
-    [{ id: "p", type: "directPipe", path: "\\\\.\\pipe\\paseo" }, "pipe://\\\\.\\pipe\\paseo"],
+    [{ id: "s", type: "directSocket", path: "/tmp/corso.sock" }, "unix:///tmp/corso.sock"],
+    [{ id: "p", type: "directPipe", path: "\\\\.\\pipe\\corso" }, "pipe://\\\\.\\pipe\\corso"],
     [
       { id: "r", type: "remoteSsh", host: "me@box", sshPort: 2222, daemonPort: 7000 },
       "ssh://me@box:2222?daemonPort=7000",
@@ -847,7 +847,7 @@ describe("upsertHostConnectionInProfiles identity replacement", () => {
       upsertHostConnectionInProfiles({
         profiles: [saved],
         serverId: "srv-host",
-        connection: { id: "direct:127.0.0.1:6767", type: "directTcp", endpoint: "127.0.0.1:6767" },
+        connection: { id: "direct:127.0.0.1:7373", type: "directTcp", endpoint: "127.0.0.1:7373" },
       }).identityReplaced,
     ).toBe(false);
   });
@@ -855,31 +855,31 @@ describe("upsertHostConnectionInProfiles identity replacement", () => {
   it("prefers owner IPC over legacy direct TCP and replaces stale random Windows owner pipes", () => {
     const legacy: HostProfile = {
       ...makeHost("srv-local"),
-      connections: [{ id: "direct:localhost:6767", type: "directTcp", endpoint: "localhost:6767" }],
-      preferredConnectionId: "direct:localhost:6767",
+      connections: [{ id: "direct:localhost:7373", type: "directTcp", endpoint: "localhost:7373" }],
+      preferredConnectionId: "direct:localhost:7373",
     };
 
     const unixUpgraded = upsertHostConnectionInProfiles({
       profiles: [legacy],
       serverId: "srv-local",
       connection: {
-        id: "socket:/run/user/1000/paseo/owner-0123456789abcdef.sock",
+        id: "socket:/run/user/1000/corso/owner-0123456789abcdef.sock",
         type: "directSocket",
-        path: "/run/user/1000/paseo/owner-0123456789abcdef.sock",
+        path: "/run/user/1000/corso/owner-0123456789abcdef.sock",
       },
       preferConnection: true,
     });
     expect(unixUpgraded.profiles[0].preferredConnectionId).toBe(
-      "socket:/run/user/1000/paseo/owner-0123456789abcdef.sock",
+      "socket:/run/user/1000/corso/owner-0123456789abcdef.sock",
     );
 
     const winFirst = upsertHostConnectionInProfiles({
       profiles: [legacy],
       serverId: "srv-local",
       connection: {
-        id: "pipe:\\\\.\\pipe\\paseo-owner-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        id: "pipe:\\\\.\\pipe\\corso-owner-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         type: "directPipe",
-        path: "\\\\.\\pipe\\paseo-owner-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        path: "\\\\.\\pipe\\corso-owner-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       },
       preferConnection: true,
     });
@@ -887,18 +887,18 @@ describe("upsertHostConnectionInProfiles identity replacement", () => {
       profiles: winFirst.profiles,
       serverId: "srv-local",
       connection: {
-        id: "pipe:\\\\.\\pipe\\paseo-owner-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        id: "pipe:\\\\.\\pipe\\corso-owner-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
         type: "directPipe",
-        path: "\\\\.\\pipe\\paseo-owner-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        path: "\\\\.\\pipe\\corso-owner-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
       },
       preferConnection: true,
     });
     expect(winSecond.profiles[0].preferredConnectionId).toBe(
-      "pipe:\\\\.\\pipe\\paseo-owner-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "pipe:\\\\.\\pipe\\corso-owner-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
     );
     expect(winSecond.profiles[0].connections.map((c) => c.id)).toEqual([
-      "direct:localhost:6767",
-      "pipe:\\\\.\\pipe\\paseo-owner-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "direct:localhost:7373",
+      "pipe:\\\\.\\pipe\\corso-owner-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
     ]);
   });
 });

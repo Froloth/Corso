@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { parseGitRemoteLocation } from "@getpaseo/protocol/git-remote";
+import { parseGitRemoteLocation } from "@corso/protocol/git-remote";
 import {
   createForgeCliPathResolver,
   createForgeCliRunner,
@@ -60,9 +60,9 @@ import {
   CHECK_TRAIT_ACTION_REQUIRED,
   CHECK_TRAIT_MANUAL,
   CHECK_TRAIT_WARNING,
-} from "@getpaseo/protocol/check-traits";
+} from "@corso/protocol/check-traits";
 import { describeHeadRepository } from "../utils/change-request-checkout.js";
-import { GITLAB_ACTIVE_PIPELINE_STATUS_SET } from "@getpaseo/protocol/gitlab-pipeline";
+import { GITLAB_ACTIVE_PIPELINE_STATUS_SET } from "@corso/protocol/gitlab-pipeline";
 import { createGitLabChangeRequestSource } from "./gitlab-change-requests.js";
 import { isGitLabStatusFacts, type GitLabStatusFacts } from "./gitlab-facts.js";
 

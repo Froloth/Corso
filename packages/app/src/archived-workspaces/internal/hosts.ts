@@ -1,4 +1,4 @@
-import type { ArchivedWorkspacePayload } from "@getpaseo/protocol/messages";
+import type { ArchivedWorkspacePayload } from "@corso/protocol/messages";
 
 export interface ArchivedWorkspaceAgent {
   id: string;

@@ -54,7 +54,7 @@ export const PluginFundingLinkSchema = z.object({
   label: z.string().optional(),
 });
 export const PluginRequirementsSummarySchema = z.object({
-  paseo: z.string().optional(),
+  corso: z.string().optional(),
   app: z.string().optional(),
 });
 /** Open wire string so future registry grades do not reject listings on older daemons. */
@@ -358,7 +358,7 @@ export type PublishedPlugin = z.infer<typeof PublishedPluginSchema>;
 export type PublishedPluginDetail = z.infer<typeof PublishedPluginDetailSchema>;
 export type PluginRegistryIndex = z.infer<typeof PluginRegistryIndexSchema>;
 
-export const DEFAULT_PLUGIN_REGISTRY_URL = "https://plugins.paseo.sh";
+export const DEFAULT_PLUGIN_REGISTRY_URL = "https://plugins.corso.invalid";
 
 export type PluginMeterTone = "success" | "warning" | "danger";
 

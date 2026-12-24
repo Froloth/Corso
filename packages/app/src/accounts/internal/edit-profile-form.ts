@@ -3,7 +3,7 @@ import {
   AccessAccountUpdateRequestSchema,
   AccessAvatarSourceSchema,
   type AccessAvatarSource,
-} from "@getpaseo/protocol/access";
+} from "@corso/protocol/access";
 import { messageOf } from "@/utils/message-of";
 
 /** The host's own rules for a name: trimmed, not blank, not too long. */

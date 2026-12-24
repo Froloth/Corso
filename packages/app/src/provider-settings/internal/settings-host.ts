@@ -2,7 +2,7 @@ import {
   MutableDaemonConfigSchema,
   type MutableDaemonConfig,
   type MutableDaemonConfigPatch,
-} from "@getpaseo/protocol/messages";
+} from "@corso/protocol/messages";
 import { QueryClient } from "@tanstack/react-query";
 
 import { daemonConfigQueryKey } from "@/data/daemon-config";

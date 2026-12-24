@@ -11,10 +11,10 @@ import { RED_WITH_BLUE_STRIPE_PNG_DATA_URI } from "./markdown-image-fixtures";
 
 // Runs the daemon-free chat-images + lightbox scene in the compiled GPUI binary.
 // Bundle chat-images-regression.fixture.js, start the driver-enabled binary with
-// RN_GPUI_BUNDLE pointing at it, and pass PASEO_GPUI_TEST_URL / TOKEN / SCENE=chat-images.
-const endpoint = process.env.PASEO_GPUI_TEST_URL;
-const token = process.env.PASEO_GPUI_TEST_TOKEN;
-const chatImagesScene = process.env.PASEO_GPUI_TEST_SCENE === "chat-images";
+// RN_GPUI_BUNDLE pointing at it, and pass CORSO_GPUI_TEST_URL / TOKEN / SCENE=chat-images.
+const endpoint = process.env.CORSO_GPUI_TEST_URL;
+const token = process.env.CORSO_GPUI_TEST_TOKEN;
+const chatImagesScene = process.env.CORSO_GPUI_TEST_SCENE === "chat-images";
 const screenshotDirectory = path.resolve(
   import.meta.dirname,
   "../../../.artifacts/gpui/chat-images",
@@ -24,7 +24,7 @@ let driver: GpuiDriver;
 
 beforeAll(async () => {
   if (!endpoint || !chatImagesScene) return;
-  if (!token) throw new Error("PASEO_GPUI_TEST_TOKEN is required");
+  if (!token) throw new Error("CORSO_GPUI_TEST_TOKEN is required");
   driver = await connectGpuiDriver({ endpoint, token, settleMs: 600 });
 });
 

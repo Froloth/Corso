@@ -1,7 +1,7 @@
 import { readdir, rm, rmdir } from "node:fs/promises";
 import { resolve } from "node:path";
 
-import type { WorkspaceArchiveWarning } from "@getpaseo/protocol/messages";
+import type { WorkspaceArchiveWarning } from "@corso/protocol/messages";
 
 import {
   resolveManagedWorkspaceScopeAsync,
@@ -15,14 +15,14 @@ import {
   normalizePathForIdentity,
 } from "../../../utils/path.js";
 import {
-  deletePaseoWorktree,
-  isPaseoOwnedWorktreeCwd,
+  deleteCorsoWorktree,
+  isCorsoOwnedWorktreeCwd,
   runWorktreeTeardownCommands,
   WorktreeTeardownError,
 } from "../../../utils/worktree.js";
 import {
-  readPaseoWorktreeMetadata,
-  setPaseoWorktreeUntrustedSource,
+  readCorsoWorktreeMetadata,
+  setCorsoWorktreeUntrustedSource,
 } from "../../../utils/worktree-metadata.js";
 import { commandRunHook } from "../../command-run-hook.js";
 import type { DaemonCaller } from "../../authorization/index.js";
@@ -60,8 +60,8 @@ export interface WorkspaceBacking {
   readonly key: string;
   /** Filesystem path of the backing directory. */
   readonly path: string;
-  /** Whether Paseo created this and may remove it on last reference. */
-  readonly ownedByPaseo: boolean;
+  /** Whether Corso created this and may remove it on last reference. */
+  readonly ownedByCorso: boolean;
   /** What dispose would destroy right now. Empty means safe. Side-effect free. */
   inspectDisposal(options: { signal: AbortSignal }): Promise<WorkspaceArchiveWarning[]>;
   /**
@@ -77,21 +77,21 @@ export interface WorkspaceBacking {
 
 export interface BackingDescriptor {
   path: string;
-  isPaseoOwnedWorktree: boolean;
-  // True only for the exact `$PASEO_HOME/workspaces/<id>` directory of a Paseo-created
+  isCorsoOwnedWorktree: boolean;
+  // True only for the exact `$CORSO_HOME/workspaces/<id>` directory of a Corso-created
   // projectless workspace. Nested, outside, and symlinked paths never qualify.
-  isPaseoOwnedDirectory: boolean;
+  isCorsoOwnedDirectory: boolean;
   // True when the directory backs a worktree workspace (or a worktree-scope
-  // archive), so a failed ownership proof means a Paseo worktree directory
+  // archive), so a failed ownership proof means a Corso worktree directory
   // is being left behind rather than a user's local checkout being ignored.
-  expectsPaseoOwnership: boolean;
+  expectsCorsoOwnership: boolean;
   // True only when this backing came from a workspace registry record
   // matched to this path (the record is itself an ownership proof, passed
-  // through to deletePaseoWorktree). Disk-derived backings stay false:
+  // through to deleteCorsoWorktree). Disk-derived backings stay false:
   // they must prove ownership on disk.
   registryProven: boolean;
   mainRepoRoot: string | null;
-  paseoWorktreesRoot: string | null;
+  corsoWorktreesRoot: string | null;
   worktreeManagerPluginId: string | null;
   untrustedSource: UntrustedWorkspaceSource | null;
 }
@@ -102,12 +102,12 @@ export interface ResolvedWorkspaceBacking {
 }
 
 const UNPROVEN_OWNERSHIP_REASON =
-  "no ownership proof (not under the Paseo worktrees root, no paseo/worktree.json marker, no registry record)";
+  "no ownership proof (not under the Corso worktrees root, no corso/worktree.json marker, no registry record)";
 
 class ExternalDirectoryBacking implements WorkspaceBacking {
   readonly key: string;
   readonly path: string;
-  readonly ownedByPaseo = false;
+  readonly ownedByCorso = false;
 
   constructor(
     private readonly descriptor: BackingDescriptor,
@@ -124,7 +124,7 @@ class ExternalDirectoryBacking implements WorkspaceBacking {
   async prepareDisposal(
     options: WorkspaceBackingPrepareDisposalOptions,
   ): Promise<WorkspaceBackingPrepareDisposalResult> {
-    if (this.descriptor.expectsPaseoOwnership) {
+    if (this.descriptor.expectsCorsoOwnership) {
       this.dependencies.sessionLogger?.warn(
         { targetPath: this.path, requestId: options.requestId },
         `Worktree directory left in place during archive: ${UNPROVEN_OWNERSHIP_REASON}`,
@@ -138,18 +138,18 @@ class ExternalDirectoryBacking implements WorkspaceBacking {
   }
 
   async dispose(): Promise<WorkspaceBackingDisposeResult> {
-    return { status: "retained", reason: "External directory is not owned by Paseo." };
+    return { status: "retained", reason: "External directory is not owned by Corso." };
   }
 }
 
 class ManagedDirectoryBacking implements WorkspaceBacking {
   readonly key: string;
   readonly path: string;
-  readonly ownedByPaseo = true;
+  readonly ownedByCorso = true;
 
   constructor(
     path: string,
-    private readonly dependencies: Pick<ArchiveDependencies, "paseoHome" | "sessionLogger">,
+    private readonly dependencies: Pick<ArchiveDependencies, "corsoHome" | "sessionLogger">,
   ) {
     this.path = resolve(path);
     this.key = normalizePathForIdentity(this.path);
@@ -189,8 +189,8 @@ class ManagedDirectoryBacking implements WorkspaceBacking {
   async dispose(options: WorkspaceBackingDisposeOptions): Promise<WorkspaceBackingDisposeResult> {
     try {
       // Checked again here, not only when the backing was resolved: this is the call that deletes.
-      if (!(await resolveOwnedManagedWorkspaceRoot(this.path, this.dependencies.paseoHome))) {
-        return { status: "retained", reason: "Not a Paseo managed workspace directory." };
+      if (!(await resolveOwnedManagedWorkspaceRoot(this.path, this.dependencies.corsoHome))) {
+        return { status: "retained", reason: "Not a Corso managed workspace directory." };
       }
       if (options.force) {
         await rm(this.path, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
@@ -226,18 +226,18 @@ function isErrnoException(error: unknown, code: string): boolean {
   return error instanceof Error && (error as NodeJS.ErrnoException).code === code;
 }
 
-class PaseoWorktreeBacking implements WorkspaceBacking {
+class CorsoWorktreeBacking implements WorkspaceBacking {
   readonly key: string;
   readonly path: string;
-  readonly ownedByPaseo = true;
+  readonly ownedByCorso = true;
   private untrustedBacking = false;
 
   constructor(
     private readonly descriptor: BackingDescriptor,
     private readonly dependencies: Pick<
       ArchiveDependencies,
-      | "paseoHome"
-      | "paseoWorktreesBaseRoot"
+      | "corsoHome"
+      | "corsoWorktreesBaseRoot"
       | "worktreeManagers"
       | "workspaceGitService"
       | "projectConfigStore"
@@ -306,13 +306,13 @@ class PaseoWorktreeBacking implements WorkspaceBacking {
       // Disposal runs past the final Undo checkpoint: do not forward the archive cancellation
       // signal into deletion so an Undo cannot release the backing gate while a plugin worktree
       // manager is still removing files on disk.
-      await deletePaseoWorktree({
+      await deleteCorsoWorktree({
         cwd: this.descriptor.mainRepoRoot,
         worktreePath: this.path,
         teardownCwds: [],
-        worktreesRoot: this.descriptor.paseoWorktreesRoot ?? undefined,
-        paseoHome: this.dependencies.paseoHome,
-        worktreesBaseRoot: this.dependencies.paseoWorktreesBaseRoot,
+        worktreesRoot: this.descriptor.corsoWorktreesRoot ?? undefined,
+        corsoHome: this.dependencies.corsoHome,
+        worktreesBaseRoot: this.dependencies.corsoWorktreesBaseRoot,
         registryProven: this.descriptor.registryProven,
         worktreeManagers: this.dependencies.worktreeManagers,
         worktreeManagerPluginId: this.descriptor.worktreeManagerPluginId,
@@ -349,8 +349,8 @@ export function createBackingFromDescriptor(
   descriptor: BackingDescriptor,
   dependencies: Pick<
     ArchiveDependencies,
-    | "paseoHome"
-    | "paseoWorktreesBaseRoot"
+    | "corsoHome"
+    | "corsoWorktreesBaseRoot"
     | "worktreeManagers"
     | "workspaceGitService"
     | "projectConfigStore"
@@ -361,13 +361,13 @@ export function createBackingFromDescriptor(
     | "lifecycle"
   >,
 ): ResolvedWorkspaceBacking {
-  if (descriptor.isPaseoOwnedWorktree) {
+  if (descriptor.isCorsoOwnedWorktree) {
     return {
-      backing: new PaseoWorktreeBacking(descriptor, dependencies),
+      backing: new CorsoWorktreeBacking(descriptor, dependencies),
       descriptor,
     };
   }
-  if (descriptor.isPaseoOwnedDirectory) {
+  if (descriptor.isCorsoOwnedDirectory) {
     return {
       backing: new ManagedDirectoryBacking(descriptor.path, dependencies),
       descriptor,
@@ -379,9 +379,9 @@ export function createBackingFromDescriptor(
   };
 }
 
-function isLexicallyInsideManagedWorkspaces(cwd: string, paseoHome: string | undefined): boolean {
-  if (!paseoHome) return false;
-  const relative = getRelativePathInsideRoot(resolveManagedWorkspacesRoot(paseoHome), resolve(cwd));
+function isLexicallyInsideManagedWorkspaces(cwd: string, corsoHome: string | undefined): boolean {
+  if (!corsoHome) return false;
+  const relative = getRelativePathInsideRoot(resolveManagedWorkspacesRoot(corsoHome), resolve(cwd));
   return Boolean(relative);
 }
 
@@ -391,18 +391,18 @@ function isLexicallyInsideManagedWorkspaces(cwd: string, paseoHome: string | und
  */
 export function resolveKnownWorkspaceBackingPath(
   workspace: ActiveWorkspaceRef,
-  paseoHome: string | undefined,
+  corsoHome: string | undefined,
 ): string | null {
   if (
-    workspace.isPaseoOwnedDirectory ||
-    isLexicallyInsideManagedWorkspaces(workspace.cwd, paseoHome)
+    workspace.isCorsoOwnedDirectory ||
+    isLexicallyInsideManagedWorkspaces(workspace.cwd, corsoHome)
   ) {
     return resolve(workspace.cwd);
   }
-  if (workspace.isPaseoOwnedWorktree === false) {
+  if (workspace.isCorsoOwnedWorktree === false) {
     return resolve(workspace.worktreeRoot ?? workspace.cwd);
   }
-  if (workspace.isPaseoOwnedWorktree && workspace.worktreeRoot && workspace.mainRepoRoot) {
+  if (workspace.isCorsoOwnedWorktree && workspace.worktreeRoot && workspace.mainRepoRoot) {
     return resolve(workspace.worktreeRoot);
   }
   if (workspace.kind !== "worktree") {
@@ -413,64 +413,64 @@ export function resolveKnownWorkspaceBackingPath(
 
 export async function resolveWorkspaceBackingDescriptor(
   workspace: ActiveWorkspaceRef,
-  dependencies: Pick<ArchiveDependencies, "paseoHome" | "paseoWorktreesBaseRoot">,
+  dependencies: Pick<ArchiveDependencies, "corsoHome" | "corsoWorktreesBaseRoot">,
 ): Promise<BackingDescriptor> {
   const worktreeManagerPluginId = workspace.worktreeManagerPluginId ?? null;
   const untrustedSource = workspace.untrustedSource ?? null;
-  if (workspace.isPaseoOwnedDirectory) {
-    // Only a record Paseo created, sitting exactly on its managed root, is disposed. A record
+  if (workspace.isCorsoOwnedDirectory) {
+    // Only a record Corso created, sitting exactly on its managed root, is disposed. A record
     // that claims a managed directory without that proof, or only lives inside one, is kept.
     const managedRoot = await resolveOwnedManagedWorkspaceRoot(
       workspace.cwd,
-      dependencies.paseoHome,
+      dependencies.corsoHome,
     );
     return {
       path: resolve(workspace.cwd),
-      isPaseoOwnedWorktree: false,
-      isPaseoOwnedDirectory: managedRoot !== null,
-      expectsPaseoOwnership: false,
+      isCorsoOwnedWorktree: false,
+      isCorsoOwnedDirectory: managedRoot !== null,
+      expectsCorsoOwnership: false,
       registryProven: false,
       mainRepoRoot: null,
-      paseoWorktreesRoot: null,
+      corsoWorktreesRoot: null,
       worktreeManagerPluginId: null,
       untrustedSource: null,
     };
   }
-  if (isLexicallyInsideManagedWorkspaces(workspace.cwd, dependencies.paseoHome)) {
+  if (isLexicallyInsideManagedWorkspaces(workspace.cwd, dependencies.corsoHome)) {
     return {
       path: resolve(workspace.cwd),
-      isPaseoOwnedWorktree: false,
-      isPaseoOwnedDirectory: false,
-      expectsPaseoOwnership: false,
+      isCorsoOwnedWorktree: false,
+      isCorsoOwnedDirectory: false,
+      expectsCorsoOwnership: false,
       registryProven: false,
       mainRepoRoot: null,
-      paseoWorktreesRoot: null,
+      corsoWorktreesRoot: null,
       worktreeManagerPluginId: null,
       untrustedSource: null,
     };
   }
-  if (workspace.isPaseoOwnedWorktree === false) {
+  if (workspace.isCorsoOwnedWorktree === false) {
     return {
       path: resolve(workspace.worktreeRoot ?? workspace.cwd),
-      isPaseoOwnedWorktree: false,
-      isPaseoOwnedDirectory: false,
-      expectsPaseoOwnership: false,
+      isCorsoOwnedWorktree: false,
+      isCorsoOwnedDirectory: false,
+      expectsCorsoOwnership: false,
       registryProven: false,
       mainRepoRoot: workspace.mainRepoRoot ?? null,
-      paseoWorktreesRoot: null,
+      corsoWorktreesRoot: null,
       worktreeManagerPluginId,
       untrustedSource,
     };
   }
-  if (workspace.isPaseoOwnedWorktree && workspace.worktreeRoot && workspace.mainRepoRoot) {
+  if (workspace.isCorsoOwnedWorktree && workspace.worktreeRoot && workspace.mainRepoRoot) {
     return {
       path: resolve(workspace.worktreeRoot),
-      isPaseoOwnedWorktree: true,
-      isPaseoOwnedDirectory: false,
-      expectsPaseoOwnership: true,
+      isCorsoOwnedWorktree: true,
+      isCorsoOwnedDirectory: false,
+      expectsCorsoOwnership: true,
       registryProven: true,
       mainRepoRoot: workspace.mainRepoRoot,
-      paseoWorktreesRoot: null,
+      corsoWorktreesRoot: null,
       worktreeManagerPluginId,
       untrustedSource,
     };
@@ -478,12 +478,12 @@ export async function resolveWorkspaceBackingDescriptor(
   if (workspace.kind !== "worktree") {
     return {
       path: resolve(workspace.cwd),
-      isPaseoOwnedWorktree: false,
-      isPaseoOwnedDirectory: false,
-      expectsPaseoOwnership: false,
+      isCorsoOwnedWorktree: false,
+      isCorsoOwnedDirectory: false,
+      expectsCorsoOwnership: false,
       registryProven: false,
       mainRepoRoot: workspace.mainRepoRoot ?? null,
-      paseoWorktreesRoot: null,
+      corsoWorktreesRoot: null,
       worktreeManagerPluginId,
       untrustedSource,
     };
@@ -505,47 +505,47 @@ export async function resolveWorkspaceBackingDescriptor(
 
 export async function resolveBackingDescriptorByPath(
   cwd: string,
-  dependencies: Pick<ArchiveDependencies, "paseoHome" | "paseoWorktreesBaseRoot">,
+  dependencies: Pick<ArchiveDependencies, "corsoHome" | "corsoWorktreesBaseRoot">,
 ): Promise<BackingDescriptor> {
-  if (await resolveManagedWorkspaceScopeAsync(cwd, dependencies.paseoHome)) {
+  if (await resolveManagedWorkspaceScopeAsync(cwd, dependencies.corsoHome)) {
     // Resolved by path alone there is no record proving who created it: never disposed here.
     return {
       path: resolve(cwd),
-      isPaseoOwnedWorktree: false,
-      isPaseoOwnedDirectory: false,
-      expectsPaseoOwnership: false,
+      isCorsoOwnedWorktree: false,
+      isCorsoOwnedDirectory: false,
+      expectsCorsoOwnership: false,
       registryProven: false,
       mainRepoRoot: null,
-      paseoWorktreesRoot: null,
+      corsoWorktreesRoot: null,
       worktreeManagerPluginId: null,
       untrustedSource: null,
     };
   }
   const options = {
-    paseoHome: dependencies.paseoHome,
-    worktreesRoot: dependencies.paseoWorktreesBaseRoot,
+    corsoHome: dependencies.corsoHome,
+    worktreesRoot: dependencies.corsoWorktreesBaseRoot,
   };
-  const ownership = await isPaseoOwnedWorktreeCwd(cwd, options);
+  const ownership = await isCorsoOwnedWorktreeCwd(cwd, options);
   return {
     path: resolve(ownership.allowed && ownership.worktreePath ? ownership.worktreePath : cwd),
-    isPaseoOwnedWorktree: ownership.allowed,
-    isPaseoOwnedDirectory: false,
-    expectsPaseoOwnership: true,
+    isCorsoOwnedWorktree: ownership.allowed,
+    isCorsoOwnedDirectory: false,
+    expectsCorsoOwnership: true,
     registryProven: false,
     mainRepoRoot: ownership.repoRoot ?? null,
-    paseoWorktreesRoot: ownership.worktreeRoot ?? null,
+    corsoWorktreesRoot: ownership.worktreeRoot ?? null,
     worktreeManagerPluginId: null,
     untrustedSource: null,
   };
 }
 
 // Active workspaces on the same backing or nested inside it keep the backing alive: deleting an
-// enclosing Paseo-owned worktree or managed directory would delete that nested workspace's files.
+// enclosing Corso-owned worktree or managed directory would delete that nested workspace's files.
 export async function isBackingUnreferenced(
   activeWorkspaces: readonly ActiveWorkspaceRef[],
   targetPath: string,
   excludedWorkspaceIds: ReadonlySet<string>,
-  dependencies: Pick<ArchiveDependencies, "paseoHome" | "paseoWorktreesBaseRoot">,
+  dependencies: Pick<ArchiveDependencies, "corsoHome" | "corsoWorktreesBaseRoot">,
 ): Promise<boolean> {
   const matchesTarget = createRealpathAwarePathMatcher(targetPath);
   for (const workspace of activeWorkspaces) {
@@ -574,7 +574,7 @@ async function resolveCheckoutTeardownPlan(
   untrustedBacking: boolean;
 }> {
   const metadataUntrustedSource =
-    (await readPaseoWorktreeMetadata(descriptor.path).catch(() => null))?.untrustedSource ?? null;
+    (await readCorsoWorktreeMetadata(descriptor.path).catch(() => null))?.untrustedSource ?? null;
   const checkoutUntrusted = Boolean(descriptor.untrustedSource || metadataUntrustedSource);
   const teardownGate = checkoutUntrusted
     ? { allowed: [] as ReadonlyArray<{ workspaceId: string; cwd: string }>, blockedSource: null }
@@ -586,7 +586,7 @@ async function resolveCheckoutTeardownPlan(
   if (untrustedSourceToPersist) {
     // Runs inside workspaceArchiveOperations.withBacking alongside Run setup approval,
     // so retained pre-upgrade checkouts keep their block without racing approval clears.
-    await setPaseoWorktreeUntrustedSource(descriptor.path, untrustedSourceToPersist).catch(
+    await setCorsoWorktreeUntrustedSource(descriptor.path, untrustedSourceToPersist).catch(
       () => false,
     );
   }

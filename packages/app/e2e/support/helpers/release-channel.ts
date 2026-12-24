@@ -54,7 +54,7 @@ export async function openDesktopUpdateSettings(
         desktop_get_runtime_info: () => ({ appVersion: "0.21.3" }),
       };
       commands.start_desktop_daemon = commands.desktop_daemon_status;
-      (window as unknown as { paseoDesktop: unknown }).paseoDesktop = {
+      (window as unknown as { corsoDesktop: unknown }).corsoDesktop = {
         platform: "linux",
         invoke: async (command: string, args: Record<string, unknown> = {}) =>
           commands[command]?.(args) ?? null,

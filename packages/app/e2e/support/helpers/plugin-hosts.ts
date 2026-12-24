@@ -8,19 +8,19 @@ import { withInstalledDirectoryPlugins } from "./plugin-fixture";
 import { parseWsJsonFrame } from "./ws-frames";
 
 const id = "host-clients";
-const source = `import { useHosts, getPaseoClient, usePaseo } from "@getpaseo/plugin/client";
+const source = `import { useHosts, getCorsoClient, useCorso } from "@corso/plugin/client";
 import { useState } from "react";
 import { View, Text, Pressable } from "react-native";
 export default function contribute(plugin) {
   function Surface() {
     const hosts = useHosts();
-    const selected = usePaseo();
+    const selected = useCorso();
     const [result, setResult] = useState("");
     const [subscriptionId, setSubscriptionId] = useState("");
     async function read(serverId) {
       setResult("Loading");
       try {
-        const client = serverId ? getPaseoClient(serverId) : selected;
+        const client = serverId ? getCorsoClient(serverId) : selected;
         const { subscriptionId } = await client.agents.list({ subscribe: {} });
         setSubscriptionId(subscriptionId);
         const { config } = await client.config.get();
@@ -28,7 +28,7 @@ export default function contribute(plugin) {
       } catch (error) { setResult(error.message); }
     }
     async function disposeHost(serverId) {
-      await getPaseoClient(serverId).dispose();
+      await getCorsoClient(serverId).dispose();
       setResult("Disposed:" + serverId);
     }
     return <View>

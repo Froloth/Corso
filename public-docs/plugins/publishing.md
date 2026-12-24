@@ -1,6 +1,6 @@
 ---
 title: Publishing plugins
-description: Prepare, publish, and submit a Paseo plugin to the reviewed registry.
+description: Prepare, publish, and submit a Corso plugin to the reviewed registry.
 nav: Publishing
 order: 53
 category: Extend
@@ -10,7 +10,7 @@ category: Extend
 
 Start with a working [plugin project](/docs/plugins). Prepare its listing, publish it on npm
 or push it to GitHub, then submit it to the registry. After approval, users install the reviewed
-version with `paseo plugin add owner/slug`.
+version with `corso plugin add owner/slug`.
 
 1. Prepare your [listing page](#your-listing-page) and, for a visual plugin, an
    [interface image](#icons-and-screenshots).
@@ -23,7 +23,7 @@ For a private plugin, use [direct Git installation](#share-through-github-or-git
 ## Your listing page
 
 You can submit without `OVERVIEW.md`; the reviewer creates a listing page from your README and
-verified behavior. To maintain the page yourself, put `OVERVIEW.md` beside `paseo-plugin.json`
+verified behavior. To maintain the page yourself, put `OVERVIEW.md` beside `corso-plugin.json`
 and include it in the published package. The scaffold already includes it in `files`.
 Your shipped overview replaces the reviewer-written page.
 
@@ -31,7 +31,7 @@ Explain these points in order, using headings only when they help:
 
 1. What the plugin does.
 2. How it works, when that is not obvious.
-3. Setup: settings, accounts, tokens, external tools, supported operating systems and Paseo versions.
+3. Setup: settings, accounts, tokens, external tools, supported operating systems and Corso versions.
 4. Useful capabilities, settings, data access, permissions and limitations.
 
 Describe where data goes, including prompts and tool results sent to agent providers. Local storage
@@ -43,7 +43,7 @@ Use plain factual language and sentence case. Omit marketing, unsupported claims
 changelogs, contributing and license sections, and implementation details that do not help someone
 choose the plugin. The listing already provides plugin installation instructions.
 
-The publication validator rejects `paseo plugin add`, `npm install` and `npm i` anywhere in an
+The publication validator rejects `corso plugin add`, `npm install` and `npm i` anywhere in an
 overview, including development or setup examples. Link to your README for those commands.
 
 Also supply a one-sentence description: use `package.json`'s `description` for npm or the manifest's
@@ -52,8 +52,8 @@ Also supply a one-sentence description: use `package.json`'s `description` for n
 ### Other languages
 
 Listings show in English and Simplified Chinese. English is required and translations are optional.
-Capture default `media` screenshots with Paseo set to **Settings → Language → English**. Put
-translated `name`, `description`, and `media` entries in `translations` in `paseo-plugin.json`,
+Capture default `media` screenshots with Corso set to **Settings → Language → English**. Put
+translated `name`, `description`, and `media` entries in `translations` in `corso-plugin.json`,
 keyed by language tag.
 
 Before (English default only):
@@ -94,7 +94,7 @@ the default `media`.
 The registry checks `translations` when it publishes the plugin. Keys must be canonical language tags
 other than `en`. Each entry sets only `name`, `description`, or `media`. `name` and `description`
 must be non-empty strings, and `media` follows the same asset-path and URL rules as top-level
-`media`. Paseo itself does not read `translations`, so a mistake there fails publication, not
+`media`. Corso itself does not read `translations`, so a mistake there fails publication, not
 installation.
 
 To translate the overview, publish a complete copy named for the language next to `OVERVIEW.md`,
@@ -115,7 +115,7 @@ under **Settings → Language → English**, and put localized screenshots in
 `translations.<locale>.media` as described in [other languages](#other-languages). An icon alone does
 not meet this requirement. Plugins without their own visual interface do not need screenshots.
 
-Declare local images in `paseo-plugin.json` before publishing:
+Declare local images in `corso-plugin.json` before publishing:
 
 ```json
 {
@@ -124,13 +124,13 @@ Declare local images in `paseo-plugin.json` before publishing:
   "description": "Reviews changes before merge",
   "icon": "assets/icon.png",
   "media": ["assets/screenshot.png"],
-  "requirements": { "paseo": ">=0.11.0" }
+  "requirements": { "corso": ">=0.11.0" }
 }
 ```
 
 Create the referenced files and include `assets/` in `package.json`'s `files` list for npm.
 Paths are relative to the manifest, use forward slashes and stay inside the plugin directory.
-These metadata fields require Paseo 0.11.0 or later.
+These metadata fields require Corso 0.11.0 or later.
 
 | Field   | Listing behavior                                                                                                                                                    |
 | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -147,10 +147,10 @@ review PR. The reviewer can add them to the listing without a new plugin release
 
 ## Funding links
 
-Add funding links to show sponsor buttons under your author card on `paseo.sh/plugins` and in the
+Add funding links to show sponsor buttons under your author card on `corso.invalid/plugins` and in the
 in-app plugin gallery. Every link must use HTTPS.
 
-Declare plugin-specific links in `paseo-plugin.json`:
+Declare plugin-specific links in `corso-plugin.json`:
 
 ```json
 {
@@ -168,13 +168,13 @@ Each entry takes a required `url`, an optional `platform`, and an optional `labe
 The registry collects funding links in this order and stops at the first source that provides them:
 
 1. `listing.funding` in the registry record (maintainer override).
-2. `funding` in `paseo-plugin.json`.
+2. `funding` in `corso-plugin.json`.
 3. `funding` in `package.json` for both npm and Git plugins, in npm's string, object, or array form.
 4. `.github/FUNDING.yml` in the plugin repository or in the owner's `.github` repository on GitHub.
 
 An author's GitHub Sponsors profile is not added automatically unless `.github/FUNDING.yml` or a
 higher source includes it. To hide repository funding links for one plugin, set `"funding": []` in
-`paseo-plugin.json`.
+`corso-plugin.json`.
 
 Recognized platforms render with their brand icon and default button label:
 
@@ -189,7 +189,7 @@ Recognized platforms render with their brand icon and default button label:
 | Liberapay       | `liberapay`      | `https://liberapay.com/acme`       |
 | PayPal          | `paypal`         | `https://paypal.me/acme`           |
 
-Other HTTPS funding URLs render as a generic Sponsor button. Supply `label` in `paseo-plugin.json`
+Other HTTPS funding URLs render as a generic Sponsor button. Supply `label` in `corso-plugin.json`
 when you want custom button text. Duplicate URLs are removed automatically.
 
 ## Publish on npm
@@ -200,9 +200,9 @@ Use an npm scope you can publish to and authenticate with `npm login`. From your
 replace `@acme` and the repository below with your own values:
 
 ```bash
-npm pkg set name=@acme/paseo-review version=1.0.0
+npm pkg set name=@acme/corso-review version=1.0.0
 npm pkg delete private
-npm pkg set repository.type=git repository.url=git+https://github.com/acme/paseo-review.git
+npm pkg set repository.type=git repository.url=git+https://github.com/acme/corso-review.git
 ```
 
 The current registry tooling requires a GitHub repository for npm listing ownership, supplied
@@ -212,7 +212,7 @@ must match the package's repository. A matching source checkout is not required 
 
 ### 2. Lock installed dependencies
 
-Keep Paseo's host libraries and type-only dependencies in `devDependencies`. Add other runtime
+Keep Corso's host libraries and type-only dependencies in `devDependencies`. Add other runtime
 libraries to `dependencies`. For registry submission, every installed dependency tree needs a lock
 with exact versions, resolved sources and integrity, including transitive dependencies.
 
@@ -242,7 +242,7 @@ npm run typecheck
 npm pack --dry-run --ignore-scripts
 ```
 
-Check the file list contains `paseo-plugin.json`, at least one runtime entry, every imported local
+Check the file list contains `corso-plugin.json`, at least one runtime entry, every imported local
 module, any overview and assets you declared, and the shrinkwrap when required. Repository-only import aliases
 and files outside the package do not reach users. The scaffold includes the entries and `client/`,
 `server/` and `shared/`; add other asset directories to `files`.
@@ -259,8 +259,8 @@ npm publish --access public
 On a test daemon, install that exact published version and exercise its contributions:
 
 ```bash
-paseo plugin install npm:@acme/paseo-review@1.0.0
-paseo plugin ls
+corso plugin install npm:@acme/corso-review@1.0.0
+corso plugin ls
 ```
 
 Require `running` with no error, then [submit the package](#plugin-registry).
@@ -272,7 +272,7 @@ runtime entries, imported files and listing assets. Git tags and commits are opt
 provide one to select a revision, or the reviewer resolves `main`.
 
 If preparation installs runtime npm dependencies, commit a synchronized `package-lock.json` and
-add this command to `paseo-plugin.json`:
+add this command to `corso-plugin.json`:
 
 ```json
 {
@@ -288,8 +288,8 @@ command. See [preparation](#plugins-with-a-build-step) for generated files or ex
 Users can install directly from Git without a registry listing:
 
 ```bash
-paseo plugin add git:acme/paseo-review
-paseo plugin add git:acme/monorepo:plugins/review
+corso plugin add git:acme/corso-review
+corso plugin add git:acme/monorepo:plugins/review
 ```
 
 Use `--ref` to select a branch, tag or commit for the initial installation. Direct installation
@@ -320,7 +320,7 @@ missing images or an overview do not prevent opening the review PR.
 After approval and publication, users install your listing with:
 
 ```bash
-paseo plugin add owner/slug
+corso plugin add owner/slug
 ```
 
 npm releases receive automatic update PRs. Submit Git updates manually with the desired revision.
@@ -329,10 +329,10 @@ rules in the [source reference](/docs/reference/plugins#plugin-sources).
 
 ## Plugins with a build step
 
-Paseo compiles TypeScript, so an ordinary plugin needs no separate publication build.
+Corso compiles TypeScript, so an ordinary plugin needs no separate publication build.
 Keep generated modules in their runtime directory and host-provided modules external.
 
-Paseo suppresses npm lifecycle scripts during package acquisition. Commands explicitly declared in
+Corso suppresses npm lifecycle scripts during package acquisition. Commands explicitly declared in
 manifest `build` still run, including scripts they invoke. Explain the purpose of those commands
 and keep their inputs locked and inspectable. Remove Git-only dependency-install commands from
 npm manifests when npm already installs the production dependencies.
@@ -363,7 +363,7 @@ npm publish --registry=https://npm.pkg.github.com
 [Configure GitHub authentication and package access](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-npm-registry)
 before publishing.
 
-To install the plugin, configure npm **on the daemon host, as the user running Paseo**:
+To install the plugin, configure npm **on the daemon host, as the user running Corso**:
 
 1. Add your organization's registry to `~/.npmrc`:
 
@@ -381,10 +381,10 @@ To install the plugin, configure npm **on the daemon host, as the user running P
 3. Install the plugin:
 
    ```bash
-   paseo plugin install npm:@acme/paseo-review
+   corso plugin install npm:@acme/corso-review
    ```
 
-Paseo uses the host's npm registry settings and credentials for installation and updates.
+Corso uses the host's npm registry settings and credentials for installation and updates.
 In the app, enter only the source identifier.
 
 :::

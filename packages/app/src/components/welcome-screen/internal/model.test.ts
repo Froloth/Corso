@@ -19,7 +19,7 @@ function copiedText(method: InstallMethod, context = { canScan: false, onPhone: 
 
 /** Runs a command in an empty folder, with a `docker` that prints the arguments it was given. */
 function runWithFakeDocker(command: string) {
-  const cwd = mkdtempSync(path.join(tmpdir(), "paseo-install-command-"));
+  const cwd = mkdtempSync(path.join(tmpdir(), "corso-install-command-"));
   try {
     const script = `docker() { printf '%s\\n' "$@"; }\n${command}`;
     const { status, stdout } = spawnSync("sh", ["-c", script], { cwd, encoding: "utf8" });
@@ -67,7 +67,7 @@ describe("install steps", () => {
   });
 
   it("copies the npm commands as they are typed", () => {
-    expect(copiedText("npm")).toEqual(["npm install -g @getpaseo/cli", "paseo"]);
+    expect(copiedText("npm")).toEqual(["npm install -g @corso/cli", "corso"]);
   });
 
   it("starts no container until the user replaces the password", () => {
@@ -79,14 +79,14 @@ describe("install steps", () => {
 
     const filledIn = runWithFakeDocker(docker.replace("<your-password>", "correct-horse"));
     expect(filledIn.status).toBe(0);
-    expect(filledIn.args).toContain("PASEO_PASSWORD=correct-horse");
-    expect(filledIn.args.at(-1)).toBe("ghcr.io/getpaseo/paseo:latest");
+    expect(filledIn.args).toContain("CORSO_PASSWORD=correct-horse");
+    expect(filledIn.args.at(-1)).toBe("ghcr.io/bbdyno/Corso:latest");
   });
 
   it("downloads on a computer and gives a phone the address to open elsewhere", () => {
     const install = (canScan: boolean, onPhone: boolean) =>
       installSteps("desktop", { canScan, onPhone })[0].detail;
-    const address = { kind: "copy", text: "paseo.sh/download", copies: DOWNLOAD_URL };
+    const address = { kind: "copy", text: "corso.invalid/download", copies: DOWNLOAD_URL };
     expect(install(false, false)).toEqual({ kind: "download" });
     expect(install(true, true)).toEqual(address);
     expect(install(false, true)).toEqual(address);

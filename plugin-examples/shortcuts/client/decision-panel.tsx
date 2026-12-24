@@ -1,6 +1,6 @@
-import type { PluginWorkspacePanelProps } from "@getpaseo/plugin/client";
-import { useActionHandler, useActionScope } from "@getpaseo/plugin/client";
-import { Shortcut } from "@getpaseo/plugin/client/ui";
+import type { PluginWorkspacePanelProps } from "@corso/plugin/client";
+import { useActionHandler, useActionScope } from "@corso/plugin/client";
+import { Shortcut } from "@corso/plugin/client/ui";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { z } from "zod";

@@ -6,7 +6,7 @@ import type {
   PluginNotifications,
   PluginSessionOpenRequest,
   PluginHookAgent,
-} from "@getpaseo/plugin/server";
+} from "@corso/plugin/server";
 import type { DaemonCaller } from "../authorization/index.js";
 import { toJsonSchemaCompat } from "@modelcontextprotocol/sdk/server/zod-json-schema-compat.js";
 
@@ -129,10 +129,10 @@ export class PluginAgentTools {
     agent: PluginHookAgent;
     name: string;
     input: unknown;
-    paseo: PluginHookContext["paseo"];
+    corso: PluginHookContext["corso"];
     notifications: PluginNotifications;
   }): Promise<AgentToolResult> {
-    const { requestId, agent, name, input, paseo, notifications } = options;
+    const { requestId, agent, name, input, corso, notifications } = options;
     const controller = new AbortController();
     this.calls.set(requestId, { agentId: agent.id, controller });
     try {
@@ -142,7 +142,7 @@ export class PluginAgentTools {
       controller.signal.throwIfAborted();
       const result = await tool.execute(parsed, {
         agent,
-        paseo,
+        corso,
         notifications,
         signal: controller.signal,
       });

@@ -1,7 +1,7 @@
 import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import path from "node:path";
-import { createPaseoApi } from "@getpaseo/client";
-import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
+import { createCorsoApi } from "@corso/client";
+import { CLIENT_CAPS } from "@corso/protocol/client-capabilities";
 import { expect, test } from "vitest";
 
 import { createTestLogger } from "../../test-utils/test-logger.js";
@@ -12,7 +12,7 @@ import {
   createTestAgentClients,
   type TestAgentClientOptions,
 } from "../test-utils/fake-agent-client.js";
-import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestCorsoDaemon } from "../test-utils/corso-daemon.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 
 /** A recipient whose first turn keeps running until the test ends it. Its provider can steer. */
@@ -32,13 +32,13 @@ async function createWorkingRecipient(options: { olderClient?: boolean } = {}) {
     runtime.prompts.push(input.text);
     if (runtime.prompts.length === 1) runtime.startExecution();
   };
-  // The daemon always runs the bridge, which gives OpenCode agents their Paseo tools.
+  // The daemon always runs the bridge, which gives OpenCode agents their Corso tools.
   const bridge = new OpenCodeBridge({
-    paseoHome: path.join(root, "bridge"),
+    corsoHome: path.join(root, "bridge"),
     logger: createTestLogger(),
   });
   await bridge.start();
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestCorsoDaemon({
     agentClients: {
       ...createTestAgentClients(),
       opencode: new OpenCodeV2AgentClient({
@@ -47,7 +47,7 @@ async function createWorkingRecipient(options: { olderClient?: boolean } = {}) {
         bridge,
       }),
     },
-    paseoHomeRoot: path.join(root, "daemon"),
+    corsoHomeRoot: path.join(root, "daemon"),
     workDir: path.join(root, "static"),
     cleanup: false,
   });
@@ -202,17 +202,17 @@ test("a retry of a delivered queued message is not delivered again", async () =>
   }
 });
 
-test("paseo.agents.ref().send with activeTurnBehavior queue works while running and starts immediately when idle", async () => {
+test("corso.agents.ref().send with activeTurnBehavior queue works while running and starts immediately when idle", async () => {
   const { client, runtime, recipient, close } = await createWorkingRecipient();
   try {
-    const paseo = createPaseoApi(client);
+    const corso = createCorsoApi(client);
     // Start execution for every prompt so each turn stays active until finishExecution().
     runtime.prompt = async (input) => {
       runtime.prompts.push(input.text);
       if (!runtime.active) runtime.startExecution();
     };
 
-    await paseo.agents.ref(recipient.id).send("Answer from Inbox", {
+    await corso.agents.ref(recipient.id).send("Answer from Inbox", {
       activeTurnBehavior: "queue",
     });
     expect(runtime.active).toBe(true);
@@ -265,7 +265,7 @@ async function createModeBoundaryRecipient(input: {
     gates.set(prompt, { promise, release });
   }
   const gateFor = (prompt: string) => [...gates].find(([needle]) => prompt.includes(needle))?.[1];
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestCorsoDaemon({
     agentClients: createTestAgentClients({
       onStartTurn: (prompt, config) => {
         executedTurns.push({ prompt: String(prompt), modeId: config.modeId });
@@ -280,7 +280,7 @@ async function createModeBoundaryRecipient(input: {
       },
       ...(input.steerActiveTurn ? { steerActiveTurn: input.steerActiveTurn } : {}),
     }),
-    paseoHomeRoot: path.join(root, "daemon"),
+    corsoHomeRoot: path.join(root, "daemon"),
     workDir: path.join(root, "static"),
     cleanup: false,
   });
@@ -460,7 +460,7 @@ test("agent steer falls back to queue on a non-steering provider without interru
     runtime.startExecution();
   };
   const bridge = new OpenCodeBridge({
-    paseoHome: path.join(root, "bridge"),
+    corsoHome: path.join(root, "bridge"),
     logger: createTestLogger(),
   });
   await bridge.start();
@@ -476,12 +476,12 @@ test("agent steer falls back to queue on a non-steering provider without interru
     session.steerActiveTurn = undefined;
     return session;
   };
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestCorsoDaemon({
     agentClients: {
       ...createTestAgentClients(),
       opencode: opencodeClient,
     },
-    paseoHomeRoot: path.join(root, "daemon"),
+    corsoHomeRoot: path.join(root, "daemon"),
     workDir: path.join(root, "static"),
     cleanup: false,
   });

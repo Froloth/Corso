@@ -37,8 +37,8 @@ export function createFileSystem({ fs, promises, paths }) {
     if (dir) await promises.mkdir(dir, { recursive: true });
   }
 
-  const cacheDirectory = pathToFileUri(`${paths.appCache}/paseo-gpui/`);
-  const documentDirectory = pathToFileUri(`${paths.appData}/paseo-gpui/`);
+  const cacheDirectory = pathToFileUri(`${paths.appCache}/corso-gpui/`);
+  const documentDirectory = pathToFileUri(`${paths.appData}/corso-gpui/`);
   const EncodingType = { Base64: "base64", UTF8: "utf8" };
   const Paths = { cache: cacheDirectory, document: documentDirectory };
 
@@ -163,7 +163,7 @@ export function createFileSystem({ fs, promises, paths }) {
     }
   }
 
-  const stagingDirectory = `${paths.appCache}/paseo-gpui-staging`;
+  const stagingDirectory = `${paths.appCache}/corso-gpui-staging`;
 
   function createDownloadResumable(url, uri, options = {}, onProgress) {
     const controller = new AbortController();

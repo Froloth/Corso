@@ -1,4 +1,4 @@
-import { isHardBlockedExternalProtocol } from "@getpaseo/protocol/link-classification";
+import { isHardBlockedExternalProtocol } from "@corso/protocol/link-classification";
 import { ASSISTANT_FILE_EXTENSIONS } from "./extensions";
 import { isAbsolutePath } from "@/utils/path";
 
@@ -240,7 +240,7 @@ export function classifyAssistantFileLink(
   }
 
   // Inferred text with whitespace is prose, not a path. Authored link
-  // destinations may hold spaces: `[x](<C:/paseo-link-test/claude code>)` reaches here raw.
+  // destinations may hold spaces: `[x](<C:/corso-link-test/claude code>)` reaches here raw.
   if (!options.explicitLink && /\s/.test(trimmed)) {
     return null;
   }
@@ -330,7 +330,7 @@ export function parseAssistantFileLink(
   if (options.decodeHref) {
     let parsedUrl: URL;
     try {
-      parsedUrl = new URL(trimmed, "http://paseo.invalid");
+      parsedUrl = new URL(trimmed, "http://corso.invalid");
     } catch {
       return null;
     }

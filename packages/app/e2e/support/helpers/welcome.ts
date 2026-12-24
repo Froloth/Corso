@@ -40,8 +40,8 @@ export async function copyInstallCommand(
 export async function followExternalLink(page: Page, name: string | RegExp): Promise<string> {
   await page
     .context()
-    .route("https://paseo.sh/**", (route) =>
-      route.fulfill({ status: 200, contentType: "text/html", body: "<title>Paseo</title>" }),
+    .route("https://corso.invalid/**", (route) =>
+      route.fulfill({ status: 200, contentType: "text/html", body: "<title>Corso</title>" }),
     );
   const popup = page.waitForEvent("popup");
   await page.getByRole("link", { name }).click();

@@ -1,4 +1,4 @@
-import * as highlight from "@getpaseo/highlight";
+import * as highlight from "@corso/highlight";
 import { expect, test } from "vitest";
 import { createHighlightEngineLoader } from "./highlight-cache";
 import { loadHighlightEngine } from "./highlight-engine.gpui";

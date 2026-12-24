@@ -9,10 +9,10 @@ import { z } from "zod";
 
 import { AGENT_WAIT_TIMEOUT_MS } from "./mcp-shared.js";
 import { ownerRequest } from "../test-utils/owner-request.js";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestCorsoDaemon, type TestCorsoDaemon } from "../test-utils/corso-daemon.js";
 import { createTestAgentClients } from "../test-utils/fake-agent-client.js";
 import type { AgentClient, AgentProvider, AgentSessionConfig } from "./agent-sdk-types.js";
-import { PARENT_AGENT_ID_LABEL } from "@getpaseo/protocol/agent-labels";
+import { PARENT_AGENT_ID_LABEL } from "@corso/protocol/agent-labels";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { parseAgentMessage } from "./agent-messages/index.js";
 
@@ -150,7 +150,7 @@ async function waitFor<T>(options: {
 }
 
 let tempRoot: string;
-let daemonHandle: TestPaseoDaemon;
+let daemonHandle: TestCorsoDaemon;
 let topLevelClient: McpClient;
 let agentScopedClient: McpClient;
 let parentAgentId: string;
@@ -293,7 +293,7 @@ beforeAll(async () => {
   parentAgentCwd = await makeCwd("parent-agent-cwd");
   worktreeRepoCwd = await makeCwd("worktree-repo");
 
-  daemonHandle = await createTestPaseoDaemon({
+  daemonHandle = await createTestCorsoDaemon({
     agentClients: createRecordingAgentClients(),
     agentProfiles: [seededAgentProfile],
   });
@@ -355,7 +355,7 @@ describe("Suite A: Core Fixes", () => {
       });
       const callerPrompts: string[] = [];
       const childPrompts: string[] = [];
-      const daemon = await createTestPaseoDaemon({
+      const daemon = await createTestCorsoDaemon({
         agentClients: createTestAgentClients({
           onStartTurn(prompt, config) {
             if (typeof prompt === "string" && config.title === "Notification child")
@@ -380,7 +380,7 @@ describe("Suite A: Core Fixes", () => {
         await client.connect();
         const caller = await client.createAgent({
           provider: "claude",
-          cwd: daemon.paseoHome,
+          cwd: daemon.corsoHome,
           title: "Notification caller",
           modeId: "bypassPermissions",
         });
@@ -412,7 +412,7 @@ describe("Suite A: Core Fixes", () => {
         if (reparent) {
           const other = await client.createAgent({
             provider: "claude",
-            cwd: daemon.paseoHome,
+            cwd: daemon.corsoHome,
             title: "Other parent",
             modeId: "bypassPermissions",
           });
@@ -482,7 +482,7 @@ describe("Suite A: Core Fixes", () => {
         childReachedGate = resolve;
       });
       const parentPrompts: string[] = [];
-      const daemon = await createTestPaseoDaemon({
+      const daemon = await createTestCorsoDaemon({
         agentClients: createTestAgentClients({
           onStartTurn(prompt, config) {
             if (config.title === "Watching parent" && typeof prompt === "string")
@@ -510,7 +510,7 @@ describe("Suite A: Core Fixes", () => {
         await client.fetchAgents({ subscribe: {} });
         const parent = await client.createAgent({
           provider: "claude",
-          cwd: daemon.paseoHome,
+          cwd: daemon.corsoHome,
           title: "Watching parent",
           modeId: "bypassPermissions",
         });
@@ -663,7 +663,7 @@ describe("Suite A: Core Fixes", () => {
         expect(notifications).toEqual([
           {
             type: "tool_call",
-            callId: expect.stringMatching(/^paseo-agent-message:/),
+            callId: expect.stringMatching(/^corso-agent-message:/),
             name: `agent_${outcome}`,
             status: "completed",
             error: null,
@@ -711,7 +711,7 @@ describe("Suite A: Core Fixes", () => {
     }
   });
 
-  test("agentManager.createAgent injects paseo MCP using the daemon listen target", async () => {
+  test("agentManager.createAgent injects corso MCP using the daemon listen target", async () => {
     let agentId: string | null = null;
     try {
       const listenTarget = daemonHandle.daemon.getListenTarget();
@@ -741,16 +741,16 @@ describe("Suite A: Core Fixes", () => {
         ?.toReversed()
         .find((config) => config.cwd === cwd);
       expect(launchConfig?.mcpServers).toMatchObject({
-        paseo: {
+        corso: {
           type: "http",
           url: expectedUrl,
           headers: { Authorization: `Bearer ${expectedToken!}` },
         },
       });
-      expect(snapshot.config.mcpServers?.paseo).toBeUndefined();
+      expect(snapshot.config.mcpServers?.corso).toBeUndefined();
 
       const liveAgent = daemonHandle.daemon.agentManager.getAgent(agentId);
-      expect(liveAgent?.config.mcpServers?.paseo).toBeUndefined();
+      expect(liveAgent?.config.mcpServers?.corso).toBeUndefined();
     } finally {
       await archiveAgentIfPresent(agentId);
     }
@@ -1455,13 +1455,13 @@ describe("Suite E: Workspace Tools", () => {
       path: worktreeRepoCwd,
       title: "Metadata flow",
       metadata: {
-        issues: ["https://github.com/getpaseo/paseo/issues/10"],
+        issues: ["https://github.com/bbdyno/Corso/issues/10"],
         body: "Initial body",
       },
     });
     const workspaceId = str(created.workspaceId);
     expect(created.metadata).toEqual({
-      issues: ["https://github.com/getpaseo/paseo/issues/10"],
+      issues: ["https://github.com/bbdyno/Corso/issues/10"],
       body: "Initial body",
     });
 
@@ -1488,7 +1488,7 @@ describe("Suite E: Workspace Tools", () => {
         workspaceId,
         title: "Metadata flow",
         metadata: {
-          issues: ["https://github.com/getpaseo/paseo/issues/10"],
+          issues: ["https://github.com/bbdyno/Corso/issues/10"],
           body: "Initial body",
         },
       });
@@ -1508,8 +1508,8 @@ describe("Suite E: Workspace Tools", () => {
       const patched = await callToolStructured(scoped, "update_workspace", {
         metadata: {
           issues: [
-            "https://github.com/getpaseo/paseo/issues/10",
-            "https://github.com/getpaseo/paseo/issues/20",
+            "https://github.com/bbdyno/Corso/issues/10",
+            "https://github.com/bbdyno/Corso/issues/20",
           ],
           notes: "Added second issue",
           body: null,
@@ -1520,8 +1520,8 @@ describe("Suite E: Workspace Tools", () => {
         title: "Metadata flow",
         metadata: {
           issues: [
-            "https://github.com/getpaseo/paseo/issues/10",
-            "https://github.com/getpaseo/paseo/issues/20",
+            "https://github.com/bbdyno/Corso/issues/10",
+            "https://github.com/bbdyno/Corso/issues/20",
           ],
           notes: "Added second issue",
         },
@@ -1533,8 +1533,8 @@ describe("Suite E: Workspace Tools", () => {
         title: "Metadata flow",
         metadata: {
           issues: [
-            "https://github.com/getpaseo/paseo/issues/10",
-            "https://github.com/getpaseo/paseo/issues/20",
+            "https://github.com/bbdyno/Corso/issues/10",
+            "https://github.com/bbdyno/Corso/issues/20",
           ],
           notes: "Added second issue",
         },
@@ -1555,8 +1555,8 @@ describe("Suite E: Workspace Tools", () => {
           id: workspaceId,
           metadata: {
             issues: [
-              "https://github.com/getpaseo/paseo/issues/10",
-              "https://github.com/getpaseo/paseo/issues/20",
+              "https://github.com/bbdyno/Corso/issues/10",
+              "https://github.com/bbdyno/Corso/issues/20",
             ],
             notes: "Added second issue",
           },
@@ -1628,7 +1628,7 @@ describe("Suite E: Workspace Tools", () => {
 
   test("a background subagent stays out of default lists, notifies its parent and archives with it", async () => {
     const callerPrompts: string[] = [];
-    const daemon = await createTestPaseoDaemon({
+    const daemon = await createTestCorsoDaemon({
       agentClients: createTestAgentClients({
         onStartTurn(prompt, config) {
           if (config.title === "Background parent" && typeof prompt === "string")
@@ -1642,7 +1642,7 @@ describe("Suite E: Workspace Tools", () => {
       await client.connect();
       const caller = await client.createAgent({
         provider: "claude",
-        cwd: daemon.paseoHome,
+        cwd: daemon.corsoHome,
         title: "Background parent",
         modeId: "bypassPermissions",
       });

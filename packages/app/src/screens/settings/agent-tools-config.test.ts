@@ -1,4 +1,4 @@
-import type { MutableDaemonConfig } from "@getpaseo/protocol/messages";
+import type { MutableDaemonConfig } from "@corso/protocol/messages";
 import { describe, expect, it } from "vitest";
 import {
   createAgentToolGroupPatch,

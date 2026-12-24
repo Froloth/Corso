@@ -1,7 +1,7 @@
 import { closeCommandCenter } from "./command-center";
-import type { TerminalDefaultColors } from "@getpaseo/protocol/messages";
+import type { TerminalDefaultColors } from "@corso/protocol/messages";
 import { expect, type Page } from "@playwright/test";
-import type { TerminalActivity, TerminalActivityState } from "@getpaseo/protocol/terminal-activity";
+import type { TerminalActivity, TerminalActivityState } from "@corso/protocol/terminal-activity";
 import { createTempGitRepo } from "./workspace";
 import {
   getTerminalBufferText,

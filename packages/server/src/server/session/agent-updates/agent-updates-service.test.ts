@@ -91,7 +91,7 @@ function makeProject(overrides?: Partial<ProjectPlacementPayload>): ProjectPlace
       currentBranch: null,
       remoteUrl: null,
       worktreeRoot: null,
-      isPaseoOwnedWorktree: false,
+      isCorsoOwnedWorktree: false,
       mainRepoRoot: null,
     },
     ...overrides,
@@ -942,7 +942,7 @@ test("keeps projectless agents matching workspace title or branch in live query 
   const projectlessWorkspace = createPersistedWorkspaceRecord({
     workspaceId: "wks_1111111111111111",
     projectId: null,
-    cwd: "/tmp/paseo/workspaces/wks_1111111111111111",
+    cwd: "/tmp/corso/workspaces/wks_1111111111111111",
     kind: "directory",
     displayName: "New workspace",
     title: "Standup Notes",

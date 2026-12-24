@@ -102,7 +102,7 @@ test("Metro warmup can skip lazy chunks when only the entry bundle is needed", a
 });
 
 test("static web server serves assets, falls back SPA routes to index.html, and rejects missing static chunks", async () => {
-  const dir = mkdtempSync(path.join(tmpdir(), "paseo-static-web-test-"));
+  const dir = mkdtempSync(path.join(tmpdir(), "corso-static-web-test-"));
   mkdirSync(path.join(dir, "_expo/static/js/web"), { recursive: true });
   writeFileSync(path.join(dir, "index.html"), "<!doctype html><html><body>app</body></html>");
   writeFileSync(path.join(dir, "_expo/static/js/web/app.js"), "console.log('ok');");

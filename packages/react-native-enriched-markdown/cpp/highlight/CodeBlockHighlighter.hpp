@@ -25,7 +25,7 @@
 // Android (Spannable) and iOS (NSAttributedString) address text in UTF-16.
 // Implementations are responsible for converting tree-sitter byte offsets.
 //
-// Token types are the roles of Paseo's syntax themes. The implementation folds
+// Token types are the roles of Corso's syntax themes. The implementation folds
 // tree-sitter capture names onto them.
 //
 // Both markdown flavors call this seam: the github flavor highlights the code

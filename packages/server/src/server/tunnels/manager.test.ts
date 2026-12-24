@@ -1,7 +1,7 @@
 import { Writable } from "node:stream";
 import pino from "pino";
 import { describe, expect, it } from "vitest";
-import type { TunnelEvent, TunnelProviderStatus, TunnelTarget } from "@getpaseo/plugin/server";
+import type { TunnelEvent, TunnelProviderStatus, TunnelTarget } from "@corso/plugin/server";
 import { TunnelError, TunnelManager, type TunnelManagerEvent } from "./manager.js";
 
 function createFakeProvider(options: {

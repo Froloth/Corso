@@ -102,7 +102,7 @@ function ChatImagesRegression() {
   }, []);
 
   const handleOpenBroken = useCallback(() => {
-    setLightboxSource({ type: "uri", uri: "file:///nonexistent-paseo-gpui-test.png" });
+    setLightboxSource({ type: "uri", uri: "file:///nonexistent-corso-gpui-test.png" });
   }, []);
 
   const handleClose = useCallback(() => {
@@ -213,4 +213,4 @@ const styles = StyleSheet.create((theme) => ({
   },
 }));
 
-AppRegistry.registerComponent("Paseo", () => ChatImagesRoot);
+AppRegistry.registerComponent("Corso", () => ChatImagesRoot);

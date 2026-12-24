@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useSyncExternalStore } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import type { PluginCleanup } from "@getpaseo/plugin";
-import type { PluginSidebarViewController } from "@getpaseo/plugin/client";
+import type { PluginCleanup } from "@corso/plugin";
+import type { PluginSidebarViewController } from "@corso/plugin/client";
 
 const key = "sidebar.view";
 

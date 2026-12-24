@@ -247,8 +247,8 @@ describe("access control changes", () => {
       refusal: "Remove the daemon password before disabling access control",
     },
     {
-      password: "PASEO_PASSWORD" as const,
-      refusal: "Access control cannot be disabled while PASEO_PASSWORD is set",
+      password: "CORSO_PASSWORD" as const,
+      refusal: "Access control cannot be disabled while CORSO_PASSWORD is set",
     },
   ])("it cannot be turned off with a password from $password [T2]", async (row) => {
     const host = await hosts.start("off", row.password);

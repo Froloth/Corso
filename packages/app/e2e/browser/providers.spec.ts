@@ -485,9 +485,9 @@ test("duplicates a provider, configures it, renames it and deletes it", async ({
       await expect(mode("Default")).toHaveAttribute("aria-selected", "true");
       await expect(page.getByTestId("provider-sign-in-command")).toHaveCount(0);
       await mode("Custom").click();
-      await saveProviderText(page, { field: "Config folder", value: "/tmp/paseo-custom-login" });
+      await saveProviderText(page, { field: "Config folder", value: "/tmp/corso-custom-login" });
       await expect(page.getByTestId("provider-sign-in-command")).toContainText(
-        "/tmp/paseo-custom-login",
+        "/tmp/corso-custom-login",
       );
       await mode("Managed").click();
       await expect(page.getByTestId("provider-sign-in-command")).toContainText(INSTANCE_ID);
@@ -551,7 +551,7 @@ test("duplicates a provider, configures it, renames it and deletes it", async ({
     await test.step("deletes it with its saved key", async () => {
       await clickRemoveProviderAndAcceptWarning(page, {
         name: "Work account",
-        consequence: "any folder Paseo manages",
+        consequence: "any folder Corso manages",
       });
       await expect(page.getByTestId("provider-list")).toBeVisible();
       await expect(
@@ -966,7 +966,7 @@ authTest.describe("Provider authentication", () => {
       await copyCommand(
         authentication,
         "Copy CLI command",
-        "paseo auth login synthetic-login-only --method command",
+        "corso auth login synthetic-login-only --method command",
       );
       expect(injected()).toBe(true);
       await expectUnknownActionSkipped(authentication, "Should be skipped cleanly");

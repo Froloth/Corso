@@ -1,8 +1,8 @@
-import type { TerminalReplayEvent } from "@getpaseo/client";
+import type { TerminalReplayEvent } from "@corso/client";
 import {
   DEFAULT_TERMINAL_INPUT_MODE_STATE,
   type TerminalInputModeState,
-} from "@getpaseo/protocol/terminal-input-mode";
+} from "@corso/protocol/terminal-input-mode";
 import type {
   TerminalFindResult,
   TerminalResizeEvent,
@@ -11,7 +11,7 @@ import type {
   InputModeChange,
   SessionConfig,
   TerminalPalette,
-} from "../../../../paseo-ghostty-terminal/src";
+} from "../../../../corso-ghostty-terminal/src";
 import type { TerminalCharacterWidths } from "../character-widths";
 import { GhosttySearch, type GhosttySearchNative } from "./find";
 

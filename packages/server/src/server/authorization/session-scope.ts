@@ -1,6 +1,6 @@
 import nodePath from "node:path";
 import type { z } from "zod";
-import type { SessionScope, SessionScopeSchema } from "@getpaseo/protocol/session-scope";
+import type { SessionScope, SessionScopeSchema } from "@corso/protocol/session-scope";
 import {
   expandTilde,
   isPathInsideRoot,

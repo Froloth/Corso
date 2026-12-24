@@ -475,7 +475,7 @@ test.describe("Switching between workspaces", () => {
 
 async function useSingleDeckSlot(page: Page): Promise<void> {
   await page.addInitScript(() => {
-    Object.assign(globalThis, { __PASEO_E2E_SINGLE_WORKSPACE_DECK_SLOT: true });
+    Object.assign(globalThis, { __CORSO_E2E_SINGLE_WORKSPACE_DECK_SLOT: true });
   });
 }
 

@@ -44,9 +44,9 @@ export function worktreeEntryKey(worktreeKey: string): string {
 
 export function withOptionalManagedCeiling(
   runGit: RunGitCommand,
-  paseoHome: string | undefined,
+  corsoHome: string | undefined,
 ): RunGitCommand {
-  return paseoHome ? withManagedGitDiscoveryCeiling(runGit, paseoHome) : runGit;
+  return corsoHome ? withManagedGitDiscoveryCeiling(runGit, corsoHome) : runGit;
 }
 
 export function registerScopedInFlight<T>(input: {

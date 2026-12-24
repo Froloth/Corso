@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useSyncExternalStore } from "react";
-import type { PluginListItem, PluginUpdatePreview } from "@getpaseo/protocol/messages";
+import type { PluginListItem, PluginUpdatePreview } from "@corso/protocol/messages";
 import { useFetchQueries } from "@/data/query";
 import { useDaemonConfigs } from "@/hooks/use-daemon-config";
 import { useLocalDaemonServerId } from "@/hooks/use-is-local-daemon";

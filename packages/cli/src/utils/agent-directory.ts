@@ -1,4 +1,4 @@
-import type { AgentSnapshotPayload } from "@getpaseo/protocol/messages";
+import type { AgentSnapshotPayload } from "@corso/protocol/messages";
 import type { CommandError } from "../output/index.js";
 import { matchAgents, type connectToDaemon } from "./client.js";
 
@@ -27,7 +27,7 @@ export function parseAgentSelection(
   id: string | undefined,
   { all, cwd }: { all?: boolean; cwd?: string },
 ): AgentSelection {
-  const details = `Usage: paseo agent ${command} <id> | --all | --cwd <path>`;
+  const details = `Usage: corso agent ${command} <id> | --all | --cwd <path>`;
   if (!id && !all && !cwd) {
     throw {
       code: "MISSING_ARGUMENT",

@@ -4,8 +4,8 @@ import { collectStaticImportGraph } from "../../../../scripts/test-support/stati
 test("keeps daemon-client APIs out of the server public entry", async () => {
   const serverExports = await import("./exports.js");
 
-  expect(serverExports.createPaseoDaemon).toBeTypeOf("function");
-  expect(serverExports.resolvePaseoHome).toBeTypeOf("function");
+  expect(serverExports.createCorsoDaemon).toBeTypeOf("function");
+  expect(serverExports.resolveCorsoHome).toBeTypeOf("function");
 
   for (const name of [
     "DaemonClient",
@@ -24,16 +24,16 @@ test("keeps daemon-client APIs out of the server public entry", async () => {
 test.each([
   ["desktop daemon management", "../../../desktop/src/daemon/daemon-manager.ts"],
   ["supervisor", "../../scripts/supervisor-entrypoint.ts"],
-  ["daemon control", "@getpaseo/server/daemon-control"],
-  ["daemon files", "@getpaseo/server/daemon-files"],
-  ["configuration without the session admission resolver", "@getpaseo/server/configuration"],
+  ["daemon control", "@corso/server/daemon-control"],
+  ["daemon files", "@corso/server/daemon-files"],
+  ["configuration without the session admission resolver", "@corso/server/configuration"],
 ])("%s does not load the daemon runtime or wire schemas", async (_name, entry) => {
   const inputs = await runtimeDependencies(entry);
   expect(inputs.filter((file) => /\/(?:bootstrap|messages)\.[jt]s$/.test(file))).toEqual([]);
 });
 
 test("daemon-files stays zero-Zod at startup and excludes runtime internals", async () => {
-  const staticGraph = await runtimeGraph("@getpaseo/server/daemon-files", {
+  const staticGraph = await runtimeGraph("@corso/server/daemon-files", {
     staticOnly: true,
   });
   expect(
@@ -46,7 +46,7 @@ test("daemon-files stays zero-Zod at startup and excludes runtime internals", as
     ),
   ).toEqual([]);
 
-  const runtimeInputs = await runtimeDependencies("@getpaseo/server/daemon-files");
+  const runtimeInputs = await runtimeDependencies("@corso/server/daemon-files");
   expect(
     runtimeInputs.filter((file) =>
       /\/(?:bootstrap|messages|terminal-worker-reaper)\.ts$/.test(file),
@@ -55,7 +55,7 @@ test("daemon-files stays zero-Zod at startup and excludes runtime internals", as
 });
 
 test("daemon-control stays zero-Zod and excludes persisted-config and terminal-worker-reaper", async () => {
-  const { inputs, externals } = await runtimeGraph("@getpaseo/server/daemon-control", {
+  const { inputs, externals } = await runtimeGraph("@corso/server/daemon-control", {
     staticOnly: true,
   });
   expect(
@@ -91,7 +91,7 @@ async function runtimeGraph(
       contents: `import ${JSON.stringify(entry.startsWith("@") ? entry : fileURLToPath(new URL(entry, import.meta.url)))};`,
       resolveDir: fileURLToPath(new URL(".", import.meta.url)),
     },
-    outdir: options.staticOnly ? "/tmp/paseo-exports-graph-check" : undefined,
+    outdir: options.staticOnly ? "/tmp/corso-exports-graph-check" : undefined,
     splitting: options.staticOnly ?? false,
     bundle: true,
     write: false,
@@ -107,7 +107,7 @@ async function runtimeGraph(
         name: "external-vendors",
         setup(builder) {
           builder.onResolve({ filter: /^[^./]/ }, ({ path }) => {
-            if (!isAbsolute(path) && !path.startsWith("@getpaseo/")) {
+            if (!isAbsolute(path) && !path.startsWith("@corso/")) {
               externals.add(path);
               return { path, external: true };
             }

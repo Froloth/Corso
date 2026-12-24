@@ -3,8 +3,8 @@ import type {
   AcpSessionObserverContext,
   AcpSessionObserverEvent,
   AcpToolCallSnapshot,
-} from "@getpaseo/plugin/server/acp";
-import type { ProviderTimelineItem } from "@getpaseo/plugin/server/provider";
+} from "@corso/plugin/server/acp";
+import type { ProviderTimelineItem } from "@corso/plugin/server/provider";
 import {
   buildToolCallItem,
   type CreatedSubagentRecord,

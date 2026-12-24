@@ -1,12 +1,12 @@
 import { afterEach, describe, expect, test } from "vitest";
 import { WebSocket } from "ws";
-import { createMemoryDeviceKeyStore, DaemonRpcError, type DeviceKeyStore } from "@getpaseo/client";
+import { createMemoryDeviceKeyStore, DaemonRpcError, type DeviceKeyStore } from "@corso/client";
 import {
   DaemonClient as SocketDaemonClient,
   type WebSocketLike,
-} from "@getpaseo/client/internal/daemon-client";
-import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
-import { createTestPaseoDaemon, DaemonClient, type TestPaseoDaemon } from "./test-utils/index.js";
+} from "@corso/client/internal/daemon-client";
+import { CLIENT_CAPS } from "@corso/protocol/client-capabilities";
+import { createTestCorsoDaemon, DaemonClient, type TestCorsoDaemon } from "./test-utils/index.js";
 import { gate } from "./test-utils/gate.js";
 import { hashDaemonPassword } from "./auth.js";
 import { DaemonPasswordStore } from "./auth/daemon-password-store.js";
@@ -98,7 +98,7 @@ function clientHoldingProof(input: {
 }
 
 describe("live daemon password management and session eviction", () => {
-  const daemons: TestPaseoDaemon[] = [];
+  const daemons: TestCorsoDaemon[] = [];
 
   afterEach(async () => {
     while (daemons.length > 0) {
@@ -108,7 +108,7 @@ describe("live daemon password management and session eviction", () => {
   });
 
   test("sets, changes, and removes password live with targeted eviction, tunnel revocation, HTTP/MCP enforcement, and IPC recovery", async () => {
-    const testDaemon = await createTestPaseoDaemon({
+    const testDaemon = await createTestCorsoDaemon({
       relayEnabled: false,
       mcpEnabled: true,
       lazyTerminalWorker: true,
@@ -235,7 +235,7 @@ describe("live daemon password management and session eviction", () => {
     expect(statusAfterSet.passwordManagedByEnv).toBe(false);
 
     // Persisted config.json now contains a bcrypt hash.
-    const persistedAfterSet = readPersistedConfig(testDaemon.paseoHome);
+    const persistedAfterSet = readPersistedConfig(testDaemon.corsoHome);
     expect(persistedAfterSet.daemon?.auth?.password).toMatch(/^\$2[aby]\$12\$/);
 
     // HTTP /api/status and /_internal/mcp/agents enforce the new password immediately with zero restart.
@@ -317,7 +317,7 @@ describe("live daemon password management and session eviction", () => {
     await waitForCondition(
       () => localClient.getLastServerInfoMessage()?.passwordConfigured === false,
     );
-    expect(readPersistedConfig(testDaemon.paseoHome).daemon?.auth?.password).toBeUndefined();
+    expect(readPersistedConfig(testDaemon.corsoHome).daemon?.auth?.password).toBeUndefined();
 
     // The password was a way to log in under access control, which stays on without it.
     const stillClosedStatus = await fetch(`${httpBase}/api/status`);
@@ -360,7 +360,7 @@ describe("live daemon password management and session eviction", () => {
   }, 30_000);
 
   test("rejects collaborator sessions missing daemon.manage or access.manage", async () => {
-    const testDaemon = await createTestPaseoDaemon({
+    const testDaemon = await createTestCorsoDaemon({
       relayEnabled: false,
       lazyTerminalWorker: true,
     });
@@ -388,7 +388,7 @@ describe("live daemon password management and session eviction", () => {
   }, 20_000);
 
   test("applies disk daemon.auth.password edits live on daemon.config.reload and evicts remote sessions", async () => {
-    const testDaemon = await createTestPaseoDaemon({
+    const testDaemon = await createTestCorsoDaemon({
       relayEnabled: false,
       lazyTerminalWorker: true,
     });
@@ -414,8 +414,8 @@ describe("live daemon password management and session eviction", () => {
     });
     const remoteClose = waitForClose(remoteWs);
 
-    const persisted = readPersistedConfig(testDaemon.paseoHome);
-    savePersistedConfig(testDaemon.paseoHome, {
+    const persisted = readPersistedConfig(testDaemon.corsoHome);
+    savePersistedConfig(testDaemon.corsoHome, {
       ...persisted,
       daemon: {
         ...persisted.daemon,
@@ -441,8 +441,8 @@ describe("live daemon password management and session eviction", () => {
     await localClient.close();
   }, 20_000);
 
-  test("reports passwordManagedByEnv=true and rejects mutations with managed_by_env when PASEO_PASSWORD is set", async () => {
-    const testDaemon = await createTestPaseoDaemon({
+  test("reports passwordManagedByEnv=true and rejects mutations with managed_by_env when CORSO_PASSWORD is set", async () => {
+    const testDaemon = await createTestCorsoDaemon({
       relayEnabled: false,
       lazyTerminalWorker: true,
       auth: {
@@ -471,7 +471,7 @@ describe("live daemon password management and session eviction", () => {
   }, 20_000);
 
   test("never merges remote and local_credential sockets sharing a clientId", async () => {
-    const testDaemon = await createTestPaseoDaemon({
+    const testDaemon = await createTestCorsoDaemon({
       relayEnabled: false,
       lazyTerminalWorker: true,
       auth: {
@@ -539,7 +539,7 @@ describe("live daemon password management and session eviction", () => {
       },
     });
 
-    const testDaemon = await createTestPaseoDaemon({
+    const testDaemon = await createTestCorsoDaemon({
       relayEnabled: false,
       lazyTerminalWorker: true,
       auth: {
@@ -591,7 +591,7 @@ describe("live daemon password management and session eviction", () => {
       },
     });
 
-    const testDaemon = await createTestPaseoDaemon({
+    const testDaemon = await createTestCorsoDaemon({
       relayEnabled: false,
       lazyTerminalWorker: true,
       auth: {
@@ -638,7 +638,7 @@ describe("live daemon password management and session eviction", () => {
   }, 20_000);
 
   test("lets a device that is halfway through signing in when a password is set finish with its key", async () => {
-    const testDaemon = await createTestPaseoDaemon({
+    const testDaemon = await createTestCorsoDaemon({
       relayEnabled: false,
       lazyTerminalWorker: true,
     });

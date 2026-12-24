@@ -2,7 +2,7 @@ import type { TFunction } from "i18next";
 import type {
   DaemonSessionSummary,
   DaemonSessionTransport,
-} from "@getpaseo/protocol/daemon-clients";
+} from "@corso/protocol/daemon-clients";
 import { formatConnectedDuration } from "./scope-summary";
 
 export interface SessionStatus {

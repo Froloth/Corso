@@ -1,5 +1,5 @@
 import { createHash, randomBytes, randomInt } from "node:crypto";
-import type { DaemonPermission, McpServerApproval } from "@getpaseo/protocol/messages";
+import type { DaemonPermission, McpServerApproval } from "@corso/protocol/messages";
 import type { AuthorizationRequest } from "./oauth.js";
 
 const APPROVAL_TTL_MS = 3 * 60_000;
@@ -68,7 +68,7 @@ function attemptKey(request: AuthorizationRequest): string {
 
 /**
  * Sign-ins waiting for the owner, and owner-minted approval codes. Both live only in memory and
- * expire quickly. A browser holds a secret key to its sign-in; Paseo clients see only the public ID.
+ * expire quickly. A browser holds a secret key to its sign-in; Corso clients see only the public ID.
  *
  * Waiting sign-ins are capped, so anyone who can reach the listener can fill them. Approval codes
  * therefore never need a waiting slot: a code approves an authorization request directly.

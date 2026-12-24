@@ -41,7 +41,7 @@ describe("scoped plugin sidebarView controller", () => {
     await store.load();
 
     const runtime = {
-      paseo: {},
+      corso: {},
       async rpc() {},
       openSettings() {},
       openScreen() {},
@@ -164,7 +164,7 @@ describe("scoped plugin sidebarView controller", () => {
 
     const makeRuntime = (signal: AbortSignal) =>
       ({
-        paseo: {},
+        corso: {},
         async rpc() {},
         openSettings() {},
         openScreen() {},

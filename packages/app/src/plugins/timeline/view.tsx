@@ -1,5 +1,5 @@
-import type { PluginTimelineItemProps } from "@getpaseo/plugin/client";
-import type { PluginTheme } from "@getpaseo/plugin";
+import type { PluginTimelineItemProps } from "@corso/plugin/client";
+import type { PluginTheme } from "@corso/plugin";
 import React, { type ComponentType, type CSSProperties, useMemo } from "react";
 import { Text } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";

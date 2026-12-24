@@ -1,10 +1,10 @@
-import type { DaemonPermission } from "@getpaseo/protocol/daemon-permissions";
-import type { JsonValue } from "@getpaseo/protocol/agent-types";
-import type { PluginAccount, PluginCallOrigin, PluginHookEvents } from "@getpaseo/plugin/server";
+import type { DaemonPermission } from "@corso/protocol/daemon-permissions";
+import type { JsonValue } from "@corso/protocol/agent-types";
+import type { PluginAccount, PluginCallOrigin, PluginHookEvents } from "@corso/plugin/server";
 import type { AccessChangeEvent, AccessService } from "../access/index.js";
 import { EMPTY_PLUGIN_ORIGIN, SYSTEM_PLUGIN_ACCOUNT } from "../authorization/index.js";
 
-/** Derived directly from `@getpaseo/plugin/server` so daemon audit payloads never drift. */
+/** Derived directly from `@corso/plugin/server` so daemon audit payloads never drift. */
 export type AccessAuditHookName =
   | "access.admit.after"
   | "access.session.close.after"

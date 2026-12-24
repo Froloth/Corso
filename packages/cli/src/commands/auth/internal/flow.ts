@@ -1,6 +1,6 @@
 import { isCancel, password, text } from "@clack/prompts";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import type { AuthAttempt } from "@getpaseo/protocol/messages";
+import type { DaemonClient } from "@corso/client/internal/daemon-client";
+import type { AuthAttempt } from "@corso/protocol/messages";
 import { SystemBrowser, type BrowserOpener } from "../../../utils/browser.js";
 
 export interface AttemptReceipt {
@@ -17,11 +17,11 @@ export function receipt(attempt: AuthAttempt, outcome?: AttemptReceipt["outcome"
     attempt,
     ...(outcome ? { outcome } : {}),
     next: {
-      observe: `paseo auth observe ${attempt.id} --wait`,
+      observe: `corso auth observe ${attempt.id} --wait`,
       ...(attempt.prompt
-        ? { input: `paseo auth input ${attempt.id} --prompt ${attempt.prompt.id} --stdin` }
+        ? { input: `corso auth input ${attempt.id} --prompt ${attempt.prompt.id} --stdin` }
         : {}),
-      cancel: `paseo auth cancel ${attempt.id}`,
+      cancel: `corso auth cancel ${attempt.id}`,
     },
   };
 }
@@ -122,7 +122,7 @@ export async function observeFlow(
       ? receipt(current)
       : {
           attemptId: id,
-          next: { observe: `paseo auth observe ${id} --wait`, cancel: `paseo auth cancel ${id}` },
+          next: { observe: `corso auth observe ${id} --wait`, cancel: `corso auth cancel ${id}` },
         };
   // Capture the change signal before starting work. A change wins even when the
   // operation also settles in that turn; only the next loop decides what to do.

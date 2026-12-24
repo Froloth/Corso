@@ -1,7 +1,7 @@
 import { setTimeout as pause } from "node:timers/promises";
 import type { Logger } from "pino";
-import type { AgentSnapshotPayload } from "@getpaseo/protocol/messages";
-import { getParentAddressFromLabels } from "@getpaseo/protocol/agent-labels";
+import type { AgentSnapshotPayload } from "@corso/protocol/messages";
+import { getParentAddressFromLabels } from "@corso/protocol/agent-labels";
 
 type AgentStatus = AgentSnapshotPayload["status"];
 import type {
@@ -145,7 +145,7 @@ export interface AgentSubscriptionsDependencies extends SubscriptionObservation 
   callerIsActive(agentId: string): Promise<boolean>;
   serverId: string;
   logger: Logger;
-  paseoHome?: string;
+  corsoHome?: string;
   retryDelayMs?: number;
   maxRetryDelayMs?: number;
 }
@@ -1177,9 +1177,9 @@ export function createAgentSubscriptions(deps: AgentSubscriptionsDependencies): 
       serialize(async () => {
         try {
           ensureEventHooks();
-          if (deps.paseoHome) {
+          if (deps.corsoHome) {
             await migrateLegacyFinishSubscriptions({
-              paseoHome: deps.paseoHome,
+              corsoHome: deps.corsoHome,
               serverId: deps.serverId,
               store: deps.store,
               logger: deps.logger,

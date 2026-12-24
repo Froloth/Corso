@@ -226,7 +226,7 @@ function enqueueSpawnBehaviors(...behaviors: FakeSpawnBehavior[]): void {
 
 async function loadRunGitCommand(concurrency: number) {
   vi.resetModules();
-  vi.stubEnv("PASEO_GIT_CONCURRENCY", String(concurrency));
+  vi.stubEnv("CORSO_GIT_CONCURRENCY", String(concurrency));
   return import("./run-git-command.js");
 }
 

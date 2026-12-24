@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "vitest";
-import type { AuthAttempt } from "@getpaseo/protocol/messages";
+import type { AuthAttempt } from "@corso/protocol/messages";
 import { describeAttempt, observeFlow } from "./flow.js";
 
 function deferred<T>() {

@@ -1,6 +1,6 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { useMemo } from "react";
-import type { PluginListItem } from "@getpaseo/protocol/messages";
+import type { PluginListItem } from "@corso/protocol/messages";
 import { useFetchQueries, useFetchQuery, type FetchQueriesInput } from "@/data/query";
 import { useHostFeature, useHostFeatureMap } from "@/runtime/host-features";
 import {

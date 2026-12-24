@@ -13,7 +13,7 @@ function allowConnectionReset(error: NodeJS.ErrnoException): void {
 }
 
 function makeTempRepo(): string {
-  const repo = mkdtempSync(path.join(tmpdir(), "paseo-git-shell-"));
+  const repo = mkdtempSync(path.join(tmpdir(), "corso-git-shell-"));
   tempDirs.push(repo);
   return repo;
 }
@@ -75,7 +75,7 @@ describe("runGitCommand shell behavior", () => {
     writeFileSync(
       script,
       `const net = require("node:net");
-      const socket = net.connect(Number(process.env.PASEO_HELPER_PORT), "127.0.0.1");
+      const socket = net.connect(Number(process.env.CORSO_HELPER_PORT), "127.0.0.1");
       socket.on("connect", () => process.stdout.write("too much output"));
     `,
     );
@@ -92,12 +92,12 @@ describe("runGitCommand shell behavior", () => {
     const scriptPath = script.replaceAll("\\", "/");
     try {
       const result = await runGitCommand(
-        ["-c", `alias.paseo-helper=!"${executable}" "${scriptPath}"`, "paseo-helper"],
+        ["-c", `alias.corso-helper=!"${executable}" "${scriptPath}"`, "corso-helper"],
         {
           cwd: repo,
           timeout: 10000,
           maxOutputBytes: 1,
-          envOverlay: { PASEO_HELPER_PORT: String(address.port) },
+          envOverlay: { CORSO_HELPER_PORT: String(address.port) },
         },
       );
       expect(result).toMatchObject({ truncated: true, stdout: "t" });
@@ -111,7 +111,7 @@ describe("runGitCommand shell behavior", () => {
 
   it("passes git arguments directly instead of through the platform shell", async () => {
     const repo = makeTempRepo();
-    const literalName = "%PASEO_GIT_SHELL_SENTINEL%";
+    const literalName = "%CORSO_GIT_SHELL_SENTINEL%";
     const expandedName = "expanded-by-cmd";
 
     await runGitCommand(["init"], { cwd: repo });
@@ -122,7 +122,7 @@ describe("runGitCommand shell behavior", () => {
     const result = await runGitCommand(["ls-files", "--error-unmatch", literalName], {
       cwd: repo,
       envOverlay: {
-        PASEO_GIT_SHELL_SENTINEL: expandedName,
+        CORSO_GIT_SHELL_SENTINEL: expandedName,
       },
     });
 

@@ -11,9 +11,9 @@ import {
   UnauthorizedError,
   type OAuthClientProvider,
 } from "@modelcontextprotocol/client";
-import { createPaseoApi } from "@getpaseo/client";
-import { createHostClient } from "@getpaseo/client/node";
-import { MCP_SERVER_PERMISSION_PRESETS, type DaemonPermission } from "@getpaseo/protocol/messages";
+import { createCorsoApi } from "@corso/client";
+import { createHostClient } from "@corso/client/node";
+import { MCP_SERVER_PERMISSION_PRESETS, type DaemonPermission } from "@corso/protocol/messages";
 import { WebSocket, WebSocketServer } from "ws";
 import { createTempDir } from "../../test-utils/temp-dir.js";
 import { hashDaemonPassword } from "../auth.js";
@@ -22,7 +22,7 @@ import { mcpServerSchema } from "../mcp-server/index.js";
 import { ownerRequest } from "../test-utils/owner-request.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { connectMcp } from "../test-utils/mcp-client.js";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestCorsoDaemon, type TestCorsoDaemon } from "../test-utils/corso-daemon.js";
 
 async function listToolNames(url: string, token?: string): Promise<string[]> {
   const client = await connectMcp(url, token);
@@ -142,12 +142,12 @@ async function createInspectingHostWire(targetPort: number, cleanup: Array<() =>
 }
 
 describe("MCP Server", () => {
-  let daemon: TestPaseoDaemon;
+  let daemon: TestCorsoDaemon;
   let owner: DaemonClient;
   const cleanup: Array<() => Promise<void>> = [];
 
   beforeEach(async () => {
-    daemon = await createTestPaseoDaemon();
+    daemon = await createTestCorsoDaemon();
     owner = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
     await owner.connect();
   }, 60_000);
@@ -393,7 +393,7 @@ describe("MCP Server", () => {
   }, 60_000);
 
   test("a tool call routed to a connected host carries the token's permissions", async () => {
-    const remote = await createTestPaseoDaemon();
+    const remote = await createTestCorsoDaemon();
     cleanup.push(() => remote.close());
     const remoteAdmin = createHostClient(`127.0.0.1:${remote.port}`, {
       clientId: "remote-admin",
@@ -401,7 +401,7 @@ describe("MCP Server", () => {
     });
     await remoteAdmin.connect();
     cleanup.push(() => remoteAdmin.close());
-    const remoteApi = createPaseoApi(remoteAdmin);
+    const remoteApi = createCorsoApi(remoteAdmin);
     cleanup.push(async () => remoteApi.dispose());
     const remoteWorkspace = await remoteApi.workspaces.create({
       source: { kind: "directory", path: remote.workDir },
@@ -415,7 +415,7 @@ describe("MCP Server", () => {
     });
     await localAdmin.connect();
     cleanup.push(() => localAdmin.close());
-    const localApi = createPaseoApi(localAdmin);
+    const localApi = createCorsoApi(localAdmin);
     cleanup.push(async () => localApi.dispose());
     const savedHost = await localApi.hosts.add({
       connection: `127.0.0.1:${wire.port}`,
@@ -486,7 +486,7 @@ describe("MCP Server", () => {
 
 describe("MCP Server on a password-protected daemon", () => {
   test("authenticates /mcp with its own token independent of the daemon password, honors Host allowlist, and returns 404 when disabled", async () => {
-    const daemon = await createTestPaseoDaemon({
+    const daemon = await createTestCorsoDaemon({
       auth: { password: hashDaemonPassword("correct horse") },
       hostnames: [],
     });
@@ -525,10 +525,10 @@ describe("MCP Server on a password-protected daemon", () => {
 
 describe("MCP Server across a restart", () => {
   test("keeps its settings, and its tokens as hashes in the private daemon database", async () => {
-    const root = await createTempDir("paseo-mcp-restart-");
-    const workDir = await createTempDir("paseo-mcp-restart-work-");
+    const root = await createTempDir("corso-mcp-restart-");
+    const workDir = await createTempDir("corso-mcp-restart-work-");
     let token: string;
-    const first = await createTestPaseoDaemon({ paseoHomeRoot: root, workDir, cleanup: false });
+    const first = await createTestCorsoDaemon({ corsoHomeRoot: root, workDir, cleanup: false });
     const firstOwner = new DaemonClient({ url: `ws://127.0.0.1:${first.port}/ws` });
     try {
       await firstOwner.connect();
@@ -542,13 +542,13 @@ describe("MCP Server across a restart", () => {
       await first.close();
     }
 
-    const file = path.join(first.paseoHome, "paseo.db");
+    const file = path.join(first.corsoHome, "corso.db");
     // Windows has no POSIX file modes.
     if (process.platform !== "win32") {
       expect((await stat(file)).mode & 0o777).toBe(0o600);
     }
     expect((await readFile(file)).includes(token.slice(-43))).toBe(false);
-    expect(await readdir(first.paseoHome)).not.toContain("mcp-server");
+    expect(await readdir(first.corsoHome)).not.toContain("mcp-server");
     const database = openDaemonDatabase({
       path: file,
       modules: [mcpServerSchema],
@@ -563,7 +563,7 @@ describe("MCP Server across a restart", () => {
       database.close();
     }
 
-    const second = await createTestPaseoDaemon({ paseoHomeRoot: root, workDir, cleanup: false });
+    const second = await createTestCorsoDaemon({ corsoHomeRoot: root, workDir, cleanup: false });
     try {
       expect(await listToolNames(`http://127.0.0.1:${second.port}/mcp`, token)).toContain(
         "list_hosts",
@@ -706,11 +706,11 @@ async function finishSignInWithCode(
 }
 
 describe("MCP Server sign-in", () => {
-  let daemon: TestPaseoDaemon;
+  let daemon: TestCorsoDaemon;
   let owner: DaemonClient;
 
   beforeEach(async () => {
-    daemon = await createTestPaseoDaemon();
+    daemon = await createTestCorsoDaemon();
     owner = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
     await owner.connect();
   }, 60_000);
@@ -849,9 +849,9 @@ describe("MCP Server sign-in", () => {
 
 describe("MCP Server sign-in across a restart", () => {
   test("keeps an app signed in with the same signing key", async () => {
-    const root = await createTempDir("paseo-mcp-oauth-restart-");
-    const workDir = await createTempDir("paseo-mcp-oauth-restart-work-");
-    const first = await createTestPaseoDaemon({ paseoHomeRoot: root, workDir, cleanup: false });
+    const root = await createTempDir("corso-mcp-oauth-restart-");
+    const workDir = await createTempDir("corso-mcp-oauth-restart-work-");
+    const first = await createTestCorsoDaemon({ corsoHomeRoot: root, workDir, cleanup: false });
     const firstOwner = new DaemonClient({ url: `ws://127.0.0.1:${first.port}/ws` });
     let accessToken: string;
     let clientId: string;
@@ -868,7 +868,7 @@ describe("MCP Server sign-in across a restart", () => {
       await first.close();
     }
 
-    const second = await createTestPaseoDaemon({ paseoHomeRoot: root, workDir, cleanup: false });
+    const second = await createTestCorsoDaemon({ corsoHomeRoot: root, workDir, cleanup: false });
     const secondOwner = new DaemonClient({ url: `ws://127.0.0.1:${second.port}/ws` });
     try {
       await secondOwner.connect();

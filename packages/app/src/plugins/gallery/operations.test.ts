@@ -1,6 +1,6 @@
 import { QueryClient } from "@tanstack/react-query";
 import { describe, expect, it } from "vitest";
-import type { PluginListItem } from "@getpaseo/protocol/messages";
+import type { PluginListItem } from "@corso/protocol/messages";
 import { daemonConfigQueryKey } from "@/data/daemon-config";
 import { pluginListQueryKey, pluginUpdatesQueryKey } from "@/plugins/plugin-list";
 import {

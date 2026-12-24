@@ -1,4 +1,4 @@
-import type { PluginListItem, PluginUpdatePreview } from "@getpaseo/protocol/messages";
+import type { PluginListItem, PluginUpdatePreview } from "@corso/protocol/messages";
 import type { PluginCopy, PluginHost } from "./plugin-hosts";
 
 function npmIdentity(id: string) {

@@ -2,9 +2,9 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { PARENT_AGENT_ID_LABEL, PARENT_SERVER_ID_LABEL } from "@getpaseo/protocol/agent-labels";
-import type { AgentMode, ProviderOptions } from "@getpaseo/protocol/agent-types";
-import type { StoredSchedule } from "@getpaseo/protocol/schedule/types";
+import { PARENT_AGENT_ID_LABEL, PARENT_SERVER_ID_LABEL } from "@corso/protocol/agent-labels";
+import type { AgentMode, ProviderOptions } from "@corso/protocol/agent-types";
+import type { StoredSchedule } from "@corso/protocol/schedule/types";
 import { createTestLogger } from "../../test-utils/test-logger.js";
 import type { ScheduleService } from "../schedule/service.js";
 import { createProviderSnapshotManagerStub } from "../test-utils/session-stubs.js";
@@ -23,9 +23,9 @@ import { TestAgentStorage as AgentStorage } from "../test-utils/agent-storage.js
 import { createHostResolver } from "./host-operations/index.js";
 import { ProviderSnapshotManager } from "./provider-snapshot-manager.js";
 import { OpenCodeAgentClient } from "./providers/opencode-agent.js";
-import { createPaseoToolCatalog } from "./tools/paseo-tools.js";
+import { createCorsoToolCatalog } from "./tools/corso-tools.js";
 import { createTestProjectConfigStore } from "../../test-utils/project-config-store.js";
-import { PaseoToolInputError } from "./tools/types.js";
+import { CorsoToolInputError } from "./tools/types.js";
 
 const CAPS: AgentCapabilityFlags = {
   supportsStreaming: false,
@@ -202,7 +202,7 @@ async function createHarness(
       options.openCodeModes ?? [
         { id: "plan", label: "Plan" },
         { id: "build", label: "Build" },
-        { id: "paseo-custom", label: "Custom", colorTier: "#ff6b6b" },
+        { id: "corso-custom", label: "Custom", colorTier: "#ff6b6b" },
       ],
       {
         defaultOptions: options.openCodeDefaults,
@@ -305,7 +305,7 @@ async function createHarness(
     callerAgentId?: string,
     extra?: { scheduleService?: ScheduleService; serverId?: string },
   ) =>
-    createPaseoToolCatalog({
+    createCorsoToolCatalog({
       agentManager,
       agentStorage,
       providerSnapshotManager: providerStub.manager,
@@ -605,7 +605,7 @@ describe("agent MCP caller authorization policy", () => {
         { agentId: openCodeCaller.id, settings: { features: { auto_accept: null } } },
       ],
     ] as const) {
-      await expect(catalog.executeTool(tool, args)).rejects.toThrow(PaseoToolInputError);
+      await expect(catalog.executeTool(tool, args)).rejects.toThrow(CorsoToolInputError);
     }
     expect(h.agentManager.getAgent(planCaller.id)?.currentModeId).toBe("plan");
     expect(h.agentManager.getAgent(autoCaller.id)?.currentModeId).toBe("auto");
@@ -732,7 +732,7 @@ describe("agent MCP caller authorization policy", () => {
       [siblingCatalog, respond(cycleA.id, "perm-cycle")],
     ] as const) {
       await expect(catalog.executeTool("respond_to_permission", args)).rejects.toThrow(
-        PaseoToolInputError,
+        CorsoToolInputError,
       );
     }
 
@@ -748,7 +748,7 @@ describe("agent MCP caller authorization policy", () => {
     expect(unrelatedSession!.responded).toHaveLength(0);
   });
 
-  it("blocks reserved paseo.* labels on create_agent and update_agent while allowing custom labels", async () => {
+  it("blocks reserved corso.* labels on create_agent and update_agent while allowing custom labels", async () => {
     const h = await createHarness();
     const parent = await h.spawn("claude", { modeId: "plan" });
     const child = await h.spawn("claude", { modeId: "default", parentId: parent.id });
@@ -757,22 +757,22 @@ describe("agent MCP caller authorization policy", () => {
     for (const key of [
       PARENT_AGENT_ID_LABEL,
       PARENT_SERVER_ID_LABEL,
-      "paseo.open-agent-tab.client-1",
-      "paseo.schedule-id",
-      "PASEO.parent-agent-id",
+      "corso.open-agent-tab.client-1",
+      "corso.schedule-id",
+      "CORSO.parent-agent-id",
     ]) {
       await expect(
         parentCatalog.executeTool("create_agent", {
           ...createArgs("claude/sonnet"),
           labels: { [key]: "spoof" },
         }),
-      ).rejects.toThrow(PaseoToolInputError);
+      ).rejects.toThrow(CorsoToolInputError);
       await expect(
         parentCatalog.executeTool("update_agent", {
           agentId: child.id,
           labels: { [key]: "spoof" },
         }),
-      ).rejects.toThrow(PaseoToolInputError);
+      ).rejects.toThrow(CorsoToolInputError);
     }
 
     const remote = remoteResolverFor(h, parent.id);
@@ -787,7 +787,7 @@ describe("agent MCP caller authorization policy", () => {
           {},
         ),
       ),
-    ).rejects.toThrow(PaseoToolInputError);
+    ).rejects.toThrow(CorsoToolInputError);
     expect(remote.createAgent).not.toHaveBeenCalled();
 
     await expect(
@@ -825,7 +825,7 @@ describe("agent MCP caller authorization policy", () => {
     await expect(
       ownerCatalog.executeTool("update_agent", {
         agentId: unrelated.id,
-        labels: { "paseo.owner-tag": "ok" },
+        labels: { "corso.owner-tag": "ok" },
         settings: { modeId: "bypassPermissions" },
       }),
     ).resolves.toMatchObject({ structuredContent: { success: true } });

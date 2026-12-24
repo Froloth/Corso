@@ -7,8 +7,8 @@ import { afterEach, beforeEach, describe, expect, test } from "vitest";
 
 import { getCheckoutStatus } from "../../../utils/checkout-git.js";
 import {
-  setPaseoWorktreeBaseRef,
-  writePaseoWorktreeMetadata,
+  setCorsoWorktreeBaseRef,
+  writeCorsoWorktreeMetadata,
 } from "../../../utils/worktree-metadata.js";
 import { createWorkspaceBaseBranchService } from "../workspace-base-branch/service.js";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
@@ -25,7 +25,7 @@ import {
   type WorkspaceRegistry,
 } from "../../workspace-registry.js";
 import { checkoutLiteFromGitSnapshot } from "../../workspace-registry-model.js";
-import type { CreatePaseoWorktreeWorkflowResult } from "../../worktree-session.js";
+import type { CreateCorsoWorktreeWorkflowResult } from "../../worktree-session.js";
 import {
   createWorkspaceProvisioningService,
   WorkspaceProvisioningError,
@@ -103,7 +103,7 @@ function gitService() {
         currentBranch: worktreeRoot ? (gitBranches.get(worktreeRoot) ?? "main") : null,
         remoteUrl: null,
         worktreeRoot,
-        isPaseoOwnedWorktree: false,
+        isCorsoOwnedWorktree: false,
         mainRepoRoot: null,
       };
     },
@@ -118,7 +118,7 @@ beforeEach(async () => {
   restoredMergedChangeRequestUrl = null;
   workspaceDatabase = openTestWorkspaceDatabase();
   workspaceRegistry = createTestWorkspaceRegistry({
-    paseoHome: tmpDir,
+    corsoHome: tmpDir,
     logger,
     database: workspaceDatabase,
   });
@@ -145,7 +145,7 @@ afterEach(() => {
 test("a workspace created during a base change records the new base", async () => {
   const cwd = path.join(tmpDir, "worktree");
   mkdirSync(path.join(cwd, ".git"), { recursive: true });
-  await writePaseoWorktreeMetadata(cwd, { baseRefName: "main", baseRef: "refs/heads/main" });
+  await writeCorsoWorktreeMetadata(cwd, { baseRefName: "main", baseRef: "refs/heads/main" });
   const git = createNoopWorkspaceGitService({
     getCheckout: async () => ({
       cwd,
@@ -153,12 +153,12 @@ test("a workspace created during a base change records the new base", async () =
       currentBranch: "feature",
       remoteUrl: null,
       worktreeRoot: cwd,
-      isPaseoOwnedWorktree: true,
+      isCorsoOwnedWorktree: true,
       mainRepoRoot: cwd,
     }),
   });
   const bases = createWorkspaceBaseBranchService({
-    paseoHome: tmpDir,
+    corsoHome: tmpDir,
     workspaceRegistry,
     workspaceGitService: git,
   });
@@ -177,7 +177,7 @@ test("a workspace created during a base change records the new base", async () =
   const change = bases.withCheckoutLock(cwd, async () => {
     entered();
     await gate;
-    await setPaseoWorktreeBaseRef({ worktreeRoot: cwd, baseRef: "refs/heads/release" });
+    await setCorsoWorktreeBaseRef({ worktreeRoot: cwd, baseRef: "refs/heads/release" });
   });
   await locked;
   const creator = createWorkspaceProvisioningService({
@@ -233,7 +233,7 @@ test("a managed worktree without a source workspace can inherit its repository p
       ...git,
       getCheckout: async (directory) => ({
         ...(await git.getCheckout(directory)),
-        isPaseoOwnedWorktree: directory === cwd,
+        isCorsoOwnedWorktree: directory === cwd,
         mainRepoRoot: directory === cwd ? repo : null,
       }),
     },
@@ -270,7 +270,7 @@ test("workspace parentage survives reload and parent archive without changing pl
   expect(grandchild).toMatchObject({ parentWorkspaceId: child.workspaceId });
   await workspaceRegistry.archive(parent.workspaceId, ARCHIVED_AT);
   const reloaded = createTestWorkspaceRegistry({
-    paseoHome: tmpDir,
+    corsoHome: tmpDir,
     logger,
     database: workspaceDatabase,
   });
@@ -361,7 +361,7 @@ test("background workspace creation preserves hooks, inheritance and durable vis
   expect(human.background).toBe(false);
   expect(events).toEqual(Array(4).fill("workspace.create.after"));
   const reloaded = createTestWorkspaceRegistry({
-    paseoHome: tmpDir,
+    corsoHome: tmpDir,
     logger,
     database: workspaceDatabase,
   });
@@ -411,7 +411,7 @@ test("re-opening refreshes mutable checkout metadata without renaming the worksp
     branch: "feature/refresh",
     displayName: first.displayName,
     title: "Pinned work",
-    isPaseoOwnedWorktree: false,
+    isCorsoOwnedWorktree: false,
     mainRepoRoot: null,
   });
   expect(await workspaceRegistry.get(first.workspaceId)).toEqual(refreshed);
@@ -433,7 +433,7 @@ test("persists manual worktree ownership separately from its workspace kind", as
         currentBranch: "feature/manual",
         remoteUrl: null,
         worktreeRoot: cwd,
-        isPaseoOwnedWorktree: false,
+        isCorsoOwnedWorktree: false,
         mainRepoRoot,
       }),
     }),
@@ -443,7 +443,7 @@ test("persists manual worktree ownership separately from its workspace kind", as
 
   expect(workspace).toMatchObject({
     kind: "worktree",
-    isPaseoOwnedWorktree: false,
+    isCorsoOwnedWorktree: false,
     mainRepoRoot,
   });
 });
@@ -521,7 +521,7 @@ test("reopening archived exact-root records restores the fresh Git project", asy
         currentBranch: "main",
         remoteUrl: "https://github.com/acme/new-repo.git",
         worktreeRoot: cwd,
-        isPaseoOwnedWorktree: false,
+        isCorsoOwnedWorktree: false,
         mainRepoRoot: null,
       }),
     }),
@@ -639,7 +639,7 @@ test("ensureWorkspaceRecordUnarchived restores the owning archived project with 
 
 test("ensureWorkspaceRecordUnarchived preserves the consumed auto-archive change request", async () => {
   const repo = path.join(tmpDir, "repo");
-  const changeRequestUrl = "https://github.com/getpaseo/paseo/pull/2714";
+  const changeRequestUrl = "https://github.com/bbdyno/Corso/pull/2714";
   gitRoots.add(repo);
   const created = await provisioning.findOrCreateWorkspaceForDirectory(repo);
   await workspaceRegistry.archive(created.workspaceId, ARCHIVED_AT, {
@@ -661,7 +661,7 @@ test("ensureWorkspaceRecordUnarchived preserves the consumed auto-archive change
 
 test("ensureWorkspaceRecordUnarchived acknowledges a merged change request for a legacy archive", async () => {
   const repo = path.join(tmpDir, "repo");
-  const changeRequestUrl = "https://github.com/getpaseo/paseo/pull/2714";
+  const changeRequestUrl = "https://github.com/bbdyno/Corso/pull/2714";
   gitRoots.add(repo);
   const created = await provisioning.findOrCreateWorkspaceForDirectory(repo);
   await workspaceRegistry.archive(created.workspaceId, ARCHIVED_AT);
@@ -682,8 +682,8 @@ test("ensureWorkspaceRecordUnarchived acknowledges a merged change request for a
 
 test("ensureWorkspaceRecordUnarchived refreshes the latch for a different merged change request", async () => {
   const repo = path.join(tmpDir, "repo");
-  const previousChangeRequestUrl = "https://github.com/getpaseo/paseo/pull/2713";
-  const currentChangeRequestUrl = "https://github.com/getpaseo/paseo/pull/2714";
+  const previousChangeRequestUrl = "https://github.com/bbdyno/Corso/pull/2713";
+  const currentChangeRequestUrl = "https://github.com/bbdyno/Corso/pull/2714";
   gitRoots.add(repo);
   const created = await provisioning.findOrCreateWorkspaceForDirectory(repo);
   await workspaceRegistry.archive(created.workspaceId, ARCHIVED_AT, {
@@ -727,7 +727,7 @@ test("resolveOrCreateWorkspaceIdForCreateAgent returns a created worktree's id w
   // The branch only reads workspace.workspaceId off the worktree result.
   const createdWorktree = {
     workspace: { workspaceId: "ws-from-worktree" },
-  } as unknown as CreatePaseoWorktreeWorkflowResult;
+  } as unknown as CreateCorsoWorktreeWorkflowResult;
 
   const id = await provisioning.resolveOrCreateWorkspaceIdForCreateAgent({
     createdWorktree,
@@ -1010,7 +1010,7 @@ test("runInImportWorkspace puts a new workspace for a managed worktree in its re
       ...git,
       getCheckout: async (directory) => ({
         ...(await git.getCheckout(directory)),
-        isPaseoOwnedWorktree: directory === cwd,
+        isCorsoOwnedWorktree: directory === cwd,
         mainRepoRoot: directory === cwd ? repo : null,
       }),
     },
@@ -1194,7 +1194,7 @@ test("a failed import keeps an archived worktree's placement when its directory 
     branch: "feature/example",
     worktreeRoot: worktreeCwd,
     baseBranch: "main",
-    isPaseoOwnedWorktree: true,
+    isCorsoOwnedWorktree: true,
     mainRepoRoot,
     createdAt: ARCHIVED_AT,
     updatedAt: ARCHIVED_AT,
@@ -1218,7 +1218,7 @@ test("a failed import keeps an archived worktree's placement when its directory 
                 currentBranch: status.currentBranch,
                 remoteUrl: status.remoteUrl,
                 repoRoot: status.repoRoot,
-                isPaseoOwnedWorktree: status.isPaseoOwnedWorktree,
+                isCorsoOwnedWorktree: status.isCorsoOwnedWorktree,
                 mainRepoRoot: status.mainRepoRoot,
               }
             : {
@@ -1226,7 +1226,7 @@ test("a failed import keeps an archived worktree's placement when its directory 
                 currentBranch: null,
                 remoteUrl: null,
                 repoRoot: null,
-                isPaseoOwnedWorktree: false,
+                isCorsoOwnedWorktree: false,
                 mainRepoRoot: null,
               },
         );
@@ -1245,7 +1245,7 @@ test("a failed import keeps an archived worktree's placement when its directory 
     branch: "feature/example",
     worktreeRoot: worktreeCwd,
     mainRepoRoot,
-    isPaseoOwnedWorktree: true,
+    isCorsoOwnedWorktree: true,
   });
 });
 
@@ -1290,7 +1290,7 @@ test("a directory that goes away while the git read is in flight keeps its place
           currentBranch: null,
           remoteUrl: null,
           worktreeRoot: null,
-          isPaseoOwnedWorktree: false,
+          isCorsoOwnedWorktree: false,
           mainRepoRoot: null,
         };
       },
@@ -1325,7 +1325,7 @@ test("a failed workspace unarchive write keeps agents archived and permits retry
   }
   const registry = new FailingWorkspaceRegistry({
     database: workspaceDatabase,
-    paseoHome: tmpDir,
+    corsoHome: tmpDir,
     logger,
   });
   await registry.initialize();
@@ -1507,11 +1507,11 @@ describe("checkout approval state on open and unarchive", () => {
     const sourceCwd = path.join(tmpDir, "repo-retained-metadata");
     mkdirSync(sourceCwd, { recursive: true });
     execFileSync("git", ["init", "-b", "main"], { cwd: sourceCwd, stdio: "pipe" });
-    execFileSync("git", ["config", "user.email", "test@getpaseo.local"], {
+    execFileSync("git", ["config", "user.email", "test@bbdyno.local"], {
       cwd: sourceCwd,
       stdio: "pipe",
     });
-    execFileSync("git", ["config", "user.name", "Paseo Test"], { cwd: sourceCwd, stdio: "pipe" });
+    execFileSync("git", ["config", "user.name", "Corso Test"], { cwd: sourceCwd, stdio: "pipe" });
     execFileSync("git", ["-c", "commit.gpgsign=false", "commit", "--allow-empty", "-m", "init"], {
       cwd: sourceCwd,
       stdio: "pipe",
@@ -1522,7 +1522,7 @@ describe("checkout approval state on open and unarchive", () => {
       stdio: "pipe",
     });
     const untrustedSource = sampleUntrustedSource(57);
-    await writePaseoWorktreeMetadata(worktreePath, {
+    await writeCorsoWorktreeMetadata(worktreePath, {
       baseRefName: "main",
       untrustedSource,
     });
@@ -1631,9 +1631,9 @@ describe("checkout approval state on open and unarchive", () => {
     expect(publishedIds).toEqual([record.workspaceId]);
   });
 
-  test("createWorkspaceForManagedDirectory allocates isolated $PASEO_HOME/workspaces directories in parallel without a project", async () => {
+  test("createWorkspaceForManagedDirectory allocates isolated $CORSO_HOME/workspaces directories in parallel without a project", async () => {
     const managedProvisioning = createWorkspaceProvisioningService({
-      paseoHome: tmpDir,
+      corsoHome: tmpDir,
       unarchiveWorkspaceAgents: async () => {},
       workspaceRegistry,
       projectRegistry,
@@ -1651,14 +1651,14 @@ describe("checkout approval state on open and unarchive", () => {
     expect(first).toMatchObject({
       projectId: null,
       kind: "directory",
-      isPaseoOwnedDirectory: true,
+      isCorsoOwnedDirectory: true,
       title: "Task one",
       cwd: path.join(tmpDir, "workspaces", first.workspaceId),
     });
     expect(second).toMatchObject({
       projectId: null,
       kind: "directory",
-      isPaseoOwnedDirectory: true,
+      isCorsoOwnedDirectory: true,
       title: "Task two",
       cwd: path.join(tmpDir, "workspaces", second.workspaceId),
     });
@@ -1682,7 +1682,7 @@ describe("checkout approval state on open and unarchive", () => {
       subscribeToMutations: (cb) => workspaceRegistry.subscribeToMutations(cb),
     };
     const failingProvisioning = createWorkspaceProvisioningService({
-      paseoHome: tmpDir,
+      corsoHome: tmpDir,
       unarchiveWorkspaceAgents: async () => {},
       workspaceRegistry: failingRegistry,
       projectRegistry,
@@ -1700,7 +1700,7 @@ describe("checkout approval state on open and unarchive", () => {
 
   test("ensureWorkspaceRecordUnarchived restores a projectless workspace without touching projects", async () => {
     const managedProvisioning = createWorkspaceProvisioningService({
-      paseoHome: tmpDir,
+      corsoHome: tmpDir,
       unarchiveWorkspaceAgents: async () => {},
       workspaceRegistry,
       projectRegistry,
@@ -1719,7 +1719,7 @@ describe("checkout approval state on open and unarchive", () => {
     expect(unarchived).toMatchObject({
       workspaceId: created.workspaceId,
       projectId: null,
-      isPaseoOwnedDirectory: true,
+      isCorsoOwnedDirectory: true,
       archivedAt: null,
     });
     expect(await projectRegistry.list()).toEqual([]);
@@ -1727,7 +1727,7 @@ describe("checkout approval state on open and unarchive", () => {
 
   test("createWorkspaceForManagedDirectory rejects invalid workspaceId formats", async () => {
     const managedProvisioning = createWorkspaceProvisioningService({
-      paseoHome: tmpDir,
+      corsoHome: tmpDir,
       unarchiveWorkspaceAgents: async () => {},
       workspaceRegistry,
       projectRegistry,
@@ -1746,7 +1746,7 @@ describe("checkout approval state on open and unarchive", () => {
 
   test("createWorkspaceForDirectory and createWorkspaceBesideDirectory keep managed directories projectless without creating a project", async () => {
     const managedProvisioning = createWorkspaceProvisioningService({
-      paseoHome: tmpDir,
+      corsoHome: tmpDir,
       unarchiveWorkspaceAgents: async () => {},
       workspaceRegistry,
       projectRegistry,
@@ -1766,7 +1766,7 @@ describe("checkout approval state on open and unarchive", () => {
       projectId: null,
       cwd: managed.cwd,
       kind: "directory",
-      isPaseoOwnedDirectory: true,
+      isCorsoOwnedDirectory: true,
       title: "Adopted local",
     });
     expect(await projectRegistry.list()).toEqual([]);
@@ -1779,12 +1779,12 @@ describe("checkout approval state on open and unarchive", () => {
       projectId: null,
       cwd: managed.cwd,
       kind: "directory",
-      isPaseoOwnedDirectory: true,
+      isCorsoOwnedDirectory: true,
     });
     expect(await projectRegistry.list()).toEqual([]);
 
     await expect(managedProvisioning.findOrCreateProjectForDirectory(managed.cwd)).rejects.toThrow(
-      "Cannot add a Paseo-managed workspace directory as a project",
+      "Cannot add a Corso-managed workspace directory as a project",
     );
     expect(await projectRegistry.list()).toEqual([]);
 
@@ -1799,12 +1799,12 @@ describe("checkout approval state on open and unarchive", () => {
     expect(nestedWorkspace).toMatchObject({
       projectId: null,
       cwd: nestedSubdir,
-      isPaseoOwnedDirectory: false,
+      isCorsoOwnedDirectory: false,
     });
     expect(await projectRegistry.list()).toEqual([]);
 
     await expect(managedProvisioning.findOrCreateProjectForDirectory(nestedSubdir)).rejects.toThrow(
-      "Cannot add a Paseo-managed workspace directory as a project",
+      "Cannot add a Corso-managed workspace directory as a project",
     );
 
     await expect(

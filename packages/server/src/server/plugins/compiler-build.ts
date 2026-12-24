@@ -130,7 +130,7 @@ function createRuntimeBoundaryPlugin(target: PluginBuildTarget, pluginDirectory:
   const boundaryResolution = {};
   const linkedDependencyRoots = new Set<string>();
   return {
-    name: `paseo-plugin-${target}-runtime-boundary`,
+    name: `corso-plugin-${target}-runtime-boundary`,
     setup(buildContext) {
       const checked = new Set<string>();
       const imports = createPluginImportReader(pluginDirectory);
@@ -205,7 +205,7 @@ function createRuntimeBoundaryPlugin(target: PluginBuildTarget, pluginDirectory:
           // Protocol types are shared host contracts, also exposed by the SDK's peer
           // dependency during development. Erased imports need no plugin-local install;
           // runtime imports still go through normal dependency resolution below.
-          if (typeOnly && specifier.startsWith("@getpaseo/protocol/")) continue;
+          if (typeOnly && specifier.startsWith("@corso/protocol/")) continue;
           // Host modules have separately enforced SDK boundaries and need no local installation.
           if (
             (PLUGIN_SDK_SPECIFIERS as readonly string[]).includes(specifier) ||
@@ -297,12 +297,12 @@ function runtimeSpecifierError(
   importer: string,
 ): OnResolveResult | null {
   let kind: string | null = null;
-  if (specifier === "@getpaseo/plugin/client/host") kind = "host-private";
+  if (specifier === "@corso/plugin/client/host") kind = "host-private";
   else if (
-    (specifier === "@getpaseo/plugin" ||
-      specifier.startsWith("@getpaseo/plugin/") ||
-      specifier === "@paseo/plugin" ||
-      specifier.startsWith("@paseo/plugin/")) &&
+    (specifier === "@corso/plugin" ||
+      specifier.startsWith("@corso/plugin/") ||
+      specifier === "@corso/plugin" ||
+      specifier.startsWith("@corso/plugin/")) &&
     !(PLUGIN_SDK_SPECIFIERS as readonly string[]).includes(specifier)
   )
     kind = "Unknown SDK";
@@ -450,7 +450,7 @@ async function resolveEntryPaths(directory: string): Promise<{
   const legacyEntry = await findEntry(directory, ["index.ts", "index.tsx"]);
   if (legacyEntry) {
     throw new Error(
-      "This plugin was made for an older version of Paseo and cannot run on Paseo v0.8. Ask its author to update it. Plugin authors can follow the migration guide: https://paseo.sh/docs/plugins/migration",
+      "This plugin was made for an older version of Corso and cannot run on Corso v0.8. Ask its author to update it. Plugin authors can follow the migration guide: https://corso.invalid/docs/plugins/migration",
     );
   }
   throw new Error(

@@ -14,7 +14,7 @@ import {
 } from "./daemon-manager";
 
 const mocks = vi.hoisted(() => ({
-  paseoHome: "",
+  corsoHome: "",
   settingsError: null as Error | null,
   settings: {
     releaseChannel: "stable" as "stable" | "nightly",
@@ -47,7 +47,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("electron", () => ({
   app: {
-    getPath: vi.fn(() => mocks.paseoHome),
+    getPath: vi.fn(() => mocks.corsoHome),
     getVersion: vi.fn(() => "1.2.3"),
     isPackaged: true,
   },
@@ -69,7 +69,7 @@ vi.mock("electron-log/main", () => ({
   },
 }));
 
-vi.mock("@getpaseo/server/daemon-control", async (importOriginal) => ({
+vi.mock("@corso/server/daemon-control", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   spawnProcess: mocks.spawnProcess,
 }));
@@ -90,7 +90,7 @@ vi.mock("../settings/desktop-settings-electron.js", () => ({
 vi.mock("./runtime-paths.js", () => ({
   createNodeEntrypointInvocation: mocks.createNodeEntrypointInvocation,
   resolveDaemonRunnerEntrypoint: vi.fn(() => ({
-    entryPath: path.join(mocks.paseoHome, "daemon.js"),
+    entryPath: path.join(mocks.corsoHome, "daemon.js"),
     execArgv: [],
   })),
 }));
@@ -109,13 +109,13 @@ vi.mock("./cli/external.js", async (importOriginal) => ({
 
 describe("daemon-manager commands", () => {
   let fixtureRoot: string;
-  let originalPaseoHome: string | undefined;
+  let originalCorsoHome: string | undefined;
 
   beforeEach(() => {
-    fixtureRoot = mkdtempSync(path.join(tmpdir(), "paseo daemon manager "));
-    originalPaseoHome = process.env.PASEO_HOME;
-    mocks.paseoHome = path.join(fixtureRoot, "home");
-    process.env.PASEO_HOME = mocks.paseoHome;
+    fixtureRoot = mkdtempSync(path.join(tmpdir(), "corso daemon manager "));
+    originalCorsoHome = process.env.CORSO_HOME;
+    mocks.corsoHome = path.join(fixtureRoot, "home");
+    process.env.CORSO_HOME = mocks.corsoHome;
     mocks.appLogPath = path.join(fixtureRoot, "main.log");
     mocks.settingsError = null;
     mocks.settings = DEFAULT_DESKTOP_SETTINGS;
@@ -133,10 +133,10 @@ describe("daemon-manager commands", () => {
   });
 
   afterEach(() => {
-    if (originalPaseoHome === undefined) {
-      delete process.env.PASEO_HOME;
+    if (originalCorsoHome === undefined) {
+      delete process.env.CORSO_HOME;
     } else {
-      process.env.PASEO_HOME = originalPaseoHome;
+      process.env.CORSO_HOME = originalCorsoHome;
     }
     rmSync(fixtureRoot, { recursive: true, force: true });
   });
@@ -166,10 +166,10 @@ describe("daemon-manager commands", () => {
   });
 
   it("reports a stopped daemon without launching the CLI when no local daemon runs", async () => {
-    mkdirSync(mocks.paseoHome);
-    writeFileSync(path.join(mocks.paseoHome, "server-id"), "srv_existing\n");
+    mkdirSync(mocks.corsoHome);
+    writeFileSync(path.join(mocks.corsoHome, "server-id"), "srv_existing\n");
     mocks.runExternalCliJsonCommand.mockResolvedValue({
-      home: mocks.paseoHome,
+      home: mocks.corsoHome,
       pid: null,
       startedAt: null,
       listen: null,
@@ -186,16 +186,16 @@ describe("daemon-manager commands", () => {
   });
 
   it("selects owner IPC for a running local daemon even with a wildcard bind", async () => {
-    mkdirSync(mocks.paseoHome);
+    mkdirSync(mocks.corsoHome);
     const instance = {
       pid: process.pid,
       startedAt: new Date().toISOString(),
       hostname: hostname(),
       uid: process.getuid?.() ?? 0,
       listen: "0.0.0.0:6799",
-      ownerEndpoint: "/run/user/1000/paseo/owner-0123456789abcdef.sock",
+      ownerEndpoint: "/run/user/1000/corso/owner-0123456789abcdef.sock",
     };
-    writeFileSync(path.join(mocks.paseoHome, "paseo.pid"), JSON.stringify(instance));
+    writeFileSync(path.join(mocks.corsoHome, "corso.pid"), JSON.stringify(instance));
     mocks.runExternalCliJsonCommand.mockResolvedValue({ ...instance, localDaemon: "running" });
     const status = await createDaemonCommandHandlers().desktop_daemon_status();
     expect(status.listen).toBe(instance.listen);
@@ -210,8 +210,8 @@ describe("daemon-manager commands", () => {
     expect(older.listen).toBe(instance.listen);
   });
   it("reports an errored daemon when the local daemon state cannot be read", async () => {
-    mkdirSync(mocks.paseoHome);
-    writeFileSync(path.join(mocks.paseoHome, "paseo.pid"), "garbage");
+    mkdirSync(mocks.corsoHome);
+    writeFileSync(path.join(mocks.corsoHome, "corso.pid"), "garbage");
 
     const status = await createDaemonCommandHandlers().desktop_daemon_status();
 
@@ -298,7 +298,7 @@ describe("desktop stops and terminals", () => {
       hostname: "host",
       uid: 501,
       listen: "127.0.0.1:6799",
-      ownerEndpoint: "/run/user/1000/paseo/owner-0123456789abcdef.sock",
+      ownerEndpoint: "/run/user/1000/corso/owner-0123456789abcdef.sock",
     };
     const stopInstance = (async (
       _home: string,
@@ -315,7 +315,7 @@ describe("desktop stops and terminals", () => {
       stops,
       logged,
       input: {
-        home: "/tmp/paseo-home",
+        home: "/tmp/corso-home",
         instance,
         stopInstance,
         runCliJson,
@@ -354,7 +354,7 @@ describe("desktop stops and terminals", () => {
         "daemon",
         "stop",
         "--host",
-        "/run/user/1000/paseo/owner-0123456789abcdef.sock",
+        "/run/user/1000/corso/owner-0123456789abcdef.sock",
         "--keep-terminals",
         "--json",
       ],
@@ -381,7 +381,7 @@ describe("desktop stops and terminals", () => {
       "daemon",
       "stop",
       "--host",
-      "/run/user/1000/paseo/owner-0123456789abcdef.sock",
+      "/run/user/1000/corso/owner-0123456789abcdef.sock",
       "--json",
     ]);
     expect(harness.logged).toContain(
@@ -401,9 +401,9 @@ describe("desktop stops and terminals", () => {
   });
 
   it("scopes attachment writes and garbage collection by sender webContentsId", async () => {
-    const originalPaseoHome = process.env.PASEO_HOME;
-    const tempHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-attachments-"));
-    process.env.PASEO_HOME = tempHome;
+    const originalCorsoHome = process.env.CORSO_HOME;
+    const tempHome = mkdtempSync(path.join(tmpdir(), "corso-daemon-attachments-"));
+    process.env.CORSO_HOME = tempHome;
     try {
       const attachments = createDesktopAttachmentManager();
       attachments.registerWindow(10);
@@ -430,10 +430,10 @@ describe("desktop stops and terminals", () => {
         handlers.read_file_base64({ path: written.path }, { senderWebContentsId: 10 }),
       ).resolves.toBe(Buffer.from([1, 2, 3]).toString("base64"));
     } finally {
-      if (originalPaseoHome === undefined) {
-        delete process.env.PASEO_HOME;
+      if (originalCorsoHome === undefined) {
+        delete process.env.CORSO_HOME;
       } else {
-        process.env.PASEO_HOME = originalPaseoHome;
+        process.env.CORSO_HOME = originalCorsoHome;
       }
       rmSync(tempHome, { recursive: true, force: true });
     }

@@ -130,15 +130,15 @@ describe("workspace ranking", () => {
   it("does not flip a newer workspace below an older exact-title workspace on the final character", () => {
     const newer = workspace({
       id: "newer",
-      title: "paseo command center",
+      title: "corso command center",
       activityAt: new Date("2026-10-17T00:00:00Z"),
     });
     const older = workspace({
       id: "older",
-      title: "paseo",
+      title: "corso",
       activityAt: new Date("2026-10-01T00:00:00Z"),
     });
-    for (const query of ["p", "pa", "pas", "pase", "paseo"]) {
+    for (const query of ["p", "pa", "pas", "pase", "corso"]) {
       expect(ids([newer, older], query), query).toEqual(["newer", "older"]);
     }
   });
@@ -212,7 +212,7 @@ describe("workspace ranking", () => {
       id: "long-input",
       title: "Long input",
       // "login" is a subsequence of "long-input", the weakest kind of match.
-      subtitle: "Local · paseo · feature/long-input",
+      subtitle: "Local · corso · feature/long-input",
       agents: [login],
       opened,
     });
@@ -244,7 +244,7 @@ describe("workspace ranking", () => {
     const row = workspace({
       id: "fix-login-bug",
       title: "fix-login-bug",
-      subtitle: "paseo · fix/login-bug",
+      subtitle: "corso · fix/login-bug",
       agents: [agent("agent-login", "Login page fix")],
     });
     const rank = createWorkspaceRanker();
@@ -268,7 +268,7 @@ describe("workspace ranking", () => {
     const loose = workspace({
       id: "loose-own",
       title: "Long input",
-      subtitle: "Local · paseo · feature/long-input",
+      subtitle: "Local · corso · feature/long-input",
       activityAt: new Date("2026-10-17T00:00:00Z"),
     });
     const viaAgent = workspace({

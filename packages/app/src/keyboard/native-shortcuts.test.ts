@@ -50,9 +50,9 @@ describe("shared keyboard source pipeline", () => {
       overrides: { "command-center-toggle-cmd-k-mac": "Cmd+J" },
     });
     pipeline.keyDown(nativeKeyboardInput(keyboardEvent("k", "KeyK", isMac), "message-input"));
-    expect(ranIds()).toEqual(isMac ? [] : ["paseo/command-center.toggle"]);
+    expect(ranIds()).toEqual(isMac ? [] : ["corso/command-center.toggle"]);
     pipeline.keyDown(nativeKeyboardInput(keyboardEvent("j", "KeyJ", isMac), "message-input"));
-    expect(ranIds()).toEqual(["paseo/command-center.toggle"]);
+    expect(ranIds()).toEqual(["corso/command-center.toggle"]);
     pipeline.dispose();
   });
 });
@@ -80,7 +80,7 @@ describe("overlay and focus precedence in the source pipeline", () => {
     pipeline.keyDown(nativeKeyboardInput(escape, "terminal"));
     expect(ranIds()).toEqual([]);
     pipeline.keyDown(nativeKeyboardInput(escape, "message-input"));
-    expect(ranIds()).toEqual(["paseo/agent.interrupt"]);
+    expect(ranIds()).toEqual(["corso/agent.interrupt"]);
     pipeline.dispose();
   });
 
@@ -113,7 +113,7 @@ describe("overlay and focus precedence in the source pipeline", () => {
     (isMac) => {
       const { pipeline, ran } = createCorePipeline({ isMac });
       pipeline.keyDown(nativeKeyboardInput(keyboardEvent("3", "Digit3", isMac), "message-input"));
-      expect(ran).toEqual([{ actionId: "paseo/workspace.navigate.index", index: 3 }]);
+      expect(ran).toEqual([{ actionId: "corso/workspace.navigate.index", index: 3 }]);
       pipeline.dispose();
     },
   );
@@ -157,7 +157,7 @@ describe("hardware source adapter", () => {
       };
       for (const listener of events) listener(down);
       for (const listener of events) listener({ ...down, phase: "up" });
-      expect(ranIds()).toEqual(["paseo/command-center.toggle"]);
+      expect(ranIds()).toEqual(["corso/command-center.toggle"]);
       expect(releases).toEqual(["k"]);
       detach();
       releaseFocus();
@@ -397,7 +397,7 @@ describe("hardware source adapter", () => {
     publish();
     expect(claimed).toEqual(["KeyK"]);
     // Command Center covers the list, so K goes to its search field.
-    const commandCenter = core.scopes.activate("paseo/command-center", { covers: true });
+    const commandCenter = core.scopes.activate("corso/command-center", { covers: true });
     expect(claimed).toEqual([]);
     commandCenter.release();
     expect(claimed).toEqual(["KeyK"]);

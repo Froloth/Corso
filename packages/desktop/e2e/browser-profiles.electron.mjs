@@ -88,9 +88,9 @@ export async function runProfileJourney({
     await tab(id).click();
     await expect(page.getByTestId(`browser-webview-clip-${id}`)).toBeVisible();
   };
-  const active = () => page.locator('[data-paseo-browser-surface][aria-hidden="false"] webview');
-  const activeId = () => active().getAttribute("data-paseo-browser-id");
-  const webview = (id) => page.locator(`webview[data-paseo-browser-id="${id}"]`);
+  const active = () => page.locator('[data-corso-browser-surface][aria-hidden="false"] webview');
+  const activeId = () => active().getAttribute("data-corso-browser-id");
+  const webview = (id) => page.locator(`webview[data-corso-browser-id="${id}"]`);
   const guest = (id, expression) =>
     webview(id).evaluate((view, code) => view.executeJavaScript(code, true), expression);
   const evidence = { before: [], after: [] };
@@ -342,7 +342,7 @@ export async function runProfileJourney({
     await removeAction.click();
     await expect(page.getByTestId("settings-browser-profile-row-customer")).toHaveCount(0);
     const customerDirExists = await inspect(
-      `const fs = process.mainModule.require('node:fs'); const path = process.mainModule.require('node:path'); const { app } = process.mainModule.require('electron'); return fs.existsSync(path.join(app.getPath('userData'), 'Partitions', 'paseo-profile-customer'));`,
+      `const fs = process.mainModule.require('node:fs'); const path = process.mainModule.require('node:path'); const { app } = process.mainModule.require('electron'); return fs.existsSync(path.join(app.getPath('userData'), 'Partitions', 'corso-profile-customer'));`,
     );
     expect(customerDirExists).toBe(false);
 

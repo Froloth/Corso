@@ -44,7 +44,7 @@ export interface LegacyAgentCreation {
 
 export interface MessageReceiptsOptions {
   database: DaemonDatabase;
-  /** The JSON receipts of daemons from before `paseo.db`, imported once. */
+  /** The JSON receipts of daemons from before `corso.db`, imported once. */
   legacyDirectory: string;
   logger: Logger;
 }

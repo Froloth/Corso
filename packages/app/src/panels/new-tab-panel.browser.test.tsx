@@ -1,4 +1,4 @@
-import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import { DaemonClient } from "@corso/client/internal/daemon-client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -101,7 +101,7 @@ describe("NewTabPanel spacing and plugin panel grouping", () => {
       [
         {
           id: "launcher-plugin",
-          requirements: { paseo: ">=0.8.0" },
+          requirements: { corso: ">=0.8.0" },
           clientBundle: `(function() {
             const Component = () => null;
             return { default: function(client) {

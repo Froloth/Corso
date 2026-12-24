@@ -43,19 +43,19 @@ test.describe("server-rendered Chinese pages", () => {
     await page.goto("/zh-CN/docs/cli");
 
     await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
-    await expect(page).toHaveTitle("CLI 指南 - Paseo 文档");
+    await expect(page).toHaveTitle("CLI 指南 - Corso 文档");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(/CLI 指南$/);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       "href",
-      "https://paseo.sh/zh-CN/docs/cli",
+      "https://corso.invalid/zh-CN/docs/cli",
     );
     const alternates = await page
       .locator('link[rel="alternate"][hreflang]')
       .evaluateAll(describeAlternates);
     expect(alternates).toEqual([
-      "en https://paseo.sh/docs/cli",
-      "zh-CN https://paseo.sh/zh-CN/docs/cli",
-      "x-default https://paseo.sh/docs/cli",
+      "en https://corso.invalid/docs/cli",
+      "zh-CN https://corso.invalid/zh-CN/docs/cli",
+      "x-default https://corso.invalid/docs/cli",
     ]);
     await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute("content", "zh_CN");
   });
@@ -78,19 +78,19 @@ test.describe("server-rendered Chinese pages", () => {
     await page.goto("/zh-CN");
 
     const mockup = page.getByRole("img", {
-      name: "Paseo 桌面应用，并排打开了编程 Agent、一段对话和一份代码 diff",
+      name: "Corso 桌面应用，并排打开了编程 Agent、一段对话和一份代码 diff",
     });
     await expect(mockup).toContainText("工作区");
     await expect(mockup).toContainText("待查看");
     await expect(mockup).toContainText("给 Agent 发消息");
     await expect(mockup).not.toContainText("Ready to review");
 
-    await expect(page.getByRole("img", { name: "Paseo 工作区抽屉" })).toContainText("等待输入");
-    const chat = page.getByRole("img", { name: "Paseo Agent 对话" });
+    await expect(page.getByRole("img", { name: "Corso 工作区抽屉" })).toContainText("等待输入");
+    const chat = page.getByRole("img", { name: "Corso Agent 对话" });
     const commands = chat.getByText("Shell", { exact: true });
     await expect(commands.first()).toBeAttached();
     await expect(chat).toContainText(`运行了 ${await commands.count()} 条命令`);
-    await expect(page.getByRole("img", { name: "Paseo diff 视图" })).toContainText("所有更改");
+    await expect(page.getByRole("img", { name: "Corso diff 视图" })).toContainText("所有更改");
   });
 
   test("keep no space after full-width punctuation in the homepage subtitle", async ({ page }) => {

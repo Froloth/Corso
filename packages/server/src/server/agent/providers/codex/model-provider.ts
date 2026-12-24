@@ -12,7 +12,7 @@ export function normalizeOpenAICompatibleBaseUrl(value: string): string | null {
 }
 
 /**
- * A Paseo provider's own entry in Codex's `model_providers`. The key is namespaced so it cannot
+ * A Corso provider's own entry in Codex's `model_providers`. The key is namespaced so it cannot
  * override Codex's built-ins, and every launch path must agree on it: Codex saves it on each thread.
  */
 export function codexModelProvider(input: {
@@ -23,8 +23,8 @@ export function codexModelProvider(input: {
   usesEnvironmentKey: boolean;
 }): { key: string; config: Record<string, string | boolean> } {
   return {
-    // A colon is forbidden in Paseo ids, keeping these keys distinct from every legacy id.
-    key: `paseo:${input.providerId}`,
+    // A colon is forbidden in Corso ids, keeping these keys distinct from every legacy id.
+    key: `corso:${input.providerId}`,
     config: {
       name: input.name,
       base_url: input.baseUrl,

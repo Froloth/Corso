@@ -1,7 +1,7 @@
 import type { McpServerConfig, McpToolIdentity } from "../../../agent-sdk-types.js";
 import { connectMcpServer, type McpClientConnection } from "../../../mcp-client-connection.js";
 import type { LaunchWrap } from "../../../../../utils/launch-wrap.js";
-import type { PaseoToolResult } from "../../../tools/types.js";
+import type { CorsoToolResult } from "../../../tools/types.js";
 import type { OpenCodeBridgeMcpTool } from "../bridge.js";
 
 /** OpenCode's effective name for an MCP tool, which is also its permission action. */
@@ -29,9 +29,9 @@ interface ConnectSessionMcpInput {
 }
 
 /**
- * The MCP servers of one OpenCode session, hosted by Paseo. OpenCode's own MCP configuration is
- * shared by every session in a location, so Paseo connects these servers itself and exposes their
- * tools to this session only, through the Paseo bridge.
+ * The MCP servers of one OpenCode session, hosted by Corso. OpenCode's own MCP configuration is
+ * shared by every session in a location, so Corso connects these servers itself and exposes their
+ * tools to this session only, through the Corso bridge.
  */
 export class SessionMcp {
   private closed: Promise<void> | undefined;
@@ -49,7 +49,7 @@ export class SessionMcp {
             cwd: input.cwd,
             env: input.env,
             wrap: input.wrap,
-            clientName: "paseo-opencode",
+            clientName: "corso-opencode",
           });
           return { name, connection };
         } catch (error) {
@@ -117,7 +117,7 @@ export class SessionMcp {
     return ["<mcp_instructions>", ...servers, "</mcp_instructions>"].join("\n");
   }
 
-  async execute(name: string, input: unknown, signal?: AbortSignal): Promise<PaseoToolResult> {
+  async execute(name: string, input: unknown, signal?: AbortSignal): Promise<CorsoToolResult> {
     const tool = this.byName.get(name);
     if (!tool) throw new Error(`MCP tool not found: ${name}`);
     const args = input && typeof input === "object" ? (input as Record<string, unknown>) : {};

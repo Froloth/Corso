@@ -3,7 +3,7 @@ import type { PluginLifecycle } from "./lifecycle/index.js";
 import path from "node:path";
 import { stat, rm } from "node:fs/promises";
 import type pino from "pino";
-import type { ProviderInstallation, ProviderRegistration } from "@getpaseo/plugin/server/provider";
+import type { ProviderInstallation, ProviderRegistration } from "@corso/plugin/server/provider";
 import type { HostedProviderRegistration } from "../agent/plugin-provider.js";
 import {
   PluginIdSchema,
@@ -16,10 +16,10 @@ import {
   type PluginUpdateProposal,
   type PluginUpdatePreview,
   type PluginUpdateResult,
-} from "@getpaseo/protocol/messages";
-import { parsePluginSourceReference } from "@getpaseo/protocol/plugin-source-reference";
-import { assertPluginCompatibility } from "@getpaseo/protocol/plugin-requirements";
-import { BUILTIN_PROVIDER_IDS } from "@getpaseo/protocol/provider-manifest";
+} from "@corso/protocol/messages";
+import { parsePluginSourceReference } from "@corso/protocol/plugin-source-reference";
+import { assertPluginCompatibility } from "@corso/protocol/plugin-requirements";
+import { BUILTIN_PROVIDER_IDS } from "@corso/protocol/provider-manifest";
 import type { DaemonConfigStore } from "../daemon-config-store.js";
 import { type ManagedPluginCandidate, ManagedPluginSources } from "./managed-source.js";
 import { readPluginManifest } from "./manifest.js";
@@ -49,7 +49,7 @@ import {
   UsageSourceRegistry,
   withoutLaunch,
 } from "./usage-sources/index.js";
-import type { UsageReportEntry } from "@getpaseo/protocol/messages";
+import type { UsageReportEntry } from "@corso/protocol/messages";
 
 const BUILTIN_PROVIDER_ID_SET: ReadonlySet<string> = new Set(BUILTIN_PROVIDER_IDS);
 
@@ -106,7 +106,7 @@ interface PluginRuntimePort {
   stopAll(): Promise<void>;
   subscribe(listener: (pluginId: string, error?: string) => void): () => void;
   subscribeUnexpectedExit?(listener: (pluginId: string, reason: string) => void): () => void;
-  bindPaseoSessionHost(sessionHost: Parameters<PluginRuntime["bindPaseoSessionHost"]>[0]): void;
+  bindCorsoSessionHost(sessionHost: Parameters<PluginRuntime["bindCorsoSessionHost"]>[0]): void;
 }
 
 /** How a plugin that starts as part of a group publishes. */
@@ -409,8 +409,8 @@ export class PluginService {
     return () => this.listeners.delete(listener);
   }
 
-  bindPaseoSessionHost(sessionHost: Parameters<PluginRuntime["bindPaseoSessionHost"]>[0]): void {
-    this.runtime.bindPaseoSessionHost(sessionHost);
+  bindCorsoSessionHost(sessionHost: Parameters<PluginRuntime["bindCorsoSessionHost"]>[0]): void {
+    this.runtime.bindCorsoSessionHost(sessionHost);
   }
 
   getProviderRegistrations(): readonly HostedProviderRegistration[] {
@@ -458,9 +458,9 @@ export class PluginService {
       const list = enabledRequired.join(", ");
       const recovery =
         enabledRequired.length === 1
-          ? `paseo plugin unrequire ${enabledRequired[0]} --offline`
-          : "paseo plugin unrequire <id> --offline";
-      const message = `Required plugin${enabledRequired.length === 1 ? "" : "s"} failed to start because plugins are disabled: ${list}. Enable plugins with "paseo daemon config set pluginsEnabled true", or clear the required flag with "${recovery}" or in config.json.`;
+          ? `corso plugin unrequire ${enabledRequired[0]} --offline`
+          : "corso plugin unrequire <id> --offline";
+      const message = `Required plugin${enabledRequired.length === 1 ? "" : "s"} failed to start because plugins are disabled: ${list}. Enable plugins with "corso daemon config set pluginsEnabled true", or clear the required flag with "${recovery}" or in config.json.`;
       this.logger.fatal({ requiredPlugins: enabledRequired }, message);
       throw new Error(message);
     }
@@ -480,8 +480,8 @@ export class PluginService {
             .join("; ");
           const recovery =
             failed.length === 1
-              ? `paseo plugin unrequire ${failed[0]} --offline`
-              : "paseo plugin unrequire <id> --offline";
+              ? `corso plugin unrequire ${failed[0]} --offline`
+              : "corso plugin unrequire <id> --offline";
           const message = `Required plugin${failed.length === 1 ? "" : "s"} failed to start: ${details}. Fix the plugin, or clear the required flag with "${recovery}" or in config.json.`;
           this.logger.fatal({ failedPlugins: failed }, message);
           await this.stopAllPlugins().catch(() => undefined);
@@ -553,9 +553,9 @@ export class PluginService {
   }
 
   private assertPluginIdNotReserved(pluginId: string): void {
-    // "paseo/<panel>" names Paseo's own panels to plugins.
-    if (pluginId === "paseo") {
-      throw new Error(`Plugin ID "${pluginId}" is reserved for Paseo`);
+    // "corso/<panel>" names Corso's own panels to plugins.
+    if (pluginId === "corso") {
+      throw new Error(`Plugin ID "${pluginId}" is reserved for Corso`);
     }
     if (this.builtinPluginIds.has(pluginId)) {
       throw new Error(`Plugin ID "${pluginId}" is reserved for a built-in plugin`);

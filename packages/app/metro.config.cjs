@@ -6,14 +6,14 @@ const { applyInlineRequires } = require("./bundler/inline-requires.cjs");
 const projectRoot = __dirname;
 const appNodeModulesRoot = path.resolve(projectRoot, "node_modules");
 const appSrcRoot = path.resolve(projectRoot, "src");
-const isWatchdogBuild = process.env.PASEO_WATCHDOG_BUILD === "1";
-const isFdroidBuild = process.env.PASEO_FDROID_BUILD === "1";
-const isWebProfilingBuild = process.env.PASEO_WEB_PROFILING === "1";
+const isWatchdogBuild = process.env.CORSO_WATCHDOG_BUILD === "1";
+const isFdroidBuild = process.env.CORSO_FDROID_BUILD === "1";
+const isWebProfilingBuild = process.env.CORSO_WEB_PROFILING === "1";
 const fdroidModuleOverrides = {
   "expo-camera": path.resolve(appSrcRoot, "fdroid/expo-camera.tsx"),
   "expo-notifications": path.resolve(appSrcRoot, "fdroid/expo-notifications.ts"),
 };
-const customWebPlatform = (process.env.PASEO_WEB_PLATFORM ?? "")
+const customWebPlatform = (process.env.CORSO_WEB_PLATFORM ?? "")
   .trim()
   .replace(/^\./, "")
   .toLowerCase();
@@ -117,7 +117,7 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
   return resolveWithCustomWebOverlay(context, moduleName, platform);
 };
 
-if (process.env.PASEO_SERVE_SIM_PREVIEW === "1") {
+if (process.env.CORSO_SERVE_SIM_PREVIEW === "1") {
   const { simMiddleware } = require("serve-sim/middleware");
   const originalEnhanceMiddleware = config.server?.enhanceMiddleware;
   config.server = config.server ?? {};
@@ -127,7 +127,7 @@ if (process.env.PASEO_SERVE_SIM_PREVIEW === "1") {
       : metroMiddleware;
     const serveSimulator = simMiddleware({
       basePath: "/.sim",
-      device: process.env.PASEO_SERVE_SIM_DEVICE_UDID,
+      device: process.env.CORSO_SERVE_SIM_DEVICE_UDID,
     });
     return (req, res, next) => {
       serveSimulator(req, res, (error) => {

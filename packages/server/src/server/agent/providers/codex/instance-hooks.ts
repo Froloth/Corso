@@ -5,7 +5,7 @@ import {
   DirectoryFieldValueSchema,
   type ProviderConfigField,
   type ProviderInstanceHooks,
-} from "@getpaseo/plugin/server/provider";
+} from "@corso/plugin/server/provider";
 
 import { writeFileAtomic } from "../../../atomic-file.js";
 import { linkStaticEntries } from "../../provider-instances/index.js";

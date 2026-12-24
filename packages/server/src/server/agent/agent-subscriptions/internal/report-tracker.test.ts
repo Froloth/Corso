@@ -35,7 +35,7 @@ test("a tool that ran alongside the report keeps it, a tool started afterwards d
   const read = { type: "tool_call" as const, turnId: "t1", callId: "read", name: "Read" };
   tracker.onActivity({ ...read, status: "running" });
   tracker.markReported();
-  callTool(tracker, "t1", "paseo_send_agent_prompt");
+  callTool(tracker, "t1", "corso_send_agent_prompt");
   tracker.onActivity({ ...read, status: "completed" });
   expect(tracker.isReported("t1")).toBe(true);
 

@@ -7,4 +7,4 @@ Changed
 Fixed
 - Fixed custom Claude models with unrecognized minor versions (such as claude-opus-5-6) reverting to the matching major model label in the composer selector after a turn
 
-Full notes: https://paseo.sh/changelog
+Full notes: https://corso.invalid/changelog

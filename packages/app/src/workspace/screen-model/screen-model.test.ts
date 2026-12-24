@@ -25,7 +25,7 @@ import {
   type WorkspaceTerminalNotice,
   type TerminalCreateConditions,
 } from "@/workspace/screen-model";
-import type { TerminalProfile } from "@getpaseo/protocol/messages";
+import type { TerminalProfile } from "@corso/protocol/messages";
 import { DEFAULT_OPEN_IN_SIDE_PANE_PREFERENCES } from "@/hooks/use-settings/storage";
 
 function createMemoryStorage() {

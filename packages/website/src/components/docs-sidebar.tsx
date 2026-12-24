@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { DocsNav } from "~/components/docs-nav";
 import { DocsProductSwitcher } from "~/components/docs-product-switcher";
 import { LanguageSelector } from "~/components/language-selector";
-import { PaseoLockup } from "~/components/paseo-brand";
+import { CorsoLockup } from "~/components/corso-brand";
 import { ThemeToggle } from "~/components/theme-toggle";
 import { getDocsProduct } from "~/docs";
 import { splitLocalePath, useLocale, useLocalizePath } from "~/i18n";
@@ -23,10 +23,10 @@ function HomeLink() {
   return (
     <Link
       to={localize("/")}
-      aria-label="Paseo"
+      aria-label="Corso"
       className="inline-flex items-center rounded-sm text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-text"
     >
-      <PaseoLockup className="h-[22px] w-auto" />
+      <CorsoLockup className="h-[22px] w-auto" />
     </Link>
   );
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { AccessAccountsSnapshot } from "@getpaseo/client";
-import type { AccessAccountEntry } from "@getpaseo/protocol/access";
+import type { AccessAccountsSnapshot } from "@corso/client";
+import type { AccessAccountEntry } from "@corso/protocol/access";
 import {
   createAccountDirectories,
   watchDirectory,

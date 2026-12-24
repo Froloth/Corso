@@ -16,7 +16,7 @@ export const DEVICES: readonly Machine[] = [
   {
     kind: "laptop",
     name: "MacBook Pro",
-    agents: [{ agent: "claude-code", task: "Paseo homepage" }],
+    agents: [{ agent: "claude-code", task: "Corso homepage" }],
   },
   { kind: "phone", name: "iPhone", agents: [] },
 ];

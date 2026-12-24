@@ -515,7 +515,7 @@ function NativeStreamViewport(
   });
   // One owner keeps the scroll offset at any moment:
   // - Before the list has placed its rows for the agent: when end-pinned, `EndPinnedScrollView`
-  //   pins the native offset to the end on layout (`paseo-initial-end-pin`) and LegendList settles
+  //   pins the native offset to the end on layout (`corso-initial-end-pin`) and LegendList settles
   //   synchronously once sizes and `onContentSizeChange` match (`nativeInitialEndPin`). The content
   //   does not count as measured yet (`handleContentSizeChange`).
   // - Following the end: the end pin. Rows added, rows resized and footer changes never scroll from

@@ -114,7 +114,7 @@ function ContributorsBandContent({ contributors }: { contributors: Contributors 
 }
 
 /**
- * The people who have landed changes in Paseo, below the ways to back it. The list streams in
+ * The people who have landed changes in Corso, below the ways to back it. The list streams in
  * after the page, so a slow GitHub never delays a navigation, and it renders nothing when GitHub
  * could not be reached.
  */

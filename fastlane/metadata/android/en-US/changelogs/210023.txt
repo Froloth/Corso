@@ -2,4 +2,4 @@
 - Link destinations on hover: On desktop and web, hovering or tabbing to a chat link shows where it goes.
 - Outline for long chats: On desktop and web, chats with more than 24 prompts get a compact outline rail with a scrollable list of prompts.
 
-Full notes: https://paseo.sh/changelog
+Full notes: https://corso.invalid/changelog

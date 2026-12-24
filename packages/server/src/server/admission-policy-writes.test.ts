@@ -60,9 +60,9 @@ describe("stored access after a password touches the host", () => {
     });
   });
 
-  test("booting with PASEO_PASSWORD writes nothing", async () => {
+  test("booting with CORSO_PASSWORD writes nothing", async () => {
     // T2: the one-time adoption stores "on" for a host like this with invited devices.
-    expect(await storedAfterForEach("PASEO_PASSWORD")).toEqual(UNCHANGED);
+    expect(await storedAfterForEach("CORSO_PASSWORD")).toEqual(UNCHANGED);
   });
 
   test("booting without a password writes nothing", async () => {

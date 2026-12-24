@@ -1,6 +1,6 @@
-import type { ProviderInstanceHooks } from "@getpaseo/plugin/server/provider";
-import type { JsonValue } from "@getpaseo/protocol/agent-types";
-import type { ProviderConfigField } from "@getpaseo/protocol/provider-config";
+import type { ProviderInstanceHooks } from "@corso/plugin/server/provider";
+import type { JsonValue } from "@corso/protocol/agent-types";
+import type { ProviderConfigField } from "@corso/protocol/provider-config";
 
 /** The instance cannot launch until the user fixes its configuration. */
 export class ProviderInstanceConfigurationError extends Error {

@@ -1,6 +1,6 @@
-import type { PluginAccount, PluginCallOrigin } from "@getpaseo/plugin/server";
+import type { PluginAccount, PluginCallOrigin } from "@corso/plugin/server";
 import type { SessionInboundMessage, SessionOutboundMessage } from "../messages.js";
-import { DAEMON_PERMISSIONS, type DaemonPermission } from "@getpaseo/protocol/messages";
+import { DAEMON_PERMISSIONS, type DaemonPermission } from "@corso/protocol/messages";
 import {
   type PermissionRequirement,
   requiredPermissionForInbound,

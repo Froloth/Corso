@@ -34,11 +34,11 @@ describe("backfillWorkspaceIdForLegacyAgents", () => {
   let workspaceRegistry: SqliteWorkspaceRegistry;
 
   beforeEach(async () => {
-    home = mkdtempSync(path.join(tmpdir(), "paseo-backfill-"));
+    home = mkdtempSync(path.join(tmpdir(), "corso-backfill-"));
     agentStorage = new AgentStorage(path.join(home, "agents"), createTestLogger());
     await agentStorage.initialize();
     workspaceRegistry = createTestWorkspaceRegistry({
-      paseoHome: home,
+      corsoHome: home,
       logger: createTestLogger(),
     });
     await workspaceRegistry.initialize();

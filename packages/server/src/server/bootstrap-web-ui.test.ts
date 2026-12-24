@@ -3,10 +3,10 @@ import http from "node:http";
 import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
-import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import { DaemonClient } from "@corso/client/internal/daemon-client";
 import { afterEach, describe, expect, test } from "vitest";
 
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "./test-utils/paseo-daemon.js";
+import { createTestCorsoDaemon, type TestCorsoDaemon } from "./test-utils/corso-daemon.js";
 
 const expectedHostName =
   process.platform === "darwin"
@@ -52,7 +52,7 @@ function fetchDaemonWebUi(options: {
 
 function readInjectedConnectionHint(html: string): InitialDaemonConnectionHint {
   const match = html.match(
-    /window\.__PASEO_INITIAL_DAEMON_CONNECTION__=(?<json>\{[^<]+})<\/script>/,
+    /window\.__CORSO_INITIAL_DAEMON_CONNECTION__=(?<json>\{[^<]+})<\/script>/,
   );
   if (!match?.groups?.json) {
     throw new Error("Missing initial daemon connection hint");
@@ -62,10 +62,10 @@ function readInjectedConnectionHint(html: string): InitialDaemonConnectionHint {
 
 describe("daemon web UI bootstrap", () => {
   let tempRoot: string | null = null;
-  let daemonHandle: TestPaseoDaemon | null = null;
+  let daemonHandle: TestCorsoDaemon | null = null;
 
   async function createWebUiDist(): Promise<string> {
-    tempRoot = await mkdtemp(path.join(os.tmpdir(), "paseo-bootstrap-web-ui-"));
+    tempRoot = await mkdtemp(path.join(os.tmpdir(), "corso-bootstrap-web-ui-"));
     const distDir = path.join(tempRoot, "dist");
     await mkdir(distDir, { recursive: true });
     await writeFile(
@@ -86,7 +86,7 @@ describe("daemon web UI bootstrap", () => {
 
   test("returns 404 for missing metadata while serving web UI deep links", async () => {
     const distDir = await createWebUiDist();
-    daemonHandle = await createTestPaseoDaemon({
+    daemonHandle = await createTestCorsoDaemon({
       mcpEnabled: true,
       webUi: { enabled: true, distDir },
     });
@@ -104,7 +104,7 @@ describe("daemon web UI bootstrap", () => {
   });
 
   test("advertises ComputerName as the hostname over HTTP and WebSocket", async () => {
-    daemonHandle = await createTestPaseoDaemon({ mcpEnabled: false });
+    daemonHandle = await createTestCorsoDaemon({ mcpEnabled: false });
     const response = await fetch(`http://127.0.0.1:${daemonHandle.port}/api/status`);
     expect(await response.json()).toMatchObject({ hostname: expectedHostName });
     const client = new DaemonClient({
@@ -123,7 +123,7 @@ describe("daemon web UI bootstrap", () => {
   test("injects a TLS initial connection hint only for HTTPS forwarded by a trusted proxy", async () => {
     const distDir = await createWebUiDist();
 
-    daemonHandle = await createTestPaseoDaemon({
+    daemonHandle = await createTestCorsoDaemon({
       mcpEnabled: false,
       webUi: {
         enabled: true,
@@ -156,7 +156,7 @@ describe("daemon web UI bootstrap", () => {
   test("spells out the scheme default port when the Host header omits it", async () => {
     const distDir = await createWebUiDist();
 
-    daemonHandle = await createTestPaseoDaemon({
+    daemonHandle = await createTestCorsoDaemon({
       mcpEnabled: false,
       webUi: {
         enabled: true,
@@ -170,13 +170,13 @@ describe("daemon web UI bootstrap", () => {
     const httpsHint = readInjectedConnectionHint(
       await fetchDaemonWebUi({
         port: daemonHandle.port,
-        headers: { host: "paseo.example.test", "x-forwarded-proto": "https" },
+        headers: { host: "corso.example.test", "x-forwarded-proto": "https" },
       }),
     );
     const httpHint = readInjectedConnectionHint(
       await fetchDaemonWebUi({
         port: daemonHandle.port,
-        headers: { host: "paseo.example.test" },
+        headers: { host: "corso.example.test" },
       }),
     );
     const ipv6Hint = readInjectedConnectionHint(
@@ -186,15 +186,15 @@ describe("daemon web UI bootstrap", () => {
       }),
     );
 
-    expect(httpsHint.listen).toBe("paseo.example.test:443");
-    expect(httpHint.listen).toBe("paseo.example.test:80");
+    expect(httpsHint.listen).toBe("corso.example.test:443");
+    expect(httpHint.listen).toBe("corso.example.test:80");
     expect(ipv6Hint.listen).toBe("[::1]:443");
   });
 
   test("ignores forwarded HTTPS when proxy trust is disabled", async () => {
     const distDir = await createWebUiDist();
 
-    daemonHandle = await createTestPaseoDaemon({
+    daemonHandle = await createTestCorsoDaemon({
       mcpEnabled: false,
       trustedProxies: [],
       webUi: {

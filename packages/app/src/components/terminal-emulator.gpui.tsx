@@ -18,7 +18,7 @@ import {
   GhosttyTerminalViewCommands as commands,
   NativeGhosttyTerminal as native,
   toExactArrayBuffer,
-} from "../../../paseo-ghostty-terminal/src";
+} from "../../../corso-ghostty-terminal/src";
 
 type NativeProps = ComponentProps<typeof GhosttyTerminalView>;
 

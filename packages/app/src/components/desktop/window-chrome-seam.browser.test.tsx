@@ -18,7 +18,7 @@ const root = createRoot(container);
 
 afterEach(() => {
   act(() => root.render(null));
-  delete (window as { paseoDesktop?: unknown }).paseoDesktop;
+  delete (window as { corsoDesktop?: unknown }).corsoDesktop;
 });
 
 function installElectronDesktop(mode: "native-mac" | "custom-windows" | "custom-linux") {
@@ -28,7 +28,7 @@ function installElectronDesktop(mode: "native-mac" | "custom-windows" | "custom-
   const actions: string[] = [];
 
   Object.assign(window, {
-    paseoDesktop: {
+    corsoDesktop: {
       platform: mode === "native-mac" ? "darwin" : "linux",
       windowChromeMode: mode,
       window: {

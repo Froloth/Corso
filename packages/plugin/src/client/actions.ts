@@ -7,7 +7,7 @@ import type {
 } from "./contracts.js";
 
 interface PluginActionBase<Text extends PluginText = string> {
-  /** Unique within the plugin, such as `"open"` or `"decision.next"`. Paseo adds the plugin's namespace. */
+  /** Unique within the plugin, such as `"open"` or `"decision.next"`. Corso adds the plugin's namespace. */
   id: string;
   /** The action's name in Settings → Shortcuts and on its Command Center rows. */
   title: Text;

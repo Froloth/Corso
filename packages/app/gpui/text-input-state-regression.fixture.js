@@ -129,7 +129,7 @@ const styles = StyleSheet.create({
 });
 
 AppRegistry.registerComponent(
-  "Paseo",
+  "Corso",
   () => () =>
     React.createElement(UnistylesProvider, null, React.createElement(TextInputStateRegression)),
 );

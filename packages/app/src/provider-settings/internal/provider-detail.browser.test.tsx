@@ -1,8 +1,8 @@
-import type { ProviderConfigField } from "@getpaseo/protocol/provider-config";
+import type { ProviderConfigField } from "@corso/protocol/provider-config";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { expect, it, onTestFinished } from "vitest";
 import { page } from "vitest/browser";
-import { MutableDaemonConfigSchema } from "@getpaseo/protocol/messages";
+import { MutableDaemonConfigSchema } from "@corso/protocol/messages";
 import type { ToastApi } from "@/components/toast-host";
 import { ToastApiProvider } from "@/contexts/toast-api-context";
 import { daemonConfigQueryKey } from "@/data/daemon-config";

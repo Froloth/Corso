@@ -65,30 +65,30 @@ import {
   BROWSER_NEW_TAB_REQUEST_EVENT,
   buildBrowserPopupWebPreferences,
   decideBrowserWindowOpenRequest,
-  getPaseoBrowserIdForWebContents,
-  getPaseoBrowserWebContentsForHostWindow,
-  getPaseoBrowserWebviewRegistry,
-  listRegisteredPaseoBrowserIds,
-  isPaseoBrowserWebviewAttach,
-  preparePaseoBrowserWebContents,
+  getCorsoBrowserIdForWebContents,
+  getCorsoBrowserWebContentsForHostWindow,
+  getCorsoBrowserWebviewRegistry,
+  listRegisteredCorsoBrowserIds,
+  isCorsoBrowserWebviewAttach,
+  prepareCorsoBrowserWebContents,
   PendingBrowserWindowOpenRequests,
   registerBrowserWebviewNavigationGuards,
-  unregisterPaseoBrowserFromHost,
-  registerAttachedPaseoBrowser,
-  setWorkspaceActivePaseoBrowserId,
-  unregisterPaseoBrowserHost,
+  unregisterCorsoBrowserFromHost,
+  registerAttachedCorsoBrowser,
+  setWorkspaceActiveCorsoBrowserId,
+  unregisterCorsoBrowserHost,
 } from "./features/browser-webviews/index.js";
 import { isNamedBrowserProfileSlug, parseBrowserPartition } from "./features/browser-partition.js";
 import {
-  clearPaseoBrowserProfile,
+  clearCorsoBrowserProfile,
   deleteBrowserProfilePartitionDirectories,
-  getLegacyPaseoBrowserProfileSession,
-  getPaseoBrowserProfileSessions,
+  getLegacyCorsoBrowserProfileSession,
+  getCorsoBrowserProfileSessions,
   listBrowserPartitionDirectories,
-  listPaseoBrowserProfileGuests,
+  listCorsoBrowserProfileGuests,
   pruneOrphanedBrowserProfilePartitions,
   readHostBrowserProxyPartitions,
-  readLegacyPaseoBrowserIds,
+  readLegacyCorsoBrowserIds,
 } from "./features/browser-profile.js";
 import {
   extractOrigin,
@@ -126,23 +126,23 @@ import type { AppReleaseChannel } from "./features/app-update-types.js";
 import {
   buildInternalLinkRoute,
   parseInternalLink,
-  type PaseoInternalLinkTarget,
-} from "@getpaseo/protocol/internal-link";
+  type CorsoInternalLinkTarget,
+} from "@corso/protocol/internal-link";
 import { InternalNavigationInbox, parseInternalLinkFromArgv } from "./agent-navigation.js";
 import { APP_PRIVILEGED_SCHEME, APP_SCHEME, createAppProtocolHandler } from "./app-scheme.js";
 
 const DEV_SERVER_URL = process.env.EXPO_DEV_URL ?? "http://localhost:8081";
-const PASEO_DEBUG = process.env.PASEO_DEBUG === "1";
-const DISABLE_SINGLE_INSTANCE_LOCK = process.env.PASEO_DISABLE_SINGLE_INSTANCE_LOCK === "1";
-const APP_NAME = process.env.PASEO_TEST_APP_NAME?.trim() || "Paseo";
+const CORSO_DEBUG = process.env.CORSO_DEBUG === "1";
+const DISABLE_SINGLE_INSTANCE_LOCK = process.env.CORSO_DISABLE_SINGLE_INSTANCE_LOCK === "1";
+const APP_NAME = process.env.CORSO_TEST_APP_NAME?.trim() || "Corso";
 const DESKTOP_WINDOW_CHROME_MODE = resolveDesktopWindowChromeMode({
   platform: process.platform,
-  override: process.env.PASEO_DESKTOP_WINDOW_CONTROLS,
+  override: process.env.CORSO_DESKTOP_WINDOW_CONTROLS,
   isPackaged: app.isPackaged,
 });
 const UPDATE_QUIT_DEADLINE_MS = 5_000;
 const pendingBrowserWindowOpenRequests = new PendingBrowserWindowOpenRequests();
-const internalNavigationInbox = new InternalNavigationInbox<PaseoInternalLinkTarget>();
+const internalNavigationInbox = new InternalNavigationInbox<CorsoInternalLinkTarget>();
 const desktopAttachments = createDesktopAttachmentManager();
 
 // A second-instance launch can arrive before the packaged protocol handler,
@@ -225,7 +225,7 @@ function readActiveBrowserInput(
   };
 }
 
-const browserKeyboard = new BrowserKeyboard(getPaseoBrowserWebviewRegistry());
+const browserKeyboard = new BrowserKeyboard(getCorsoBrowserWebviewRegistry());
 browserKeyboard.registerIpc();
 const browserProxy = createElectronBrowserProxyController();
 
@@ -252,7 +252,7 @@ function showBrowserWebviewContextMenu(
             click: () => {
               log.info("[browser-devtools] inspect-element.request", {
                 webContentsId: contents.id,
-                browserId: getPaseoBrowserIdForWebContents(contents),
+                browserId: getCorsoBrowserIdForWebContents(contents),
                 x: params.x,
                 y: params.y,
                 isDevToolsOpened: contents.isDevToolsOpened(),
@@ -307,7 +307,7 @@ function installBrowserWindowOpenHandler(input: {
       };
     }
 
-    const sourceBrowserId = getPaseoBrowserIdForWebContents(sourceContents);
+    const sourceBrowserId = getCorsoBrowserIdForWebContents(sourceContents);
     if (sourceBrowserId) {
       mainWindow.webContents.send(BROWSER_NEW_TAB_REQUEST_EVENT, {
         sourceBrowserId,
@@ -337,22 +337,22 @@ function installBrowserWindowOpenHandler(input: {
 // In dev mode, detect git worktrees and isolate each instance so multiple
 // Electron windows can run side-by-side (separate userData = separate lock).
 let devWorktreeName: string | null = null;
-const forcedUserDataDir = process.env.PASEO_ELECTRON_USER_DATA_DIR?.trim();
+const forcedUserDataDir = process.env.CORSO_ELECTRON_USER_DATA_DIR?.trim();
 if (forcedUserDataDir) {
   app.setPath("userData", forcedUserDataDir);
   log.info("[dev-user-data] forced userData dir:", forcedUserDataDir);
 } else if (!app.isPackaged) {
   devWorktreeName = detectDevWorktreeName();
   if (devWorktreeName) {
-    app.setPath("userData", path.join(app.getPath("appData"), `Paseo-${devWorktreeName}`));
+    app.setPath("userData", path.join(app.getPath("appData"), `Corso-${devWorktreeName}`));
     log.info("[worktree] isolated userData for worktree:", devWorktreeName);
   }
 }
 
-// Allow users to pass Chromium flags via PASEO_ELECTRON_FLAGS for debugging
+// Allow users to pass Chromium flags via CORSO_ELECTRON_FLAGS for debugging
 // rendering issues (e.g. "--disable-gpu --ozone-platform=x11").
 // Must run before app.whenReady().
-const electronFlags = process.env.PASEO_ELECTRON_FLAGS?.trim();
+const electronFlags = process.env.CORSO_ELECTRON_FLAGS?.trim();
 if (electronFlags) {
   for (const token of electronFlags.split(/\s+/)) {
     const [key, ...rest] = token.replace(/^--/, "").split("=");
@@ -363,11 +363,11 @@ if (electronFlags) {
 
 if (process.platform === "linux") {
   // Keep the desktop/dock identity independent of the wrapped Electron filename.
-  app.setDesktopName("Paseo.desktop");
-  if (!app.commandLine.hasSwitch("class")) app.commandLine.appendSwitch("class", "Paseo");
+  app.setDesktopName("Corso.desktop");
+  if (!app.commandLine.hasSwitch("class")) app.commandLine.appendSwitch("class", "Corso");
   log.info("[linux-sandbox]", {
     enabled: !app.commandLine.hasSwitch("no-sandbox"),
-    reason: process.env.PASEO_DESKTOP_SANDBOX_REASON ?? "Chromium default",
+    reason: process.env.CORSO_DESKTOP_SANDBOX_REASON ?? "Chromium default",
   });
 }
 
@@ -403,9 +403,9 @@ let pendingInternalNavigation = parseInternalLinkFromArgv(process.argv);
 // webContents id, so deep-linked windows (second-instance launches, the
 // in-app "Open in new window" action) land on the right project without
 // racing a global.
-let desktopWindowOwner: DesktopWindowOwner<PaseoInternalLinkTarget>;
+let desktopWindowOwner: DesktopWindowOwner<CorsoInternalLinkTarget>;
 
-if (PASEO_DEBUG) {
+if (CORSO_DEBUG) {
   log.info("[open-project] argv:", process.argv);
   log.info("[open-project] isDefaultApp:", process.defaultApp);
   log.info("[open-project] pendingOpenProjectPath:", pendingOpenProjectPath);
@@ -413,7 +413,7 @@ if (PASEO_DEBUG) {
 
 // The renderer pulls the pending path on mount via IPC — this avoids
 // a race where the push event arrives before React registers its listener.
-ipcMain.handle("paseo:get-pending-open-project", (event) => {
+ipcMain.handle("corso:get-pending-open-project", (event) => {
   const webContentsId = event.sender.id;
   const result = desktopWindowOwner.takePendingProject(webContentsId);
   log.info("[open-project] renderer requested pending path:", {
@@ -423,21 +423,21 @@ ipcMain.handle("paseo:get-pending-open-project", (event) => {
   return result;
 });
 
-ipcMain.handle("paseo:agent-navigation:ready", (event) => {
+ipcMain.handle("corso:agent-navigation:ready", (event) => {
   return internalNavigationInbox.windowReady(event.sender.id);
 });
 
 const profileCatalog = createBrowserProfileCatalog(app.getPath("userData"));
 let startupProfilePrune: Promise<void> = Promise.resolve();
-ipcMain.handle("paseo:browser:list-profiles", () => profileCatalog.list());
-ipcMain.handle("paseo:browser:create-profile", async (_event, input: unknown) => {
+ipcMain.handle("corso:browser:list-profiles", () => profileCatalog.list());
+ipcMain.handle("corso:browser:create-profile", async (_event, input: unknown) => {
   await startupProfilePrune;
   return profileCatalog.create(input);
 });
-ipcMain.handle("paseo:browser:rename-profile", (_event, input: unknown) =>
+ipcMain.handle("corso:browser:rename-profile", (_event, input: unknown) =>
   profileCatalog.rename(input),
 );
-ipcMain.handle("paseo:browser:remove-profile", async (_event, input: unknown) => {
+ipcMain.handle("corso:browser:remove-profile", async (_event, input: unknown) => {
   const slug =
     typeof input === "object" && input !== null && !Array.isArray(input)
       ? (input as { slug?: unknown }).slug
@@ -457,18 +457,18 @@ ipcMain.handle("paseo:browser:remove-profile", async (_event, input: unknown) =>
   }
   const userData = app.getPath("userData");
   // The profile's sessions on the local route and on every host route.
-  const profileSessions = getPaseoBrowserProfileSessions(
+  const profileSessions = getCorsoBrowserProfileSessions(
     session,
     await listBrowserPartitionDirectories(userData),
     { slug, hostPartitions: browserProxy.manager.listKnownPartitions() },
   );
   browserProxy.manager.releaseProfile(slug);
-  const openGuests = listPaseoBrowserProfileGuests({
+  const openGuests = listCorsoBrowserProfileGuests({
     profileSessions,
     webContents: webContents.getAllWebContents(),
   });
   for (const guest of openGuests) {
-    getPaseoBrowserWebviewRegistry().unregisterWebContents(guest.id);
+    getCorsoBrowserWebviewRegistry().unregisterWebContents(guest.id);
     try {
       guest.close({ waitForBeforeUnload: false });
     } catch (error) {
@@ -480,7 +480,7 @@ ipcMain.handle("paseo:browser:remove-profile", async (_event, input: unknown) =>
     }
   }
   try {
-    await clearPaseoBrowserProfile({
+    await clearCorsoBrowserProfile({
       profileSessions,
       listGuests: () => [],
       logReloadError: () => {},
@@ -505,12 +505,12 @@ ipcMain.handle("paseo:browser:remove-profile", async (_event, input: unknown) =>
   return { ok: true } as const;
 });
 
-ipcMain.handle("paseo:browser:register-attached", (event, rawInput: unknown) => {
+ipcMain.handle("corso:browser:register-attached", (event, rawInput: unknown) => {
   const input = readAttachedBrowserInput(rawInput);
   if (!input) {
     throw new Error("Invalid attached browser registration");
   }
-  const registered = registerAttachedPaseoBrowser({
+  const registered = registerAttachedCorsoBrowser({
     ...input,
     sender: event.sender,
     sessionFromPartition: (partition) => session.fromPartition(partition),
@@ -528,7 +528,7 @@ ipcMain.handle("paseo:browser:register-attached", (event, rawInput: unknown) => 
   log.info("[browser-webview] registered", {
     browserId: input.browserId,
     webContentsId: input.webContentsId,
-    registeredBrowserIds: listRegisteredPaseoBrowserIds(),
+    registeredBrowserIds: listRegisteredCorsoBrowserIds(),
   });
   for (const url of pendingBrowserWindowOpenRequests.take(input.webContentsId)) {
     event.sender.send(BROWSER_NEW_TAB_REQUEST_EVENT, {
@@ -538,25 +538,25 @@ ipcMain.handle("paseo:browser:register-attached", (event, rawInput: unknown) => 
   }
 });
 
-ipcMain.handle("paseo:browser:unregister-workspace-browser", async (event, browserId: unknown) => {
+ipcMain.handle("corso:browser:unregister-workspace-browser", async (event, browserId: unknown) => {
   if (typeof browserId === "string" && browserId.trim().length > 0) {
     const normalizedBrowserId = browserId.trim();
-    const hasOtherHost = getPaseoBrowserWebviewRegistry().hasBrowserInOtherHostWindow(
+    const hasOtherHost = getCorsoBrowserWebviewRegistry().hasBrowserInOtherHostWindow(
       event.sender.id,
       normalizedBrowserId,
     );
-    unregisterPaseoBrowserFromHost(event.sender.id, normalizedBrowserId);
+    unregisterCorsoBrowserFromHost(event.sender.id, normalizedBrowserId);
     // COMPAT(browserProfile): added in v0.1.108; remove after 2027-01-15.
     const legacyProfile = hasOtherHost
       ? null
-      : getLegacyPaseoBrowserProfileSession(
+      : getLegacyCorsoBrowserProfileSession(
           session,
           normalizedBrowserId,
           await listBrowserPartitionDirectories(app.getPath("userData")),
         );
     if (legacyProfile) {
       try {
-        await clearPaseoBrowserProfile({
+        await clearCorsoBrowserProfile({
           profileSessions: [legacyProfile],
           listGuests: () => [],
           logReloadError: () => {},
@@ -571,18 +571,18 @@ ipcMain.handle("paseo:browser:unregister-workspace-browser", async (event, brows
   }
 });
 
-ipcMain.handle("paseo:browser:set-workspace-active-browser", (event, rawInput: unknown) => {
+ipcMain.handle("corso:browser:set-workspace-active-browser", (event, rawInput: unknown) => {
   const input = readActiveBrowserInput(rawInput);
   if (input) {
-    setWorkspaceActivePaseoBrowserId({ ...input, hostWebContentsId: event.sender.id });
+    setWorkspaceActiveCorsoBrowserId({ ...input, hostWebContentsId: event.sender.id });
   }
 });
 
-ipcMain.handle("paseo:browser:focus", (event, browserId: unknown): boolean => {
+ipcMain.handle("corso:browser:focus", (event, browserId: unknown): boolean => {
   if (typeof browserId !== "string" || browserId.trim().length === 0) {
     return false;
   }
-  const contents = getPaseoBrowserWebContentsForHostWindow(browserId, event.sender.id);
+  const contents = getCorsoBrowserWebContentsForHostWindow(browserId, event.sender.id);
   if (!contents) {
     return false;
   }
@@ -590,24 +590,24 @@ ipcMain.handle("paseo:browser:focus", (event, browserId: unknown): boolean => {
   return true;
 });
 
-ipcMain.handle("paseo:browser:open-devtools", (event, browserId: unknown) => {
+ipcMain.handle("corso:browser:open-devtools", (event, browserId: unknown) => {
   if (typeof browserId !== "string" || browserId.trim().length === 0) {
     const result = {
       ok: false,
       reason: "invalid-browser-id",
       browserId,
-      registeredBrowserIds: listRegisteredPaseoBrowserIds(),
+      registeredBrowserIds: listRegisteredCorsoBrowserIds(),
     };
     log.warn("[browser-devtools] open-devtools.invalid", result);
     return result;
   }
-  const contents = getPaseoBrowserWebContentsForHostWindow(browserId, event.sender.id);
+  const contents = getCorsoBrowserWebContentsForHostWindow(browserId, event.sender.id);
   if (!contents) {
     const result = {
       ok: false,
       reason: "browser-webcontents-not-found",
       browserId,
-      registeredBrowserIds: listRegisteredPaseoBrowserIds(),
+      registeredBrowserIds: listRegisteredCorsoBrowserIds(),
     };
     log.warn("[browser-devtools] open-devtools.not-found", result);
     return result;
@@ -617,7 +617,7 @@ ipcMain.handle("paseo:browser:open-devtools", (event, browserId: unknown) => {
     webContentsId: contents.id,
     isDestroyed: contents.isDestroyed(),
     isDevToolsOpened: contents.isDevToolsOpened(),
-    registeredBrowserIds: listRegisteredPaseoBrowserIds(),
+    registeredBrowserIds: listRegisteredCorsoBrowserIds(),
   });
   contents.openDevTools({ mode: "detach" });
   const result = {
@@ -631,15 +631,15 @@ ipcMain.handle("paseo:browser:open-devtools", (event, browserId: unknown) => {
   return result;
 });
 
-ipcMain.handle("paseo:browser:clear-profile", async (_event, rawInput?: unknown) => {
+ipcMain.handle("corso:browser:clear-profile", async (_event, rawInput?: unknown) => {
   const options =
     typeof rawInput === "object" && rawInput !== null && !Array.isArray(rawInput)
       ? (rawInput as { slug?: unknown; legacyBrowserIds?: unknown; hostServerIds?: unknown })
       : undefined;
   const slug = typeof options?.slug === "string" ? options.slug : undefined;
   const directories = await listBrowserPartitionDirectories(app.getPath("userData"));
-  const legacyDirectories = readLegacyPaseoBrowserIds(options?.legacyBrowserIds).map(
-    (browserId) => `paseo-browser-${browserId}`,
+  const legacyDirectories = readLegacyCorsoBrowserIds(options?.legacyBrowserIds).map(
+    (browserId) => `corso-browser-${browserId}`,
   );
   const allDirectories = [...new Set([...directories, ...legacyDirectories])];
   // Host partitions on disk arrive through `directories`.
@@ -649,17 +649,17 @@ ipcMain.handle("paseo:browser:clear-profile", async (_event, rawInput?: unknown)
   ];
   const liveSessions = webContents
     .getAllWebContents()
-    .filter((contents) => getPaseoBrowserIdForWebContents(contents) !== null)
+    .filter((contents) => getCorsoBrowserIdForWebContents(contents) !== null)
     .map((contents) => contents.session);
-  const profileSessions = getPaseoBrowserProfileSessions(session, allDirectories, {
+  const profileSessions = getCorsoBrowserProfileSessions(session, allDirectories, {
     hostPartitions,
     liveSessions,
     slug,
   });
-  await clearPaseoBrowserProfile({
+  await clearCorsoBrowserProfile({
     profileSessions,
     listGuests: () =>
-      listPaseoBrowserProfileGuests({
+      listCorsoBrowserProfileGuests({
         profileSessions,
         webContents: webContents.getAllWebContents(),
       }),
@@ -670,7 +670,7 @@ ipcMain.handle("paseo:browser:clear-profile", async (_event, rawInput?: unknown)
 });
 
 const browserCapture = createBrowserCaptureService<Electron.NativeImage>({
-  findGuest: getPaseoBrowserWebContentsForHostWindow,
+  findGuest: getCorsoBrowserWebContentsForHostWindow,
   decodeImage: (dataUrl) => nativeImage.createFromDataURL(dataUrl),
   clipboard: {
     write: async ({ text, image }) => {
@@ -688,11 +688,11 @@ const browserCapture = createBrowserCaptureService<Electron.NativeImage>({
   warn: (event, details) => log.warn(`[browser-capture] ${event}`, details),
 });
 
-ipcMain.handle("paseo:browser:capture-element", (event, browserId: unknown, rect: unknown) =>
+ipcMain.handle("corso:browser:capture-element", (event, browserId: unknown, rect: unknown) =>
   browserCapture.capture({ browserId, hostWebContentsId: event.sender.id, rect }),
 );
 
-ipcMain.handle("paseo:browser:copy-element", (_event, payload: unknown) =>
+ipcMain.handle("corso:browser:copy-element", (_event, payload: unknown) =>
   browserCapture.copy(payload),
 );
 
@@ -750,7 +750,7 @@ function getDevBuildLabel(): string | null {
   if (app.isPackaged) {
     return null;
   }
-  return process.env.EXPO_PUBLIC_PASEO_DEV_BUILD_LABEL?.trim() || null;
+  return process.env.EXPO_PUBLIC_CORSO_DEV_BUILD_LABEL?.trim() || null;
 }
 
 let cachedEffectiveIconPath: string | null = null;
@@ -871,10 +871,10 @@ async function createWindow(
       preload: getPreloadPath(),
       additionalArguments: [
         windowChromeModeArgument(DESKTOP_WINDOW_CHROME_MODE),
-        `--paseo-device-name=${browserHostComputerName}`,
-        ...(desktopOsVersion ? [`--paseo-os-version=${desktopOsVersion}`] : []),
-        `--paseo-browser-host-label=${browserHostLabel}`,
-        `--paseo-browser-host-instance-id=${randomUUID()}`,
+        `--corso-device-name=${browserHostComputerName}`,
+        ...(desktopOsVersion ? [`--corso-os-version=${desktopOsVersion}`] : []),
+        `--corso-browser-host-label=${browserHostLabel}`,
+        `--corso-browser-host-instance-id=${randomUUID()}`,
       ],
       contextIsolation: true,
       nodeIntegration: false,
@@ -907,7 +907,7 @@ async function createWindow(
     options.onClosed?.(webContentsId);
     internalNavigationInbox.removeWindow(webContentsId);
     desktopAttachments.unregisterWindow(webContentsId);
-    unregisterPaseoBrowserHost(webContentsId);
+    unregisterCorsoBrowserHost(webContentsId);
     browserKeyboard.detachHost(webContentsId);
   });
 
@@ -966,7 +966,7 @@ async function createWindow(
   );
   mainWindow.webContents.on("will-attach-webview", (event, webPreferences, params) => {
     if (
-      !isPaseoBrowserWebviewAttach({
+      !isCorsoBrowserWebviewAttach({
         src: params.src,
         partition: params.partition,
         isAllowedHostPartition: (partition) =>
@@ -997,7 +997,7 @@ async function createWindow(
   });
   mainWindow.webContents.on("did-attach-webview", (_event, contents) => {
     applyProxiedWebContentsPolicy(contents, browserProxy.manager);
-    preparePaseoBrowserWebContents(contents);
+    prepareCorsoBrowserWebContents(contents);
     contents.once("destroyed", () => {
       pendingBrowserWindowOpenRequests.delete(contents.id);
     });
@@ -1030,7 +1030,7 @@ async function createWindow(
   return mainWindow;
 }
 
-function ownedDesktopWindow(win: BrowserWindow): OwnedDesktopWindow<PaseoInternalLinkTarget> {
+function ownedDesktopWindow(win: BrowserWindow): OwnedDesktopWindow<CorsoInternalLinkTarget> {
   return {
     webContentsId: win.webContents.id,
     isDestroyed: () => win.isDestroyed(),
@@ -1039,11 +1039,11 @@ function ownedDesktopWindow(win: BrowserWindow): OwnedDesktopWindow<PaseoInterna
     restore: () => win.restore(),
     show: () => win.show(),
     focus: () => win.focus(),
-    sendNavigation: (target) => win.webContents.send("paseo:event:open-agent", target),
+    sendNavigation: (target) => win.webContents.send("corso:event:open-agent", target),
   };
 }
 
-desktopWindowOwner = createDesktopWindowOwner<PaseoInternalLinkTarget>({
+desktopWindowOwner = createDesktopWindowOwner<CorsoInternalLinkTarget>({
   async create(input) {
     const win = await createWindow({
       initialRoute: input.initialRoute,
@@ -1100,7 +1100,7 @@ app.on("open-url", (event, url) => {
 
 function setupSingleInstanceLock(): boolean {
   if (DISABLE_SINGLE_INSTANCE_LOCK) {
-    log.info("[single-instance] disabled by PASEO_DISABLE_SINGLE_INSTANCE_LOCK");
+    log.info("[single-instance] disabled by CORSO_DISABLE_SINGLE_INSTANCE_LOCK");
     return true;
   }
 
@@ -1127,7 +1127,7 @@ function setupSingleInstanceLock(): boolean {
       isDefaultApp: false,
     });
     log.info("[open-project] second-instance openProjectPath:", openProjectPath);
-    // Relaunching the app (CLI `paseo [path]`, double-click, etc.) opens a new
+    // Relaunching the app (CLI `corso [path]`, double-click, etc.) opens a new
     // window rather than focusing the existing one. Wait for bootstrap (not just
     // app.whenReady) so the protocol + IPC handlers exist before the window loads.
     void bootstrapComplete
@@ -1191,15 +1191,15 @@ async function bootstrap(): Promise<void> {
   registerWindowManager({ mode: DESKTOP_WINDOW_CHROME_MODE });
   registerDialogHandlers();
   registerNotificationHandlers();
-  ipcMain.handle("paseo:opener:openUrl", async (event, value: unknown) => {
+  ipcMain.handle("corso:opener:openUrl", async (event, value: unknown) => {
     await externalUrlOpener.open(value, {
       parentWindow: BrowserWindow.fromWebContents(event.sender),
     });
   });
-  ipcMain.handle("paseo:opener:listAllowedProtocols", () =>
+  ipcMain.handle("corso:opener:listAllowedProtocols", () =>
     externalProtocolPolicy.listAllowedProtocols(),
   );
-  ipcMain.handle("paseo:opener:resetAllowedProtocols", () =>
+  ipcMain.handle("corso:opener:resetAllowedProtocols", () =>
     externalProtocolPolicy.resetAllowedProtocols(),
   );
   registerEditorTargetHandlers();
@@ -1208,7 +1208,7 @@ async function bootstrap(): Promise<void> {
 
   // In-app "Open in new window": opens a window that lands on the given project
   // via the same open-project flow as a CLI launch (no move, no ownership).
-  ipcMain.handle("paseo:window:openNew", async (_event, options?: unknown) => {
+  ipcMain.handle("corso:window:openNew", async (_event, options?: unknown) => {
     const pendingPath =
       options && typeof options === "object" && "pendingOpenProjectPath" in options
         ? (options as { pendingOpenProjectPath?: unknown }).pendingOpenProjectPath
@@ -1279,7 +1279,7 @@ void runDesktopStartup({
 
 function showDaemonShutdownDialog(): void {
   for (const win of BrowserWindow.getAllWindows()) {
-    win.webContents.send("paseo:event:quitting", {});
+    win.webContents.send("corso:event:quitting", {});
   }
 }
 

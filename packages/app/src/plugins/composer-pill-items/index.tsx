@@ -1,10 +1,10 @@
-import type { PluginTheme } from "@getpaseo/plugin";
+import type { PluginTheme } from "@corso/plugin";
 import type {
   PluginComposerPillItemProps,
   PluginHostProps,
   PluginOpenScreenInput,
   PluginComposerPillPopoverProps,
-} from "@getpaseo/plugin/client";
+} from "@corso/plugin/client";
 import { useCallback, useMemo, useState, type ComponentType, type RefObject } from "react";
 import type { View } from "react-native";
 import { withUnistyles } from "react-native-unistyles";

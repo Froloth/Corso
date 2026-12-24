@@ -62,14 +62,14 @@ describe("daemon E2E", () => {
 
   describe("daemon state", () => {
     test("blanket-bans daemon secrets for owners while keeping settings, logs, and worktrees readable", async () => {
-      const home = ctx.daemon.paseoHome;
+      const home = ctx.daemon.corsoHome;
       writeFileSync(path.join(home, "hosts.json"), '{"hosts":[]}');
       writeFileSync(path.join(home, "config.json"), '{"daemon":{}}');
       writeFileSync(path.join(home, "daemon.log"), "daemon started\n");
       const worktree = path.join(home, "worktrees", "proj", "feature");
       mkdirSync(worktree, { recursive: true });
       writeFileSync(path.join(worktree, "README.md"), "worktree file");
-      const denied = "Access to Paseo daemon state is not allowed";
+      const denied = "Access to Corso daemon state is not allowed";
 
       // Blanket-banned secrets are refused even for an owner client
       await expect(ctx.client.readFile(home, "local-credential")).rejects.toThrow(denied);
@@ -90,7 +90,7 @@ describe("daemon E2E", () => {
         expect.objectContaining({ path: "hosts.json" }),
       );
 
-      // Owner can read settings/logs and list $PASEO_HOME with secrets hidden
+      // Owner can read settings/logs and list $CORSO_HOME with secrets hidden
       const configFile = await ctx.client.readFile(home, "config.json");
       expect(new TextDecoder().decode(configFile.bytes)).toBe('{"daemon":{}}');
       const logFile = await ctx.client.readFile(home, "daemon.log");
@@ -119,7 +119,7 @@ describe("daemon E2E", () => {
     test("lets a page on a loopback alias of the request's host and port fetch a download", async () => {
       const cwd = tmpCwd();
       writeFileSync(path.join(cwd, "download.bin"), "download bytes");
-      // The web UI behind a remapped port (for example Docker -p 8080:6767): the page is at
+      // The web UI behind a remapped port (for example Docker -p 8080:7373): the page is at
       // http://127.0.0.1:8080 and the app sends the request to localhost:8080. The WebSocket
       // accepts this origin, so the download must as well.
       const token = await ctx.client.requestDownloadToken(cwd, "download.bin");

@@ -7,7 +7,7 @@ import {
   AgentForkContextResponseMessageSchema,
   AgentTimelineItemPayloadSchema,
   CreateAgentRequestMessageSchema,
-  CreatePaseoWorktreeRequestSchema,
+  CreateCorsoWorktreeRequestSchema,
   SendAgentMessageRequestSchema,
   SendAgentMessageSchema,
   WorkspaceInitialAgentSchema,
@@ -64,7 +64,7 @@ describe("shared messages attachments", () => {
       attachments: [
         {
           type: "review",
-          mimeType: "application/paseo-review",
+          mimeType: "application/corso-review",
           cwd: "/tmp/repo",
           mode: "base",
           baseRef: "main",
@@ -106,7 +106,7 @@ describe("shared messages attachments", () => {
     expect(parsed.attachments).toEqual([
       {
         type: "review",
-        mimeType: "application/paseo-review",
+        mimeType: "application/corso-review",
         cwd: "/tmp/repo",
         mode: "base",
         baseRef: "main",
@@ -154,7 +154,7 @@ describe("shared messages attachments", () => {
       attachments: [
         {
           type: "review",
-          mimeType: "application/paseo-review",
+          mimeType: "application/corso-review",
           cwd: "/tmp/repo",
           mode: "uncommitted",
           comments: [
@@ -181,7 +181,7 @@ describe("shared messages attachments", () => {
           mimeType: "application/github-issue",
           number: 55,
           title: "Improve startup error details",
-          url: "https://github.com/getpaseo/paseo/issues/55",
+          url: "https://github.com/bbdyno/Corso/issues/55",
         },
       ],
     });
@@ -192,7 +192,7 @@ describe("shared messages attachments", () => {
         mimeType: "application/github-issue",
         number: 55,
         title: "Improve startup error details",
-        url: "https://github.com/getpaseo/paseo/issues/55",
+        url: "https://github.com/bbdyno/Corso/issues/55",
       },
     ]);
   });
@@ -212,7 +212,7 @@ describe("shared messages attachments", () => {
           mimeType: "application/github-pr",
           number: 123,
           title: "Fix race in worktree setup",
-          url: "https://github.com/getpaseo/paseo/pull/123",
+          url: "https://github.com/bbdyno/Corso/pull/123",
           body: "Body",
           baseRefName: "main",
           headRefName: "fix/worktree-race",
@@ -231,7 +231,7 @@ describe("shared messages attachments", () => {
         mimeType: "application/github-pr",
         number: 123,
         title: "Fix race in worktree setup",
-        url: "https://github.com/getpaseo/paseo/pull/123",
+        url: "https://github.com/bbdyno/Corso/pull/123",
         body: "Body",
         baseRefName: "main",
         headRefName: "fix/worktree-race",
@@ -251,7 +251,7 @@ describe("shared messages attachments", () => {
           mimeType: "application/github-issue",
           number: 55,
           title: "Improve startup error details",
-          url: "https://github.com/getpaseo/paseo/issues/55",
+          url: "https://github.com/bbdyno/Corso/issues/55",
           body: "Body",
         },
         {
@@ -268,7 +268,7 @@ describe("shared messages attachments", () => {
         mimeType: "application/github-issue",
         number: 55,
         title: "Improve startup error details",
-        url: "https://github.com/getpaseo/paseo/issues/55",
+        url: "https://github.com/bbdyno/Corso/issues/55",
         body: "Body",
       },
     ]);
@@ -360,8 +360,8 @@ describe("shared messages attachments", () => {
   });
 
   it("keeps known firstAgentContext attachments and drops unknown ones", () => {
-    const parsed = CreatePaseoWorktreeRequestSchema.parse({
-      type: "create_paseo_worktree_request",
+    const parsed = CreateCorsoWorktreeRequestSchema.parse({
+      type: "create_corso_worktree_request",
       requestId: "req-3",
       cwd: "/tmp/repo",
       firstAgentContext: {
@@ -372,7 +372,7 @@ describe("shared messages attachments", () => {
             mimeType: "application/github-pr",
             number: 99,
             title: "Fork-safe PR checkout",
-            url: "https://github.com/getpaseo/paseo/pull/99",
+            url: "https://github.com/bbdyno/Corso/pull/99",
           },
           {
             type: "future_attachment",
@@ -389,29 +389,29 @@ describe("shared messages attachments", () => {
         mimeType: "application/github-pr",
         number: 99,
         title: "Fork-safe PR checkout",
-        url: "https://github.com/getpaseo/paseo/pull/99",
+        url: "https://github.com/bbdyno/Corso/pull/99",
       },
     ]);
     expect(parsed.firstAgentContext?.prompt).toBe("Investigate flaky test");
   });
 
   it("parses worktree-create payloads without a firstAgentContext", () => {
-    const parsed = CreatePaseoWorktreeRequestSchema.parse({
-      type: "create_paseo_worktree_request",
+    const parsed = CreateCorsoWorktreeRequestSchema.parse({
+      type: "create_corso_worktree_request",
       requestId: "req-4",
       cwd: "/tmp/repo",
     });
 
     expect(parsed).toEqual({
-      type: "create_paseo_worktree_request",
+      type: "create_corso_worktree_request",
       requestId: "req-4",
       cwd: "/tmp/repo",
     });
   });
 
   it("accepts and strips create-worktree intent fields compatibly", () => {
-    const parsed = CreatePaseoWorktreeRequestSchema.parse({
-      type: "create_paseo_worktree_request",
+    const parsed = CreateCorsoWorktreeRequestSchema.parse({
+      type: "create_corso_worktree_request",
       requestId: "req-5",
       cwd: "/tmp/repo",
       action: "checkout",
@@ -421,7 +421,7 @@ describe("shared messages attachments", () => {
     });
 
     expect(parsed).toEqual({
-      type: "create_paseo_worktree_request",
+      type: "create_corso_worktree_request",
       requestId: "req-5",
       cwd: "/tmp/repo",
       action: "checkout",
@@ -465,7 +465,7 @@ describe("shared messages attachments", () => {
       fileName: "photo.jpg",
       mimeType: "image/jpeg",
       size: 4096,
-      path: "/home/user/.paseo/uploads/upload_abc/photo.jpg",
+      path: "/home/user/.corso/uploads/upload_abc/photo.jpg",
       role: "image" as const,
     };
 
@@ -524,7 +524,7 @@ describe("shared messages attachments", () => {
       fileName: "photo.jpg",
       mimeType: "image/jpeg",
       size: 4096,
-      path: "/home/user/.paseo/uploads/upload_abc/photo.jpg",
+      path: "/home/user/.corso/uploads/upload_abc/photo.jpg",
     });
   });
 
@@ -534,7 +534,7 @@ describe("shared messages attachments", () => {
       fileName: "photo.jpg",
       mimeType: "image/jpeg",
       size: 4096,
-      path: "/home/user/.paseo/uploads/upload_abc/photo.jpg",
+      path: "/home/user/.corso/uploads/upload_abc/photo.jpg",
     };
 
     const withImages = AgentTimelineItemPayloadSchema.parse({

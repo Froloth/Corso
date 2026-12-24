@@ -63,16 +63,16 @@ function boundaryViolations(entry: string, runtime: "shared" | "server" | "clien
       } else if (runtime === "shared") {
         if (
           specifier !== "zod" &&
-          specifier !== "@getpaseo/protocol/agent-types" &&
-          specifier !== "@getpaseo/protocol/provider-config" &&
-          specifier !== "@getpaseo/protocol/daemon-permissions" &&
-          specifier !== "@getpaseo/protocol/session-scope"
+          specifier !== "@corso/protocol/agent-types" &&
+          specifier !== "@corso/protocol/provider-config" &&
+          specifier !== "@corso/protocol/daemon-permissions" &&
+          specifier !== "@corso/protocol/session-scope"
         )
           violations.push(label);
       } else if (runtime === "server") {
-        if (uiDependency.test(specifier) || /^@getpaseo\/plugin\/client(\/|$)/.test(specifier))
+        if (uiDependency.test(specifier) || /^@bbdyno\/plugin\/client(\/|$)/.test(specifier))
           violations.push(label);
-      } else if (isBuiltin(specifier) || /^@getpaseo\/plugin\/server(\/|$)/.test(specifier)) {
+      } else if (isBuiltin(specifier) || /^@bbdyno\/plugin\/server(\/|$)/.test(specifier)) {
         violations.push(label);
       }
     }
@@ -127,15 +127,15 @@ describe("plugin SDK import boundaries", () => {
     expect("DEFAULT_PLUGIN_RPC_PERMISSIONS" in root).toBe(false);
   });
 
-  it("typechecks caller-scoped ctx.paseo, server.paseo, permissions, and access audit hooks", () => {
+  it("typechecks caller-scoped ctx.corso, server.corso, permissions, and access audit hooks", () => {
     expect(
       typeErrors(`
-      import { defineRpc, defineSubscription } from "@getpaseo/plugin";
+      import { defineRpc, defineSubscription } from "@corso/plugin";
       import type {
         PluginAccount,
         PluginCallOrigin,
         PluginServerContext,
-      } from "@getpaseo/plugin/server";
+      } from "@corso/plugin/server";
       import { z } from "zod";
       const ping = defineRpc({
         name: "ping",
@@ -150,12 +150,12 @@ describe("plugin SDK import boundaries", () => {
         event: z.object({ sessionId: z.string().optional() }),
       });
       export default function contribute(server: PluginServerContext) {
-        void server.paseo.access.accounts.list();
+        void server.corso.access.accounts.list();
         server.handle(ping, (_input, ctx) => {
           const account: PluginAccount = ctx.account;
           const origin: PluginCallOrigin = ctx.origin;
           void origin;
-          void ctx.paseo.agents.list();
+          void ctx.corso.agents.list();
           return { accountId: account.id, service: account.service };
         });
         server.handle(events, (_input, ctx) => {
@@ -203,7 +203,7 @@ describe("plugin SDK import boundaries", () => {
       import type {
         PluginServerContribution,
         PluginServerHost,
-      } from "@getpaseo/plugin/server";
+      } from "@corso/plugin/server";
       const contribute: PluginServerContribution = async (server) => {
         const host: PluginServerHost = server.host;
         const label: string = host.id + host.label + server.dataDir;
@@ -239,10 +239,10 @@ describe("plugin SDK import boundaries", () => {
   it("typechecks a 0.12 reveal-hook consumer without exposing the hook on current UI", () => {
     expect(
       typeErrors(`
-      import { useRevealedText, Icon } from "@getpaseo/plugin/client/react-native";
-      import { StreamedText } from "@getpaseo/plugin/client/ui";
+      import { useRevealedText, Icon } from "@corso/plugin/client/react-native";
+      import { StreamedText } from "@corso/plugin/client/ui";
       // @ts-expect-error the legacy hook is not part of the current UI API
-      import { useRevealedText as currentHook } from "@getpaseo/plugin/client/ui";
+      import { useRevealedText as currentHook } from "@corso/plugin/client/ui";
       import { Text } from "react-native";
       function LegacyRow({ text, phase }: { text: string; phase: "streaming" | "complete" }) {
         const revealed: string = useRevealedText(text, phase);
@@ -283,8 +283,8 @@ describe("plugin example import boundaries", () => {
       if (specifier.startsWith(".")) {
         const imported = owner(resolveLocal(file, specifier));
         if (imported !== "shared" && imported !== runtime) violations.push(specifier);
-      } else if (specifier.startsWith("@getpaseo/plugin")) {
-        const entry = specifier.replace("@getpaseo/plugin", ".") as keyof typeof entries;
+      } else if (specifier.startsWith("@corso/plugin")) {
+        const entry = specifier.replace("@corso/plugin", ".") as keyof typeof entries;
         if (
           entry === "./client/host" ||
           entry.startsWith("./internal/") ||
@@ -307,7 +307,7 @@ describe("plugin panel SDK boundary", () => {
   it("accepts uniform params and persisted tab state alongside 0.12 panels", () => {
     expect(
       typeErrors(`
-      import { type PluginClientContext, type PluginFilePanelProps, type PluginOpenScreenInput, type PluginScreenProps, type PluginWorkspacePanelProps, type PluginAgentPanelProps, type PluginTab, useTabState } from "@getpaseo/plugin/client";
+      import { type PluginClientContext, type PluginFilePanelProps, type PluginOpenScreenInput, type PluginScreenProps, type PluginWorkspacePanelProps, type PluginAgentPanelProps, type PluginTab, useTabState } from "@corso/plugin/client";
       import { z } from "zod";
       function FilePanel({ params, revision, tab, file, openScreen }: PluginFilePanelProps) {
         const [state, setState] = useTabState(tab, z.object({ view: z.enum(["preview", "source"]) }), { view: "preview" });
@@ -375,7 +375,7 @@ describe("plugin panel SDK boundary", () => {
         type PluginClientContext,
         type PluginPanelTargetParams,
         type PluginWorkspacePanelProps,
-      } from "@getpaseo/plugin/client";
+      } from "@corso/plugin/client";
       import { z } from "zod";
       const prSchema = z.object({ prNumber: z.number(), commentId: z.string().optional() });
       function ExternalPrPanel({ params, revision }: PluginWorkspacePanelProps<z.infer<typeof prSchema>>) {
@@ -510,23 +510,23 @@ describe("plugin workspace layout SDK boundary", () => {
         type PluginWorkspaceLayout,
         type PluginWorkspaceLayoutEvent,
         type PluginWorkspaceLayoutState,
-      } from "@getpaseo/plugin/client";
+      } from "@corso/plugin/client";
       function focusedFile(state: PluginWorkspaceLayoutState): string | null {
         const tab: PluginLayoutTab | undefined = state.tabs.find((entry) => entry.id === state.focusedTabId);
-        return tab?.panelId === "paseo/file" ? String(tab.params.path) : null;
+        return tab?.panelId === "corso/file" ? String(tab.params.path) : null;
       }
       function ReviewPanel({ workspaceId, params }: PluginAgentPanelProps) {
         const layout: PluginWorkspaceLayout = useWorkspaceLayout(workspaceId);
         const path: string | null = useWorkspaceLayout(workspaceId, focusedFile);
         function arrange() {
           const agentParams: PluginPanelTargetParams = { agentId: params.agentId };
-          const target: PluginPanelTarget = { panelId: "paseo/agent", params: agentParams };
+          const target: PluginPanelTarget = { panelId: "corso/agent", params: agentParams };
           const agent: PluginTabLocation = layout.open(target);
           if (!agent.paneId) return;
           const placement: PluginTabPlacement = { type: "split", paneId: agent.paneId, side: "right", size: 0.4 };
           const options: PluginOpenTabOptions = { placement };
           const review = layout.open({ panelId: "review", params: agentParams }, options);
-          layout.open({ panelId: "paseo/diff" }, { placement: { type: "pane", paneId: agent.paneId }, intent: "background" });
+          layout.open({ panelId: "corso/diff" }, { placement: { type: "pane", paneId: agent.paneId }, intent: "background" });
           layout.open({ panelId: "acme-coverage/report" }, { placement: { type: "beside" }, intent: "new" });
           layout.open({ panelId: "findings" }, { placement: { type: "explorer" }, intent: "reveal" });
           const moved: PluginTabLocation = layout.move(review.tabId, { type: "focused" });
@@ -580,7 +580,7 @@ describe("plugin workspace layout reach SDK boundary", () => {
         type PluginClientContext,
         type PluginWorkspaceLayout,
         type PluginWorkspacePanelProps,
-      } from "@getpaseo/plugin/client";
+      } from "@corso/plugin/client";
       function Panel({ tab }: PluginWorkspacePanelProps) {
         const id: string = tab.id;
         // @ts-expect-error the host names the tab
@@ -593,13 +593,13 @@ describe("plugin workspace layout reach SDK boundary", () => {
         client.addCommandCenterItem({ id: "workspace", title: "Workspace", icon: "File", context: "workspace",
           onSelect({ workspaceLayout }) { workspaceLayout.open({ panelId: "panel" }); } });
         client.addSlashCommand({ name: "aside", description: "Aside", argumentHint: "<message>", context: "agent",
-          async onSubmit({ args, agent, workspace, paseo, workspaceLayout }) {
-            const aside = await paseo.workspaces.ref(workspace.id).agents.create({
+          async onSubmit({ args, agent, workspace, corso, workspaceLayout }) {
+            const aside = await corso.workspaces.ref(workspace.id).agents.create({
               config: { provider: \`\${agent.provider}/\${agent.model}\` },
               parent: agent.id,
               prompt: args,
             });
-            workspaceLayout.open({ panelId: "paseo/agent", params: { agentId: aside.id } }, { placement: { type: "explorer" } });
+            workspaceLayout.open({ panelId: "corso/agent", params: { agentId: aside.id } }, { placement: { type: "explorer" } });
           } });
         client.addCommandCenterItem({ id: "global", title: "Global", icon: "File", context: "global",
           onSelect(context) {
@@ -617,8 +617,8 @@ describe("plugin composer SDK boundary", () => {
   it("lets a composer item read and change the composer through typed commands and controls", () => {
     expect(
       typeErrors(`
-      import { useComposer, type PluginClientContext } from "@getpaseo/plugin/client";
-      import { Action, Select, Toggle } from "@getpaseo/plugin/client/ui";
+      import { useComposer, type PluginClientContext } from "@corso/plugin/client";
+      import { Action, Select, Toggle } from "@corso/plugin/client/ui";
       function Item() {
         const composer = useComposer();
         const context: "agent" | "draft" | "new-workspace" = composer.context;
@@ -655,7 +655,7 @@ describe("plugin composers by reference SDK boundary", () => {
   it("reaches a running agent's composer from any component and from every command context", () => {
     expect(
       typeErrors(`
-      import { useComposers, type PluginClientContext } from "@getpaseo/plugin/client";
+      import { useComposers, type PluginClientContext } from "@corso/plugin/client";
       function Button() {
         const [focused] = useComposers({ focused: true });
         const byId = useComposers({ agentId: "agent-1" });
@@ -700,8 +700,8 @@ describe("plugin New workspace SDK boundary", () => {
   it("lets a New workspace item read the setup and change it through typed commands and a Combobox", () => {
     expect(
       typeErrors(`
-      import { useNewWorkspace, type PluginClientContext } from "@getpaseo/plugin/client";
-      import { Combobox } from "@getpaseo/plugin/client/ui";
+      import { useNewWorkspace, type PluginClientContext } from "@corso/plugin/client";
+      import { Combobox } from "@corso/plugin/client/ui";
       interface Issue { id: string; label: string; branch: string }
       function Item() {
         const newWorkspace = useNewWorkspace();
@@ -753,12 +753,12 @@ describe("plugin agent tools SDK boundary", () => {
         type AgentToolResult,
         type AgentToolContext,
         type AgentToolDefinition,
-      } from "@getpaseo/plugin/server";
+      } from "@corso/plugin/server";
       const tool: AgentToolDefinition = defineAgentTool({
         name: "create_issue",
         description: "Create an issue",
         input: z.object({ title: z.string(), count: z.string().transform(Number) }),
-        async execute(input, { agent, paseo, notifications, signal }) {
+        async execute(input, { agent, corso, notifications, signal }) {
           const count: number = input.count;
           // @ts-expect-error input is inferred from the schema
           input.missing;
@@ -819,8 +819,8 @@ describe("lifecycle hook SDK types", () => {
   it("infers payloads and replacement requests and requires async handlers and new names", () => {
     expect(
       typeErrors(`
-      import type { PluginServerContext, PluginHooks, PluginHookPayload, PluginHookResult, PluginLaunchWrap, PluginArchiveWarning } from "@getpaseo/plugin/server";
-      import type { AgentTimelineItem } from "@getpaseo/protocol/agent-types";
+      import type { PluginServerContext, PluginHooks, PluginHookPayload, PluginHookResult, PluginLaunchWrap, PluginArchiveWarning } from "@corso/plugin/server";
+      import type { AgentTimelineItem } from "@corso/protocol/agent-types";
       export default function contribute(server: PluginServerContext) {
         server.addHook("worktree.create.before", async ({ request }) => {
           if (request.kind === "checkout-branch") {
@@ -917,12 +917,12 @@ describe("lifecycle hook SDK types", () => {
           ...request,
           wrap: ["/usr/bin/sandbox", "--workspace", request.workspaceId ?? "none"],
         }));
-        server.addHook("agent.turn.after", async (event, { paseo, signal }) => {
+        server.addHook("agent.turn.after", async (event, { corso, signal }) => {
           const { agent, outcome } = event;
           const kind: "completed" | "failed" | "canceled" = outcome.kind;
           // @ts-expect-error Turn payloads carry no history; read it from the agent's timeline.
           event.timeline;
-          const turn = await paseo.agents
+          const turn = await corso.agents
             .ref(agent.id)
             .timeline.refetch({ direction: "tail", limit: 1, wholeTurns: true });
           const items: readonly AgentTimelineItem[] = turn.entries
@@ -958,27 +958,27 @@ describe("workspace archive SDK boundary", () => {
   it("archives with options, reports warnings, and keeps the positional request id", () => {
     expect(
       typeErrors(`
-      import type { PaseoApi, PaseoArchiveWarning, PaseoWorkspaceArchiveResult } from "@getpaseo/client";
-      async function archive(paseo: PaseoApi, forwardedRequestId?: string) {
-        const result: PaseoWorkspaceArchiveResult = await paseo.workspaces.archive("wks", {
+      import type { CorsoApi, CorsoArchiveWarning, CorsoWorkspaceArchiveResult } from "@corso/client";
+      async function archive(corso: CorsoApi, forwardedRequestId?: string) {
+        const result: CorsoWorkspaceArchiveResult = await corso.workspaces.archive("wks", {
           force: true,
           requestId: "archive-1",
         });
-        const warnings: PaseoArchiveWarning[] | undefined = result.warnings;
+        const warnings: CorsoArchiveWarning[] | undefined = result.warnings;
         const message: string | undefined = warnings?.[0]?.message;
         const plugin: { id: string; name: string } | undefined = warnings?.[0]?.plugin;
-        await paseo.workspaces.archive("wks");
-        await paseo.workspaces.archive("wks", {});
-        await paseo.workspaces.ref("wks").archive({ force: true });
+        await corso.workspaces.archive("wks");
+        await corso.workspaces.archive("wks", {});
+        await corso.workspaces.ref("wks").archive({ force: true });
         // Deprecated: a positional request id keeps compiling.
-        await paseo.workspaces.archive("wks", "archive-2");
-        await paseo.workspaces.ref("wks").archive("archive-3");
+        await corso.workspaces.archive("wks", "archive-2");
+        await corso.workspaces.ref("wks").archive("archive-3");
         // Deprecated: an optional request id forwarded from a caller keeps compiling.
-        await paseo.workspaces.archive("wks", forwardedRequestId);
-        await paseo.workspaces.ref("wks").archive(forwardedRequestId);
-        await paseo.workspaces.ref("wks").archive();
+        await corso.workspaces.archive("wks", forwardedRequestId);
+        await corso.workspaces.ref("wks").archive(forwardedRequestId);
+        await corso.workspaces.ref("wks").archive();
         // @ts-expect-error force is a boolean
-        await paseo.workspaces.archive("wks", { force: "yes" });
+        await corso.workspaces.archive("wks", { force: "yes" });
         void message;
         void plugin;
       }
@@ -992,12 +992,12 @@ describe("agent session reload SDK boundary", () => {
   it("exposes reload separately from snapshot refresh", () => {
     expect(
       typeErrors(`
-      import { type PluginServerContext } from "@getpaseo/plugin/server";
-      import { type PaseoAgentRefetchResult } from "@getpaseo/client";
-      async function reload(server: PluginServerContext, paseo: import("@getpaseo/client").PaseoApi) {
-        const agent = paseo.agents.ref("chosen-agent");
-        const read: PaseoAgentRefetchResult | null = await agent.refresh("read-snapshot");
-        const reopened: PaseoAgentRefetchResult | null = await agent.reload({ requestId: "reload-session" });
+      import { type PluginServerContext } from "@corso/plugin/server";
+      import { type CorsoAgentRefetchResult } from "@corso/client";
+      async function reload(server: PluginServerContext, corso: import("@corso/client").CorsoApi) {
+        const agent = corso.agents.ref("chosen-agent");
+        const read: CorsoAgentRefetchResult | null = await agent.refresh("read-snapshot");
+        const reopened: CorsoAgentRefetchResult | null = await agent.reload({ requestId: "reload-session" });
         await agent.send("Answer decision", { activeTurnBehavior: "queue" });
         await agent.reload();
         // @ts-expect-error reload options can grow without a positional signature change
@@ -1012,10 +1012,10 @@ describe("plugin subscription SDK boundary", () => {
   it("types contracts, overloaded handlers, the client hook, and the client entry handle", () => {
     expect(
       typeErrors(`
-      import { defineRpc, defineSubscription, type PluginCleanup, type SubscriptionEvent, type SubscriptionInput } from "@getpaseo/plugin";
-      import type { PluginClientContext } from "@getpaseo/plugin/client";
-      import { useRpc, useSubscription } from "@getpaseo/plugin/client";
-      import type { PluginServerContext, PluginSubscriptionContext } from "@getpaseo/plugin/server";
+      import { defineRpc, defineSubscription, type PluginCleanup, type SubscriptionEvent, type SubscriptionInput } from "@corso/plugin";
+      import type { PluginClientContext } from "@corso/plugin/client";
+      import { useRpc, useSubscription } from "@corso/plugin/client";
+      import type { PluginServerContext, PluginSubscriptionContext } from "@corso/plugin/server";
       import { z } from "zod";
       const diffWatch = defineSubscription({
         name: "diff.watch",
@@ -1031,7 +1031,7 @@ describe("plugin subscription SDK boundary", () => {
       const input: SubscriptionInput<typeof diffWatch> = { a: "main", b: "HEAD" };
       const event: SubscriptionEvent<typeof diffWatch> = { path: "a.ts", status: "added" };
       function server(server: PluginServerContext) {
-        server.handle(diffWatch, ({ a, b }, { push, signal, paseo }: PluginSubscriptionContext<SubscriptionEvent<typeof diffWatch>>) => {
+        server.handle(diffWatch, ({ a, b }, { push, signal, corso }: PluginSubscriptionContext<SubscriptionEvent<typeof diffWatch>>) => {
           const pushed: Promise<void> = push({ path: a + b, status: "modified" });
           // @ts-expect-error events follow the contract
           void push({ path: 1, status: "modified" });
@@ -1086,7 +1086,7 @@ describe("sidebar data SDK boundary", () => {
   it("keeps a project's kind non-null while a workspace may have no project", () => {
     expect(
       typeErrors(`
-      import type { PluginProjectSnapshot, PluginWorkspaceSnapshot } from "@getpaseo/plugin";
+      import type { PluginProjectSnapshot, PluginWorkspaceSnapshot } from "@corso/plugin";
       function read(project: PluginProjectSnapshot, workspace: PluginWorkspaceSnapshot) {
         const kind: "git" | "non_git" | "directory" = project.kind;
         const workspaceProjectKind: PluginProjectSnapshot["kind"] | null = workspace.projectKind;
@@ -1101,8 +1101,8 @@ describe("sidebar data SDK boundary", () => {
   it("accepts references and preserves string-id panel consumers", () => {
     expect(
       typeErrors(`
-      import { useWorkspace, useAgent, usePaseo, type PluginClientContext, type PluginSidebarViewProps, type WorkspaceRef, type AgentRef, useProject, useTerminal, useWorkspaces, useAgents, useProjects, useTerminals, type ProjectRef, type TerminalRef, type Query, type Group } from "@getpaseo/plugin/client";
-      import type { PluginWorkspaceSnapshot } from "@getpaseo/plugin";
+      import { useWorkspace, useAgent, useCorso, type PluginClientContext, type PluginSidebarViewProps, type WorkspaceRef, type AgentRef, useProject, useTerminal, useWorkspaces, useAgents, useProjects, useTerminals, type ProjectRef, type TerminalRef, type Query, type Group } from "@corso/plugin/client";
+      import type { PluginWorkspaceSnapshot } from "@corso/plugin";
       function Panel({ workspace, agent }: { workspace: WorkspaceRef; agent: AgentRef }) {
         const snapshot: PluginWorkspaceSnapshot | null = useWorkspace(workspace);
         const workspaceIssues: unknown = snapshot?.metadata.issues;
@@ -1124,14 +1124,14 @@ describe("sidebar data SDK boundary", () => {
         const groups: readonly Group<AgentRef>[] = useAgents({ groupBy: item => item.status });
         const projects: readonly ProjectRef[] = useProjects({ hosts: [workspace.hostId] });
         const terminals: readonly TerminalRef[] = useTerminals();
-        const paseo = usePaseo();
-        void paseo.workspaces.ref(workspace).setPinned(true);
-        void paseo.workspaces.ref(workspace).setLabel("Later", { assigned: true });
-        void paseo.workspaces.ref(workspace).setMetadata({ issues: ["https://github.com/getpaseo/paseo/issues/1"], body: null });
-        void paseo.workspaces.ref("old-id").setTitle("Title");
-        if (projects[0]) { paseo.projects.ref(projects[0]).open(); void paseo.projects.ref(projects[0]).createWorkspace(); }
-        if (terminals[0]) { paseo.terminals.ref(terminals[0]).focus(); void paseo.terminals.ref(terminals[0]).kill(); }
-        void paseo.agents.ref(agent);
+        const corso = useCorso();
+        void corso.workspaces.ref(workspace).setPinned(true);
+        void corso.workspaces.ref(workspace).setLabel("Later", { assigned: true });
+        void corso.workspaces.ref(workspace).setMetadata({ issues: ["https://github.com/bbdyno/Corso/issues/1"], body: null });
+        void corso.workspaces.ref("old-id").setTitle("Title");
+        if (projects[0]) { corso.projects.ref(projects[0]).open(); void corso.projects.ref(projects[0]).createWorkspace(); }
+        if (terminals[0]) { corso.terminals.ref(terminals[0]).focus(); void corso.terminals.ref(terminals[0]).kill(); }
+        void corso.agents.ref(agent);
         if (projects[0]) useProject(projects[0], item => item.displayName);
         if (terminals[0]) useTerminal(terminals[0]);
         function View(props: PluginSidebarViewProps) {
@@ -1164,11 +1164,11 @@ describe("worktree manager SDK boundary", () => {
         PluginWorktreeRemoveResult,
         PluginWorktreeRestoreRequest,
         PluginWorktreeRestoreResult,
-      } from "@getpaseo/plugin/server";
+      } from "@corso/plugin/server";
 
       export default function contribute(server: PluginServerContext) {
         const manager: WorktreeManagerRegistration = {
-          async create(request: PluginWorktreeCreateInput, { paseo, signal }) {
+          async create(request: PluginWorktreeCreateInput, { corso, signal }) {
             const untrusted: boolean = request.untrusted;
             const headSha: string | undefined = request.headSha;
             void headSha;
@@ -1183,7 +1183,7 @@ describe("worktree manager SDK boundary", () => {
               if (!start || untrusted) return;
             }
             if (signal.aborted) return;
-            void paseo;
+            void corso;
             const result: PluginWorktreeCreateResult = { type: "created", path: request.path };
             return result;
           },
@@ -1233,14 +1233,14 @@ describe("plugin notifications SDK boundary", () => {
         PluginNotificationSendInput,
         PluginNotificationSendResult,
         PluginNotificationOpenTarget,
-      } from "@getpaseo/plugin/server";
+      } from "@corso/plugin/server";
       import type {
         PluginClientContext,
         PluginHostNavigationActions,
         PluginNotificationOpenContext,
         PluginNotificationOpenEvent,
         PluginNotificationOpenHandler,
-      } from "@getpaseo/plugin/client";
+      } from "@corso/plugin/client";
 
       export async function sendFromServer(server: PluginServerContext) {
         const notifications: PluginNotifications = server.notifications;
@@ -1327,7 +1327,7 @@ describe("tunnel provider SDK boundary", () => {
         TunnelStability,
         TunnelStatusContext,
         TunnelTarget,
-      } from "@getpaseo/plugin/server";
+      } from "@corso/plugin/server";
 
       export default function contribute(server: PluginServerContext) {
         const provider: TunnelProviderRegistration = {
@@ -1335,8 +1335,8 @@ describe("tunnel provider SDK boundary", () => {
           label: "Acme Tunnel",
           description: "Expose local HTTP targets through Acme.",
           docsUrl: "https://example.com/docs/tunnel",
-          async status({ paseo, signal }: TunnelStatusContext): Promise<TunnelProviderStatus> {
-            void paseo;
+          async status({ corso, signal }: TunnelStatusContext): Promise<TunnelProviderStatus> {
+            void corso;
             if (signal.aborted) {
               return {
                 status: "unavailable",
@@ -1347,13 +1347,13 @@ describe("tunnel provider SDK boundary", () => {
             }
             return { status: "available", detail: "v1.0.0" };
           },
-          async open(target: TunnelTarget, { paseo, signal, report }: TunnelOpenContext) {
+          async open(target: TunnelTarget, { corso, signal, report }: TunnelOpenContext) {
             const id: string = target.id;
             const host: string = target.host;
             const port: number = target.port;
             const label: string | undefined = target.label;
             const slug: string | undefined = target.slug;
-            void [id, host, port, label, slug, paseo];
+            void [id, host, port, label, slug, corso];
             // @ts-expect-error target fields are read-only
             target.port = 8080;
             const stability: TunnelStability = "ephemeral";
@@ -1395,12 +1395,12 @@ describe("provider icon SDK boundary", () => {
         PluginClientContext,
         PluginProviderIconProps,
         PluginSurfaceProps,
-      } from "@getpaseo/plugin/client";
+      } from "@corso/plugin/client";
       import {
         Icon,
         ProviderIcon,
         type PluginProviderIconProps as UiProviderIconProps,
-      } from "@getpaseo/plugin/client/ui";
+      } from "@corso/plugin/client/ui";
 
       function Surface({ host, theme }: PluginSurfaceProps) {
         const explicit: PluginProviderIconProps = {
@@ -1438,12 +1438,12 @@ describe("agent chat SDK boundary", () => {
   it("exposes AgentChat and its props from client UI", () => {
     expect(
       typeErrors(`
-      import type { PluginClientContext, PluginScreenProps } from "@getpaseo/plugin/client";
+      import type { PluginClientContext, PluginScreenProps } from "@corso/plugin/client";
       import {
         AgentChat,
         type AgentChatComposer,
         type AgentChatProps,
-      } from "@getpaseo/plugin/client/ui";
+      } from "@corso/plugin/client/ui";
 
       const plain: AgentChatComposer = { controls: "none", placeholder: "Message this agent" };
 
@@ -1484,7 +1484,7 @@ describe("ACP session observer SDK boundary", () => {
         type AcpSessionObserverContext,
         type AcpSessionObserverEvent,
         type AcpTransformer,
-      } from "@getpaseo/plugin/server/acp";
+      } from "@corso/plugin/server/acp";
 
       const transformer: AcpTransformer = {
         createSessionObserver(context: AcpSessionObserverContext): AcpSessionObserver {
@@ -1536,7 +1536,7 @@ describe("ACP transformer SDK boundary", () => {
         AcpToolCallSnapshot,
         AcpToolCallTimelineResult,
         AcpTransformer,
-      } from "@getpaseo/plugin/server/acp";
+      } from "@corso/plugin/server/acp";
 
       function mapSteps(
         call: AcpToolCallSnapshot,
@@ -1608,8 +1608,8 @@ describe("composer pill item SDK boundary", () => {
         PluginComposerPillPopoverProps,
         PluginPopoverProps,
         PluginSidebarItemProps,
-      } from "@getpaseo/plugin/client";
-      import { ComposerPill, type ComposerPillProps } from "@getpaseo/plugin/client/ui";
+      } from "@corso/plugin/client";
+      import { ComposerPill, type ComposerPillProps } from "@corso/plugin/client/ui";
       import { Text } from "react-native";
 
       function Details({ theme, close, openScreen }: PluginPopoverProps) {
@@ -1674,7 +1674,7 @@ describe("HtmlFrame SDK boundary", () => {
     expect(
       typeErrors(`
       import { useRef } from "react";
-      import type { PluginClientContext, PluginSurfaceProps } from "@getpaseo/plugin/client";
+      import type { PluginClientContext, PluginSurfaceProps } from "@corso/plugin/client";
       import {
         HtmlFrame,
         type HtmlFrameContentHeightEvent,
@@ -1682,7 +1682,7 @@ describe("HtmlFrame SDK boundary", () => {
         type HtmlFrameErrorEvent,
         type HtmlFrameHandle,
         type HtmlFrameProps,
-      } from "@getpaseo/plugin/client/ui";
+      } from "@corso/plugin/client/ui";
 
       function Surface(_props: PluginSurfaceProps) {
         const ref = useRef<HtmlFrameHandle>(null);
@@ -1760,8 +1760,8 @@ describe("plugin actions and shortcuts SDK boundary", () => {
         type PluginCommandCenterItemContribution,
         type PluginKeybindingContribution,
         type PluginWorkspacePanelProps,
-      } from "@getpaseo/plugin/client";
-      import { Shortcut, type ShortcutProps } from "@getpaseo/plugin/client/ui";
+      } from "@corso/plugin/client";
+      import { Shortcut, type ShortcutProps } from "@corso/plugin/client/ui";
       import { useState } from "react";
       import { Pressable, Text, TextInput, View } from "react-native";
 
@@ -1864,7 +1864,7 @@ describe("plugin chat footer item SDK boundary", () => {
         type PluginChatFooterItemContribution,
         type PluginChatFooterItemProps,
         type PluginClientContext,
-      } from "@getpaseo/plugin/client";
+      } from "@corso/plugin/client";
       import { Pressable, Text } from "react-native";
 
       function AgentFooter(props: PluginChatFooterItemProps) {
@@ -1910,11 +1910,11 @@ describe("sidebarView controller SDK boundary", () => {
   it("types scoped client.sidebarView controller methods and cleanup", () => {
     expect(
       typeErrors(`
-      import type { PluginCleanup } from "@getpaseo/plugin";
+      import type { PluginCleanup } from "@corso/plugin";
       import type {
         PluginClientContext,
         PluginSidebarViewController,
-      } from "@getpaseo/plugin/client";
+      } from "@corso/plugin/client";
 
       export default function contribute(client: PluginClientContext) {
         const controller: PluginSidebarViewController = client.sidebarView;
@@ -1941,8 +1941,8 @@ describe("theme fontSize SDK boundary", () => {
   it("exposes PluginFontSizes and optional theme.fontSize matching PluginTheme", () => {
     expect(
       typeErrors(`
-      import type { PluginFontSizes, PluginTheme } from "@getpaseo/plugin";
-      import type { PluginClientContext, PluginScreenProps, PluginSidebarViewProps } from "@getpaseo/plugin/client";
+      import type { PluginFontSizes, PluginTheme } from "@corso/plugin";
+      import type { PluginClientContext, PluginScreenProps, PluginSidebarViewProps } from "@corso/plugin/client";
 
       function readSizes(theme: PluginTheme): number {
         const fontSize: PluginFontSizes | undefined = theme.fontSize;
@@ -1988,8 +1988,8 @@ describe("project icon SDK boundary", () => {
   it("exposes ProjectIcon and ProjectIconProps from client UI", () => {
     expect(
       typeErrors(`
-      import type { PluginClientContext, PluginSidebarViewProps, ProjectRef } from "@getpaseo/plugin/client";
-      import { ProjectIcon, type ProjectIconProps } from "@getpaseo/plugin/client/ui";
+      import type { PluginClientContext, PluginSidebarViewProps, ProjectRef } from "@corso/plugin/client";
+      import { ProjectIcon, type ProjectIconProps } from "@corso/plugin/client/ui";
 
       function Sidebar({ navigation }: PluginSidebarViewProps) {
         const project: ProjectRef = {
@@ -2032,8 +2032,8 @@ describe("usage source SDK boundary", () => {
     expect(
       typeErrors(`
       import { z } from "zod";
-      import type { PluginServerContext } from "@getpaseo/plugin/server";
-      import type { UsageSourceRegistration } from "@getpaseo/plugin/server/usage";
+      import type { PluginServerContext } from "@corso/plugin/server";
+      import type { UsageSourceRegistration } from "@corso/plugin/server/usage";
 
       export default function contribute(server: PluginServerContext) {
         const legacy: UsageSourceRegistration = {
@@ -2079,13 +2079,13 @@ describe("sidebar footer icon SDK boundary", () => {
         PluginClientContext,
         PluginIconProps,
         PluginSidebarItemProps,
-      } from "@getpaseo/plugin/client";
+      } from "@corso/plugin/client";
       import {
         SidebarFooterIcon,
         type SidebarFooterIconBadge,
         type SidebarFooterIconBadgeTone,
         type SidebarFooterIconProps,
-      } from "@getpaseo/plugin/client/ui";
+      } from "@corso/plugin/client/ui";
 
       function CustomGlyph({ size, color }: PluginIconProps) {
         void [size, color];
@@ -2187,8 +2187,8 @@ describe("authentication SDK boundary (Phase 1B)", () => {
   it("supports login-only sources, isLocalClient, env_override, copy_command, and credentialBindingKey", () => {
     expect(
       typeErrors(`
-      import type { PluginServerContext } from "@getpaseo/plugin/server";
-      import type { AuthenticationSource, AuthFlowContext, AuthStatus, AuthAction } from "@getpaseo/plugin/server/authentication";
+      import type { PluginServerContext } from "@corso/plugin/server";
+      import type { AuthenticationSource, AuthFlowContext, AuthStatus, AuthAction } from "@corso/plugin/server/authentication";
 
       export default function contribute(server: PluginServerContext) {
         const loginOnly: AuthenticationSource = {
@@ -2260,15 +2260,15 @@ describe("provider instance SDK boundary", () => {
     expect(
       typeErrors(`
       import { z } from "zod";
-      import type { PluginServerContext } from "@getpaseo/plugin/server";
+      import type { PluginServerContext } from "@corso/plugin/server";
       import type {
         ProviderConfigField,
         ProviderInstanceContext,
         ProviderInstanceHooks,
         ResolvedProviderInstance,
-      } from "@getpaseo/plugin/server/provider";
+      } from "@corso/plugin/server/provider";
 
-      import { DirectoryFieldValueSchema, type DirectoryFieldValue } from "@getpaseo/plugin";
+      import { DirectoryFieldValueSchema, type DirectoryFieldValue } from "@corso/plugin";
       const choice: DirectoryFieldValue = DirectoryFieldValueSchema.parse({ mode: "managed" });
       const settings = z.object({ credentialSource: z.enum(["login", "api_key"]), baseUrl: z.string().optional() });
       type Settings = z.infer<typeof settings>;

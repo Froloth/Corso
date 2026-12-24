@@ -5,8 +5,8 @@ import {
   DEFAULT_SSH_DAEMON_PORT,
   validatePort,
   validateSshHost,
-} from "@getpaseo/protocol/ssh-transport";
-import { stripLinuxDesktopRuntimeEnv } from "@getpaseo/server/process";
+} from "@corso/protocol/ssh-transport";
+import { stripLinuxDesktopRuntimeEnv } from "@corso/server/process";
 
 export interface SshProxyTarget {
   host: string;

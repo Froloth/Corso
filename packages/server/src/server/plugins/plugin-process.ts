@@ -2,7 +2,7 @@ import { PluginAgentTools } from "./agent-tools.js";
 import { createAuthenticationWorker } from "../authentication/worker.js";
 import { PluginHookHandlers } from "./lifecycle/index.js";
 import { evaluateBundle } from "./bundle-evaluator.js";
-import { safeParseSkippingUnknownVariants } from "@getpaseo/protocol/validation/unknown-variants";
+import { safeParseSkippingUnknownVariants } from "@corso/protocol/validation/unknown-variants";
 import {
   buildContractPermissionsCatalog,
   PluginProcessRequestSchema,
@@ -12,13 +12,13 @@ import {
   type PluginProcessRequest,
   type PluginTunnelProviderMetadata,
 } from "./plugin-process-protocol.js";
-import type { UsageSourceRegistration } from "@getpaseo/plugin/server/usage";
+import type { UsageSourceRegistration } from "@corso/plugin/server/usage";
 import type {
   SettingsDefinition,
   PluginRpcContract,
   PluginSubscriptionContract,
-} from "@getpaseo/plugin";
-import type { DaemonPermission } from "@getpaseo/protocol/daemon-permissions";
+} from "@corso/plugin";
+import type { DaemonPermission } from "@corso/protocol/daemon-permissions";
 import type {
   AccessAuthenticatorRegistration,
   PluginHandlerContext,
@@ -32,19 +32,19 @@ import type {
   PluginWorktreeRestoreRequest,
   TunnelProviderRegistration,
   WorktreeManagerRegistration,
-} from "@getpaseo/plugin/server";
+} from "@corso/plugin/server";
 import { toDaemonCaller } from "../authorization/index.js";
 import { randomUUID } from "node:crypto";
 import { mkdir } from "node:fs/promises";
-import { assertPluginWireValue } from "@getpaseo/protocol/binary-frames/index";
+import { assertPluginWireValue } from "@corso/protocol/binary-frames/index";
 import {
   PluginSubscriptionHandlers,
   type PluginSubscriptionHandler,
 } from "./subscription-handlers.js";
 import { fileURLToPath } from "node:url";
 import type { ZodType } from "zod";
-import type { ProviderInstanceHooks } from "@getpaseo/plugin/server/provider";
-import { ProviderConfigFieldSchema } from "@getpaseo/protocol/provider-config";
+import type { ProviderInstanceHooks } from "@corso/plugin/server/provider";
+import { ProviderConfigFieldSchema } from "@corso/protocol/provider-config";
 import {
   buildInstanceContext,
   type WorkerContextResult,
@@ -62,10 +62,10 @@ import {
   ProviderUpdateCheckSchema,
   ProviderUpdateReportSchema,
   ProviderUpdateResultSchema,
-} from "@getpaseo/plugin/server/provider";
-import { createPaseoApi, type PaseoApi } from "@getpaseo/client";
-import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
+} from "@corso/plugin/server/provider";
+import { createCorsoApi, type CorsoApi } from "@corso/client";
+import { DaemonClient } from "@corso/client/internal/daemon-client";
+import { CLIENT_CAPS } from "@corso/protocol/client-capabilities";
 import { createPluginDaemonTransportFactory } from "./daemon-transport.js";
 import { createPluginClientId } from "./plugin-session-identity.js";
 
@@ -86,7 +86,7 @@ function isHttpUrl(value: string): boolean {
 }
 
 const CALL_SCOPE_ENDED_MESSAGE =
-  "Caller-scoped context.paseo cannot be used after its handler returned; use the current handler's context.paseo or server.paseo.";
+  "Caller-scoped context.corso cannot be used after its handler returned; use the current handler's context.corso or server.corso.";
 
 /**
  * The operation the daemon calls for each instance hook. Validation and registration both read
@@ -226,7 +226,7 @@ export function createPluginWorker(options: {
   >();
   let cleanup: (() => void | Promise<void>) | null = null;
   let daemonClient: DaemonClient | null = null;
-  let paseo: PaseoApi | null = null;
+  let corso: CorsoApi | null = null;
   let initializedPluginId = "";
   let initializedAppVersion = "";
   const scopedApis = new Set<{ dispose(): Promise<void> }>();
@@ -734,8 +734,8 @@ export function createPluginWorker(options: {
     });
   }
 
-  async function openScopedPaseo(callScopeId: string): Promise<{
-    paseo: PaseoApi;
+  async function openScopedCorso(callScopeId: string): Promise<{
+    corso: CorsoApi;
     dispose(): Promise<void>;
   }> {
     let closePromise: Promise<void> | null = null;
@@ -748,7 +748,7 @@ export function createPluginWorker(options: {
       transportFactory: createPluginDaemonTransportFactory(
         {
           send(message) {
-            if (message.type === "paseo_close") {
+            if (message.type === "corso_close") {
               closePromise ??= sendAndWait(message);
               return;
             }
@@ -761,18 +761,18 @@ export function createPluginWorker(options: {
         callScopeId,
       ),
     });
-    const api = createPaseoApi(client);
+    const api = createCorsoApi(client);
     let disposed = false;
     const scope = {
-      paseo: api,
+      corso: api,
       async dispose(): Promise<void> {
         if (disposed) return;
         disposed = true;
         scopedApis.delete(scope);
         await api.dispose().catch(() => undefined);
         await client.close().catch(() => undefined);
-        // The transport sends paseo_close on close(); only send directly if it never opened.
-        await (closePromise ?? sendAndWait({ type: "paseo_close", callScopeId }));
+        // The transport sends corso_close on close(); only send directly if it never opened.
+        await (closePromise ?? sendAndWait({ type: "corso_close", callScopeId }));
       },
     };
     scopedApis.add(scope);
@@ -800,7 +800,7 @@ export function createPluginWorker(options: {
       reconnect: true,
       transportFactory,
     });
-    paseo = createPaseoApi(daemonClient);
+    corso = createCorsoApi(daemonClient);
     await daemonClient.connect();
     settingsStore = message.settingsDirectory
       ? new PluginSettingsStore(message.settingsDirectory, (settingsId) =>
@@ -811,7 +811,7 @@ export function createPluginWorker(options: {
     const contributedCleanup = await contribute({
       host: message.host,
       dataDir: message.dataDir,
-      paseo,
+      corso,
       handle,
       registerProvider,
       registerUsageSource,
@@ -878,7 +878,7 @@ export function createPluginWorker(options: {
   }
   async function stop(): Promise<void> {
     stopping = true;
-    const releaseApi = paseo
+    const releaseApi = corso
       ?.dispose()
       .catch((error) => console.error("Plugin API cleanup failed", error));
     hooks.close();
@@ -921,9 +921,9 @@ export function createPluginWorker(options: {
     await Promise.all([...scopedApis].map((scope) => scope.dispose()));
     await releaseApi;
     await daemonClient?.close().catch(() => undefined);
-    await sendAndWait({ type: "paseo_close" });
+    await sendAndWait({ type: "corso_close" });
     daemonClient = null;
-    paseo = null;
+    corso = null;
     channel.disconnect();
   }
 
@@ -1003,7 +1003,7 @@ export function createPluginWorker(options: {
       return true;
     }
     if (message.type === "tool.call") {
-      if (!paseo) {
+      if (!corso) {
         send({ type: "error", requestId: message.requestId, error: "Plugin API unavailable" });
         return true;
       }
@@ -1013,7 +1013,7 @@ export function createPluginWorker(options: {
           agent: message.agent,
           name: message.name,
           input: message.input,
-          paseo,
+          corso,
           notifications,
         })
         .then((output) =>
@@ -1038,16 +1038,16 @@ export function createPluginWorker(options: {
       subscriptions.release(message.subscriptionId);
       return;
     }
-    if (!paseo) {
+    if (!corso) {
       send({ type: "error", requestId: message.requestId, error: "Plugin API unavailable" });
       return;
     }
     if (!message.callScopeId) {
-      subscriptions.start(message, paseo);
+      subscriptions.start(message, corso);
       return;
     }
     const callScopeId = message.callScopeId;
-    subscriptions.start(message, () => openScopedPaseo(callScopeId));
+    subscriptions.start(message, () => openScopedCorso(callScopeId));
   }
 
   /** Handles a provider's status, catalogue key and installation requests; false for others. */
@@ -1212,7 +1212,7 @@ export function createPluginWorker(options: {
     if (message.type === "initialize") {
       void initialize(message).catch(async (error) => {
         send({ type: "fatal", error: describeError(error) });
-        await paseo
+        await corso
           ?.dispose()
           .catch((failure) => console.error("Plugin API cleanup failed", failure));
         await daemonClient?.close().catch(() => undefined);
@@ -1236,7 +1236,7 @@ export function createPluginWorker(options: {
       return;
     }
     if (handleProviderConnectOrSend(message)) return;
-    if (message.type === "paseo_frame" || message.type === "paseo_close") return;
+    if (message.type === "corso_frame" || message.type === "corso_close") return;
     if (isHookMessage(message)) {
       handleHookMessage(message);
       return;
@@ -1271,13 +1271,13 @@ export function createPluginWorker(options: {
     void registered.contract.input
       .parseAsync(message.input)
       .then(async (input) => {
-        if (!paseo) throw new Error("Plugin Paseo API is unavailable");
+        if (!corso) throw new Error("Plugin Corso API is unavailable");
         if (!message.callScopeId) {
-          return await registered.handler(input, { paseo, account, origin });
+          return await registered.handler(input, { corso, account, origin });
         }
-        const scoped = await openScopedPaseo(message.callScopeId);
+        const scoped = await openScopedCorso(message.callScopeId);
         try {
-          return await registered.handler(input, { paseo: scoped.paseo, account, origin });
+          return await registered.handler(input, { corso: scoped.corso, account, origin });
         } finally {
           await scoped.dispose();
         }
@@ -1302,16 +1302,16 @@ export function createPluginWorker(options: {
       return;
     }
     if (message.type === "hook") {
-      if (!paseo) {
+      if (!corso) {
         send({
           type: "error",
           requestId: message.requestId,
-          error: "Plugin Paseo API is unavailable",
+          error: "Plugin Corso API is unavailable",
         });
         return;
       }
       void hooks
-        .invoke(message.requestId, message.name, message.input, paseo, {
+        .invoke(message.requestId, message.name, message.input, corso, {
           account: message.account,
           origin: message.origin,
         })
@@ -1361,11 +1361,11 @@ export function createPluginWorker(options: {
       worktreeRequests.get(message.requestId)?.abort(new Error("Worktree request canceled"));
       return;
     }
-    if (!paseo) {
+    if (!corso) {
       send({
         type: "error",
         requestId: message.requestId,
-        error: "Plugin Paseo API is unavailable",
+        error: "Plugin Corso API is unavailable",
       });
       return;
     }
@@ -1381,7 +1381,7 @@ export function createPluginWorker(options: {
     const controller = new AbortController();
     worktreeRequests.set(message.requestId, controller);
     const context = {
-      paseo,
+      corso,
       signal: controller.signal,
       ...toDaemonCaller(message),
     };
@@ -1433,11 +1433,11 @@ export function createPluginWorker(options: {
       accessAuthRequests.get(message.requestId)?.abort(new Error("Access authentication canceled"));
       return;
     }
-    if (!paseo) {
+    if (!corso) {
       send({
         type: "error",
         requestId: message.requestId,
-        error: "Plugin Paseo API is unavailable",
+        error: "Plugin Corso API is unavailable",
       });
       return;
     }
@@ -1455,7 +1455,7 @@ export function createPluginWorker(options: {
     Promise.resolve()
       .then(() =>
         authenticator.authenticate(structuredClone(message.connection), {
-          paseo: paseo!,
+          corso: corso!,
           signal: controller.signal,
         }),
       )
@@ -1501,18 +1501,18 @@ export function createPluginWorker(options: {
       active.controller.abort(new Error("Tunnel closed"));
       return;
     }
-    if (!paseo) {
+    if (!corso) {
       if (message.type === "tunnel.status") {
         send({
           type: "error",
           requestId: message.requestId,
-          error: "Plugin Paseo API is unavailable",
+          error: "Plugin Corso API is unavailable",
         });
       } else {
         send({
           type: "tunnel.closed",
           exposureId: message.exposureId,
-          error: "Plugin Paseo API is unavailable",
+          error: "Plugin Corso API is unavailable",
         });
       }
       return;
@@ -1538,7 +1538,7 @@ export function createPluginWorker(options: {
       const controller = new AbortController();
       tunnelStatusRequests.set(message.requestId, controller);
       void Promise.resolve()
-        .then(() => provider.status({ paseo: paseo!, signal: controller.signal }))
+        .then(() => provider.status({ corso: corso!, signal: controller.signal }))
         .then((raw) => {
           const parsed = TunnelProviderStatusSchema.parse(jsonTransportValue(raw));
           if (
@@ -1606,7 +1606,7 @@ export function createPluginWorker(options: {
     const done = Promise.resolve()
       .then(() =>
         provider.open(structuredClone(message.target), {
-          paseo: paseo!,
+          corso: corso!,
           signal: controller.signal,
           report,
         }),

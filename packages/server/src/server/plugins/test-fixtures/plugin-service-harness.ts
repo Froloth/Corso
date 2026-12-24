@@ -27,11 +27,11 @@ export function createPluginTestStore(
 }
 
 /**
- * Binds an in-memory Paseo session host responder onto `service` for plugin tests.
+ * Binds an in-memory Corso session host responder onto `service` for plugin tests.
  */
 export function bindTestSessionHost(service: PluginService): PluginService {
   const host = createTestSessionHost("0.4.0");
-  service.bindPaseoSessionHost({
+  service.bindCorsoSessionHost({
     ...host,
     attachPluginScopedSocket: (pluginId, _caller, socket) =>
       host.attachPluginSocket(pluginId, socket),

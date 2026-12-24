@@ -253,10 +253,10 @@ describe("add host flow", () => {
   });
 
   it.each([
-    "https://app.paseo.sh/#offer=abc",
-    "https://app.paseo.sh/#connect=abc",
+    "https://app.corso.invalid/#offer=abc",
+    "https://app.corso.invalid/#connect=abc",
     "relay://relay.example:443/srv_scan?key=AAAA",
-    "tcp://100.87.114.102:33367?invite=paseo_inv_test",
+    "tcp://100.87.114.102:33367?invite=corso_inv_test",
   ])("pairs a scanned %s once, however many frames show it", (link) => {
     const flow = createAddHostFlow();
     flow.open({ method: "scan" });

@@ -1,7 +1,7 @@
 {
-  "name": "@getpaseo/workflows",
+  "name": "@corso/workflows",
   "version": "0.2.1",
-  "description": "Durable, subject-keyed workflow state machine, IR, DSL, and YAML compiler for Paseo",
+  "description": "Durable, subject-keyed workflow state machine, IR, DSL, and YAML compiler for Corso",
   "license": "Apache-2.0",
   "files": [
     "dist",

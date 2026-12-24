@@ -35,7 +35,7 @@ afterEach(async () => {
 
 describe("plugin scaffold", () => {
   it("creates an author overview beside the manifest", async () => {
-    const parent = await mkdtemp(path.join(tmpdir(), "paseo-plugin-scaffold-"));
+    const parent = await mkdtemp(path.join(tmpdir(), "corso-plugin-scaffold-"));
     directories.push(parent);
     const directory = path.join(parent, "hello-plugin");
     await scaffoldPluginDirectory(directory);
@@ -46,7 +46,7 @@ describe("plugin scaffold", () => {
     expect(overview.replace(/<!--[\s\S]*?-->/g, "").trim()).toBe("");
     expect(overview).toContain("required to list");
     expect(overview).toContain("README");
-    expect(overview).toContain("choosing a plugin in Paseo");
+    expect(overview).toContain("choosing a plugin in Corso");
     expect(overview).toContain("Length follows complexity");
     expect(overview).toContain("1. Describe what your plugin is and does");
     expect(overview).toContain("2. Explain how it works only when it is not obvious");
@@ -57,11 +57,11 @@ describe("plugin scaffold", () => {
     expect(overview).not.toContain("This plugin entry was imported");
     const packageJson = JSON.parse(await readFile(path.join(directory, "package.json"), "utf8"));
     expect(packageJson.files).toContain("OVERVIEW.md");
-    expect(await readdir(directory)).toContain("paseo-plugin.json");
+    expect(await readdir(directory)).toContain("corso-plugin.json");
   });
 
   it("includes the author overview and its translations in the packed npm artifact", async () => {
-    const parent = await mkdtemp(path.join(tmpdir(), "paseo-plugin-scaffold-"));
+    const parent = await mkdtemp(path.join(tmpdir(), "corso-plugin-scaffold-"));
     directories.push(parent);
     const directory = path.join(parent, "packed-plugin");
     await scaffoldPluginDirectory(directory);
@@ -74,7 +74,7 @@ describe("plugin scaffold", () => {
     const packed = JSON.parse(stdout) as PackedArtifact[] | Record<string, PackedArtifact>;
     const [artifact] = Object.values(packed);
     expect(artifact.files.map((file) => file.path)).toEqual(
-      expect.arrayContaining(["OVERVIEW.md", "OVERVIEW.zh-CN.md", "paseo-plugin.json"]),
+      expect.arrayContaining(["OVERVIEW.md", "OVERVIEW.zh-CN.md", "corso-plugin.json"]),
     );
   });
 
@@ -110,13 +110,13 @@ export async function hashFile(filePath: string) {
         await readFile(new URL("../../../package.json", import.meta.url), "utf8"),
       ) as { version: string };
       const manifest = JSON.parse(
-        await readFile(path.join(directory, "paseo-plugin.json"), "utf8"),
-      ) as { id: string; $comment: string; media: unknown[]; requirements: { paseo: string } };
+        await readFile(path.join(directory, "corso-plugin.json"), "utf8"),
+      ) as { id: string; $comment: string; media: unknown[]; requirements: { corso: string } };
       expect(manifest).toEqual({
         id: "hello-plugin",
         $comment: expect.stringContaining('"icon": "assets/icon.png"'),
         media: [],
-        requirements: { paseo: `>=${cliPackageJson.version}` },
+        requirements: { corso: `>=${cliPackageJson.version}` },
       });
       expect(manifest.$comment).toContain("Settings -> Language -> English");
       expect(manifest.$comment).toContain("translations.<locale>.media");
@@ -125,7 +125,7 @@ export async function hashFile(filePath: string) {
         private: true,
         version: "0.0.0",
         files: [
-          "paseo-plugin.json",
+          "corso-plugin.json",
           "OVERVIEW.md",
           "OVERVIEW.*.md",
           "index.client.ts",
@@ -138,7 +138,7 @@ export async function hashFile(filePath: string) {
         ],
         scripts: { typecheck: "tsc --noEmit" },
         devDependencies: {
-          "@getpaseo/plugin": cliPackageJson.version,
+          "@corso/plugin": cliPackageJson.version,
           "@tanstack/react-query": "^5.90.11",
           "@types/node": "^20.9.0",
           "@types/react": "~19.2.0",
@@ -148,7 +148,7 @@ export async function hashFile(filePath: string) {
           zod: "^4.4.3",
         },
       });
-      expect(await readdir(directory)).not.toContain("paseo-plugin.d.ts");
+      expect(await readdir(directory)).not.toContain("corso-plugin.d.ts");
       await expect(readFile(path.join(directory, "index.client.tsx"), "utf8")).resolves.toContain(
         'from "./client/greeting"',
       );
@@ -169,7 +169,7 @@ export async function hashFile(filePath: string) {
       );
       await expect(
         readFile(path.join(directory, "client/greeting.tsx"), "utf8"),
-      ).resolves.toContain(`openExternal("https://paseo.sh")`);
+      ).resolves.toContain(`openExternal("https://corso.invalid")`);
       await expect(readFile(path.join(directory, "server/greeting.ts"), "utf8")).resolves.toContain(
         '"Hello, " + name + "!"',
       );
@@ -184,15 +184,15 @@ export async function hashFile(filePath: string) {
     },
   );
 
-  it("typechecks client and server Paseo API access", async () => {
+  it("typechecks client and server Corso API access", async () => {
     const parent = await mkdtemp(path.join(process.cwd(), ".plugin-scaffold-"));
     directories.push(parent);
-    const directory = path.join(parent, "paseo-api-plugin");
+    const directory = path.join(parent, "corso-api-plugin");
     await scaffoldPluginDirectory(directory);
     await Promise.all([
       writeFile(
         path.join(directory, "shared", "inspect.ts"),
-        `import { defineRpc } from "@getpaseo/plugin";
+        `import { defineRpc } from "@corso/plugin";
 import { z } from "zod";
 
 export const inspect = defineRpc({
@@ -204,15 +204,15 @@ export const inspect = defineRpc({
       ),
       writeFile(
         path.join(directory, "server", "inspect.ts"),
-        `import type { PluginHandlerContext } from "@getpaseo/plugin/server";
-import type { RpcInput } from "@getpaseo/plugin";
+        `import type { PluginHandlerContext } from "@corso/plugin/server";
+import type { RpcInput } from "@corso/plugin";
 import { inspect } from "../shared/inspect";
 
 export async function inspectConfig(
   _input: RpcInput<typeof inspect>,
-  { paseo }: PluginHandlerContext,
+  { corso }: PluginHandlerContext,
 ) {
-  return { configured: Boolean((await paseo.config.get()).config) };
+  return { configured: Boolean((await corso.config.get()).config) };
 }
 `,
       ),
@@ -220,14 +220,14 @@ export async function inspectConfig(
         path.join(directory, "client", "main.tsx"),
         `import React from "react";
 import { Text } from "react-native";
-import { Icon, Modal, useToast } from "@getpaseo/plugin/client/ui";
-import { type PluginAgentPanelProps, type PluginClientContext, type PluginSurfaceProps, useAgent, usePaseo, useWorkspace } from "@getpaseo/plugin/client";
+import { Icon, Modal, useToast } from "@corso/plugin/client/ui";
+import { type PluginAgentPanelProps, type PluginClientContext, type PluginSurfaceProps, useAgent, useCorso, useWorkspace } from "@corso/plugin/client";
 import { inspect } from "../shared/inspect";
 
 export function Surface({ navigation }: PluginSurfaceProps) {
-  const paseo = usePaseo();
+  const corso = useCorso();
   const toast = useToast();
-  const createWorkspace = () => paseo.workspaces.create({
+  const createWorkspace = () => corso.workspaces.create({
     source: { kind: "directory", path: "/repo" },
   });
   navigation?.openAgent({ agentId: "agent-1" });
@@ -235,7 +235,7 @@ export function Surface({ navigation }: PluginSurfaceProps) {
   navigation?.openAgent({ serverId: "server-2", agentId: "agent-2" });
   navigation?.openWorkspace({ serverId: "server-2", workspaceId: "workspace-2" });
   void createWorkspace;
-  return <><Icon name="Settings" size={18} color="#123456" /><Text onPress={() => toast.show("Ready")}>Paseo API</Text><Modal title="Example" icon={<Icon name="Settings" />} open={false} onOpenChange={() => {}}><Modal.Content><Text>Modal</Text></Modal.Content></Modal></>;
+  return <><Icon name="Settings" size={18} color="#123456" /><Text onPress={() => toast.show("Ready")}>Corso API</Text><Modal title="Example" icon={<Icon name="Settings" />} open={false} onOpenChange={() => {}}><Modal.Content><Text>Modal</Text></Modal.Content></Modal></>;
 }
 
 export function AgentPanel({ workspaceId, agentId }: PluginAgentPanelProps) {
@@ -292,7 +292,7 @@ export function contributeClient(client: PluginClientContext) {
       ),
       writeFile(
         path.join(directory, "index.client.tsx"),
-        `import type { PluginClientContext } from "@getpaseo/plugin/client";
+        `import type { PluginClientContext } from "@corso/plugin/client";
 import { AgentPanel, contributeClient, Surface } from "./client/main";
 import { inspect } from "./shared/inspect";
 
@@ -310,8 +310,8 @@ export default function contribute(client: PluginClientContext) {
     title: "Open review",
     icon: "Scan",
     context: "agent",
-    async onSelect({ paseo, rpc, workspace, openPanel }) {
-      await paseo.workspaces.ref(workspace.id).setTitle("Review");
+    async onSelect({ corso, rpc, workspace, openPanel }) {
+      await corso.workspaces.ref(workspace.id).setTitle("Review");
       await rpc(inspect, {});
       openPanel("review");
     },
@@ -322,7 +322,7 @@ export default function contribute(client: PluginClientContext) {
       ),
       writeFile(
         path.join(directory, "index.server.ts"),
-        `import type { PluginServerContext } from "@getpaseo/plugin/server";
+        `import type { PluginServerContext } from "@corso/plugin/server";
 import { inspectConfig } from "./server/inspect";
 import { inspect } from "./shared/inspect";
 
@@ -345,7 +345,7 @@ export default function contribute(server: PluginServerContext) {
     await writeFile(
       path.join(directory, "index.client.tsx"),
       `
-import type { PluginClientContext, PluginComposerPillProps } from "@getpaseo/plugin/client";
+import type { PluginClientContext, PluginComposerPillProps } from "@corso/plugin/client";
 
 export default function contribute(client: PluginClientContext) {
   const oldPill = {
@@ -371,7 +371,7 @@ export default function contribute(client: PluginClientContext) {
   }, 20_000);
 
   it("refuses to write into a non-empty directory", async () => {
-    const directory = await mkdtemp(path.join(tmpdir(), "paseo-plugin-scaffold-"));
+    const directory = await mkdtemp(path.join(tmpdir(), "corso-plugin-scaffold-"));
     directories.push(directory);
     await writeFile(path.join(directory, "notes.txt"), "keep me");
 
@@ -397,7 +397,7 @@ export default function contribute(client: PluginClientContext) {
         "OVERVIEW.md",
         "index.server.ts",
         "package.json",
-        "paseo-plugin.json",
+        "corso-plugin.json",
         "server",
         "tsconfig.json",
       ]);
@@ -419,7 +419,7 @@ export default function contribute(client: PluginClientContext) {
         private: true,
         version: "0.0.0",
         files: [
-          "paseo-plugin.json",
+          "corso-plugin.json",
           "OVERVIEW.md",
           "OVERVIEW.*.md",
           "index.server.ts",
@@ -428,7 +428,7 @@ export default function contribute(client: PluginClientContext) {
         ],
         scripts: { typecheck: "tsc --noEmit" },
         devDependencies: {
-          "@getpaseo/plugin": cliPackageJson.version,
+          "@corso/plugin": cliPackageJson.version,
           "@types/node": "^20.9.0",
           typescript: "^5.9.3",
           zod: "^4.4.3",
@@ -454,8 +454,8 @@ export async function hashFile(filePath: string) {
     },
   );
 
-  it("parses --server-only on paseo plugin init", async () => {
-    const parent = await mkdtemp(path.join(tmpdir(), "paseo-plugin-scaffold-"));
+  it("parses --server-only on corso plugin init", async () => {
+    const parent = await mkdtemp(path.join(tmpdir(), "corso-plugin-scaffold-"));
     directories.push(parent);
     const directory = path.join(parent, "cli-server-plugin");
     const stdout = vi.spyOn(process.stdout, "write").mockImplementation(() => true);
@@ -475,7 +475,7 @@ export async function hashFile(filePath: string) {
     expect(entries).not.toContain("shared");
     expect(entries).toContain("index.server.ts");
     const manifest = JSON.parse(
-      await readFile(path.join(directory, "paseo-plugin.json"), "utf8"),
+      await readFile(path.join(directory, "corso-plugin.json"), "utf8"),
     ) as { id: string };
     expect(manifest.id).toBe("custom-server-plugin");
   });

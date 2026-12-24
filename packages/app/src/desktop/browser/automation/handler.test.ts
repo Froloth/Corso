@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import type { SessionInboundMessage, SessionOutboundMessage } from "@getpaseo/protocol/messages";
+import type { SessionInboundMessage, SessionOutboundMessage } from "@corso/protocol/messages";
 import { createJSONStorage, type StateStorage } from "zustand/middleware";
 import { mountBrowserAutomationHandler, type BrowserAutomationHandlerOptions } from "./handler";
 import type { DesktopAutomationExecutionContext, DesktopHostBridge } from "@/desktop/host";
@@ -633,7 +633,7 @@ describe("mountBrowserAutomationHandler", () => {
   test("unimplemented preload IPC reports browser_unsupported", async () => {
     const browser = new BrowserAutomationHandlerHarness();
     browser.browser.thrownError = new Error(
-      'No handler registered for "paseo:browser:execute-automation-command"',
+      'No handler registered for "corso:browser:execute-automation-command"',
     );
     browser.mount({ serverId: "server-1" });
 
@@ -676,13 +676,13 @@ describe("mountBrowserAutomationHandler", () => {
       readHostBrowserRouting: () => ({
         kind: "remote",
         support: "supported",
-        target: "tcp://10.0.0.5:6767",
+        target: "tcp://10.0.0.5:7373",
       }),
       prepareHostBrowserPartition: async (serverId) => {
         preparedServers.push(serverId);
         return {
           ok: true,
-          partition: "persist:paseo-browser-host-0123456789abcdef",
+          partition: "persist:corso-browser-host-0123456789abcdef",
           isRemoteHost: true,
         };
       },
@@ -700,7 +700,7 @@ describe("mountBrowserAutomationHandler", () => {
         serverId: "remote-1",
         workspaceId: "wks_workspace_a",
         url: "http://localhost:5173",
-        partition: "persist:paseo-browser-host-0123456789abcdef",
+        partition: "persist:corso-browser-host-0123456789abcdef",
       },
     ]);
   });
@@ -834,7 +834,7 @@ describe("mountBrowserAutomationHandler", () => {
       readHostBrowserRouting: () => ({
         kind: "remote",
         support: "supported",
-        target: "tcp://10.0.0.5:6767",
+        target: "tcp://10.0.0.5:7373",
       }),
     });
     remoteHarness.receive(uploadRequest);

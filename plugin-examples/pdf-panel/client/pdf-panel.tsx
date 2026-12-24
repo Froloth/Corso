@@ -1,5 +1,5 @@
-import { type PluginFilePanelProps, useFileUrl } from "@getpaseo/plugin/client";
-import { DocumentFrame, Loading } from "@getpaseo/plugin/client/ui";
+import { type PluginFilePanelProps, useFileUrl } from "@corso/plugin/client";
+import { DocumentFrame, Loading } from "@corso/plugin/client/ui";
 import { useMemo } from "react";
 import { Text, View } from "react-native";
 

@@ -15,8 +15,8 @@ import {
   type MarkdownRenderers,
 } from "react-native-enriched-markdown";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
-import { buildInternalLinkRoute } from "@getpaseo/protocol/internal-link";
-import { classifyLink } from "@getpaseo/protocol/link-classification";
+import { buildInternalLinkRoute } from "@corso/protocol/internal-link";
+import { classifyLink } from "@corso/protocol/link-classification";
 import { isExternalHref, parseFileProtocolUrl } from "@/assistant-file-links/parse";
 import { useFileLink } from "@/assistant-file-links";
 import {
@@ -79,14 +79,14 @@ function resolveWebAnchorHref(rawHref: string | undefined): string | undefined {
   }
   const classified = classifyLink(rawHref);
   if (classified.kind === "block") {
-    // Blocked schemes and unroutable paseo:// links become inert spans.
+    // Blocked schemes and unroutable corso:// links become inert spans.
     // Non-URL strings (reason === "invalid") stay intact for relative/workspace file paths.
     return classified.reason === "invalid" ? rawHref : undefined;
   }
   if (classified.kind === "internal") {
-    // On plain browser Web, rewrite navigable paseo:// links to their in-app route so
-    // middle-click opens a new Paseo Web tab instead of launching Desktop. On Electron,
-    // keep paseo:// so setWindowOpenHandler routes it through the desktop opener.
+    // On plain browser Web, rewrite navigable corso:// links to their in-app route so
+    // middle-click opens a new Corso Web tab instead of launching Desktop. On Electron,
+    // keep corso:// so setWindowOpenHandler routes it through the desktop opener.
     return getIsElectron() ? rawHref : buildInternalLinkRoute(classified.target);
   }
   return rawHref;
@@ -211,7 +211,7 @@ function InteractiveWebLink({ link, anchorProps, plainText, children }: LinkRend
     }),
     [anchorProps.style, hovered, resolvedHref],
   );
-  // Selection copy pastes a link Paseo recognized as the text the reply showed.
+  // Selection copy pastes a link Corso recognized as the text the reply showed.
   const recognized = isRecognizedLink(link);
   const copyAnchorProps = useMemo(() => {
     const base =

@@ -31,7 +31,7 @@ describe("git-metadata internal primitives", () => {
   let tempDir: string;
 
   beforeEach(() => {
-    tempDir = createTempDirSync("paseo-git-meta-primitives-");
+    tempDir = createTempDirSync("corso-git-meta-primitives-");
   });
 
   it("detaches strings >= 13 chars while preserving lone surrogates and ASCII-only trimGitSpace", () => {

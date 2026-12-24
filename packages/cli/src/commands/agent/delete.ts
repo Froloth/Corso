@@ -2,7 +2,7 @@ import type { Command } from "commander";
 import { parseAgentSelection } from "../../utils/agent-directory.js";
 import { connectToDaemon } from "../../utils/client.js";
 import { isSameOrDescendantPath } from "../../utils/paths.js";
-import type { DaemonClient, FetchAgentHistoryEntry } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient, FetchAgentHistoryEntry } from "@corso/client/internal/daemon-client";
 
 export function addDeleteOptions(cmd: Command): Command {
   return cmd
@@ -73,7 +73,7 @@ export async function runDeleteCommand(
         const error: CommandError = {
           code: "AGENT_NOT_FOUND",
           message: `No agent found matching: ${selection.id}`,
-          details: "Use `paseo ls` to list available agents",
+          details: "Use `corso ls` to list available agents",
         };
         throw error;
       }

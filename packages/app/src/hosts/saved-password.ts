@@ -1,4 +1,4 @@
-import type { ServerInfoStatusPayload } from "@getpaseo/protocol/messages";
+import type { ServerInfoStatusPayload } from "@corso/protocol/messages";
 
 /**
  * Whether this device saves the password of this host. A host with accounts keeps the device signed

@@ -46,7 +46,7 @@ import {
 } from "../../test-utils/workspace-git-service-stub.js";
 import { createGitFixture } from "../../../test-utils/git-fixture.js";
 import { createTestProjectConfigStore } from "../../../test-utils/project-config-store.js";
-import { createWorktree, deletePaseoWorktree } from "../../../utils/worktree.js";
+import { createWorktree, deleteCorsoWorktree } from "../../../utils/worktree.js";
 import { expandTilde } from "../../../utils/path.js";
 import type { GitMetadataGenerator } from "./git-metadata-generator.js";
 
@@ -127,7 +127,7 @@ interface RecordedGeneratorCalls {
 }
 
 function makeCheckoutSession(options?: {
-  paseoHome?: string;
+  corsoHome?: string;
   git?: Partial<WorkspaceGitService>;
   diff?: CheckoutDiffSubscriber;
   github?: Partial<ForgeService>;
@@ -196,7 +196,7 @@ function makeCheckoutSession(options?: {
     checkoutDiffManager:
       options?.diff ?? createFakeDiffSubscriber({ cwd: "", files: [], error: null }).subscriber,
     gitMetadataGenerator,
-    paseoHome: options?.paseoHome ?? "/tmp/paseo-home",
+    corsoHome: options?.corsoHome ?? "/tmp/corso-home",
     worktreesRoot: undefined,
     logger: pino({ level: "silent" }),
   });
@@ -232,7 +232,7 @@ function createGitSnapshot(
       mainRepoRoot: cwd,
       currentBranch,
       remoteUrl: null,
-      isPaseoOwnedWorktree: false,
+      isCorsoOwnedWorktree: false,
       isDirty: overrides?.isDirty ?? false,
       baseRef: null,
       aheadBehind: null,
@@ -554,7 +554,7 @@ describe("CheckoutSession", () => {
         }
         const workspaceGitService = new WorkspaceGitServiceImpl({
           logger: pino({ level: "silent" }),
-          paseoHome: join(repo, "..", ".paseo"),
+          corsoHome: join(repo, "..", ".corso"),
           deps: {
             getCheckoutSnapshotFacts: (...args) =>
               holdRead("getCheckoutSnapshotFacts", getCheckoutSnapshotFacts(...args)),
@@ -1551,12 +1551,12 @@ describe("CheckoutSession", () => {
   });
 
   describe("stash list", () => {
-    it("returns stash entries scoped to paseo stashes by default", async () => {
-      const listStashesCalls: Array<{ cwd: string; paseoOnly: boolean | undefined }> = [];
+    it("returns stash entries scoped to corso stashes by default", async () => {
+      const listStashesCalls: Array<{ cwd: string; corsoOnly: boolean | undefined }> = [];
       const { checkout, emitted } = makeCheckoutSession({
         git: {
           listStashes: async (cwd, opts) => {
-            listStashesCalls.push({ cwd, paseoOnly: opts?.paseoOnly });
+            listStashesCalls.push({ cwd, corsoOnly: opts?.corsoOnly });
             return [];
           },
         },
@@ -1568,7 +1568,7 @@ describe("CheckoutSession", () => {
         requestId: "sl1",
       });
 
-      expect(listStashesCalls).toEqual([{ cwd: "/repo", paseoOnly: true }]);
+      expect(listStashesCalls).toEqual([{ cwd: "/repo", corsoOnly: true }]);
       expect(emitted).toEqual([
         {
           type: "stash_list_response",
@@ -1873,10 +1873,10 @@ describe("CheckoutSession", () => {
 });
 
 it("creates a PR from a restored exact base using the host metadata and a forge branch name", async () => {
-  const root = realpathSync(mkdtempSync(join(tmpdir(), "paseo-restored-pr-")));
+  const root = realpathSync(mkdtempSync(join(tmpdir(), "corso-restored-pr-")));
   const repo = join(root, "repo");
   const remote = join(root, "remote.git");
-  const paseoHome = join(root, "home");
+  const corsoHome = join(root, "home");
   const git = (cwd: string, ...args: string[]) =>
     execFileSync("git", args, { cwd, encoding: "utf8", stdio: "pipe" }).trim();
   try {
@@ -1890,22 +1890,22 @@ it("creates a PR from a restored exact base using the host metadata and a forge 
     const baseRef = "refs/remotes/origin/main";
     const created = await createWorktree({
       cwd: repo,
-      paseoHome,
+      corsoHome,
       worktreeSlug: "restored-pr",
       source: { kind: "branch-off", baseBranch: baseRef, branchName: "restored-pr" },
     });
     writeFileSync(join(created.worktreePath, "feature.txt"), "feature\n");
     git(created.worktreePath, "add", ".");
     git(created.worktreePath, "commit", "-m", "feature");
-    await deletePaseoWorktree({
+    await deleteCorsoWorktree({
       cwd: repo,
-      paseoHome,
+      corsoHome,
       worktreePath: created.worktreePath,
       projectConfigStore: createTestProjectConfigStore(),
     });
     const restored = await createWorktree({
       cwd: repo,
-      paseoHome,
+      corsoHome,
       worktreeSlug: "restored-pr",
       source: { kind: "restore", branchName: created.branchName, baseRef },
     });
@@ -1918,7 +1918,7 @@ it("creates a PR from a restored exact base using the host metadata and a forge 
       },
     };
     const { checkout, emitted } = makeCheckoutSession({
-      paseoHome,
+      corsoHome,
       git: { resolveForge: async () => ({ forge: "github", host: "github.com", service }) },
     });
     await checkout.handleCheckoutPrCreateRequest({
@@ -1964,23 +1964,23 @@ it("creates a PR from a restored exact base using the host metadata and a forge 
 });
 
 it("blocks branch switch, rename, commit, and stash mutations on non-git managed directories inside an enclosing git repo", async () => {
-  const root = realpathSync(mkdtempSync(join(tmpdir(), "paseo-checkout-managed-escape-")));
+  const root = realpathSync(mkdtempSync(join(tmpdir(), "corso-checkout-managed-escape-")));
   const logger = pino({ level: "silent" });
-  const paseoHome = join(root, ".dev", "paseo-home");
-  const managedDir = join(paseoHome, "workspaces", "wks_1111111111111111");
+  const corsoHome = join(root, ".dev", "corso-home");
+  const managedDir = join(corsoHome, "workspaces", "wks_1111111111111111");
   mkdirSync(managedDir, { recursive: true });
   const git = (cwd: string, ...args: string[]) =>
     execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
   git(root, "init", "-b", "main");
   git(root, "config", "user.email", "test@example.com");
-  git(root, "config", "user.name", "Paseo Test");
+  git(root, "config", "user.name", "Corso Test");
   writeFileSync(join(root, "README.md"), "base\n");
   git(root, "add", "-A");
   git(root, "commit", "-m", "init");
   git(root, "branch", "feature");
   writeFileSync(join(managedDir, "notes.txt"), "untracked inside managed\n");
 
-  const workspaceGitService = new WorkspaceGitServiceImpl({ logger, paseoHome });
+  const workspaceGitService = new WorkspaceGitServiceImpl({ logger, corsoHome });
   const emitted: SessionOutboundMessage[] = [];
   try {
     const gitMutation = createGitMutationService({
@@ -1992,7 +1992,7 @@ it("blocks branch switch, rename, commit, and stash mutations on non-git managed
         emit: (msg) => emitted.push(msg),
         emitWorkspaceUpdateForCwd: async () => {},
         handleWorkspaceGitBranchSnapshot: () => {},
-        renameCurrentBranch: (cwd, branch) => renameCurrentBranch(cwd, branch, { paseoHome }),
+        renameCurrentBranch: (cwd, branch) => renameCurrentBranch(cwd, branch, { corsoHome }),
         isWorkspaceObserved: () => true,
         noteWorkspaceDemand: () => {},
         retainWorkspaceDemand: () => () => {},
@@ -2005,7 +2005,7 @@ it("blocks branch switch, rename, commit, and stash mutations on non-git managed
         generateCommitMessage: async () => "",
         generatePullRequestText: async () => ({ title: "", body: "" }),
       },
-      paseoHome,
+      corsoHome,
       worktreesRoot: undefined,
       logger,
     });
@@ -2055,12 +2055,12 @@ it("blocks branch switch, rename, commit, and stash mutations on non-git managed
 
 describe("checkout_status_request vs checkout_pr_status_request forge hydration", () => {
   it("checkout_status_request skips forge CLI calls while still populating sync-derived forgeWeb, and checkout_pr_status_request hydrates forge", async () => {
-    const root = realpathSync(mkdtempSync(join(tmpdir(), "paseo-checkout-status-forge-")));
+    const root = realpathSync(mkdtempSync(join(tmpdir(), "corso-checkout-status-forge-")));
     const git = (cwd: string, ...args: string[]) =>
       execFileSync("git", args, { cwd, stdio: "pipe" }).toString().trim();
     git(root, "init", "-b", "main");
     git(root, "config", "user.email", "test@example.com");
-    git(root, "config", "user.name", "Paseo Test");
+    git(root, "config", "user.name", "Corso Test");
     git(root, "remote", "add", "origin", "https://github.com/acme/repo.git");
     writeFileSync(join(root, "README.md"), "hello\n");
     git(root, "add", "-A");
@@ -2080,7 +2080,7 @@ describe("checkout_status_request vs checkout_pr_status_request forge hydration"
     };
     const workspaceGitService = new WorkspaceGitServiceImpl({
       logger,
-      paseoHome: join(root, ".paseo"),
+      corsoHome: join(root, ".corso"),
       deps: {
         forgeOverrides: { github: fakeGithub },
         getPullRequestStatus: async () => {
@@ -2123,7 +2123,7 @@ describe("checkout_status_request vs checkout_pr_status_request forge hydration"
           generateCommitMessage: async () => "",
           generatePullRequestText: async () => ({ title: "", body: "" }),
         },
-        paseoHome: join(root, ".paseo"),
+        corsoHome: join(root, ".corso"),
         worktreesRoot: undefined,
         logger,
       });

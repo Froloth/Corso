@@ -7,8 +7,8 @@ import {
   plainLine,
   previewLineCount,
   previewOf,
-} from "@getpaseo/highlight/rules";
-import type { HighlightToken } from "@getpaseo/highlight/themes";
+} from "@corso/highlight/rules";
+import type { HighlightToken } from "@corso/highlight/themes";
 import type { CodeHighlighter, CodeHighlightSpan } from "react-native-enriched-markdown";
 import type { HighlightEngine, HighlightStep } from "./highlight-cache";
 

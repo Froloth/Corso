@@ -1,8 +1,8 @@
 import { promises as fs, paths } from "@react-native-gpui/fs";
-import Desktop from "../desktop/src/NativePaseoDesktop";
+import Desktop from "../desktop/src/NativeCorsoDesktop";
 
 let writes = Promise.resolve();
-const directory = () => `${paths.appData}/paseo-gpui/storage`;
+const directory = () => `${paths.appData}/corso-gpui/storage`;
 const filename = (key) => `${directory()}/${Desktop.sha256(key)}.json`;
 async function read(key) {
   try {

@@ -52,7 +52,7 @@ function listenerHostsFor(host: string): string[] {
 /**
  * The origins the daemon port answers as for sign-in, most public first. OAuth metadata and
  * redirects name one of these, so a request can never make the server claim an address the owner
- * did not set up. A tunnel is not among them: it reaches Paseo through its own listener, which
+ * did not set up. A tunnel is not among them: it reaches Corso through its own listener, which
  * answers as the tunnel.
  */
 export function knownOrigins(input: KnownOriginsInput): string[] {

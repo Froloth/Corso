@@ -46,7 +46,7 @@ describe("host agent skills", () => {
       getAgentSkillsStatus: vi.fn(async () => ({
         state: "not-installed",
         ops: [],
-        available: ["paseo"],
+        available: ["corso"],
         installed: [],
         selection: { mode: "all" },
       })),
@@ -55,7 +55,7 @@ describe("host agent skills", () => {
     runtime.clients.set("remote", remote);
 
     const { result } = renderHook(() => useAgentSkills("remote"), { wrapper });
-    await waitFor(() => expect(result.current.status?.available).toEqual(["paseo"]));
+    await waitFor(() => expect(result.current.status?.available).toEqual(["corso"]));
     expect(remote.getAgentSkillsStatus).toHaveBeenCalledOnce();
     expect(local.getAgentSkillsStatus).not.toHaveBeenCalled();
   });
@@ -76,7 +76,7 @@ describe("host agent skills", () => {
       getAgentSkillsStatus: vi.fn(async () => ({
         state: "not-installed",
         ops: [],
-        available: ["paseo"],
+        available: ["corso"],
         installed: [],
         selection: { mode: "all" },
       })),
@@ -89,7 +89,7 @@ describe("host agent skills", () => {
     runtime.connected = true;
     rerender();
 
-    await waitFor(() => expect(result.current.status?.available).toEqual(["paseo"]));
+    await waitFor(() => expect(result.current.status?.available).toEqual(["corso"]));
     expect(client.getAgentSkillsStatus).toHaveBeenCalledOnce();
   });
 });

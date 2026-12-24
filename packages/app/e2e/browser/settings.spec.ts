@@ -1,6 +1,6 @@
 import { mkdir, readFile, rename, rm } from "node:fs/promises";
 import path from "node:path";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@corso/client/internal/daemon-client";
 import { expect, test, type Page } from "../support/fixtures";
 import {
   buildHostAgentDetailRoute,
@@ -638,25 +638,25 @@ test.describe("Settings host page and connections", () => {
       await selectHostConnectionType(page, "direct");
       await expectDirectConnectionMode(page, "Form");
 
-      await fillDirectHostAddress(page, "example.paseo.test", "7443");
+      await fillDirectHostAddress(page, "example.corso.test", "7443");
       await toggleDirectHostSsl(page);
       await selectDirectConnectionMode(page, "URI");
-      await expectDirectHostUriValue(page, "tcp://example.paseo.test:7443?ssl=true");
+      await expectDirectHostUriValue(page, "tcp://example.corso.test:7443?ssl=true");
 
       await fillDirectHostUri(
         page,
-        "tcp://example.paseo.test:7443?ssl=true&password=shared-secret",
+        "tcp://example.corso.test:7443?ssl=true&password=shared-secret",
       );
       await selectDirectConnectionMode(page, "Form");
       await expectDirectHostFormValues(page, {
-        host: "example.paseo.test",
+        host: "example.corso.test",
         port: "7443",
         password: "shared-secret",
       });
       await expectDirectHostSslEnabled(page);
       await expectDirectHostUriHidden(page);
 
-      const link = "relay://relay.paseo.test:443/srv_e2e_pairing?key=daemon-key&ssl=true";
+      const link = "relay://relay.corso.test:443/srv_e2e_pairing?key=daemon-key&ssl=true";
       await pasteIntoDirectHost(page, link);
       await expectDirectConnectionMode(page, "URI");
       await expectDirectHostUriValue(page, link);
@@ -687,8 +687,8 @@ test.describe("Settings host page and connections", () => {
       await selectHostConnectionType(page, "direct");
       await expectDirectConnectionMode(page, "Form");
 
-      await pasteClipboardIntoDirectField(page, "Host", "localhost:6768");
-      await expectDirectHostFormValues(page, { host: "localhost", port: "6768", password: "" });
+      await pasteClipboardIntoDirectField(page, "Host", "localhost:7374");
+      await expectDirectHostFormValues(page, { host: "localhost", port: "7374", password: "" });
       await expectDirectHostSslDisabled(page);
 
       await pasteClipboardIntoDirectField(page, "Host", "https://myhost.ts.net:7443/");
@@ -747,10 +747,10 @@ test.describe("Settings host page and connections", () => {
       });
       await expectDirectHostSslEnabled(page);
 
-      await pasteClipboardIntoDirectField(page, "Port", "hetzner.tail8a2f.ts.net:6768");
+      await pasteClipboardIntoDirectField(page, "Port", "hetzner.tail8a2f.ts.net:7374");
       await expectDirectHostFormValues(page, {
         host: "hetzner.tail8a2f.ts.net",
-        port: "6768",
+        port: "7374",
         password: "",
       });
 
@@ -768,7 +768,7 @@ test.describe("Settings host page and connections", () => {
   test("direct connection sends password in URI and asks again when wrong", async ({ page }) => {
     const password = "e2e uri password";
     const daemon = await startIsolatedHostDaemon("srv_e2e_uri_password_host", {
-      environment: { ...process.env, PASEO_PASSWORD: password },
+      environment: { ...process.env, CORSO_PASSWORD: password },
     });
     try {
       await gotoAppShell(page);
@@ -829,7 +829,7 @@ test.describe("Settings host page and connections", () => {
   }) => {
     const password = "e2e host password";
     const daemon = await startIsolatedHostDaemon("srv_e2e_password_host", {
-      environment: { ...process.env, PASEO_PASSWORD: password },
+      environment: { ...process.env, CORSO_PASSWORD: password },
     });
     try {
       await seedSavedSettingsHosts(page, [
@@ -886,7 +886,7 @@ test.describe("Settings host page and connections", () => {
       clientIdPrefix: "idle-release-settings",
       port: daemon.port,
     });
-    const configPath = path.join(daemon.paseoHome, "config.json");
+    const configPath = path.join(daemon.corsoHome, "config.json");
     const originalPid = (await client.getDaemonStatus()).pid;
     const expectLiveSavedSetting = async (enabled: boolean) => {
       const saved = JSON.parse(await readFile(configPath, "utf8"));

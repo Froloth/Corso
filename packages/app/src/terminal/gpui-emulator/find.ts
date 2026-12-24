@@ -2,7 +2,7 @@ import type {
   TerminalFindHandle,
   TerminalFindResult,
 } from "../../components/terminal-emulator-contract";
-import type { SearchResult, TerminalAppShortcut } from "../../../../paseo-ghostty-terminal/src";
+import type { SearchResult, TerminalAppShortcut } from "../../../../corso-ghostty-terminal/src";
 import { findShortcut } from "../../pane-find/find-shortcut";
 import { getShortcutOs } from "../../utils/shortcut-platform";
 

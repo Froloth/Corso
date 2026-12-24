@@ -306,7 +306,7 @@ export const zhCN: TranslationResources = {
     errors: {
       removePluginCommandAttachments: "请先移除附件，再运行 /{{command}}。",
       failedToSend: "发送消息失败",
-      sendConnectionLost: "连接已断开。Paseo 无法确认消息是否已发送。",
+      sendConnectionLost: "连接已断开。Corso 无法确认消息是否已发送。",
       failedToCreateAgent: "创建智能体失败",
       noHostSelected: "未选择主机",
       initialPromptRequired: "初始提示词必填",
@@ -478,7 +478,7 @@ export const zhCN: TranslationResources = {
       details: "详情",
     },
     dictation: {
-      insecureContext: "请通过 HTTPS 或 localhost 打开 Paseo，以使用麦克风。",
+      insecureContext: "请通过 HTTPS 或 localhost 打开 Corso，以使用麦克风。",
       unsupported: "此浏览器无法使用听写。",
       noMicrophone: "请连接麦克风，然后重试。",
       permissionDenied: "请允许访问麦克风，然后重试。",
@@ -626,7 +626,7 @@ export const zhCN: TranslationResources = {
       copied: "已复制",
     },
     linkActions: {
-      openInPaseo: "在 Paseo 中打开",
+      openInCorso: "在 Corso 中打开",
       openInDefaultBrowser: "在默认浏览器中打开",
       openInExternalApp: "在外部应用中打开",
       copyLink: "复制链接",
@@ -1106,7 +1106,7 @@ export const zhCN: TranslationResources = {
           updateDirty: "有本地变更时无法更新，请先提交或贮藏（stash）",
           updateCurrent: "无法更新，因为此分支已与 {{baseRef}} 保持最新",
           mergePrNoGithub: "当前无法合并 PR，因为 GitHub 未连接",
-          archiveNotWorktree: "此处无法归档，因为此工作区不是作为 Paseo worktree 创建的",
+          archiveNotWorktree: "此处无法归档，因为此工作区不是作为 Corso worktree 创建的",
           mergePrNoForge: "当前无法合并 {{noun}}，因为 {{brand}} 未连接",
           mergePrMissing: "无法合并 PR，因为还没有拉取请求",
           mergePrDraft: "无法合并 PR，因为拉取请求仍是草稿",
@@ -1510,7 +1510,7 @@ export const zhCN: TranslationResources = {
       discord: "Discord",
       github: "创建 GitHub Issue",
       whatsNew: "新功能",
-      appName: "Paseo",
+      appName: "Corso",
     },
     sections: {
       search: "搜索",
@@ -1535,7 +1535,7 @@ export const zhCN: TranslationResources = {
       confirmations: {
         removeTitle: "移除项目？",
         removeMessage:
-          "移除「{{projectName}}」？\n\n这将从 Paseo 中移除该项目。磁盘上的文件不会被更改。",
+          "移除「{{projectName}}」？\n\n这将从 Corso 中移除该项目。磁盘上的文件不会被更改。",
         removeMessageWithWorkspaces:
           "移除「{{projectName}}」？\n\n这将归档 {{workspaces}}并关闭终端。磁盘上的文件不会被更改。",
         removeMessageWithAgents:
@@ -1543,9 +1543,9 @@ export const zhCN: TranslationResources = {
         removeMessageWithRunningAgents:
           "移除「{{projectName}}」？\n\n这将归档 {{workspaces}}并停止 {{runningAgents}}（同时归档 {{agents}}并关闭终端）。磁盘上的文件不会被更改。",
         removeMessageDisposingWorktrees:
-          "移除「{{projectName}}」？\n\n这将归档 {{workspaces}}、关闭终端并删除 Paseo 的 worktree。你的项目文件夹不会被更改。",
+          "移除「{{projectName}}」？\n\n这将归档 {{workspaces}}、关闭终端并删除 Corso 的 worktree。你的项目文件夹不会被更改。",
         removeMessageDisposingWorktreesWithAgents:
-          "移除「{{projectName}}」？\n\n这将归档 {{workspaces}}和 {{agents}}、关闭终端并删除 Paseo 的 worktree。你的项目文件夹不会被更改。",
+          "移除「{{projectName}}」？\n\n这将归档 {{workspaces}}和 {{agents}}、关闭终端并删除 Corso 的 worktree。你的项目文件夹不会被更改。",
         removeMessageWithWarnings: "移除「{{projectName}}」？\n\n{{warnings}}",
         workspaceCount_one: "{{count}} 个工作区",
         workspaceCount_other: "{{count}} 个工作区",
@@ -1718,7 +1718,7 @@ export const zhCN: TranslationResources = {
       close: "关闭窗口",
     },
     quitting: {
-      title: "正在退出 Paseo...",
+      title: "正在退出 Corso...",
       detail: "正在停止本地守护进程。",
     },
     daemon: {
@@ -1749,18 +1749,18 @@ export const zhCN: TranslationResources = {
       },
       management: {
         title: "管理内置守护进程",
-        hint: "让 Paseo 启动和停止内置守护进程",
+        hint: "让 Corso 启动和停止内置守护进程",
         pauseTitle: "暂停内置守护进程",
         pauseMessage: "这会立即停止内置守护进程。连接到内置守护进程的运行中智能体和终端会被停止。",
         pauseAndStop: "暂停并停止",
         registrationFailed:
-          "内置守护进程已启动，但 Paseo 无法保存 localhost 连接。请关闭后重新开启守护进程管理，或手动添加 localhost。",
-        pausedStopFailed: "内置守护进程管理已暂停，但 Paseo 无法停止守护进程。",
+          "内置守护进程已启动，但 Corso 无法保存 localhost 连接。请关闭后重新开启守护进程管理，或手动添加 localhost。",
+        pausedStopFailed: "内置守护进程管理已暂停，但 Corso 无法停止守护进程。",
         updateFailed: "无法更新内置守护进程管理设置。",
       },
       keepRunning: {
         title: "退出后保持守护进程运行",
-        hint: "退出 Paseo 后守护进程会继续运行",
+        hint: "退出 Corso 后守护进程会继续运行",
       },
       logs: {
         title: "日志文件",
@@ -1775,7 +1775,7 @@ export const zhCN: TranslationResources = {
       fullStatus: {
         title: "完整状态",
         modalTitle: "守护进程状态",
-        hint: "运行 `paseo daemon status` 并显示输出",
+        hint: "运行 `corso daemon status` 并显示输出",
         view: "查看状态",
         copied: "状态已复制到剪贴板。",
         fetchFailed: "获取守护进程状态失败：{{message}}",
@@ -1842,7 +1842,7 @@ export const zhCN: TranslationResources = {
     },
     rosetta: {
       title: "下载 Apple Silicon 构建",
-      runningIntel: "你正在 Apple Silicon 上通过 Rosetta 运行 Paseo 的 Intel 构建。",
+      runningIntel: "你正在 Apple Silicon 上通过 Rosetta 运行 Corso 的 Intel 构建。",
       highCpu: "这会导致较高 CPU 使用率。下载 Apple Silicon 构建即可修复。",
       download: "下载",
     },
@@ -1882,7 +1882,7 @@ export const zhCN: TranslationResources = {
         microphone: "尚未检查麦克风状态。",
       },
       testNotification: {
-        title: "Paseo 通知测试",
+        title: "Corso 通知测试",
         body: "如果你能看到这条通知，说明桌面通知可用。",
         notDelivered: "通知未送达。请检查系统设置 > 通知。",
         failed: "发送通知失败。",
@@ -1891,14 +1891,14 @@ export const zhCN: TranslationResources = {
     integrations: {
       cli: {
         statusFailed: "无法检查 CLI 安装状态。",
-        installFailed: "无法安装 Paseo CLI。",
-        uninstallFailed: "无法卸载 Paseo CLI。",
-        keptForeign: "已保留一个不是由 Paseo 安装的 paseo 命令。如需卸载，请手动删除。",
+        installFailed: "无法安装 Corso CLI。",
+        uninstallFailed: "无法卸载 Corso CLI。",
+        keptForeign: "已保留一个不是由 Corso 安装的 corso 命令。如需卸载，请手动删除。",
       },
     },
   },
   rootError: {
-    title: "Paseo 遇到了问题。",
+    title: "Corso 遇到了问题。",
     body: "请重试以重新加载应用。如果问题持续发生，请在报告时附上下面的详细信息。",
     details: "详情",
   },
@@ -1979,7 +1979,7 @@ export const zhCN: TranslationResources = {
   },
   onboarding: {
     setup: {
-      title: "Paseo",
+      title: "Corso",
       stepCounter: "第 {{current}} 步，共 {{total}} 步",
       skip: "跳过设置",
       continue: "继续",
@@ -1987,13 +1987,13 @@ export const zhCN: TranslationResources = {
       steps: {
         appearance: {
           label: "外观",
-          title: "欢迎使用 Paseo",
+          title: "欢迎使用 Corso",
           description: "先选择一个外观",
         },
         providers: {
           label: "提供方",
           title: "你的提供方",
-          description: "Paseo 使用这台电脑上已安装的智能体 CLI",
+          description: "Corso 使用这台电脑上已安装的智能体 CLI",
         },
         projects: {
           label: "项目",
@@ -2013,26 +2013,26 @@ export const zhCN: TranslationResources = {
         },
         orchestration: {
           label: "编排",
-          title: "让智能体使用 Paseo",
+          title: "让智能体使用 Corso",
           description: "让你的智能体创建工作区并与其他智能体对话",
         },
         phone: {
           label: "移动端",
           title: "随身带上你的智能体",
-          description: "功能完整的原生移动应用让你可以在手机上控制任意一台 Paseo 电脑",
+          description: "功能完整的原生移动应用让你可以在手机上控制任意一台 Corso 电脑",
           appStore: "App Store",
           googlePlay: "Google Play",
         },
       },
     },
-    title: "欢迎使用 Paseo",
+    title: "欢迎使用 Corso",
     subtitle: "连接你的电脑即可开始",
     actions: {
       settings: "设置",
     },
     install: {
       npm: {
-        install: "在电脑上安装 Paseo",
+        install: "在电脑上安装 Corso",
         start: "启动",
         getPairingLink: "启用中继以获取配对链接",
         getQrCode: "启用中继以获取二维码",
@@ -2051,7 +2051,7 @@ export const zhCN: TranslationResources = {
         pairDevice: "选择“{{label}}”",
       },
     },
-    alreadyRunning: "已经在运行 Paseo？",
+    alreadyRunning: "已经在运行 Corso？",
   },
   modelSelector: {
     title: "选择提供商",
@@ -2187,10 +2187,10 @@ export const zhCN: TranslationResources = {
       relayOff: "此主机已关闭中继",
       noAddress: "此主机没有可共享的地址",
       connectionLost: "{{connection}}已不可用。请选择其他连接。",
-      shareHint: "用 Paseo 扫描，或打开链接",
-      shareHintNamed: "{{name}}可以用 Paseo 扫描，或打开链接",
-      shareHintAddress: "用 Paseo 扫描，或将链接粘贴到“添加主机”",
-      shareHintAddressNamed: "{{name}}可以用 Paseo 扫描，或将链接粘贴到“添加主机”",
+      shareHint: "用 Corso 扫描，或打开链接",
+      shareHintNamed: "{{name}}可以用 Corso 扫描，或打开链接",
+      shareHintAddress: "用 Corso 扫描，或将链接粘贴到“添加主机”",
+      shareHintAddressNamed: "{{name}}可以用 Corso 扫描，或将链接粘贴到“添加主机”",
       expiresMinutes: "一次性 · {{count}} 分钟后过期",
       expiresHours: "一次性 · {{count}} 小时后过期",
       expiresDays: "一次性 · {{count}} 天后过期",
@@ -2210,13 +2210,13 @@ export const zhCN: TranslationResources = {
       passwordSetSummary: "已设置",
       passwordSetHint: "远程连接必填",
       passwordEnvSummary: "由环境变量设置",
-      passwordEnvHint: "由此主机上的 PASEO_PASSWORD 控制",
+      passwordEnvHint: "由此主机上的 CORSO_PASSWORD 控制",
       yourAccountTitle: "你的账户",
       sharedTitle: "共享访问",
       enableLabel: "开启访问控制",
       enableHint: "只有受邀账户可以连接",
       enableHintPassword: "受邀账号和知道密码的人都可以连接",
-      enableEnvHint: "由 PASEO_PASSWORD 控制",
+      enableEnvHint: "由 CORSO_PASSWORD 控制",
       relayUpgradeLabel: "旧的中继链接仍可在没有邀请的情况下连接。",
       relayUpgradeAction: "中继连接需要邀请",
       relayLatchWarning: "即使以后关闭访问控制，中继连接仍需要邀请。",
@@ -2399,9 +2399,9 @@ export const zhCN: TranslationResources = {
       description: "已保存的密码被此主机拒绝。",
     },
     updateRequired: {
-      title: "更新 Paseo 以连接",
-      incompatibleDescription: "此主机需要更新版本的 Paseo。",
-      unsupportedAuthDescription: "此主机需要当前版本的 Paseo 不支持的登录方式。",
+      title: "更新 Corso 以连接",
+      incompatibleDescription: "此主机需要更新版本的 Corso。",
+      unsupportedAuthDescription: "此主机需要当前版本的 Corso 不支持的登录方式。",
     },
     pairingRequired: {
       title: "需要配对",
@@ -2490,7 +2490,7 @@ export const zhCN: TranslationResources = {
       keyChanged: {
         title: "主机身份已更改",
         description:
-          "此链接使用与“{{label}}”相同的主机 ID，但加密密钥不同。如果你在那台机器上重置了 Paseo，或有人试图冒充你的主机，就会出现这种情况。",
+          "此链接使用与“{{label}}”相同的主机 ID，但加密密钥不同。如果你在那台机器上重置了 Corso，或有人试图冒充你的主机，就会出现这种情况。",
         passwordNote: "替换身份会清除此主机已保存的密码。仅当你亲自重置了此主机时才继续。",
         savedKeyLabel: "已保存的密钥",
         newKeyLabel: "新密钥",
@@ -2562,7 +2562,7 @@ export const zhCN: TranslationResources = {
     },
     remoteSsh: {
       title: "远程 SSH",
-      helper: "连接到远程主机上运行的 Paseo 守护进程。",
+      helper: "连接到远程主机上运行的 Corso 守护进程。",
       fields: {
         target: "SSH 主机",
         password: "守护进程密码",
@@ -2621,7 +2621,7 @@ export const zhCN: TranslationResources = {
       enableTitle: "启用中继？",
       enableDescription: "中继让此设备可以从任何地方连接。配对流量采用端到端加密。",
       relayDocs: "中继如何工作",
-      relayDocsAccessibility: "阅读 Paseo 中继的工作原理",
+      relayDocsAccessibility: "阅读 Corso 中继的工作原理",
       enableRelay: "启用中继",
       enablingRelay: "正在启用...",
       notNow: "暂不",
@@ -2629,9 +2629,9 @@ export const zhCN: TranslationResources = {
         "不使用中继时，请通过 TCP、Tailscale 或其他 VPN 直接连接。不会生成二维码。",
       tailscaleDocs: "设置 Tailscale",
       tailscaleDocsAccessibility: "了解如何通过 Tailscale 连接",
-      updateRequired: "请更新主机，以便从 Paseo Desktop 启用中继。",
+      updateRequired: "请更新主机，以便从 Corso Desktop 启用中继。",
       unavailable: "配对邀请不可用。",
-      hint: "用手机上的 Paseo 扫描此二维码，或复制下方链接。",
+      hint: "用手机上的 Corso 扫描此二维码，或复制下方链接。",
       securityWarning: "请像保管密码一样保管此配对链接。任何获得此链接的人都可以访问此守护进程。",
       passwordProtected: "需要密码。扫描此二维码的设备将输入此主机的密码。",
       qrUnavailable: "二维码不可用。",
@@ -2667,7 +2667,7 @@ export const zhCN: TranslationResources = {
   serviceUrl: {
     title: "打开服务 URL",
     message: "打开 {{url}}？",
-    inPaseo: "在 Paseo 中",
+    inCorso: "在 Corso 中",
     externalBrowser: "外部浏览器",
     dontAskAgain: "不再询问",
   },
@@ -2725,7 +2725,7 @@ export const zhCN: TranslationResources = {
         alwaysUseFilename: "始终用于 {{filename}}",
         option: "{{title}} — {{owner}}",
         builtin: {
-          owner: "Paseo",
+          owner: "Corso",
           markdown: "Markdown",
           html: "HTML",
           image: "图片",
@@ -2821,9 +2821,9 @@ export const zhCN: TranslationResources = {
       one: "使用了 {{count}} 个其他工具",
       other: "使用了 {{count}} 个其他工具",
     },
-    paseoCalls: {
-      one: "调用了 Paseo {{count}} 次",
-      other: "调用了 Paseo {{count}} 次",
+    corsoCalls: {
+      one: "调用了 Corso {{count}} 次",
+      other: "调用了 Corso {{count}} 次",
     },
     and: "并",
   },
@@ -2995,7 +2995,7 @@ export const zhCN: TranslationResources = {
       info: "此设备连接的主机。这里的名称、图标、徽章和连接路径仅影响此设备。",
       backToHosts: "返回主机",
       routesTitle: "此设备的连接方式",
-      routesInfo: "此设备连接到该主机的已保存路径。Paseo 会自动选择最快的可用路径。",
+      routesInfo: "此设备连接到该主机的已保存路径。Corso 会自动选择最快的可用路径。",
       addRoute: "添加路径",
       activeRoute: "当前使用",
     },
@@ -3111,7 +3111,7 @@ export const zhCN: TranslationResources = {
       send: "发送",
       sending: "正在发送...",
       sentTitle: "测试通知已发送",
-      sentDescription: "Paseo 已将通知交给操作系统。",
+      sentDescription: "Corso 已将通知交给操作系统。",
       sendFailedTitle: "无法发送测试通知",
     },
     hostSections: {
@@ -3133,14 +3133,14 @@ export const zhCN: TranslationResources = {
     plugins: pluginSettings["zh-CN"],
     metadataGeneration: {
       title: "元数据生成",
-      description: "选择 Paseo 用于工作区标题、分支名称、提交消息和拉取请求草稿的模型和指令",
+      description: "选择 Corso 用于工作区标题、分支名称、提交消息和拉取请求草稿的模型和指令",
       selection: "模型选择",
       automatic: "自动",
       preferred: "手动",
-      automaticHint: "Paseo 会选择一个可用的快速模型",
-      preferredHint: "选择 Paseo 使用的模型",
+      automaticHint: "Corso 会选择一个可用的快速模型",
+      preferredHint: "选择 Corso 使用的模型",
       model: "模型",
-      modelHint: "只使用此模型。如果失败，Paseo 不会尝试其他模型",
+      modelHint: "只使用此模型。如果失败，Corso 不会尝试其他模型",
       instructions: "指令",
       instructionsHint: "应用于此主机上生成的所有元数据",
       instructionsPlaceholder:
@@ -3221,10 +3221,10 @@ export const zhCN: TranslationResources = {
       },
       pluginExecutionBypass: {
         label: "无需询问直接运行插件",
-        description: "任何已连接的主机都可以在 Paseo 内运行插件代码，并访问您的其他主机",
+        description: "任何已连接的主机都可以在 Corso 内运行插件代码，并访问您的其他主机",
         confirmTitle: "无需询问直接运行插件？",
         confirmMessage:
-          "任何已连接的主机都可以在 Paseo 内运行插件代码，并访问您连接的其他主机。仅在信任您连接的每个主机时开启此选项。",
+          "任何已连接的主机都可以在 Corso 内运行插件代码，并访问您连接的其他主机。仅在信任您连接的每个主机时开启此选项。",
         confirmAction: "开启",
       },
       externalAppLinks: {
@@ -3294,7 +3294,7 @@ export const zhCN: TranslationResources = {
       serviceUrls: {
         options: {
           ask: "询问",
-          inApp: "在 Paseo 中",
+          inApp: "在 Corso 中",
           external: "外部浏览器",
         },
       },
@@ -3375,7 +3375,7 @@ export const zhCN: TranslationResources = {
         viewChanges: "查看更改",
         confirmTitle: "切换到 Nightly？",
         confirmMessage:
-          "main 有更改的日子会构建新的 Nightly，可能会出问题。如果你日常工作依赖 Paseo，请选择 Stable。",
+          "main 有更改的日子会构建新的 Nightly，可能会出问题。如果你日常工作依赖 Corso，请选择 Stable。",
         confirmLabel: "使用 Nightly",
       },
       autoUpdate: {
@@ -3395,13 +3395,13 @@ export const zhCN: TranslationResources = {
         label: "应用更新",
         readyToInstall: "可安装：{{version}}",
         downloadTitle: "下载桌面版更新",
-        downloadMessage: "这会在此电脑上下载并安装 Paseo 更新",
+        downloadMessage: "这会在此电脑上下载并安装 Corso 更新",
         downloadConfirm: "下载并安装",
         download: "下载",
         downloadTo: "下载 {{version}}",
         downloading: "正在下载...",
         installTitle: "安装桌面版更新",
-        installMessage: "这会更新此电脑上的 Paseo",
+        installMessage: "这会更新此电脑上的 Corso",
         installConfirm: "安装更新",
         update: "更新",
         updateTo: "更新到 {{version}}",
@@ -3586,7 +3586,7 @@ export const zhCN: TranslationResources = {
       commandLine: {
         title: "命令行",
         description: "从终端控制智能体并运行脚本",
-        accessibilityLabel: "安装 Paseo CLI",
+        accessibilityLabel: "安装 Corso CLI",
       },
     },
     permissions: {
@@ -3693,13 +3693,13 @@ export const zhCN: TranslationResources = {
         unavailable: "连接到此主机以管理编排技能",
         unsupported: "更新此主机以管理编排技能",
         sectionTitle: "技能",
-        title: "Paseo 技能",
+        title: "Corso 技能",
         description: "安装内置的帮助、插件和编排技能",
         updateAvailable: "有更新可用",
-        updateTitle: "更新 Paseo 技能？",
-        uninstallTitle: "卸载 Paseo 技能？",
+        updateTitle: "更新 Corso 技能？",
+        uninstallTitle: "卸载 Corso 技能？",
         uninstallMessage:
-          "会从此主机上的 ~/.agents、~/.claude、~/.codex、~/.gemini/config 移除所有 Paseo 技能。",
+          "会从此主机上的 ~/.agents、~/.claude、~/.codex、~/.gemini/config 移除所有 Corso 技能。",
         choose: "选择技能",
         chooseAll: "全部技能",
         chooseAllHint: "保持安装所有内置技能，包括以后新增的。",
@@ -3748,7 +3748,7 @@ export const zhCN: TranslationResources = {
           },
           browser: {
             title: "浏览器",
-            hint: "控制 Paseo 浏览器标签页，包括已登录状态。仅对受信任的智能体启用。",
+            hint: "控制 Corso 浏览器标签页，包括已登录状态。仅对受信任的智能体启用。",
           },
         },
       },
@@ -3757,7 +3757,7 @@ export const zhCN: TranslationResources = {
         unavailable: "连接到这个主机以管理编排",
         enableTools: {
           title: "启用工具",
-          hint: "允许 Paseo 和插件为智能体提供工具。",
+          hint: "允许 Corso 和插件为智能体提供工具。",
           accessibilityLabel: "启用工具",
           updateFailed: "无法更新工具设置。",
         },
@@ -3792,7 +3792,7 @@ export const zhCN: TranslationResources = {
       workspaces: {
         archiveAfterMerge: {
           label: "归档已合并拉取请求的工作区",
-          description: "拉取请求合并后，自动归档没有未提交更改的 Paseo 工作区",
+          description: "拉取请求合并后，自动归档没有未提交更改的 Corso 工作区",
         },
         unavailable: "连接到这个主机以管理工作区",
       },
@@ -3912,9 +3912,9 @@ export const zhCN: TranslationResources = {
           unavailableTitle: "主机不可用",
           unavailableMessage: "这个主机尚未连接。请等待它上线后再重启。",
           offlineTitle: "主机离线",
-          offlineMessage: "这个主机已离线。Paseo 会自动重连，请等它恢复在线后再重启。",
+          offlineMessage: "这个主机已离线。Corso 会自动重连，请等它恢复在线后再重启。",
           requestFailedTitle: "错误",
-          requestFailedMessage: "发送重启请求失败。Paseo 会自动重连，请在主机显示在线后重试。",
+          requestFailedMessage: "发送重启请求失败。Corso 会自动重连，请在主机显示在线后重试。",
           closeTerminals: "重启并关闭终端",
           closeTerminalsHint: "重启的同时关闭此主机上的所有终端。",
           closeTerminalsConfirmMessage:
@@ -3922,7 +3922,7 @@ export const zhCN: TranslationResources = {
           dialogFailedMessage: "无法打开重启确认对话框。",
         },
         update: {
-          desktopManagedHint: "此守护进程由 Paseo Desktop 管理。请在主机上更新 Paseo Desktop。",
+          desktopManagedHint: "此守护进程由 Corso Desktop 管理。请在主机上更新 Corso Desktop。",
           title: "更新守护进程",
           hint: "将守护进程更新至最新版本并重启",
           confirm: "更新",
@@ -4004,12 +4004,12 @@ export const zhCN: TranslationResources = {
         defaultMode: "默认",
         managedMode: "托管",
         customMode: "自定义",
-        managedHint: "Paseo 管理此文件夹，并在移除提供商时将其删除。",
+        managedHint: "Corso 管理此文件夹，并在移除提供商时将其删除。",
         folderPath: "文件夹路径",
         copyField: "复制{{label}}",
-        customHint: "Paseo 托管文件夹之外的文件夹将保留。",
+        customHint: "Corso 托管文件夹之外的文件夹将保留。",
         removeDirectory:
-          "删除提供商、已保存的密钥以及 Paseo 为其管理的所有文件夹。保留其他文件夹。",
+          "删除提供商、已保存的密钥以及 Corso 为其管理的所有文件夹。保留其他文件夹。",
         signInTitle: "在终端中登录",
         command: "命令",
         copySignInCommand: "复制登录命令",
@@ -4128,13 +4128,13 @@ export const zhCN: TranslationResources = {
         savedToast: "项目已更新",
       },
       readFailures: {
-        invalidTitle: "无法解析 paseo.json",
+        invalidTitle: "无法解析 corso.json",
         invalidDescription: "修复磁盘上的文件，然后重新加载。",
         missingTitle: "这个主机没有这个项目",
         missingSingleHost: "所选主机没有这个项目的记录。",
-        transportTitle: "无法加载 paseo.json",
+        transportTitle: "无法加载 corso.json",
         transportFallback: "主机没有响应。",
-        failedTitle: "无法加载 paseo.json",
+        failedTitle: "无法加载 corso.json",
         failedDescription: "重新加载以重试。",
       },
       worktree: {
@@ -4144,7 +4144,7 @@ export const zhCN: TranslationResources = {
         docsTooltip: "查看命令可用的环境变量和更多细节",
         setup: "初始化",
         setupAccessibility: "Worktree 初始化命令",
-        uncommittedTitle: "提交 paseo.json 更改",
+        uncommittedTitle: "提交 corso.json 更改",
         uncommittedDescription: "新工作树使用所选基础分支中的设置脚本。",
         teardown: "清理",
         teardownAccessibility: "Worktree 清理命令",
@@ -4168,7 +4168,7 @@ export const zhCN: TranslationResources = {
         newScript: "新建脚本",
         editScript: "编辑 {{name}}",
         runAsService: "作为服务运行",
-        serviceHint: "Paseo 会监管该进程，并通过 $PASEO_PORT 分配端口",
+        serviceHint: "Corso 会监管该进程，并通过 $CORSO_PORT 分配端口",
         actions: {
           add: "添加脚本",
           edit: "编辑",
@@ -4177,7 +4177,7 @@ export const zhCN: TranslationResources = {
       },
       metadata: {
         title: "元数据生成",
-        info: "注入到 Paseo 用来生成元数据的 AI 提示词中的项目专属指令，可用于强制执行团队约定，例如分支命名、提交风格或 PR 格式",
+        info: "注入到 Corso 用来生成元数据的 AI 提示词中的项目专属指令，可用于强制执行团队约定，例如分支命名、提交风格或 PR 格式",
         branchName: "分支名称",
         branchNamePlaceholder: "分支以 feat/ 或 fix/ 开头，个人分支使用 mb/",
         commitMessage: "提交消息",
@@ -4187,8 +4187,8 @@ export const zhCN: TranslationResources = {
       },
       writeFailures: {
         staleTitle: "磁盘上的配置已变更",
-        staleDescription: "保存前请重新加载最新的 paseo.json。",
-        failedTitle: "无法保存 paseo.json",
+        staleDescription: "保存前请重新加载最新的 corso.json。",
+        failedTitle: "无法保存 corso.json",
         failedDescription: "重试，或从磁盘重新加载最新版本。",
       },
       actions: {
@@ -4200,7 +4200,7 @@ export const zhCN: TranslationResources = {
         cancel: "取消",
       },
       dangerZone: "危险操作",
-      removeHint: "从 Paseo 移除此项目，不会删除磁盘上的文件",
+      removeHint: "从 Corso 移除此项目，不会删除磁盘上的文件",
     },
   },
   externalProtocolPrompt: {

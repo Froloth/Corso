@@ -9,15 +9,15 @@ export type OpenCodeServiceSelection =
 
 // Provider env keys that choose and reach a server rather than configure its process.
 const CONNECTION_ENV = new Set([
-  "PASEO_OPENCODE_SERVER_URL",
-  "PASEO_OPENCODE_SERVER_PASSWORD",
-  "PASEO_OPENCODE_BRIDGE_URL",
-  "PASEO_OPENCODE_BRIDGE_PORT",
+  "CORSO_OPENCODE_SERVER_URL",
+  "CORSO_OPENCODE_SERVER_PASSWORD",
+  "CORSO_OPENCODE_BRIDGE_URL",
+  "CORSO_OPENCODE_BRIDGE_PORT",
 ]);
 // A discovered service is found through these, and its configuration directory is checked.
 const DISCOVERY_ENV = new Set(["XDG_CONFIG_HOME", "XDG_STATE_HOME", "OPENCODE_CONFIG_DIR"]);
 
-/** Provider env keys that only apply to an OpenCode process Paseo starts itself. */
+/** Provider env keys that only apply to an OpenCode process Corso starts itself. */
 export function processEnvironmentOverrides(
   env: Record<string, string | undefined> | undefined,
   kind: "explicit" | "discovered" = "explicit",

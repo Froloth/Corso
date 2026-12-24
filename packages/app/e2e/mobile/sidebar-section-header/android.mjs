@@ -9,7 +9,7 @@ import { setTimeout } from "node:timers/promises";
 
 const serial = process.env.ANDROID_SERIAL;
 assert.ok(serial, "Set ANDROID_SERIAL to the device owned by this test");
-const session = process.env.PASEO_DEVICE_SESSION ?? "sidebar-section-header";
+const session = process.env.CORSO_DEVICE_SESSION ?? "sidebar-section-header";
 
 // Each header, and a node that is on screen only while its section is open. Plugins shows only
 // when a plugin adds sidebar items.

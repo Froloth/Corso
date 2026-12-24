@@ -1,6 +1,6 @@
 ---
 title: Access & permissions
-description: Control who can reach your Paseo daemon with access control, daemon passwords, Ed25519 device invitations, and semantic permissions.
+description: Control who can reach your Corso daemon with access control, daemon passwords, Ed25519 device invitations, and semantic permissions.
 nav: Access & permissions
 order: 65
 category: Server
@@ -10,14 +10,14 @@ category: Server
 
 Access control decides who can connect to your daemon. When it is on, a client needs a paired device key, a single-use invitation, or the daemon password. Use a password for a single-owner network or Docker deployment, and invitations when you share a daemon with teammates or want to revoke devices one at a time.
 
-Access policy, accounts, device credentials, and pending invitations are stored in `$PASEO_HOME/paseo.db`. Local trust boundaries, `$PASEO_HOME` secret protection, and DNS rebinding checks are covered in the [Security overview](/docs/security).
+Access policy, accounts, device credentials, and pending invitations are stored in `$CORSO_HOME/corso.db`. Local trust boundaries, `$CORSO_HOME` secret protection, and DNS rebinding checks are covered in the [Security overview](/docs/security).
 
 ## Daemon password
 
 Set a shared password as a way to sign in as the owner. The app sends it once to give the device its own key, and does not save it. Revoking that device signs it out even though the password is unchanged. On a host running a version without access control, the app saves the password. Setting one turns access control on, so network connections need to authenticate, including localhost TCP, browser sessions, explicit CLI `--host` connections, reverse proxies, and relay clients:
 
 ```bash
-paseo daemon set-password
+corso daemon set-password
 ```
 
 On WebSocket connections, a daemon password is one of three accepted credentials alongside a valid pairing invitation or a known, non-revoked paired device. Device credentials and invitations still authenticate WebSocket sessions without the password even when a password is configured. On ordinary HTTP bearer endpoints from network clients, the daemon password is required because device credentials apply only to WebSocket sessions.
@@ -25,40 +25,40 @@ On WebSocket connections, a daemon password is one of three accepted credentials
 To remove the password:
 
 ```bash
-paseo daemon set-password --remove
+corso daemon set-password --remove
 ```
 
-In foreground deployments (`paseo daemon run` or Docker), you can also set `PASEO_PASSWORD` in the environment. When `PASEO_PASSWORD` controls the password, `paseo daemon set-password` refuses edits until you update or unset the environment variable and restart.
+In foreground deployments (`corso daemon run` or Docker), you can also set `CORSO_PASSWORD` in the environment. When `CORSO_PASSWORD` controls the password, `corso daemon set-password` refuses edits until you update or unset the environment variable and restart.
 
 ### Password behavior and limits
 
-- **Storage**: Stored as a bcrypt hash (cost 12) under `daemon.auth.password` in `$PASEO_HOME/config.json`. Maximum length is 72 UTF-8 bytes.
-- **Live updates**: Setting or replacing the password with `paseo daemon set-password` or reloading `config.json` with `paseo daemon reload` applies immediately and disconnects other active remote sessions, except devices that hold their own device key. Removing the password applies immediately without disconnecting existing remote sessions.
+- **Storage**: Stored as a bcrypt hash (cost 12) under `daemon.auth.password` in `$CORSO_HOME/config.json`. Maximum length is 72 UTF-8 bytes.
+- **Live updates**: Setting or replacing the password with `corso daemon set-password` or reloading `config.json` with `corso daemon reload` applies immediately and disconnects other active remote sessions, except devices that hold their own device key. Removing the password applies immediately without disconnecting existing remote sessions.
 - **Rate limiting**: The daemon allows 3 failed attempts without delay, then applies exponential backoff from 500 ms up to 5 seconds, with a cap of 2 concurrent verifications and 16 queued attempts.
-- **Local owner IPC bypass**: Local CLI commands and Paseo Desktop connect over the daemon's user-private IPC socket (`ownerEndpoint`, mode `0600` on Unix or a random user-scoped named pipe on Windows) and authenticate as owner without entering the daemon password.
+- **Local owner IPC bypass**: Local CLI commands and Corso Desktop connect over the daemon's user-private IPC socket (`ownerEndpoint`, mode `0600` on Unix or a random user-scoped named pipe on Windows) and authenticate as owner without entering the daemon password.
 - **Keeps access control on**: Access control cannot be turned off while a password is set. Removing the password leaves it on, and new connections then need a paired device or an invitation.
 - **Transport confidentiality**: Relay clients transmit the password inside the [end-to-end encrypted relay channel](/docs/security/relay-encryption), so the relay never sees it. Direct HTTP and WebSocket connections do not encrypt traffic on their own, so terminate TLS at a reverse proxy or VPN on untrusted networks.
 - **Exempt paths**: `GET /api/health`, CORS `OPTIONS` preflights, and static [self-hosted web UI](/docs/server/web-ui) assets load without the password so health checks and the login screen work. All API and WebSocket agent endpoints require authentication.
 
 ## Access control
 
-Turn access control on or off in the app under **Settings → Devices → Access control**, or with the [`paseo access`](/docs/reference/cli#paseo-access) commands. Check the current state:
+Turn access control on or off in the app under **Settings → Devices → Access control**, or with the [`corso access`](/docs/reference/cli#corso-access) commands. Check the current state:
 
 ```bash
-paseo access status
+corso access status
 ```
 
 | Command                              | Effect                                                                                                               |
 | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
-| `paseo access enable`                | Every network and relay client needs a paired device, an invitation, or the daemon password.                         |
-| `paseo access disable`               | Direct network clients connect without pairing. Relay clients still need an invitation once that is required.        |
-| `paseo access require-relay-invites` | Relay clients need a paired device or an invitation. Direct and Tailscale connections stay open. You cannot undo it. |
+| `corso access enable`                | Every network and relay client needs a paired device, an invitation, or the daemon password.                         |
+| `corso access disable`               | Direct network clients connect without pairing. Relay clients still need an invitation once that is required.        |
+| `corso access require-relay-invites` | Relay clients need a paired device or an invitation. Direct and Tailscale connections stay open. You cannot undo it. |
 
 `enable` also requires invitations over the relay, so a later `disable` opens direct connections only.
 
-While a daemon password is set, `disable` fails. Remove the password first with `paseo daemon set-password --remove`. In the app, turning access control off offers to remove the password for you. While `PASEO_PASSWORD` is set, access control stays on.
+While a daemon password is set, `disable` fails. Remove the password first with `corso daemon set-password --remove`. In the app, turning access control off offers to remove the password for you. While `CORSO_PASSWORD` is set, access control stays on.
 
-Turning either requirement on disconnects open sessions that do not meet it. If the daemon is stopped, `paseo access` reads and updates `paseo.db` directly, and the change applies on the next start.
+Turning either requirement on disconnects open sessions that do not meet it. If the daemon is stopped, `corso access` reads and updates `corso.db` directly, and the change applies on the next start.
 
 ## Pairing invitations
 
@@ -67,27 +67,27 @@ With access control on, issue a single-use invitation to enroll a teammate or an
 Invite a new account (defaults to the `collaborator` preset and a 24-hour expiration):
 
 ```bash
-paseo access invite --account "Alex" --role collaborator --expires 2h
+corso access invite --account "Alex" --role collaborator --expires 2h
 ```
 
 Grant full owner authority to a new account:
 
 ```bash
-paseo access invite --account "Ops" --role owner --expires 1h
+corso access invite --account "Ops" --role owner --expires 1h
 ```
 
 Add another device to an existing account without creating a separate account (keeps the account's existing permissions):
 
 ```bash
-paseo access invite --add-device acc_... --expires 30m
+corso access invite --add-device acc_... --expires 30m
 ```
 
 ### How invitation redemption works
 
-- **Single-use token**: Each invitation generates a `paseo_inv_...` token displayed once. The daemon persists only its SHA-256 hash.
+- **Single-use token**: Each invitation generates a `corso_inv_...` token displayed once. The daemon persists only its SHA-256 hash.
 - **Expiration**: Default TTL is 24 hours, and the maximum TTL is 30 days.
-- **Device key binding**: When a client redeems the invitation, it generates an Ed25519 keypair and signs a daemon challenge using the `paseo-device-auth/1` transcript prefix. Once redeemed, the daemon binds that public key as a durable device credential (`cred_...`) and invalidates the invitation token.
-- **Shareable links**: `paseo access invite` prints ready-to-use app, relay, and direct CLI links when relay or a direct address is configured.
+- **Device key binding**: When a client redeems the invitation, it generates an Ed25519 keypair and signs a daemon challenge using the `corso-device-auth/1` transcript prefix. Once redeemed, the daemon binds that public key as a durable device credential (`cred_...`) and invalidates the invitation token.
+- **Shareable links**: `corso access invite` prints ready-to-use app, relay, and direct CLI links when relay or a direct address is configured.
 
 ## Permissions
 
@@ -109,7 +109,7 @@ Agents and terminals share `workspace.write` because both execute arbitrary code
 
 ### Role presets
 
-When creating an invitation with `paseo access invite --role <role>`, the CLI expands one of two daemon access presets into explicit permissions:
+When creating an invitation with `corso access invite --role <role>`, the CLI expands one of two daemon access presets into explicit permissions:
 
 | Preset         | Included permissions                                                                                       | Excluded permissions                              |
 | -------------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
@@ -125,15 +125,15 @@ External [MCP](/docs/mcp) server Bearer tokens are managed separately and use pr
 List all accounts (`acc_...`), paired devices (`cred_...`), and pending invitations (`inv_...`):
 
 ```bash
-paseo access ls
+corso access ls
 ```
 
 Revoke any account, individual device, or unused invitation by its ID:
 
 ```bash
-paseo access revoke cred_...
-paseo access revoke inv_...
-paseo access revoke acc_...
+corso access revoke cred_...
+corso access revoke inv_...
+corso access revoke acc_...
 ```
 
 Revoking an account (`acc_...`) cascades automatically:

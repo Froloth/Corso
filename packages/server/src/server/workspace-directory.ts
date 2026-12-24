@@ -1,11 +1,11 @@
 import { basename, resolve } from "node:path";
 import type pino from "pino";
-import type { JsonValue } from "@getpaseo/protocol/agent-types";
+import type { JsonValue } from "@corso/protocol/agent-types";
 import {
   compareMatchClasses,
   textFieldsMatchClass,
   type MatchClass,
-} from "@getpaseo/protocol/search/text-match";
+} from "@corso/protocol/search/text-match";
 import type {
   AgentSnapshotPayload,
   SessionInboundMessage,
@@ -19,8 +19,8 @@ import {
   isAgentTurnRunning,
   getWorkspaceStateBucketPriority,
   type WorkspaceStateBucket,
-} from "@getpaseo/protocol/agent-state-bucket";
-import { getParentAgentIdFromLabels } from "@getpaseo/protocol/agent-labels";
+} from "@corso/protocol/agent-state-bucket";
+import { getParentAgentIdFromLabels } from "@corso/protocol/agent-labels";
 import { expandUserPath, isSameOrDescendantPath } from "./path-utils.js";
 import { CursorError } from "./pagination/cursor.js";
 import { SortablePager } from "./pagination/sortable-pager.js";
@@ -39,7 +39,7 @@ import {
 import {
   deriveTerminalActivityStatusBucket,
   type TerminalActivity,
-} from "@getpaseo/protocol/terminal-activity";
+} from "@corso/protocol/terminal-activity";
 import type { ProviderSubagentDescriptor } from "./agent/provider-subagents/store.js";
 
 const FETCH_WORKSPACES_SORT_KEYS = [
@@ -1590,7 +1590,7 @@ export function buildWorkspaceGitRuntimePayload(
   return {
     currentBranch: snapshot.git.currentBranch,
     remoteUrl: snapshot.git.remoteUrl,
-    isPaseoOwnedWorktree: snapshot.git.isPaseoOwnedWorktree,
+    isCorsoOwnedWorktree: snapshot.git.isCorsoOwnedWorktree,
     isDirty: snapshot.git.isDirty,
     aheadBehind: snapshot.git.aheadBehind,
     aheadOfOrigin: snapshot.git.aheadOfOrigin,
@@ -1674,7 +1674,7 @@ export function projectWorkspaceDescriptorRecord(input: {
     ? (liveSnapshot.git.currentBranch ?? workspace.branch)
     : workspace.branch;
   const worktreeSlug =
-    workspace.isPaseoOwnedWorktree && workspace.worktreeRoot
+    workspace.isCorsoOwnedWorktree && workspace.worktreeRoot
       ? basename(workspace.worktreeRoot)
       : undefined;
 

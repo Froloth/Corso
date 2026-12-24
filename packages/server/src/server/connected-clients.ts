@@ -8,7 +8,7 @@ import type {
   HelloClientInfo,
   HelloClientPlatform,
   WSClientType,
-} from "@getpaseo/protocol/messages";
+} from "@corso/protocol/messages";
 
 export interface ConnectedClientIdentity {
   transport: "direct" | "relay" | "hub";
@@ -194,7 +194,7 @@ function applyUserAgentFallback(
 
 function resolveFallbackName(record: ConnectedClientRecord): string | null {
   if (record.pluginId) return sanitizeClientDisplayText(record.pluginId, 128);
-  if (record.clientType === "hub") return "Paseo Hub";
+  if (record.clientType === "hub") return "Corso Hub";
   return null;
 }
 

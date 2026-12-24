@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, test } from "vitest";
 import {
   createMemoryDeviceKeyStore,
-  createPaseoApi,
+  createCorsoApi,
   type DaemonClientsSnapshot,
-} from "@getpaseo/client";
-import { createHostClient } from "@getpaseo/client/node";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "./test-utils/paseo-daemon.js";
+} from "@corso/client";
+import { createHostClient } from "@corso/client/node";
+import { createTestCorsoDaemon, type TestCorsoDaemon } from "./test-utils/corso-daemon.js";
 
 const cleanup: Array<() => Promise<unknown>> = [];
 
@@ -15,8 +15,8 @@ afterEach(async () => {
   }
 });
 
-async function startDaemon(): Promise<TestPaseoDaemon> {
-  const instance = await createTestPaseoDaemon();
+async function startDaemon(): Promise<TestCorsoDaemon> {
+  const instance = await createTestCorsoDaemon();
   cleanup.push(() => instance.close());
   return instance;
 }
@@ -188,9 +188,9 @@ describe("daemon.clients.list", () => {
       reconnect: { enabled: false },
     });
     await clientA.connect();
-    const paseoA = createPaseoApi(clientA);
+    const corsoA = createCorsoApi(clientA);
     cleanup.push(async () => {
-      await paseoA.dispose();
+      await corsoA.dispose();
       await clientA.close();
     });
 
@@ -203,16 +203,16 @@ describe("daemon.clients.list", () => {
     await clientB.connect();
     cleanup.push(() => clientB.close());
 
-    await paseoA.hosts.add({
+    await corsoA.hosts.add({
       connection: `127.0.0.1:${b.port}`,
       label: "build-box",
     });
 
-    let outboundHost: Awaited<ReturnType<typeof paseoA.hosts.list>>["hosts"][number] | undefined;
+    let outboundHost: Awaited<ReturnType<typeof corsoA.hosts.list>>["hosts"][number] | undefined;
     await expect
       .poll(
         async () => {
-          const dir = await paseoA.hosts.list();
+          const dir = await corsoA.hosts.list();
           outboundHost = dir.hosts[0];
           return outboundHost?.status;
         },
@@ -242,7 +242,7 @@ describe("daemon.clients.list", () => {
 
     // Open a routed client from A to B so B observes both A (servesHostLink) and the via session.
     const serverIdB = clientB.getLastServerInfoMessage()!.serverId;
-    const remoteB = await paseoA.hosts.client(serverIdB);
+    const remoteB = await corsoA.hosts.client(serverIdB);
     cleanup.push(() => remoteB.dispose());
 
     await expect
@@ -262,7 +262,7 @@ describe("daemon.clients.list", () => {
     });
 
     // Disconnecting A keeps its session in reconnect grace (socketCount: 0) with servesHostLink intact.
-    await paseoA.hosts.update(outboundHost!.registrationId, { enabled: false });
+    await corsoA.hosts.update(outboundHost!.registrationId, { enabled: false });
     await expect
       .poll(async () => findHostLinkSession(await clientB.listConnectedClients())?.socketCount, {
         timeout: 10000,

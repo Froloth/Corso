@@ -5,7 +5,7 @@ import { persist, type StateStorage } from "zustand/middleware";
 import { createStore, type StoreApi } from "zustand/vanilla";
 import { createValidatedPersistStorage } from "@/storage/validated-persist-storage";
 
-const STORAGE_KEY = "@paseo:plugin-scope";
+const STORAGE_KEY = "@corso:plugin-scope";
 const StoredPluginScopeSchema = z.strictObject({ serverId: z.string().nullable() });
 
 interface PluginScopeState {

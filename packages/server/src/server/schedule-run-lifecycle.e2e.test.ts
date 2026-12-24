@@ -11,9 +11,9 @@ import {
   type DaemonTestContext,
 } from "./test-utils/index.js";
 import type { SessionOutboundMessage } from "./messages.js";
-import { getPaseoWorktreesRoot } from "../utils/worktree.js";
+import { getCorsoWorktreesRoot } from "../utils/worktree.js";
 import { createTempDirSync } from "../test-utils/temp-dir.js";
-import { runPaseoCli } from "./test-utils/cli.js";
+import { runCorsoCli } from "./test-utils/cli.js";
 
 type AgentUpdateMessage = Extract<SessionOutboundMessage, { type: "agent_update" }>;
 type WorkspaceUpdateMessage = Extract<SessionOutboundMessage, { type: "workspace_update" }>;
@@ -40,7 +40,7 @@ test.each(["0", "2.5"])(
       ...getFullAccessConfig("codex"),
       cwd: createTempDirSync("heartbeat-cli-"),
     });
-    const result = await runPaseoCli({
+    const result = await runCorsoCli({
       daemon: ctx.daemon,
       agentId: agent.id,
       args: [
@@ -66,7 +66,7 @@ test("CLI agent logs rejects fractional tail counts", async () => {
     ...getFullAccessConfig("codex"),
     cwd: createTempDirSync("logs-cli-"),
   });
-  const result = await runPaseoCli({
+  const result = await runCorsoCli({
     daemon: ctx.daemon,
     args: ["agent", "logs", agent.id, "--tail", "2.5"],
   });
@@ -87,7 +87,7 @@ test.each([
   "",
 ])("CLI schedule create rejects max-runs %j without saving a schedule", async (maxRuns) => {
   const cwd = createTempDirSync("schedule-cli-integer-");
-  const result = await runPaseoCli({
+  const result = await runCorsoCli({
     daemon: ctx.daemon,
     args: [
       "schedule",
@@ -123,7 +123,7 @@ test.each(["2.5", "2runs", "4503599627370496.5"])(
       runOnCreate: false,
     });
     const before = await ctx.client.scheduleInspect({ id: schedule.id });
-    const result = await runPaseoCli({
+    const result = await runCorsoCli({
       daemon: ctx.daemon,
       args: [
         "schedule",
@@ -153,7 +153,7 @@ test.each([
   "CLI schedule create stores max-runs $maxRuns from $limitArgs",
   async ({ limitArgs, maxRuns }) => {
     const cwd = createTempDirSync("schedule-cli-valid-integer-");
-    const result = await runPaseoCli({
+    const result = await runCorsoCli({
       daemon: ctx.daemon,
       args: [
         "schedule",
@@ -190,7 +190,7 @@ test("CLI schedule update preserves, changes, and clears valid run limits", asyn
     { args: ["--max-runs", "5"], maxRuns: 5 },
     { args: ["--no-max-runs"], maxRuns: null },
   ]) {
-    const result = await runPaseoCli({
+    const result = await runCorsoCli({
       daemon: ctx.daemon,
       args: ["schedule", "update", schedule.id, ...args, "--json"],
     });
@@ -209,11 +209,11 @@ function createGitRepo(): string {
   const tempRoot = createTempDirSync("schedule-run-worktree-");
   const repoDir = path.join(tempRoot, "repo");
   execFileSync("git", ["init", "-b", "main", repoDir], { stdio: "pipe" });
-  execFileSync("git", ["config", "user.email", "test@getpaseo.local"], {
+  execFileSync("git", ["config", "user.email", "test@bbdyno.local"], {
     cwd: repoDir,
     stdio: "pipe",
   });
-  execFileSync("git", ["config", "user.name", "Paseo Test"], {
+  execFileSync("git", ["config", "user.name", "Corso Test"], {
     cwd: repoDir,
     stdio: "pipe",
   });
@@ -444,7 +444,7 @@ test("archiveOnFinish=true scheduled run emits a workspace remove", async () => 
   events.stop();
 });
 
-test("a local schedule run in an existing Paseo worktree stays in its project", async () => {
+test("a local schedule run in an existing Corso worktree stays in its project", async () => {
   const repoDir = createGitRepo();
   const source = await ctx.client.createWorkspace({
     source: { kind: "worktree", cwd: repoDir, action: "branch-off" },
@@ -487,9 +487,9 @@ test("a local schedule run in an existing Paseo worktree stays in its project", 
 
 test("worktree isolation creates a run worktree and archiveOnFinish removes it", async () => {
   const repoDir = createGitRepo();
-  const expectedRoot = await getPaseoWorktreesRoot(
+  const expectedRoot = await getCorsoWorktreesRoot(
     repoDir,
-    realpathSync(ctx.daemon.paseoHome),
+    realpathSync(ctx.daemon.corsoHome),
     ctx.daemon.config.worktreesRoot,
   );
   const schedule = await createNewAgentSchedule({
@@ -535,9 +535,9 @@ test("worktree isolation creates a run worktree and archiveOnFinish removes it",
 
 test("update_schedule patches thinking, archive behavior, and isolation for the next run", async () => {
   const repoDir = createGitRepo();
-  const expectedRoot = await getPaseoWorktreesRoot(
+  const expectedRoot = await getCorsoWorktreesRoot(
     repoDir,
-    realpathSync(ctx.daemon.paseoHome),
+    realpathSync(ctx.daemon.corsoHome),
     ctx.daemon.config.worktreesRoot,
   );
   const schedule = await createNewAgentSchedule({

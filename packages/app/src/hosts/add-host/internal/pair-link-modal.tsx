@@ -129,7 +129,7 @@ export function PairLinkModal({ pairLink, onClose, onCancel }: PairLinkModalProp
           nativeID="pair-link-input"
           accessibilityLabel={t("pairing.link.label")}
           onChangeText={handleChangeOfferUrl}
-          placeholder="https://app.paseo.sh/#offer=..."
+          placeholder="https://app.corso.invalid/#offer=..."
           // The keyboard would cover what an external link brings up: its confirmation or refusal.
           autoFocus={externalLink === undefined}
           // What comes back is about this link, so it stays as sent until then.

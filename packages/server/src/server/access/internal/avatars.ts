@@ -1,6 +1,6 @@
 import { readFile, rm } from "node:fs/promises";
 import path from "node:path";
-import type { AccessAvatarPayload, AccessAvatarSource } from "@getpaseo/protocol/messages";
+import type { AccessAvatarPayload, AccessAvatarSource } from "@corso/protocol/messages";
 import {
   InvalidSquareImageError,
   validateSquareImage,
@@ -19,8 +19,8 @@ function isEnoentError(error: unknown): boolean {
   );
 }
 
-export function avatarFilePath(paseoHome: string, accountId: string): string {
-  return path.join(paseoHome, "accounts", "avatars", `${sha256Hex(accountId)}.bin`);
+export function avatarFilePath(corsoHome: string, accountId: string): string {
+  return path.join(corsoHome, "accounts", "avatars", `${sha256Hex(accountId)}.bin`);
 }
 
 export function computeAvatarRevision(mimeType: string, base64Data: string): string {
@@ -57,7 +57,7 @@ function validateAvatarUpload(base64Data: string): ValidatedSquareImage {
 export class AccountAvatarStore {
   private readonly inFlightSaves = new Map<string, Promise<unknown>>();
 
-  constructor(private readonly paseoHome: string) {}
+  constructor(private readonly corsoHome: string) {}
 
   serialize<T>(accountId: string, operation: () => Promise<T>): Promise<T> {
     const previous = this.inFlightSaves.get(accountId) ?? Promise.resolve();
@@ -75,7 +75,7 @@ export class AccountAvatarStore {
    * was there before, for callers whose follow-up database write fails.
    */
   async applySource(accountId: string, source: AccessAvatarSource): Promise<AppliedAvatar> {
-    const targetPath = avatarFilePath(this.paseoHome, accountId);
+    const targetPath = avatarFilePath(this.corsoHome, accountId);
     const upload = source.type === "upload" ? validateAvatarUpload(source.data) : null;
     const previous = await readFile(targetPath).catch((error: unknown) => {
       if (isEnoentError(error)) return null;
@@ -101,12 +101,12 @@ export class AccountAvatarStore {
   }
 
   async remove(accountId: string): Promise<void> {
-    await rm(avatarFilePath(this.paseoHome, accountId), { force: true });
+    await rm(avatarFilePath(this.corsoHome, accountId), { force: true });
   }
 
   async read(accountId: string): Promise<AccessAvatarPayload | null> {
     try {
-      const bytes = await readFile(avatarFilePath(this.paseoHome, accountId));
+      const bytes = await readFile(avatarFilePath(this.corsoHome, accountId));
       const validated = validateSquareImage(bytes, { subject: "Avatar" });
       return {
         data: validated.data,

@@ -57,15 +57,15 @@ describe("NightlyDownloadContent mobile card", () => {
     expect(html).toContain(">iOS<");
 
     const expectedApkHref = thanksPageHref(
-      "https://github.com/getpaseo/paseo/releases/download/v0.21.5-nightly.20261215.1/Paseo-0.21.5-nightly.20261215.1-android.apk",
+      "https://github.com/bbdyno/Corso/releases/download/v0.21.5-nightly.20261215.1/Corso-0.21.5-nightly.20261215.1-android.apk",
       "en",
     ).replaceAll("&", "&amp;");
     expect(html).toContain(`href="${expectedApkHref}"`);
     expect(html).toContain(
-      'href="https://github.com/getpaseo/paseo/releases/tag/v0.21.5-nightly.20261215.1"',
+      'href="https://github.com/bbdyno/Corso/releases/tag/v0.21.5-nightly.20261215.1"',
     );
     expect(html).toContain(">APK<");
-    expect(html).toContain("Paseo Nightly");
+    expect(html).toContain("Corso Nightly");
 
     expect(html).toContain(`href="${testFlightBetaUrl}"`);
     expect(html).toContain(">TestFlight<");
@@ -125,8 +125,8 @@ describe("NightlyDownloadContent mobile card", () => {
     );
 
     expect(html).toContain(">移动端<");
-    expect(html).toContain("作为 Paseo Nightly 并行安装");
-    expect(html).toContain("会覆盖 App Store 版 Paseo");
+    expect(html).toContain("作为 Corso Nightly 并行安装");
+    expect(html).toContain("会覆盖 App Store 版 Corso");
     expect(html).toContain("/zh-CN/download/thanks?");
   });
 });

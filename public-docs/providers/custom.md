@@ -1,6 +1,6 @@
 ---
 title: Custom providers
-description: Configure custom providers, alternative endpoints, multiple provider profiles, custom binaries, and ACP agents in ~/.paseo/config.json.
+description: Configure custom providers, alternative endpoints, multiple provider profiles, custom binaries, and ACP agents in ~/.corso/config.json.
 nav: Custom providers
 order: 132
 category: Features
@@ -8,7 +8,7 @@ category: Features
 
 # Custom providers
 
-Configure custom providers, binary overrides, and unlisted ACP agents under `agents.providers` in [`~/.paseo/config.json`](/docs/reference/configuration#configjson). Anything beyond the built-in [providers](/docs/providers) lives there. You can:
+Configure custom providers, binary overrides, and unlisted ACP agents under `agents.providers` in [`~/.corso/config.json`](/docs/reference/configuration#configjson). Anything beyond the built-in [providers](/docs/providers) lives there. You can:
 
 - **Extend** a built-in provider to point at a different API, such as Z.AI, Alibaba Cloud Qwen, a proxy, or a self-hosted endpoint.
 - **Add multiple provider profiles**: create separate entries against the same underlying provider with different credentials or curated model lists.
@@ -16,7 +16,7 @@ Configure custom providers, binary overrides, and unlisted ACP agents under `age
 - **Add ACP agents**: register Gemini CLI, Qwen Code, or any agent that speaks the Agent Client Protocol over stdio.
 - **Disable** a provider that you do not use.
 
-After editing `~/.paseo/config.json`, run `paseo reload`. Provider changes apply to future launches without restarting the daemon.
+After editing `~/.corso/config.json`, run `corso reload`. Provider changes apply to future launches without restarting the daemon.
 
 Provider IDs must be lowercase alphanumeric with hyphens (`/^[a-z][a-z0-9-]*$/`). A new custom provider requires `extends` (a built-in provider ID or `"acp"`) and a `label`. To override a bundled provider plugin, use its provider ID and omit `extends`. For [Muse Code](/docs/providers/muse-code), set command or environment overrides under `agents.providers.muse`.
 
@@ -153,7 +153,7 @@ Create as many entries as you need against the same built-in provider. Each entr
 
 ## ACP providers
 
-Add any agent that speaks [ACP](https://agentclientprotocol.com) over stdio by setting `extends` to `"acp"` and providing `command`. Paseo spawns the process, sends an `initialize` JSON-RPC request, and reads the capabilities, modes, and models that the agent reports at runtime.
+Add any agent that speaks [ACP](https://agentclientprotocol.com) over stdio by setting `extends` to `"acp"` and providing `command`. Corso spawns the process, sends an `initialize` JSON-RPC request, and reads the capabilities, modes, and models that the agent reports at runtime.
 
 ```json
 {
@@ -207,7 +207,7 @@ Set `enabled` to `false` to hide a built-in provider from the app:
 
 ## Full reference
 
-- See [docs/custom-providers.md](https://github.com/getpaseo/paseo/blob/main/docs/custom-providers.md) on GitHub for the complete field reference (`extends`, `label`, `command`, `env`, `options`, `models`, `additionalModels`, `disallowedTools`, `paseoTools`, `enabled`, `order`), model and thinking-option schemas, and deeper examples for each plan.
-- See [Limit Paseo tools by provider](/docs/mcp#limit-paseo-tools-by-provider) for `paseoTools` configuration.
+- See [docs/custom-providers.md](https://github.com/bbdyno/Corso/blob/main/docs/custom-providers.md) on GitHub for the complete field reference (`extends`, `label`, `command`, `env`, `options`, `models`, `additionalModels`, `disallowedTools`, `corsoTools`, `enabled`, `order`), model and thinking-option schemas, and deeper examples for each plan.
+- See [Limit Corso tools by provider](/docs/mcp#limit-corso-tools-by-provider) for `corsoTools` configuration.
 - See [`config.json` reference](/docs/reference/configuration#configjson) for top-level daemon configuration and reload behavior.
 - See [Provider plugins](/docs/plugins/providers) to package a provider integration as an installable plugin.

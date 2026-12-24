@@ -132,7 +132,7 @@ export function shouldInstallAppUpdateOnQuit(input: {
   return !(input.platform === "linux" && input.isAppImage);
 }
 
-const APP_UPDATE_DOWNLOAD_PROGRESS_EVENT = "paseo:event:app-update-download-progress";
+const APP_UPDATE_DOWNLOAD_PROGRESS_EVENT = "corso:event:app-update-download-progress";
 const activeProgressBarWindows = new WeakSet<BrowserWindow>();
 
 // macOS 26 Intel under Electron 44 wedges the main process and leaks gigabytes of
@@ -288,7 +288,7 @@ class ElectronAppUpdateRuntime implements AppUpdateRuntime {
     this.configuration = input;
     autoUpdater.autoDownload = input.autoDownload;
     autoUpdater.autoRunAppAfterInstall = true;
-    // Paseo revalidates the current manifest before explicitly installing on quit.
+    // Corso revalidates the current manifest before explicitly installing on quit.
     // Electron's built-in handler would install an older download without checking
     // whether a newer release has superseded it.
     autoUpdater.autoInstallOnAppQuit = false;
@@ -305,7 +305,7 @@ class ElectronAppUpdateRuntime implements AppUpdateRuntime {
     this.configured = true;
 
     // electron-updater logs every emitted error before consumers can classify it.
-    // Paseo reports genuine check, runtime, and install failures through the
+    // Corso reports genuine check, runtime, and install failures through the
     // callbacks below, so leave internal error logging disabled to avoid both
     // duplicate logs and expected missing-channel noise.
     const updaterLogger = autoUpdater.logger;

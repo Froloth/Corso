@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { z, type ZodType } from "zod";
 import { ProviderLaunchSchema, type ProviderLaunch } from "./provider.js";
-import type { JsonValue } from "@getpaseo/protocol/agent-types";
+import type { JsonValue } from "@corso/protocol/agent-types";
 
 export interface UsageWindow {
   id: string;
@@ -66,7 +66,7 @@ export type UsageReport =
       status: "error";
       error: string;
       /**
-       * ISO time when fetching again can succeed, such as when a vendor's rate limit ends. Paseo
+       * ISO time when fetching again can succeed, such as when a vendor's rate limit ends. Corso
        * does not call `fetch` for this account before then, except when the user selects Refresh.
        */
       retryAt?: string;
@@ -126,14 +126,14 @@ export interface UsageSourceRegistration {
   locatorEnvKeys?: readonly string[];
   input: ZodType;
   /**
-   * When Paseo calls `fetch`. "automatic" (the default) fetches when a client lists usage and
+   * When Corso calls `fetch`. "automatic" (the default) fetches when a client lists usage and
    * refreshes the result every few minutes. "manual" fetches only when the user selects Refresh:
    * lists show the last result, or a prompt to refresh before the first one, and a failure is
    * not retried. Use it when each fetch costs the user something, such as a vendor's quota check.
    */
   refresh?: "automatic" | "manual";
   /**
-   * How long Paseo caches a successful automatic fetch before calling `fetch` again, in
+   * How long Corso caches a successful automatic fetch before calling `fetch` again, in
    * milliseconds. Defaults to five minutes (`300_000`). Ignored when `refresh` is `"manual"`.
    */
   cacheTtlMs?: number;

@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { DaemonClientConfig } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClientConfig } from "@corso/client/internal/daemon-client";
 import {
   DaemonAuthenticationError,
   DaemonHelloRejectedError,
-} from "@getpaseo/client/internal/daemon-client";
+} from "@corso/client/internal/daemon-client";
 import type { DaemonConnectionDependencies, DaemonProbeClient } from "./test-daemon-connection";
 import { createHostLogger } from "@/runtime/host-logger";
 import { createDeferred, type Deferred } from "@/test-utils/deferred";
@@ -77,9 +77,9 @@ class FakeDaemonProbe {
     createDesktopTransportFactory: () => null,
     buildDesktopTransportUrl: (target) => {
       if (target.transportType === "ssh") {
-        return `paseo+desktop://ssh?host=${encodeURIComponent(target.host)}`;
+        return `corso+desktop://ssh?host=${encodeURIComponent(target.host)}`;
       }
-      return `paseo+desktop://${target.transportType}?path=${encodeURIComponent(target.transportPath)}`;
+      return `corso+desktop://${target.transportType}?path=${encodeURIComponent(target.transportPath)}`;
     },
     createClient: (config) => {
       const client = new FakeDaemonClient(this, config);
@@ -117,7 +117,7 @@ describe("test-daemon-connection connectToDaemon", () => {
     async (serverId) => {
       const { connectToDaemon } = await import("./test-daemon-connection");
       const result = await connectToDaemon(
-        { id: "direct:test", type: "directTcp", endpoint: "localhost:6767" },
+        { id: "direct:test", type: "directTcp", endpoint: "localhost:7373" },
         { serverId },
         probe.deps,
       );
@@ -141,11 +141,11 @@ describe("test-daemon-connection connectToDaemon", () => {
   );
 
   it.each([
-    { id: "direct:lan:6767", type: "directTcp" as const, endpoint: "lan:6767" },
+    { id: "direct:lan:7373", type: "directTcp" as const, endpoint: "lan:7373" },
     {
       id: "relay:test",
       type: "relay" as const,
-      relayEndpoint: "relay.paseo.sh:443",
+      relayEndpoint: "relay.corso.invalid:443",
       daemonPublicKeyB64: "pubkey",
     },
   ])("adoptable $type probe clients use the app WebSocket factory", async (connection) => {
@@ -159,7 +159,7 @@ describe("test-daemon-connection connectToDaemon", () => {
     }
   });
 
-  const lanConnection = { id: "direct:lan:6767", type: "directTcp" as const, endpoint: "lan:6767" };
+  const lanConnection = { id: "direct:lan:7373", type: "directTcp" as const, endpoint: "lan:7373" };
 
   it("closes a probe aborted while it waits for the host", async () => {
     const { connectToDaemon } = await import("./test-daemon-connection");
@@ -194,9 +194,9 @@ describe("test-daemon-connection connectToDaemon", () => {
     const { connectToDaemon } = await import("./test-daemon-connection");
     const first = await connectToDaemon(
       {
-        id: "direct:lan:6767",
+        id: "direct:lan:7373",
         type: "directTcp",
-        endpoint: "lan:6767",
+        endpoint: "lan:7373",
       },
       undefined,
       probe.deps,
@@ -205,9 +205,9 @@ describe("test-daemon-connection connectToDaemon", () => {
 
     const second = await connectToDaemon(
       {
-        id: "direct:lan:6767",
+        id: "direct:lan:7373",
         type: "directTcp",
-        endpoint: "lan:6767",
+        endpoint: "lan:7373",
       },
       undefined,
       probe.deps,
@@ -231,9 +231,9 @@ describe("test-daemon-connection connectToDaemon", () => {
 
     const result = await connectToDaemon(
       {
-        id: "direct:lan:6767",
+        id: "direct:lan:7373",
         type: "directTcp",
-        endpoint: "lan:6767",
+        endpoint: "lan:7373",
       },
       undefined,
       deps,
@@ -252,7 +252,7 @@ describe("test-daemon-connection connectToDaemon", () => {
       async replace() {},
     });
     const { client } = await connectToDaemon(
-      { id: "direct:lan:6767", type: "directTcp", endpoint: "lan:6767" },
+      { id: "direct:lan:7373", type: "directTcp", endpoint: "lan:7373" },
       { createPluginClientBundleStore },
       probe.deps,
     );
@@ -264,16 +264,16 @@ describe("test-daemon-connection connectToDaemon", () => {
     const { connectToDaemon } = await import("./test-daemon-connection");
     const result = await connectToDaemon(
       {
-        id: "socket:/tmp/paseo.sock",
+        id: "socket:/tmp/corso.sock",
         type: "directSocket",
-        path: "/tmp/paseo.sock",
+        path: "/tmp/corso.sock",
       },
       undefined,
       probe.deps,
     );
     await result.client.close();
 
-    expect(probe.createdConfigs()[0]?.url).toBe("paseo+desktop://socket?path=%2Ftmp%2Fpaseo.sock");
+    expect(probe.createdConfigs()[0]?.url).toBe("corso+desktop://socket?path=%2Ftmp%2Fcorso.sock");
   });
 
   it("uses the desktop transport for Remote SSH connections", async () => {
@@ -281,7 +281,7 @@ describe("test-daemon-connection connectToDaemon", () => {
     const transportFactory = vi.fn();
     const result = await connectToDaemon(
       {
-        id: "ssh:deploy%40example.com:2222:%2Fkeys%2Fpaseo",
+        id: "ssh:deploy%40example.com:2222:%2Fkeys%2Fcorso",
         type: "remoteSsh",
         host: "deploy@example.com",
         sshPort: 2222,
@@ -296,7 +296,7 @@ describe("test-daemon-connection connectToDaemon", () => {
     await result.client.close();
 
     expect(probe.createdConfigs()[0]).toMatchObject({
-      url: "paseo+desktop://ssh?host=deploy%40example.com",
+      url: "corso+desktop://ssh?host=deploy%40example.com",
       transportFactory,
     });
   });
@@ -305,9 +305,9 @@ describe("test-daemon-connection connectToDaemon", () => {
     const { connectToDaemon } = await import("./test-daemon-connection");
     const result = await connectToDaemon(
       {
-        id: "direct:lan:6767",
+        id: "direct:lan:7373",
         type: "directTcp",
-        endpoint: "lan:6767",
+        endpoint: "lan:7373",
       },
       { password: "shared-secret" },
       probe.deps,
@@ -326,9 +326,9 @@ describe("test-daemon-connection connectToDaemon", () => {
     };
     const result = await connectToDaemon(
       {
-        id: "direct:lan:6767",
+        id: "direct:lan:7373",
         type: "directTcp",
-        endpoint: "lan:6767",
+        endpoint: "lan:7373",
       },
       { trace },
       probe.deps,
@@ -355,9 +355,9 @@ describe("test-daemon-connection connectToDaemon", () => {
 
     const plainResult = await connectToDaemon(
       {
-        id: "relay:relay.paseo.sh:443",
+        id: "relay:relay.corso.invalid:443",
         type: "relay",
-        relayEndpoint: "relay.paseo.sh:443",
+        relayEndpoint: "relay.corso.invalid:443",
         useTls: false,
         daemonPublicKeyB64: "pubkey",
       },
@@ -367,7 +367,7 @@ describe("test-daemon-connection connectToDaemon", () => {
     await plainResult.client.close();
 
     expect(probe.createdConfigs()[0]?.url).toMatch(/^wss:\/\/\[::1\]\/ws\?/);
-    expect(probe.createdConfigs()[1]?.url).toMatch(/^ws:\/\/relay\.paseo\.sh:443\/ws\?/);
+    expect(probe.createdConfigs()[1]?.url).toMatch(/^ws:\/\/relay\.corso\.sh:443\/ws\?/);
   });
 
   it("surfaces auth rejection as an incorrect password", async () => {
@@ -380,9 +380,9 @@ describe("test-daemon-connection connectToDaemon", () => {
     await expect(
       connectToDaemon(
         {
-          id: "direct:lan:6767",
+          id: "direct:lan:7373",
           type: "directTcp",
-          endpoint: "lan:6767",
+          endpoint: "lan:7373",
         },
         { password: "wrong-secret" },
         probe.deps,
@@ -408,9 +408,9 @@ describe("test-daemon-connection connectToDaemon", () => {
 
     const error = await connectToDaemon(
       {
-        id: "direct:lan:6767",
+        id: "direct:lan:7373",
         type: "directTcp",
-        endpoint: "lan:6767",
+        endpoint: "lan:7373",
       },
       {},
       probe.deps,
@@ -431,9 +431,9 @@ describe("test-daemon-connection connectToDaemon", () => {
     await expect(
       connectToDaemon(
         {
-          id: "direct:lan:6767",
+          id: "direct:lan:7373",
           type: "directTcp",
-          endpoint: "lan:6767",
+          endpoint: "lan:7373",
         },
         { password: "shared-secret" },
         probe.deps,
@@ -450,7 +450,7 @@ describe("test-daemon-connection connectToDaemon", () => {
       {
         id: "relay:test",
         type: "relay",
-        relayEndpoint: "relay.paseo.sh:443",
+        relayEndpoint: "relay.corso.invalid:443",
         daemonPublicKeyB64: "pubkey",
       },
       "srv_probe_test",
@@ -481,9 +481,9 @@ describe("test-daemon-connection connectToDaemon", () => {
     const routeId = "rt-2nrmx77olntinarpfhkhs7win5pheswrd3tjcup6foc3uqkiz4dq";
     const config = await buildClientConfig(
       {
-        id: "relay:wss:relay.paseo.sh:443",
+        id: "relay:wss:relay.corso.invalid:443",
         type: "relay",
-        relayEndpoint: "relay.paseo.sh:443",
+        relayEndpoint: "relay.corso.invalid:443",
         useTls: true,
         daemonPublicKeyB64: "pubkey",
         routeId,
@@ -497,13 +497,13 @@ describe("test-daemon-connection connectToDaemon", () => {
 
   it("wires deviceKeyStore, serverId, and transient invite into buildClientConfig", async () => {
     const { buildClientConfig } = await import("./test-daemon-connection");
-    const { createMemoryDeviceKeyStore } = await import("@getpaseo/client");
+    const { createMemoryDeviceKeyStore } = await import("@corso/client");
     const keyStore = createMemoryDeviceKeyStore();
     const config = await buildClientConfig(
       {
-        id: "direct:lan:6767",
+        id: "direct:lan:7373",
         type: "directTcp",
-        endpoint: "lan:6767",
+        endpoint: "lan:7373",
       },
       "srv_probe_test",
       { invite: "inv_one_time_123" },
@@ -531,9 +531,9 @@ describe("test-daemon-connection connectToDaemon", () => {
     );
     const pipeConfig = await buildClientConfig(
       {
-        id: "pipe:\\\\.\\pipe\\paseo-owner-123",
+        id: "pipe:\\\\.\\pipe\\corso-owner-123",
         type: "directPipe",
-        path: "\\\\.\\pipe\\paseo-owner-123",
+        path: "\\\\.\\pipe\\corso-owner-123",
       },
       "srv_owner",
       {},

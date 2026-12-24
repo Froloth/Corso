@@ -31,7 +31,7 @@ import { useFreshListings } from "./queries";
 import { createSourceInstall } from "./source-install";
 import type { PluginGallery } from "./use-plugin-gallery";
 
-const PLUGIN_SOURCE_DOCS_URL = "https://paseo.sh/docs/plugins/reference#plugin-sources";
+const PLUGIN_SOURCE_DOCS_URL = "https://corso.invalid/docs/plugins/reference#plugin-sources";
 // Any host that installs from sources can take the one being typed.
 const TYPED_SOURCE = { source: "typed", subject: undefined, listingId: undefined };
 

@@ -190,7 +190,7 @@ async function archiveWorktreeQuietly(
   client: Awaited<ReturnType<typeof connectNewWorkspaceDaemonClient>>,
   worktreePath: string,
 ): Promise<void> {
-  await client.archivePaseoWorktree({ worktreePath }).catch(() => undefined);
+  await client.archiveCorsoWorktree({ worktreePath }).catch(() => undefined);
 }
 
 async function createWorkspaceViaUi(
@@ -438,7 +438,7 @@ test.describe("Workspace archive undo", () => {
   test("opening the workspace while its undo is still running keeps its tabs", async ({ page }) => {
     const teardown = createGatedTeardown();
     const repo = await createTempGitRepo("archive-undo-tabs-", {
-      paseoConfig: teardown.paseoConfig,
+      corsoConfig: teardown.corsoConfig,
     });
     const seedClient = await connectSeedClient();
     try {
@@ -506,7 +506,7 @@ test.describe("Workspace archive undo", () => {
   test("archives a restored workspace while its undo is queued", async ({ page }) => {
     const teardown = createGatedTeardown();
     const repo = await createTempGitRepo("archive-undo-archive-", {
-      paseoConfig: teardown.paseoConfig,
+      corsoConfig: teardown.corsoConfig,
     });
 
     try {

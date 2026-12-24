@@ -2,7 +2,7 @@ import type {
   AgentOptionControl,
   AgentSessionConfig,
   ProviderOptions,
-} from "@getpaseo/protocol/agent-types";
+} from "@corso/protocol/agent-types";
 import { shallow } from "zustand/shallow";
 import { withoutLostControls } from "./lost-controls";
 

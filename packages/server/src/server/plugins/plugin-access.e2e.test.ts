@@ -1,13 +1,13 @@
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
-import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import { createMemoryDeviceKeyStore, generateDeviceKeypair } from "@getpaseo/client";
-import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
+import { DaemonClient } from "@corso/client/internal/daemon-client";
+import { createMemoryDeviceKeyStore, generateDeviceKeypair } from "@corso/client";
+import { CLIENT_CAPS } from "@corso/protocol/client-capabilities";
 import { expect, test } from "vitest";
 import { createTempDir } from "../../test-utils/temp-dir.js";
 import { resolveDaemonVersion } from "../daemon-version.js";
 import { createTestAgentClient, createTestAgentClients } from "../test-utils/fake-agent-client.js";
-import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestCorsoDaemon } from "../test-utils/corso-daemon.js";
 
 interface AuditRecord {
   hook: string;
@@ -16,21 +16,21 @@ interface AuditRecord {
   origin: { sessionId?: string; transport?: string };
 }
 
-test("enforces caller-scoped ctx.paseo, per-RPC permissions, service server.paseo, and access.*.after audit hooks", async () => {
-  const pluginDirectory = await createTempDir("paseo-access-plugin-");
-  const workspaceDirectory = await createTempDir("paseo-access-workspace-");
+test("enforces caller-scoped ctx.corso, per-RPC permissions, service server.corso, and access.*.after audit hooks", async () => {
+  const pluginDirectory = await createTempDir("corso-access-plugin-");
+  const workspaceDirectory = await createTempDir("corso-access-workspace-");
   const version = resolveDaemonVersion(import.meta.url);
   await writeFile(
-    path.join(pluginDirectory, "paseo-plugin.json"),
+    path.join(pluginDirectory, "corso-plugin.json"),
     JSON.stringify({
       id: "access-guard",
-      requirements: { paseo: `>=${version}` },
+      requirements: { corso: `>=${version}` },
     }),
   );
   await writeFile(
     path.join(pluginDirectory, "index.server.ts"),
-    `import { defineRpc, defineSubscription } from "@getpaseo/plugin";
-import type { PluginServerContext } from "@getpaseo/plugin/server";
+    `import { defineRpc, defineSubscription } from "@corso/plugin";
+import type { PluginServerContext } from "@corso/plugin/server";
 import { z } from "zod";
 
 const sendAsCaller = defineRpc({
@@ -152,16 +152,16 @@ export default function contribute(server: PluginServerContext) {
   }
 
   server.handle(sendAsCaller, async ({ agentId, prompt }, ctx) => {
-    await ctx.paseo.agents.ref(agentId).send(prompt);
+    await ctx.corso.agents.ref(agentId).send(prompt);
     let daemonManageError: string | null = null;
     try {
-      await ctx.paseo.config.patch({ pluginsEnabled: false });
+      await ctx.corso.config.patch({ pluginsEnabled: false });
     } catch (error) {
       daemonManageError = error instanceof Error ? error.message : String(error);
     }
     let accessManageError: string | null = null;
     try {
-      await ctx.paseo.access.accounts.upsertExternal({
+      await ctx.corso.access.accounts.upsertExternal({
         provider: "scim",
         subject: "escalate",
         label: "Escalate",
@@ -183,12 +183,12 @@ export default function contribute(server: PluginServerContext) {
   server.handle(sendAsService, async ({ agentId, prompt }) => {
     // Creating an invitation ensures plugin:<id> exists in the accounts table and exercises
     // human attribution skipping for service accounts that issued invitations.
-    await server.paseo.access.invitations.create({
+    await server.corso.access.invitations.create({
       targetKind: "new_account",
       targetLabel: "Temp Invite",
       targetPermissions: ["workspace.read"],
     });
-    await server.paseo.agents.ref(agentId).send(prompt);
+    await server.corso.agents.ref(agentId).send(prompt);
     return { invited: true };
   });
 
@@ -196,7 +196,7 @@ export default function contribute(server: PluginServerContext) {
 
   server.handle(manageExternal, async (input) => {
     if (input.op === "upsert") {
-      const res = await server.paseo.access.accounts.upsertExternal({
+      const res = await server.corso.access.accounts.upsertExternal({
         provider: "scim",
         subject: input.subject,
         label: "External User",
@@ -205,14 +205,14 @@ export default function contribute(server: PluginServerContext) {
       return { accountId: res.id };
     }
     if (input.op === "revoke") {
-      const res = await server.paseo.access.accounts.revoke(input.accountId);
+      const res = await server.corso.access.accounts.revoke(input.accountId);
       return { revoked: res.revoked };
     }
     if (input.op === "evict-session") {
-      const res = await server.paseo.access.sessions.evict({ sessionId: input.sessionId });
+      const res = await server.corso.access.sessions.evict({ sessionId: input.sessionId });
       return { evicted: res.evicted };
     }
-    const res = await server.paseo.access.sessions.evict({ accountId: input.accountId });
+    const res = await server.corso.access.sessions.evict({ accountId: input.accountId });
     return { evicted: res.evicted };
   });
 
@@ -223,7 +223,7 @@ export default function contribute(server: PluginServerContext) {
       seq += 1;
       let writeError: string | null = null;
       try {
-        await ctx.paseo.agents.ref(agentId).send("Should fail after narrowing");
+        await ctx.corso.agents.ref(agentId).send("Should fail after narrowing");
       } catch (error) {
         writeError = error instanceof Error ? error.message : String(error);
       }
@@ -262,7 +262,7 @@ export default function contribute(server: PluginServerContext) {
 `,
   );
 
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestCorsoDaemon({
     agentClients: { ...createTestAgentClients(), pi: createTestAgentClient("pi") },
   });
   const owner = new DaemonClient({
@@ -293,7 +293,7 @@ export default function contribute(server: PluginServerContext) {
       url: `ws://127.0.0.1:${daemon.port}/ws`,
       appVersion: version,
       clientId: "clid_bad_invite",
-      invite: "paseo_inv_invalid",
+      invite: "corso_inv_invalid",
       deviceKeyStore: createMemoryDeviceKeyStore(generateDeviceKeypair()),
       capabilities: { [CLIENT_CAPS.deviceAuth]: true, [CLIENT_CAPS.evolvableHelloRejection]: true },
     });
@@ -340,7 +340,7 @@ export default function contribute(server: PluginServerContext) {
       collaborator.invokePluginRpc("access-guard", "does-not-exist", {}),
     ).rejects.toMatchObject({ code: "access_denied" });
 
-    // 3. No confused deputy + automatic caller attribution stamp through ctx.paseo.
+    // 3. No confused deputy + automatic caller attribution stamp through ctx.corso.
     const aliceStatus = await collaborator.getAccessStatus();
     const result = (await collaborator.invokePluginRpc("access-guard", "send-as-caller", {
       agentId,
@@ -456,7 +456,7 @@ export default function contribute(server: PluginServerContext) {
         }),
       );
 
-    // 6. Explicit service account (server.paseo): upsert external, evict Alice, revoke external.
+    // 6. Explicit service account (server.corso): upsert external, evict Alice, revoke external.
     const upserted = (await owner.invokePluginRpc("access-guard", "manage-external", {
       op: "upsert",
       subject: "scim-42",

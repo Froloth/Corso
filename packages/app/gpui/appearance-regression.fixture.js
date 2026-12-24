@@ -118,4 +118,4 @@ function AppearanceRegression() {
   );
 }
 
-AppRegistry.registerComponent("Paseo", () => AppearanceRegression);
+AppRegistry.registerComponent("Corso", () => AppearanceRegression);

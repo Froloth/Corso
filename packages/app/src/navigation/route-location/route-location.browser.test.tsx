@@ -225,7 +225,7 @@ function createValueBucket(): { value: string | null } {
   return { value: null };
 }
 
-function mountRealPaseoRouter(options: TestRouterAppOptions = {}) {
+function mountRealCorsoRouter(options: TestRouterAppOptions = {}) {
   const initialServerId = options.initialServerId ?? "srv-1";
   const initialWorkspaceId = options.initialWorkspaceId ?? "ws-1";
   const knownHosts = (options.knownHosts ?? [initialServerId]).map((serverId) => ({ serverId }));
@@ -304,9 +304,9 @@ function makeLiveWorkspaceDescriptor(id: string): WorkspaceDescriptor {
     id,
     name: id,
     projectId: "prj-1",
-    projectDisplayName: "paseo",
-    projectRootPath: "/tmp/paseo",
-    workspaceDirectory: `/tmp/paseo/${id}`,
+    projectDisplayName: "corso",
+    projectRootPath: "/tmp/corso",
+    workspaceDirectory: `/tmp/corso/${id}`,
     worktreeSlug: id,
     projectKind: "git",
     workspaceKind: "local_checkout",
@@ -376,7 +376,7 @@ describe("RouteLocationProvider + real StackRouter integration", () => {
       return null;
     });
 
-    const app = mountRealPaseoRouter({
+    const app = mountRealCorsoRouter({
       initialServerId: "srv-1",
       initialWorkspaceId: "ws-1",
       shellChildren: (
@@ -429,7 +429,7 @@ describe("RouteLocationProvider + real StackRouter integration", () => {
       return null;
     }
 
-    const app = mountRealPaseoRouter({
+    const app = mountRealCorsoRouter({
       initialServerId: "srv-1",
       initialWorkspaceId: "ws-1",
       preventSettingsRemove: true,
@@ -469,7 +469,7 @@ describe("RouteLocationProvider + real StackRouter integration", () => {
   it("P0 #3: /h/srv-1/workspace/ws-2?open=agent:a2 from ws-1 opens a2 strictly in ws-2 in Commit 1's layout pass and clears open", () => {
     useWorkspaceLayoutStore.setState({ pendingOpenByWorkspace: {} });
     let firstWs2LayoutPending: Record<string, unknown> | null = null;
-    const app = mountRealPaseoRouter({
+    const app = mountRealCorsoRouter({
       initialServerId: "srv-1",
       initialWorkspaceId: "ws-1",
       onWorkspaceLeafLayout: (obs) => {
@@ -516,14 +516,14 @@ describe("RouteLocationProvider + real StackRouter integration", () => {
       return null;
     };
 
-    const appA = mountRealPaseoRouter({
+    const appA = mountRealCorsoRouter({
       knownHosts: ["srv-a"],
       initialServerId: "srv-a",
       initialWorkspaceId: "ws-a1",
       registerGlobalRef: false,
       shellChildren: <ProbeA />,
     });
-    const appB = mountRealPaseoRouter({
+    const appB = mountRealCorsoRouter({
       knownHosts: ["srv-b"],
       initialServerId: "srv-b",
       initialWorkspaceId: "ws-b1",
@@ -581,7 +581,7 @@ describe("RouteLocationProvider + real StackRouter integration", () => {
 
   it("P1 #2: returning from /settings to WS1 or WS2 passes non-null activeSelection on Render 1 with zero null flash", () => {
     const observations: WorkspaceLeafObservation[] = [];
-    const app = mountRealPaseoRouter({
+    const app = mountRealCorsoRouter({
       initialServerId: "srv-1",
       initialWorkspaceId: "ws-1",
       onWorkspaceLeafRender: (obs) => observations.push(obs),
@@ -615,7 +615,7 @@ describe("RouteLocationProvider + real StackRouter integration", () => {
 
   it("P1 #4: cross-host switch updates HostRouteProvider before leaf renders hostB/ws2, and unknown host redirects to /new", () => {
     const observations: WorkspaceLeafObservation[] = [];
-    const app = mountRealPaseoRouter({
+    const app = mountRealCorsoRouter({
       knownHosts: ["host-a", "host-b"],
       initialServerId: "host-a",
       initialWorkspaceId: "ws-1",
@@ -664,7 +664,7 @@ describe("RouteLocationProvider + real StackRouter integration", () => {
       return null;
     }
 
-    const app = mountRealPaseoRouter({
+    const app = mountRealCorsoRouter({
       initialServerId: "srv-1",
       initialWorkspaceId: "ws-1",
       onCommitActiveWorkspace: commitSpy,
@@ -707,7 +707,7 @@ describe("RouteLocationProvider + real StackRouter integration", () => {
       return null;
     }
 
-    const app = mountRealPaseoRouter({
+    const app = mountRealCorsoRouter({
       initialServerId: "srv-1",
       initialWorkspaceId: "ws-1",
       onWorkspaceLeafRender: (obs) => observations.push(obs),
@@ -752,7 +752,7 @@ describe("RouteLocationProvider + real StackRouter integration", () => {
     }
 
     const testQueryClient = new QueryClient();
-    const app = mountRealPaseoRouter({
+    const app = mountRealCorsoRouter({
       knownHosts: ["host-a", "host-b"],
       initialServerId: "host-a",
       initialWorkspaceId: "ws-1",
@@ -769,12 +769,12 @@ describe("RouteLocationProvider + real StackRouter integration", () => {
       null;
     act(() => {
       // Press 1: host-a/ws-1 -> host-b/ws-2 via POP_TO on rootStack.
-      expect(dispatchAction("paseo/workspace.next")).toBe(true);
+      expect(dispatchAction("corso/workspace.next")).toBe(true);
       // Before React flushes HostRouteLayout's child StackRouter state, the nested hostStack
       // still reflects the outgoing host-a/ws-1.
       locationBetweenPresses = getCurrentRouteLocation().activeWorkspace;
       // Press 2 in the same tick must advance from pending host-b/ws-2 -> host-b/ws-3.
-      expect(dispatchAction("paseo/workspace.next")).toBe(true);
+      expect(dispatchAction("corso/workspace.next")).toBe(true);
     });
 
     expect(locationBetweenPresses).toEqual({ serverId: "host-a", workspaceId: "ws-1" });
@@ -798,7 +798,7 @@ describe("RouteLocationProvider + real StackRouter integration", () => {
     expect(getCurrentRouteLocation().activeWorkspace).toBeNull();
     // Stepping from /settings starts cleanly from null -> first target (host-a/ws-1), not a leaked jump.
     act(() => {
-      expect(dispatchAction("paseo/workspace.next")).toBe(true);
+      expect(dispatchAction("corso/workspace.next")).toBe(true);
     });
     expect(getCurrentRouteLocation().activeWorkspace).toEqual({
       serverId: "host-a",
@@ -826,7 +826,7 @@ describe("RouteLocationProvider + real StackRouter integration", () => {
       return null;
     });
 
-    const app = mountRealPaseoRouter({
+    const app = mountRealCorsoRouter({
       initialServerId: "srv-1",
       initialWorkspaceId: "ws-live",
       shellChildren: (

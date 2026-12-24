@@ -12,7 +12,7 @@ import type {
   McpServerStatus,
   McpServerTunnelStatus,
   TunnelExposure,
-} from "@getpaseo/protocol/messages";
+} from "@corso/protocol/messages";
 import type { DaemonDatabase } from "../database/index.js";
 import type { DaemonMcpServerAuthConfig, DaemonMcpServerConfig } from "../persisted-config.js";
 import type { TunnelManager } from "../tunnels/manager.js";
@@ -241,14 +241,14 @@ function mergeConfig(
 }
 
 /**
- * MCP Server: Paseo's top-level tools over HTTP at `/mcp` on the daemon's main server.
+ * MCP Server: Corso's top-level tools over HTTP at `/mcp` on the daemon's main server.
  * Each client uses a revocable Bearer token with explicit permissions: one the owner created, or
  * one issued over OAuth to an app the owner approved from a connected device. With both off, every
  * client gets the default permissions. When a tunnel is configured, an internal loopback-only
  * listener (`127.0.0.1:0`) mounts only these routes so the tunnel never exposes the rest of the
  * daemon.
  */
-export class PaseoMcpServer {
+export class CorsoMcpServer {
   /** MCP and OAuth routes for the daemon port. Other paths fall through. */
   readonly routes: express.RequestHandler;
 
@@ -627,7 +627,7 @@ export class PaseoMcpServer {
         host: "127.0.0.1",
         port,
         label: "MCP Server",
-        slug: "paseo-mcp",
+        slug: "corso-mcp",
         waitForReady: false,
       });
       // The provider may already have reported ready, which makes the returned snapshot stale.

@@ -522,7 +522,7 @@ export function MenuOverlay({
     [onClose],
   );
   const overlayHandle = useOverlayRegistration({
-    name: "paseo/menu",
+    name: "corso/menu",
     keys: ["Escape"],
     active: visible,
     layer: floatingLayer,

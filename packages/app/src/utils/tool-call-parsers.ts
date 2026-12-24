@@ -1,6 +1,6 @@
 import { diffArrays } from "diff";
 import { z } from "zod";
-import type { HighlightToken } from "@getpaseo/highlight/themes";
+import type { HighlightToken } from "@corso/highlight/themes";
 
 export interface DiffSegment {
   text: string;

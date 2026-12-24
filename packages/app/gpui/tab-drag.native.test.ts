@@ -5,15 +5,15 @@ import { connectGpuiDriver, type GpuiDriver } from "./driver-client";
 // reports a drop before the dragged view's drag end, so the tab lands instead of snapping back.
 // It rearranges tabs, so point the app's isolated daemon at a disposable workspace, listed first
 // in the sidebar, and start from a single pane.
-const endpoint = process.env.PASEO_GPUI_TEST_URL;
-const token = process.env.PASEO_GPUI_TEST_TOKEN;
-const tabDragScene = process.env.PASEO_GPUI_TEST_SCENE === "tab-drag";
+const endpoint = process.env.CORSO_GPUI_TEST_URL;
+const token = process.env.CORSO_GPUI_TEST_TOKEN;
+const tabDragScene = process.env.CORSO_GPUI_TEST_SCENE === "tab-drag";
 
 let driver: GpuiDriver;
 
 beforeAll(async () => {
   if (!endpoint || !tabDragScene) return;
-  if (!token) throw new Error("PASEO_GPUI_TEST_TOKEN is required");
+  if (!token) throw new Error("CORSO_GPUI_TEST_TOKEN is required");
   driver = await connectGpuiDriver({ endpoint, token });
 });
 

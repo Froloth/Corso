@@ -54,26 +54,26 @@ describe("OpenCode v2 session lifecycle", () => {
       cwd: "/tmp/project",
       pluginAppendSystemPrompt: ["first"],
     });
-    expect(harness.instructions.get("paseo")).toBe("first");
+    expect(harness.instructions.get("corso")).toBe("first");
     const handle = created.describePersistence()!;
     await created.close();
     const resumed = await client.resumeSession(handle, {
       cwd: "/tmp/project",
       pluginAppendSystemPrompt: ["changed"],
     });
-    expect(harness.instructions.get("paseo")).toBe("changed");
+    expect(harness.instructions.get("corso")).toBe("changed");
     await resumed.close();
     const cleared = await client.resumeSession(handle, {
       cwd: "/tmp/project",
       pluginAppendSystemPrompt: undefined,
     });
-    expect(harness.instructions.has("paseo")).toBe(false);
+    expect(harness.instructions.has("corso")).toBe(false);
     await cleared.close();
   });
 
   test("opening history does not change an existing session instruction", async () => {
     const harness = new V2Harness();
-    harness.instructions.set("paseo", "Existing plugin instruction");
+    harness.instructions.set("corso", "Existing plugin instruction");
     const client = new OpenCodeV2AgentClient({
       logger: createTestLogger(),
       runtime: harness.runtime,
@@ -85,7 +85,7 @@ describe("OpenCode v2 session lifecycle", () => {
       { purpose: "history" },
     );
     try {
-      expect(harness.instructions.get("paseo")).toBe("Existing plugin instruction");
+      expect(harness.instructions.get("corso")).toBe("Existing plugin instruction");
     } finally {
       await session.close();
     }
@@ -744,10 +744,10 @@ describe("OpenCode v2 session lifecycle", () => {
           runtime: harness.runtime,
           settings: {
             env: {
-              PASEO_ENV_TEST: "configured",
-              PASEO_AGENT_ID: "configured",
+              CORSO_ENV_TEST: "configured",
+              CORSO_AGENT_ID: "configured",
               ELECTRON_RUN_AS_NODE: "1",
-              PASEO_SUPERVISED: "1",
+              CORSO_SUPERVISED: "1",
               CLAUDECODE: "1",
             },
           },
@@ -755,19 +755,19 @@ describe("OpenCode v2 session lifecycle", () => {
     );
     const config = { provider: "opencode" as const, cwd: "/tmp/project" };
     const launches = ["first", "second"].map((id) => ({
-      env: { PASEO_AGENT_ID: id, PASEO_AGENT_CWD: config.cwd },
+      env: { CORSO_AGENT_ID: id, CORSO_AGENT_CWD: config.cwd },
     }));
     const assertEnvironment = (index: number) => {
       const env = environments.get([first, second][index].info.id);
       expect(env?.PATH).toBe(process.env.PATH);
-      expect(env).toMatchObject({ ...launches[index].env, PASEO_ENV_TEST: "configured" });
+      expect(env).toMatchObject({ ...launches[index].env, CORSO_ENV_TEST: "configured" });
       expect(env?.USER).toBe(process.env.USER);
       for (const key of [
         "ELECTRON_RUN_AS_NODE",
-        "PASEO_SUPERVISED",
+        "CORSO_SUPERVISED",
         "CLAUDECODE",
         "ESBUILD_BINARY_PATH",
-        "PASEO_NODE_ENV",
+        "CORSO_NODE_ENV",
       ]) {
         expect(env).not.toHaveProperty(key);
       }
@@ -874,7 +874,7 @@ describe("OpenCode v2 session lifecycle", () => {
         const client = new OpenCodeV2AgentClient({ logger, runtime: harness.runtime });
         const session = await client.createSession(
           { provider: "opencode", cwd: "/tmp/project" },
-          launchEnvironment === "with" ? { env: { PASEO_AGENT_ID: "parent" } } : undefined,
+          launchEnvironment === "with" ? { env: { CORSO_AGENT_ID: "parent" } } : undefined,
         );
         const store = new ProviderSubagentStore(new AgentTimeline());
         session.subscribe((event) => {
@@ -914,9 +914,9 @@ describe("OpenCode v2 session lifecycle", () => {
             await expect
               .poll(() => harness.environments)
               .toMatchObject([
-                { sessionID: harness.info.id, variables: { PASEO_AGENT_ID: "parent" } },
-                { sessionID: sibling.id, variables: { PASEO_AGENT_ID: "parent" } },
-                { sessionID: grandchild.id, variables: { PASEO_AGENT_ID: "parent" } },
+                { sessionID: harness.info.id, variables: { CORSO_AGENT_ID: "parent" } },
+                { sessionID: sibling.id, variables: { CORSO_AGENT_ID: "parent" } },
+                { sessionID: grandchild.id, variables: { CORSO_AGENT_ID: "parent" } },
               ]);
           }
           await expect(session.run("continue after reconnect")).resolves.toMatchObject({
@@ -1021,13 +1021,13 @@ describe("OpenCode v2 session lifecycle", () => {
           {
             type: "tool",
             id: "output",
-            name: "paseo_structured_output",
+            name: "corso_structured_output",
             time: { created: 2 },
             state: {
               status: "completed",
               input: { value: { answer: 42 } },
               content: [{ type: "text", text: "accepted" }],
-              metadata: { paseoStructuredOutput: { answer: 42 } },
+              metadata: { corsoStructuredOutput: { answer: 42 } },
             },
           },
         ],
@@ -1305,12 +1305,12 @@ describe("OpenCode v2 session lifecycle", () => {
     const client = new OpenCodeV2AgentClient({ logger: createTestLogger(), runtime });
     const session = await client.createSession(
       { provider: "opencode", cwd: "/tmp/project" },
-      { agentId: "agent", env: { HUB_SECRET: "secret", PASEO_AGENT_ID: "agent" } },
+      { agentId: "agent", env: { HUB_SECRET: "secret", CORSO_AGENT_ID: "agent" } },
     );
     try {
       expect(acquisitions).toBe(1);
       expect(harness.environments).toMatchObject([
-        { sessionID: "session", variables: { HUB_SECRET: "secret", PASEO_AGENT_ID: "agent" } },
+        { sessionID: "session", variables: { HUB_SECRET: "secret", CORSO_AGENT_ID: "agent" } },
       ]);
     } finally {
       await session.close();
@@ -1383,7 +1383,7 @@ describe("OpenCode v2 session lifecycle", () => {
     expect(requests).toEqual([{ wrap, env }]);
   });
 
-  test("rejects MCP servers without the Paseo bridge before creating an OpenCode session", async () => {
+  test("rejects MCP servers without the Corso bridge before creating an OpenCode session", async () => {
     const harness = new V2Harness();
     const client = new OpenCodeV2AgentClient({
       logger: createTestLogger(),
@@ -1395,7 +1395,7 @@ describe("OpenCode v2 session lifecycle", () => {
         cwd: "/tmp/project",
         mcpServers: { custom: { type: "stdio", command: "custom", args: [] } },
       }),
-    ).rejects.toThrow("OpenCode MCP servers require the Paseo tool bridge");
+    ).rejects.toThrow("OpenCode MCP servers require the Corso tool bridge");
     expect(harness.creates).toEqual([]);
   });
 
@@ -1492,7 +1492,7 @@ describe("OpenCode v2 session lifecycle", () => {
   test("settles missed completions on OpenCode 2.0.10-2.2.1 without time.busy", async () => {
     const harness = new V2Harness();
     harness.autoComplete = false;
-    // Simulate an out-of-band turn completed while Paseo was idle (no time.busy on 2.0.10-2.2.1).
+    // Simulate an out-of-band turn completed while Corso was idle (no time.busy on 2.0.10-2.2.1).
     harness.info.time.idle = 50;
     delete harness.info.time.busy;
     harness.info.outcome = "succeeded";
@@ -1510,7 +1510,7 @@ describe("OpenCode v2 session lifecycle", () => {
     const events: AgentStreamEvent[] = [];
     session.subscribe((event) => events.push(event));
     try {
-      // Simulate another client finishing a turn while Paseo is idle.
+      // Simulate another client finishing a turn while Corso is idle.
       harness.info.time.idle = 100;
       await session.startTurn("legacy server work");
       await expect.poll(() => harness.prompts).toEqual(["legacy server work"]);
@@ -2069,7 +2069,7 @@ describe("OpenCode v2 session lifecycle", () => {
       config: { provider: "opencode", cwd: "/tmp/project" },
       logger: createTestLogger(),
       persist: true,
-      requiresPaseoPlugin: false,
+      requiresCorsoPlugin: false,
       streamIdleTimeoutMs: 120,
     });
     const events: AgentStreamEvent[] = [];
@@ -2136,7 +2136,7 @@ describe("OpenCode v2 session lifecycle", () => {
         time: { created: 10_000 },
       });
       // Add 30 intermediate assistant steps (> 1 tail page of 25) so cursor bridging is exercised
-      // and the user message with paseoOutputSchema sits on page 2.
+      // and the user message with corsoOutputSchema sits on page 2.
       for (let step = 0; step < 30; step++) {
         harness.history.push({
           id: `a-step-${step}`,
@@ -2158,13 +2158,13 @@ describe("OpenCode v2 session lifecycle", () => {
           {
             type: "tool",
             id: "out",
-            name: "paseo_structured_output",
+            name: "corso_structured_output",
             time: { created: 10_100, ran: 10_100, completed: 10_101 },
             state: {
               status: "completed",
               input: { value: { ok: true } },
               content: [{ type: "text", text: "ok" }],
-              metadata: { paseoStructuredOutput: { ok: true } },
+              metadata: { corsoStructuredOutput: { ok: true } },
             },
           },
         ],

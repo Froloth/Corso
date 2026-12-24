@@ -18,7 +18,7 @@ import {
   type GitHubPullRequestStatusFacts,
 } from "./github-service.js";
 import { isPlatform } from "../test-utils/platform.js";
-import { CheckoutPrStatusResponseSchema } from "@getpaseo/protocol/messages";
+import { CheckoutPrStatusResponseSchema } from "@corso/protocol/messages";
 import type { ChangeRequestSnapshot } from "./change-request-source.js";
 
 const EXPECTED_GITHUB_FAST_POLL_MS = 20_000;
@@ -458,8 +458,8 @@ function pullRequestCheckoutTargetJson(): string {
           isCrossRepository: true,
           headRepositoryOwner: { login: "therainisme" },
           headRepository: {
-            sshUrl: "git@github.com:therainisme/paseo.git",
-            url: "https://github.com/therainisme/paseo",
+            sshUrl: "git@github.com:therainisme/corso.git",
+            url: "https://github.com/therainisme/corso",
           },
         },
       },
@@ -469,8 +469,8 @@ function pullRequestCheckoutTargetJson(): string {
 
 function repoViewJson(): string {
   return JSON.stringify({
-    owner: { login: "getpaseo" },
-    name: "paseo",
+    owner: { login: "bbdyno" },
+    name: "corso",
     parent: null,
   });
 }
@@ -944,11 +944,11 @@ describe("ForgeService", () => {
         { remoteName: "upstream", remoteRef: "refs/pull/526/head" },
       ],
       headOwnerLogin: "therainisme",
-      headRepositorySshUrl: "git@github.com:therainisme/paseo.git",
-      headRepositoryUrl: "https://github.com/therainisme/paseo",
+      headRepositorySshUrl: "git@github.com:therainisme/corso.git",
+      headRepositoryUrl: "https://github.com/therainisme/corso",
       isCrossRepository: true,
       headRefKind: "branch",
-      headTrust: { trusted: false, headRepository: "therainisme/paseo" },
+      headTrust: { trusted: false, headRepository: "therainisme/corso" },
     });
 
     expect(runner.calls).toHaveLength(2);
@@ -958,8 +958,8 @@ describe("ForgeService", () => {
     });
     expect(runner.calls[1]?.cwd).toBe("/repo");
     expect(runner.calls[1]?.args.slice(0, 3)).toEqual(["api", "graphql", "-f"]);
-    expect(runner.calls[1]?.args).toContain("owner=getpaseo");
-    expect(runner.calls[1]?.args).toContain("name=paseo");
+    expect(runner.calls[1]?.args).toContain("owner=bbdyno");
+    expect(runner.calls[1]?.args).toContain("name=corso");
     expect(runner.calls[1]?.args).toContain("number=526");
   });
 
@@ -1384,8 +1384,8 @@ describe("ForgeService", () => {
     },
     {
       transport: "SSH alias",
-      remoteA: "git@paseo-enterprise-batch-alias:acme/widgets.git",
-      remoteB: "ssh://git@paseo-enterprise-batch-alias/acme/gadgets.git",
+      remoteA: "git@corso-enterprise-batch-alias:acme/widgets.git",
+      remoteB: "ssh://git@corso-enterprise-batch-alias/acme/gadgets.git",
       sshHostname: "code.acme.internal",
     },
   ])(
@@ -1625,7 +1625,7 @@ describe("ForgeService", () => {
             });
           if (args[1] === "graphql") {
             const query = args[3] ?? "";
-            if (query.includes("PaseoBatchPullRequestStatus")) {
+            if (query.includes("CorsoBatchPullRequestStatus")) {
               stdout = batchPollStatusJson({
                 t0: batchPollRepositoryJson([batchPollPrNodeJson()]),
               });
@@ -2722,7 +2722,7 @@ describe("ForgeService", () => {
           nodes: [
             {
               id: "IC_badge",
-              body: "![build](https://img.shields.io/github/actions/workflow/status/getpaseo/paseo/ci.yml)",
+              body: "![build](https://img.shields.io/github/actions/workflow/status/bbdyno/Corso/ci.yml)",
               bodyHTML:
                 '<p><img alt="build" src="https://camo.githubusercontent.com/badge-signature" /></p>',
               url: "https://github.com/parentOwner/parentRepo/pull/42#issuecomment-5",
@@ -2750,7 +2750,7 @@ describe("ForgeService", () => {
     expect(timeline.items[0]).toMatchObject({
       kind: "comment",
       id: "IC_badge",
-      body: "![build](https://img.shields.io/github/actions/workflow/status/getpaseo/paseo/ci.yml)",
+      body: "![build](https://img.shields.io/github/actions/workflow/status/bbdyno/Corso/ci.yml)",
     });
   });
 
@@ -3882,7 +3882,7 @@ describe("ForgeService", () => {
     const runner = createScriptedRunner([
       currentPullRequestJson({
         number: 993,
-        url: "https://github.com/getpaseo/paseo/pull/993",
+        url: "https://github.com/bbdyno/Corso/pull/993",
         title: "Auto-merge UX",
         headRefName: "github-pr-auto-merge-ux",
         mergeable: "MERGEABLE",
@@ -3894,7 +3894,7 @@ describe("ForgeService", () => {
             workflowName: "CI",
             status: "IN_PROGRESS",
             conclusion: null,
-            detailsUrl: "https://github.com/getpaseo/paseo/actions/runs/993",
+            detailsUrl: "https://github.com/bbdyno/Corso/actions/runs/993",
           },
         ],
       }),
@@ -3919,7 +3919,7 @@ describe("ForgeService", () => {
         {
           name: "server tests",
           status: "pending",
-          url: "https://github.com/getpaseo/paseo/actions/runs/993",
+          url: "https://github.com/bbdyno/Corso/actions/runs/993",
           workflow: "CI",
         },
       ],
@@ -5163,7 +5163,7 @@ describe("ForgeService", () => {
 
     await service.searchIssuesAndPrs({
       cwd: "/repo",
-      query: "https://github.com/getpaseo/paseo/pull/793",
+      query: "https://github.com/bbdyno/Corso/pull/793",
       limit: 5,
     });
 
@@ -5202,7 +5202,7 @@ describe("ForgeService", () => {
 
     await service.searchIssuesAndPrs({
       cwd: "/repo",
-      query: "https://gitlab.com/getpaseo/paseo/issues/793",
+      query: "https://gitlab.com/bbdyno/Corso/issues/793",
       limit: 5,
     });
 
@@ -5211,7 +5211,7 @@ describe("ForgeService", () => {
         "issue",
         "list",
         "--search",
-        "https://gitlab.com/getpaseo/paseo/issues/793",
+        "https://gitlab.com/bbdyno/Corso/issues/793",
         "--json",
         "number,title,url,state,body,labels,updatedAt",
         "--limit",
@@ -5221,7 +5221,7 @@ describe("ForgeService", () => {
         "pr",
         "list",
         "--search",
-        "https://gitlab.com/getpaseo/paseo/issues/793",
+        "https://gitlab.com/bbdyno/Corso/issues/793",
         "--json",
         "number,title,url,state,body,labels,baseRefName,headRefName,updatedAt",
         "--limit",
@@ -5241,7 +5241,7 @@ describe("ForgeService", () => {
 
     await service.searchIssuesAndPrs({
       cwd: "/repo",
-      query: "https://github.acme.internal/getpaseo/paseo/pull/793",
+      query: "https://github.acme.internal/bbdyno/Corso/pull/793",
       limit: 5,
     });
 
@@ -6661,7 +6661,7 @@ it.each([
       expect(errors).toEqual([]);
       expect(runner.calls).toHaveLength(calls);
       expect(runner.calls.at(-1)?.args.at(-1)?.includes("isInMergeQueue")).toBe(queueFields);
-      expect(runner.calls.at(-1)?.args.at(-1)).toMatch(/query PaseoMixedPullRequestPoll/);
+      expect(runner.calls.at(-1)?.args.at(-1)).toMatch(/query CorsoMixedPullRequestPoll/);
       expect(runner.calls.at(-1)?.args.at(-1)).toContain('pullRequests(headRefName: "feature"');
       expect(runner.calls.at(-1)?.args.at(-1)).toContain("pullRequest(number: 41)");
       expect(
@@ -6841,15 +6841,15 @@ describe("cold-start host auth, repo-view dedup, and active-wave batch coalescin
     const calls: Array<{ args: string[]; cwd: string }> = [];
     const forkView = JSON.stringify({
       owner: { login: "fork-owner" },
-      name: "paseo",
-      parent: { owner: { login: "getpaseo" }, name: "paseo" },
+      name: "corso",
+      parent: { owner: { login: "bbdyno" }, name: "corso" },
       defaultBranchRef: { name: "main" },
     });
     const service = createGitHubService({
       ttlMs: 30_000,
       resolveGhPath: async () => "/usr/bin/gh",
       resolveRepoHost: async () => null,
-      resolveOriginRepository: async () => "fork-owner/paseo",
+      resolveOriginRepository: async () => "fork-owner/corso",
       runner: async (args, options) => {
         calls.push({ args, cwd: options.cwd });
         await Promise.resolve();
@@ -6860,12 +6860,12 @@ describe("cold-start host auth, repo-view dedup, and active-wave batch coalescin
     const refs = await Promise.all(
       Array.from({ length: 10 }, (_, i) => service.getReferenceRepository?.({ cwd: `/wt-${i}` })),
     );
-    expect(refs).toEqual(Array(10).fill("getpaseo/paseo"));
+    expect(refs).toEqual(Array(10).fill("bbdyno/Corso"));
     expect(calls).toHaveLength(1);
 
     // A later worktree in the same repo reuses the cached (host, slug) repo view.
     await expect(service.getReferenceRepository?.({ cwd: "/wt-11" })).resolves.toBe(
-      "getpaseo/paseo",
+      "bbdyno/Corso",
     );
     expect(calls).toHaveLength(1);
   });

@@ -24,7 +24,7 @@ import { standardSQL } from "@codemirror/legacy-modes/mode/sql";
 import { stex } from "@codemirror/legacy-modes/mode/stex";
 import { swift } from "@codemirror/legacy-modes/mode/swift";
 import { toml } from "@codemirror/legacy-modes/mode/toml";
-import { createLanguageRegistry, FILENAME_ALIAS_NAMES } from "@getpaseo/highlight/rules";
+import { createLanguageRegistry, FILENAME_ALIAS_NAMES } from "@corso/highlight/rules";
 import type { NodePropSource, Parser } from "@lezer/common";
 import { parser as cppParser } from "@lezer/cpp";
 import { parser as cssParser } from "@lezer/css";
@@ -232,7 +232,7 @@ const registry = createLanguageRegistry<LanguageName>({
     ...Object.fromEntries(
       Object.entries(EXTENSIONS).map(([extension, name]) => [extension, () => name]),
     ),
-    // The names every Paseo highlighter reads the same way.
+    // The names every Corso highlighter reads the same way.
     ...FILENAME_ALIAS_NAMES.byExtension,
   },
   byFilename: FILENAME_ALIAS_NAMES.byFilename,
@@ -246,7 +246,7 @@ export function getEditorExtensions(): string[] {
   return registry.extensions();
 }
 
-/** The editor language of a file, or null when Paseo has no grammar for it. */
+/** The editor language of a file, or null when Corso has no grammar for it. */
 export function getLanguageForFile(filename: string): Language | null {
   const name = registry.find(filename);
   if (!name) return null;

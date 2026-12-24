@@ -21,10 +21,10 @@ import type { PluginShowcase } from "~/plugins";
 import { FeaturedPlugins } from "~/plugins/featured-plugins";
 import { PLUGINS_LINKED } from "~/plugins/launch";
 
-const REPOSITORY_URL = "https://github.com/getpaseo/paseo";
+const REPOSITORY_URL = "https://github.com/bbdyno/Corso";
 const DIRECTORY = PLUGINS_LINKED
   ? { href: "/plugins", external: false }
-  : { href: "https://paseo.cafe", external: true };
+  : { href: "https://corso.cafe", external: true };
 
 export function PluginsSection({ plugins }: { plugins: Promise<PluginShowcase | null> }) {
   const { t } = useTranslation();

@@ -6,7 +6,7 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import {
   DEFAULT_NOTIFICATION_PREFERENCES,
   type NotificationPreferences,
-} from "@getpaseo/protocol/notification-preferences";
+} from "@corso/protocol/notification-preferences";
 
 import type { PushPayload } from "./index.js";
 import { createPushNotifications } from "./index.js";
@@ -32,7 +32,7 @@ describe("push notifications", () => {
   });
 
   test("an offline device stops receiving notifications after 48 hours", async () => {
-    const home = mkdtempSync(path.join(tmpdir(), "paseo-push-notifications-"));
+    const home = mkdtempSync(path.join(tmpdir(), "corso-push-notifications-"));
     homes.push(home);
     const filePath = path.join(home, "push-tokens.json");
     let now = Date.parse("2026-08-10T00:00:00.000Z");
@@ -53,7 +53,7 @@ describe("push notifications", () => {
   });
 
   test("online revocation stops notifications immediately", async () => {
-    const home = mkdtempSync(path.join(tmpdir(), "paseo-push-notifications-"));
+    const home = mkdtempSync(path.join(tmpdir(), "corso-push-notifications-"));
     homes.push(home);
     const deliveries: string[][] = [];
     const pushNotifications = createPushNotifications({
@@ -71,7 +71,7 @@ describe("push notifications", () => {
   });
 
   test("tokens registered without preferences retain legacy push filtering while explicit defaults apply new defaults", async () => {
-    const home = mkdtempSync(path.join(tmpdir(), "paseo-push-notifications-"));
+    const home = mkdtempSync(path.join(tmpdir(), "corso-push-notifications-"));
     homes.push(home);
     const deliveries: string[][] = [];
     const pushNotifications = createPushNotifications({
@@ -102,7 +102,7 @@ describe("push notifications", () => {
   });
 
   test("per-token filtering delivers to eligible tokens and skips ineligible ones in the same send call", async () => {
-    const home = mkdtempSync(path.join(tmpdir(), "paseo-push-notifications-"));
+    const home = mkdtempSync(path.join(tmpdir(), "corso-push-notifications-"));
     homes.push(home);
     const deliveries: string[][] = [];
     const pushNotifications = createPushNotifications({
@@ -164,7 +164,7 @@ describe("push notifications", () => {
   });
 
   test("delivers full and redacted payloads to mixed devices concurrently in one send", async () => {
-    const home = mkdtempSync(path.join(tmpdir(), "paseo-push-notifications-"));
+    const home = mkdtempSync(path.join(tmpdir(), "corso-push-notifications-"));
     homes.push(home);
     const deliveries: Array<{ tokens: string[]; payload: PushPayload }> = [];
     let releaseDeliveries!: () => void;
@@ -211,7 +211,7 @@ describe("push notifications", () => {
       tokens: ["ExponentPushToken[private]"],
       payload: {
         title: "Agent needs permission",
-        body: "Open Paseo to view.",
+        body: "Open Corso to view.",
         data: { serverId: "host-a", agentId: "agent-c" },
       },
     });
@@ -267,7 +267,7 @@ describe("push notifications", () => {
       expected: { title: "New notification", data: { serverId: "host-a" } },
     },
   ])("redacts $name payloads without leaking previews", async ({ kind, data, expected }) => {
-    const home = mkdtempSync(path.join(tmpdir(), "paseo-push-notifications-"));
+    const home = mkdtempSync(path.join(tmpdir(), "corso-push-notifications-"));
     homes.push(home);
     const delivered: PushPayload[] = [];
     const pushNotifications = createPushNotifications({
@@ -286,6 +286,6 @@ describe("push notifications", () => {
 
     await pushNotifications.send({ title: "secret-title", body: "secret-body", data }, kind);
 
-    expect(delivered).toEqual([{ ...expected, body: "Open Paseo to view." }]);
+    expect(delivered).toEqual([{ ...expected, body: "Open Corso to view." }]);
   });
 });

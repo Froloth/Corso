@@ -4,18 +4,18 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { connectGpuiDriver, type DriverNode, type GpuiDriver } from "./driver-client";
 
-// Runs against the actual Paseo bundle in the compiled GPUI app. Start with
+// Runs against the actual Corso bundle in the compiled GPUI app. Start with
 // RN_GPUI_TEST_DRIVER=1 and pass its loopback URL and token to this test.
-const endpoint = process.env.PASEO_GPUI_TEST_URL;
-const token = process.env.PASEO_GPUI_TEST_TOKEN;
-const appearanceFixture = process.env.PASEO_GPUI_TEST_SCENE === "appearance";
-const allowSend = process.env.PASEO_GPUI_TEST_ALLOW_SEND === "1";
+const endpoint = process.env.CORSO_GPUI_TEST_URL;
+const token = process.env.CORSO_GPUI_TEST_TOKEN;
+const appearanceFixture = process.env.CORSO_GPUI_TEST_SCENE === "appearance";
+const allowSend = process.env.CORSO_GPUI_TEST_ALLOW_SEND === "1";
 
 let driver: GpuiDriver;
 
 beforeAll(async () => {
   if (!endpoint) return;
-  if (!token) throw new Error("PASEO_GPUI_TEST_TOKEN is required");
+  if (!token) throw new Error("CORSO_GPUI_TEST_TOKEN is required");
   driver = await connectGpuiDriver({ endpoint, token });
 });
 
@@ -44,7 +44,7 @@ async function expectBackground(node: DriverNode, color: number): Promise<void> 
 }
 
 test.skipIf(!endpoint || appearanceFixture)(
-  "real Paseo portal passes workspace clicks and the native composer edits text",
+  "real Corso portal passes workspace clicks and the native composer edits text",
   async () => {
     const [workspace] = await sidebarWorkspaceRows(1);
     const input = await driver.openWorkspaceAndWaitForComposer(workspace!);
@@ -66,7 +66,7 @@ async function draftTabs(): Promise<string[]> {
 }
 
 test.skipIf(!endpoint || appearanceFixture)(
-  "real Paseo closes the active tab, not the window, on the close-tab shortcut",
+  "real Corso closes the active tab, not the window, on the close-tab shortcut",
   async () => {
     const [workspace] = await sidebarWorkspaceRows(1);
     await driver.openWorkspace(workspace!);
@@ -88,7 +88,7 @@ test.skipIf(!endpoint || appearanceFixture)(
 );
 
 test.skipIf(!endpoint || appearanceFixture)(
-  "real Paseo sizes controls for a pointer, not for touch",
+  "real Corso sizes controls for a pointer, not for touch",
   async () => {
     const settings = await driver.nodeWithId("sidebar-settings");
     const displays =
@@ -102,7 +102,7 @@ test.skipIf(!endpoint || appearanceFixture)(
 );
 
 test.skipIf(!endpoint || appearanceFixture)(
-  "real Paseo opens Schedules",
+  "real Corso opens Schedules",
   async () => {
     const schedules = await driver.nodeWithId("sidebar-schedules");
     await driver.click(schedules.tag);
@@ -125,7 +125,7 @@ test.skipIf(!endpoint || appearanceFixture)(
 );
 
 test.skipIf(!endpoint || appearanceFixture || !allowSend)(
-  "real Paseo submits the composer on Enter and inserts a newline on Shift+Enter",
+  "real Corso submits the composer on Enter and inserts a newline on Shift+Enter",
   async () => {
     const [workspace] = await sidebarWorkspaceRows(1);
     const input = await driver.openWorkspaceAndWaitForComposer(workspace!);
@@ -157,7 +157,7 @@ test.skipIf(!endpoint || appearanceFixture || !allowSend)(
 );
 
 test.skipIf(!endpoint || appearanceFixture)(
-  "real Paseo keeps the first workspace mounted when switching between two workspaces",
+  "real Corso keeps the first workspace mounted when switching between two workspaces",
   async () => {
     const [firstRow, secondRow] = await sidebarWorkspaceRows(2);
     const firstInput = await driver.openWorkspaceAndWaitForComposer(firstRow!);
@@ -201,7 +201,7 @@ test.skipIf(!endpoint || appearanceFixture)(
 );
 
 test.skipIf(!endpoint || appearanceFixture)(
-  "real Paseo shows shortcut hints with the host's modifier names",
+  "real Corso shows shortcut hints with the host's modifier names",
   async () => {
     const search = await driver.nodeWithId("sidebar-search");
     await driver.click(search.tag);
@@ -215,7 +215,7 @@ test.skipIf(!endpoint || appearanceFixture)(
 );
 
 test.skipIf(!endpoint || appearanceFixture)(
-  "real Paseo opens the command center with the primary modifier and K",
+  "real Corso opens the command center with the primary modifier and K",
   async () => {
     expect((await driver.query("testID", "command-center-input")).length).toBe(0);
     await driver.openCommandCenter();
@@ -225,7 +225,7 @@ test.skipIf(!endpoint || appearanceFixture)(
 );
 
 test.skipIf(!endpoint || appearanceFixture)(
-  "real Paseo updates layout and header button sizing across the 600px breakpoint",
+  "real Corso updates layout and header button sizing across the 600px breakpoint",
   async () => {
     const [workspace] = await sidebarWorkspaceRows(1);
     await driver.openWorkspaceAndWaitForComposer(workspace!);

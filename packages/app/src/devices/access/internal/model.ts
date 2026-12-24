@@ -3,9 +3,9 @@ import type {
   AccessCredentialSummary,
   AccessInvitationSummary,
   AccessPolicy,
-} from "@getpaseo/protocol/access";
-import type { DaemonSessionSummary } from "@getpaseo/protocol/daemon-clients";
-import type { DaemonPermission } from "@getpaseo/protocol/daemon-permissions";
+} from "@corso/protocol/access";
+import type { DaemonSessionSummary } from "@corso/protocol/daemon-clients";
+import type { DaemonPermission } from "@corso/protocol/daemon-permissions";
 import { canManageAccess } from "@/devices/can-manage-access";
 import { partitionSessions, type LiveClients } from "@/devices/live-clients";
 

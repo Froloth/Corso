@@ -10,7 +10,7 @@ import type {
   BrowserAutomationExecuteResponse,
   BrowserAutomationExecuteRequest,
   BrowserAutomationNetworkLogEntry,
-} from "@getpaseo/protocol/browser-automation/rpc-schemas";
+} from "@corso/protocol/browser-automation/rpc-schemas";
 import type { BrowserWorkspaceScope } from "../browser-webviews/registry.js";
 import { waitForActionableTarget, type ActionabilityResult } from "./actionability.js";
 import type { PointerFocusGuardResult } from "./focus-guard.js";
@@ -44,7 +44,7 @@ export interface TabContents {
   withFrameProduction<T>(capture: () => Promise<T>): Promise<T>;
   sendInputEvent(event: IsolatedKeyboardInputEvent): void;
   // Commits text into this tab's focused element. CDP Input.insertText would
-  // commit into whichever element has focus in the Paseo window instead.
+  // commit into whichever element has focus in the Corso window instead.
   insertText(text: string): Promise<void>;
   // Brackets CDP pointer presses that move native Chromium focus into the guest.
   guardPointerFocus?(): Promise<PointerFocusGuardResult>;
@@ -1519,7 +1519,7 @@ async function executeUpload(
     }
     const evaluated = (await target.contents.sendDebugCommand("Runtime.evaluate", {
       expression,
-      objectGroup: "paseo-browser-automation",
+      objectGroup: "corso-browser-automation",
       returnByValue: false,
     })) as CdpRuntimeEvaluateResult;
     const objectId = evaluated.result?.objectId;
@@ -1720,7 +1720,7 @@ function buildEvaluateScript(
   elementExpression: string | undefined,
 ): string {
   return String.raw`(async (readFunction) => {
-    const __PASEO_BROWSER_EVALUATE__ = true;
+    const __CORSO_BROWSER_EVALUATE__ = true;
     try {
       const userFunction = readFunction();
       if (typeof userFunction !== 'function') {

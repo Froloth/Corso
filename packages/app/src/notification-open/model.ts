@@ -1,9 +1,9 @@
-import type { JsonValue } from "@getpaseo/protocol/agent-types";
-import type { PluginNotificationOpenTarget } from "@getpaseo/protocol/messages";
+import type { JsonValue } from "@corso/protocol/agent-types";
+import type { PluginNotificationOpenTarget } from "@corso/protocol/messages";
 import { buildHostRootRoute } from "@/utils/host-routes";
 import type { NotificationOpenSource, NotificationTap } from "./source";
 
-export const WEB_NOTIFICATION_CLICK_EVENT = "paseo:web-notification-click";
+export const WEB_NOTIFICATION_CLICK_EVENT = "corso:web-notification-click";
 
 export type NotificationOpenTarget =
   | { kind: "agent"; serverId: string; agentId: string }

@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
 import { expect, test } from "vitest";
-import { PARENT_AGENT_ID_LABEL } from "@getpaseo/protocol/agent-labels";
+import { PARENT_AGENT_ID_LABEL } from "@corso/protocol/agent-labels";
 import { createTempDir } from "../../test-utils/temp-dir.js";
 import { createDaemonTestContext, type DaemonTestContext } from "../test-utils/index.js";
 
@@ -15,7 +15,7 @@ test.each(["agent", "workspace"] as const)(
     let ctx: DaemonTestContext | undefined;
     try {
       ctx = await createDaemonTestContext({
-        paseoHomeRoot: root,
+        corsoHomeRoot: root,
         workDir: cwd,
         cleanup: false,
         mcpEnabled: false,
@@ -26,7 +26,7 @@ test.each(["agent", "workspace"] as const)(
       await ctx.cleanup();
       ctx = undefined;
       ctx = await createDaemonTestContext({
-        paseoHomeRoot: root,
+        corsoHomeRoot: root,
         workDir: cwd,
         cleanup: false,
         mcpEnabled: false,
@@ -68,7 +68,7 @@ test("creation still rejects a caller removed by workspace archive", async () =>
   await mkdir(cwd);
   execFileSync("git", ["init", cwd], { stdio: "pipe" });
   const ctx = await createDaemonTestContext({
-    paseoHomeRoot: root,
+    corsoHomeRoot: root,
     workDir: cwd,
     cleanup: false,
     mcpEnabled: false,

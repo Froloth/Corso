@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { runNativeFixture } from "./native-fixture";
 
-const binary = process.env.PASEO_GPUI_TEST_BINARY;
+const binary = process.env.CORSO_GPUI_TEST_BINARY;
 
 test.skipIf(!binary)(
   "the native notifications module works through the app's GPUI binding",

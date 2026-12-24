@@ -2,8 +2,8 @@ import { codexInstanceHooks } from "./providers/codex/instance-hooks.js";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { z } from "zod";
-import { DirectoryFieldValueSchema } from "@getpaseo/plugin/server/provider";
-import type { ProviderInstanceHooks } from "@getpaseo/plugin/server/provider";
+import { DirectoryFieldValueSchema } from "@corso/plugin/server/provider";
+import type { ProviderInstanceHooks } from "@corso/plugin/server/provider";
 
 import { createTempDir } from "../../test-utils/temp-dir.js";
 import { createTestLogger } from "../../test-utils/test-logger.js";
@@ -42,7 +42,7 @@ describe.each(["claude", "codex"] as const)("%s instances", (base) => {
   beforeEach(async () => {
     home = await createTempDir(`builtin-instances-${base}-`);
     storage = createProviderInstanceStorage({
-      paseoHome: home,
+      corsoHome: home,
       database: openProviderInstanceTestDatabase(),
     });
     vi.stubEnv("INSTANCE_AMBIENT", "ambient");
@@ -153,7 +153,7 @@ describe("native session stores", () => {
     const registry = buildProviderRegistry(createTestLogger(), {
       builtinInstanceHooks: { codex: codexHome },
       instanceStorage: createProviderInstanceStorage({
-        paseoHome: home,
+        corsoHome: home,
         database: openProviderInstanceTestDatabase(),
       }),
       providerOverrides: {
@@ -199,7 +199,7 @@ describe("native session stores", () => {
     const registry = buildProviderRegistry(createTestLogger(), {
       builtinInstanceHooks: { codex: codexHome },
       instanceStorage: createProviderInstanceStorage({
-        paseoHome: home,
+        corsoHome: home,
         database: openProviderInstanceTestDatabase(),
       }),
       providerOverrides: {
@@ -242,7 +242,7 @@ describe("native session stores", () => {
     const registry = buildProviderRegistry(createTestLogger(), {
       builtinInstanceHooks: { codex: codexHome },
       instanceStorage: createProviderInstanceStorage({
-        paseoHome: home,
+        corsoHome: home,
         database: openProviderInstanceTestDatabase(),
       }),
       providerOverrides: {

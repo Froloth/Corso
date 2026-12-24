@@ -4,8 +4,8 @@ import {
   ownDraftOptions,
   type DraftOptionsModel,
 } from "@/agent-controls/draft-options-model";
-import type { AgentProvider, ProviderOptions } from "@getpaseo/protocol/agent-types";
-import type { AgentConfigApply, QueuedProviderSwitch } from "@getpaseo/protocol/messages";
+import type { AgentProvider, ProviderOptions } from "@corso/protocol/agent-types";
+import type { AgentConfigApply, QueuedProviderSwitch } from "@corso/protocol/messages";
 
 export interface StagedProviderSwitch {
   provider: AgentProvider;

@@ -1,5 +1,5 @@
-import { DaemonClient, type ConnectionState } from "@getpaseo/client/internal/daemon-client";
-import type { ServerInfoStatusPayload } from "@getpaseo/protocol/messages";
+import { DaemonClient, type ConnectionState } from "@corso/client/internal/daemon-client";
+import type { ServerInfoStatusPayload } from "@corso/protocol/messages";
 import { expect, vi } from "vitest";
 import { defaultHostAppearance } from "@/hosts/appearance";
 import { HostRuntimeStore } from "@/runtime/host-runtime";

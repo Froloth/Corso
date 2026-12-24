@@ -2,57 +2,57 @@ import { describe, expect, it } from "vitest";
 import {
   buildInternalLink,
   buildInternalLinkRoute,
-  isPaseoInternalLinkTarget,
+  isCorsoInternalLinkTarget,
   parseInternalLink,
-  type PaseoInternalLinkTarget,
+  type CorsoInternalLinkTarget,
 } from "./internal-link.js";
 
-describe("internal Paseo links", () => {
+describe("internal Corso links", () => {
   it("round-trips agent, workspace, and static top-level targets", () => {
-    const cases: Array<{ target: PaseoInternalLinkTarget; link: string; route: string }> = [
+    const cases: Array<{ target: CorsoInternalLinkTarget; link: string; route: string }> = [
       {
         target: { kind: "agent", serverId: "server/main", agentId: "agent 123" },
-        link: "paseo://h/server%2Fmain/agent/agent%20123",
+        link: "corso://h/server%2Fmain/agent/agent%20123",
         route: "/h/server%2Fmain/agent/agent%20123",
       },
       {
         target: { kind: "workspace", serverId: "srv-1", workspaceId: "ws-42" },
-        link: "paseo://h/srv-1/workspace/ws-42",
+        link: "corso://h/srv-1/workspace/ws-42",
         route: "/h/srv-1/workspace/ws-42",
       },
       {
         target: { kind: "route", route: "/settings" },
-        link: "paseo://settings",
+        link: "corso://settings",
         route: "/settings",
       },
       {
         target: { kind: "route", route: "/settings/general" },
-        link: "paseo://settings/general",
+        link: "corso://settings/general",
         route: "/settings/general",
       },
       {
         target: { kind: "route", route: "/settings/notifications" },
-        link: "paseo://settings/notifications",
+        link: "corso://settings/notifications",
         route: "/settings/notifications",
       },
       {
         target: { kind: "route", route: "/sessions" },
-        link: "paseo://sessions",
+        link: "corso://sessions",
         route: "/sessions",
       },
       {
         target: { kind: "route", route: "/schedules" },
-        link: "paseo://schedules",
+        link: "corso://schedules",
         route: "/schedules",
       },
       {
         target: { kind: "route", route: "/open-project" },
-        link: "paseo://open-project",
+        link: "corso://open-project",
         route: "/open-project",
       },
       {
         target: { kind: "route", route: "/new" },
-        link: "paseo://new",
+        link: "corso://new",
         route: "/new",
       },
     ];
@@ -61,20 +61,20 @@ describe("internal Paseo links", () => {
       expect(buildInternalLink(entry.target)).toBe(entry.link);
       expect(buildInternalLinkRoute(entry.target)).toBe(entry.route);
       expect(parseInternalLink(entry.link)).toEqual(entry.target);
-      expect(isPaseoInternalLinkTarget(entry.target)).toBe(true);
+      expect(isCorsoInternalLinkTarget(entry.target)).toBe(true);
     }
   });
 
   it("normalizes uppercase scheme, host, trailing slashes, and settings section casing", () => {
-    expect(parseInternalLink("PASEO://SETTINGS/GENERAL/")).toEqual({
+    expect(parseInternalLink("CORSO://SETTINGS/GENERAL/")).toEqual({
       kind: "route",
       route: "/settings/general",
     });
-    expect(parseInternalLink("PASEO://SESSIONS/")).toEqual({
+    expect(parseInternalLink("CORSO://SESSIONS/")).toEqual({
       kind: "route",
       route: "/sessions",
     });
-    expect(parseInternalLink("PASEO://H/srv-1/agent/a-1")).toEqual({
+    expect(parseInternalLink("CORSO://H/srv-1/agent/a-1")).toEqual({
       kind: "agent",
       serverId: "srv-1",
       agentId: "a-1",
@@ -83,27 +83,27 @@ describe("internal Paseo links", () => {
 
   it("rejects Electron bundle origin, pairing links, query/hash mutations, and unknown routes", () => {
     const rejected = [
-      "paseo://app/",
-      "paseo://app/h/srv/agent/a1",
-      "paseo://app/settings",
-      "paseo://pair#offer=abc",
-      "paseo://pair#connect=abc",
-      "paseo://pair",
-      "paseo://h/srv/agent/a1?message=hello",
-      "paseo://h/srv/agent/a1#frag",
-      "paseo://h/srv/agent/a1/extra",
-      "paseo://h/srv/workspace/ws1?open=terminal:t1",
-      "paseo://h/srv/unknown/id",
-      "paseo://h/srv",
-      "paseo://settings/unknown-section",
-      "paseo://settings/general/extra",
-      "paseo://new?dir=/tmp",
-      "paseo://sessions/extra",
-      "paseo://unknown",
-      "paseo://user@settings",
-      "paseo://settings:8080",
+      "corso://app/",
+      "corso://app/h/srv/agent/a1",
+      "corso://app/settings",
+      "corso://pair#offer=abc",
+      "corso://pair#connect=abc",
+      "corso://pair",
+      "corso://h/srv/agent/a1?message=hello",
+      "corso://h/srv/agent/a1#frag",
+      "corso://h/srv/agent/a1/extra",
+      "corso://h/srv/workspace/ws1?open=terminal:t1",
+      "corso://h/srv/unknown/id",
+      "corso://h/srv",
+      "corso://settings/unknown-section",
+      "corso://settings/general/extra",
+      "corso://new?dir=/tmp",
+      "corso://sessions/extra",
+      "corso://unknown",
+      "corso://user@settings",
+      "corso://settings:8080",
       "https://h/srv/agent/a1",
-      "paseo://h/%E0%A4%A/agent/a1",
+      "corso://h/%E0%A4%A/agent/a1",
       "not-a-url",
     ];
 
@@ -112,14 +112,14 @@ describe("internal Paseo links", () => {
     }
   });
 
-  it("validates runtime target payloads with isPaseoInternalLinkTarget", () => {
-    expect(isPaseoInternalLinkTarget(null)).toBe(false);
-    expect(isPaseoInternalLinkTarget({})).toBe(false);
-    expect(isPaseoInternalLinkTarget({ kind: "agent", serverId: "", agentId: "a" })).toBe(false);
-    expect(isPaseoInternalLinkTarget({ kind: "workspace", serverId: "s", workspaceId: " " })).toBe(
+  it("validates runtime target payloads with isCorsoInternalLinkTarget", () => {
+    expect(isCorsoInternalLinkTarget(null)).toBe(false);
+    expect(isCorsoInternalLinkTarget({})).toBe(false);
+    expect(isCorsoInternalLinkTarget({ kind: "agent", serverId: "", agentId: "a" })).toBe(false);
+    expect(isCorsoInternalLinkTarget({ kind: "workspace", serverId: "s", workspaceId: " " })).toBe(
       false,
     );
-    expect(isPaseoInternalLinkTarget({ kind: "route", route: "/pair" })).toBe(false);
-    expect(isPaseoInternalLinkTarget({ kind: "route", route: "/settings/evil" })).toBe(false);
+    expect(isCorsoInternalLinkTarget({ kind: "route", route: "/pair" })).toBe(false);
+    expect(isCorsoInternalLinkTarget({ kind: "route", route: "/settings/evil" })).toBe(false);
   });
 });

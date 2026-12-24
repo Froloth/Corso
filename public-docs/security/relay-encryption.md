@@ -1,6 +1,6 @@
 ---
 title: Relay encryption
-description: How Paseo encrypts remote relay sessions end to end with Noise NK, prevents replay and downgrade attacks, and limits what the relay server can observe.
+description: How Corso encrypts remote relay sessions end to end with Noise NK, prevents replay and downgrade attacks, and limits what the relay server can observe.
 nav: Relay encryption
 order: 81
 category: Security & Privacy
@@ -8,9 +8,9 @@ category: Security & Privacy
 
 # Relay encryption
 
-When a Paseo client cannot reach your daemon directly over a LAN, VPN, or SSH tunnel, both sides meet through the [remote access](/docs/server/remote-access) relay server. The relay is designed to be untrusted. Every application message between your client and daemon is encrypted and authenticated end to end, so a compromised relay cannot read your code, modify commands, forge replies, or replay old traffic.
+When a Corso client cannot reach your daemon directly over a LAN, VPN, or SSH tunnel, both sides meet through the [remote access](/docs/server/remote-access) relay server. The relay is designed to be untrusted. Every application message between your client and daemon is encrypted and authenticated end to end, so a compromised relay cannot read your code, modify commands, forge replies, or replay old traffic.
 
-The official relay is the open-source Elixir service at [getpaseo/paseo-relay](https://github.com/getpaseo/paseo-relay). Local daemon trust boundaries, `$PASEO_HOME` secret protection, and DNS rebinding checks are covered in the [Security overview](/docs/security).
+The official relay is the open-source Elixir service at [bbdyno/corso-relay](https://github.com/bbdyno/corso-relay). Local daemon trust boundaries, `$CORSO_HOME` secret protection, and DNS rebinding checks are covered in the [Security overview](/docs/security).
 
 ## Cryptographic primitives
 
@@ -22,23 +22,23 @@ Updated daemons and clients secure every relay session with the Noise Protocol F
 | Key agreement        | X25519 (`@noble/curves`)                                                |
 | Authenticated cipher | ChaCha20-Poly1305 AEAD, 16-byte authentication tag (`@noble/ciphers`)   |
 | Hash and KDF         | SHA-256 and HKDF-SHA256 (`@noble/hashes`)                               |
-| Protocol prologue    | ASCII bytes `"paseo-relay-e2ee/1"`                                      |
-| Daemon static key    | Persistent X25519 keypair in `$PASEO_HOME/daemon-keypair.json` (`0600`) |
+| Protocol prologue    | ASCII bytes `"corso-relay-e2ee/1"`                                      |
+| Daemon static key    | Persistent X25519 keypair in `$CORSO_HOME/daemon-keypair.json` (`0600`) |
 | Key fingerprint      | `sha256:<hex>` of the daemon static public key                          |
 
-On first run, the daemon generates its persistent X25519 static keypair and writes it to `$PASEO_HOME/daemon-keypair.json` with mode `0600` on POSIX systems. No second daemon identity exists.
+On first run, the daemon generates its persistent X25519 static keypair and writes it to `$CORSO_HOME/daemon-keypair.json` with mode `0600` on POSIX systems. No second daemon identity exists.
 
 ## Key exchange via URL fragments
 
 Pairing distributes the daemon's static public key out of band via a QR code or pairing link:
 
 ```text
-https://app.paseo.sh/#offer=<base64url>
+https://app.corso.invalid/#offer=<base64url>
 ```
 
 The base64url payload is a `ConnectionOfferV2` object containing `serverId`, `daemonPublicKeyB64`, `relay`, and `minimumSecurityMode`.
 
-Browsers never include URL fragments (`#...`) in HTTP requests. When you open a pairing link, the static page at `app.paseo.sh` loads in your browser and client-side code reads `#offer=...` locally. Neither `app.paseo.sh` nor the relay server ever receives the daemon's public key from the link.
+Browsers never include URL fragments (`#...`) in HTTP requests. When you open a pairing link, the static page at `app.corso.invalid` loads in your browser and client-side code reads `#offer=...` locally. Neither `app.corso.invalid` nor the relay server ever receives the daemon's public key from the link.
 
 Each saved host in the app pins one daemon public key. If you open a pairing link for an existing host carrying a different key, the app displays a **Host identity changed** warning showing both the saved `sha256:<hex>` fingerprint and the new fingerprint. Replacing the identity clears the saved password for that host so a password saved for one daemon is never sent to another.
 
@@ -51,7 +51,7 @@ The daemon ignores all application commands until the cryptographic handshake co
 1. **Client hello (`-> e, es`)**: The client generates a fresh ephemeral X25519 keypair, mixes the daemon's known static public key, and sends Noise message 1 inside an `e2ee_hello` frame. The encrypted Noise payload offers the 2-byte parameter list `[0x01, 0x01]` (protocol version `0x01` and the `binaryCiphertext` flag).
 2. **Daemon ready (`<- e, ee`)**: The daemon generates its own fresh ephemeral X25519 keypair for this connection, completes the `ee` exchange, and replies with Noise message 2 inside an `e2ee_ready` frame containing the selected parameters.
 3. **Key split and zeroing**: Both peers derive separate send and receive ChaCha20-Poly1305 cipher states via HKDF-SHA256 and zero ephemeral handshake secrets immediately on split.
-4. **Application authentication**: Only after the encrypted channel is established does the client send application messages, including any optional daemon password or Ed25519 device authentication proof (`paseo-device-auth/1`).
+4. **Application authentication**: Only after the encrypted channel is established does the client send application messages, including any optional daemon password or Ed25519 device authentication proof (`corso-device-auth/1`).
 
 Because the daemon contributes a fresh ephemeral key to every connection, an attacker who records an entire previous session cannot replay that transcript into a new session, even after the daemon restarts.
 
@@ -79,17 +79,17 @@ After the handshake splits into transport keys, every application text or binary
 
 ## Enforcement and legacy fallback
 
-Earlier Paseo versions used a legacy TweetNaCl construction (Curve25519 + XSalsa20-Poly1305 `box` with random nonces), which lacked replay protection.
+Earlier Corso versions used a legacy TweetNaCl construction (Curve25519 + XSalsa20-Poly1305 `box` with random nonces), which lacked replay protection.
 
 Current daemons enforce Noise `NK` by default via `daemon.relay.requireProtectedSecurity`:
 
 - **Default (`true`)**: The daemon rejects legacy relay handshakes with close code `1008` (`protected endpoint security required`) and includes `minimumSecurityMode: "protected"` in pairing offers.
 - **Downgrade prevention**: Clients pin `minimumSecurityMode: "protected"` to the daemon public key after the first protected handshake (or when the pairing offer includes it), so pinned clients reject a legacy handshake before sending application `hello` credentials. Every updated daemon also advertises `server_info.features.relayProtectedSecurity: true` after processing `hello`: if an unpinned client lands in legacy mode against a daemon advertising that capability, the client closes immediately with code `4002` before marking itself connected, restoring subscriptions, or flushing queued commands.
-- **Live reload**: Toggling `daemon.relay.requireProtectedSecurity` in `config.json` and running `paseo daemon reload` applies immediately to all new relay admissions without restarting.
+- **Live reload**: Toggling `daemon.relay.requireProtectedSecurity` in `config.json` and running `corso daemon reload` applies immediately to all new relay admissions without restarting.
 
 ### Temporarily allowing legacy clients
 
-If you must connect an older Paseo client while upgrading, you can opt out temporarily in `$PASEO_HOME/config.json`:
+If you must connect an older Corso client while upgrading, you can opt out temporarily in `$CORSO_HOME/config.json`:
 
 ```json
 {
@@ -101,4 +101,4 @@ If you must connect an older Paseo client while upgrading, you can opt out tempo
 }
 ```
 
-Apply the change with `paseo daemon reload`. While `requireProtectedSecurity` is `false`, a recorded legacy session transcript can be replayed against the daemon. Once all clients are updated, set the flag back to `true`, reload configuration, and restart the daemon (or disconnect existing legacy sessions) so every active session requires Noise `NK`.
+Apply the change with `corso daemon reload`. While `requireProtectedSecurity` is `false`, a recorded legacy session transcript can be replayed against the daemon. Once all clients are updated, set the flag back to `true`, reload configuration, and restart the daemon (or disconnect existing legacy sessions) so every active session requires Noise `NK`.

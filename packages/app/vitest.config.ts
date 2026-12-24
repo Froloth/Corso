@@ -29,7 +29,7 @@ function lucideIconStub(file) {
 }`;
 
 export default defineConfig({
-  ...(process.env.PASEO_VITEST_CACHE_DIR ? { cacheDir: process.env.PASEO_VITEST_CACHE_DIR } : {}),
+  ...(process.env.CORSO_VITEST_CACHE_DIR ? { cacheDir: process.env.CORSO_VITEST_CACHE_DIR } : {}),
   plugins: [
     {
       name: "lucide-icon-stubs",
@@ -338,11 +338,11 @@ export default defineConfig({
     ],
     alias: [
       {
-        find: /^@getpaseo\/relay\/e2ee$/,
+        find: /^@bbdyno\/relay\/e2ee$/,
         replacement: path.resolve(__dirname, "../relay/src/e2ee.ts"),
       },
       {
-        find: /^@getpaseo\/relay$/,
+        find: /^@bbdyno\/relay$/,
         replacement: path.resolve(__dirname, "../relay/src/index.ts"),
       },
       { find: "@", replacement: path.resolve(__dirname, "src") },

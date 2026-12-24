@@ -7,7 +7,7 @@ export interface IpcHandlerRegistry {
 export function registerBrowserAutomationIpc(options?: { ipc?: IpcHandlerRegistry }): void {
   const ipc = options?.ipc ?? ipcMain;
   ipc.handle(
-    "paseo:browser:execute-automation-command",
+    "corso:browser:execute-automation-command",
     async (event, rawRequest: unknown, rawContext: unknown) => {
       const { handleBrowserAutomationCommand } = await import("./ipc.js");
       return handleBrowserAutomationCommand({ event, rawRequest, rawContext });

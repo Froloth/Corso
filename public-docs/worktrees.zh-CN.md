@@ -8,37 +8,37 @@ nav: Git worktree
 
 Git worktree 为[工作区](/docs/workspaces)提供独立的工作目录和分支，让并行的 Agent 会话可以同时编辑代码而互不干扰。
 
-本页介绍 worktree 的存放位置、分支与 PR 的检出方式、`.worktreeinclude` 如何复制 Git 忽略的文件，以及如何通过 `paseo.json` 配置初始化钩子、脚本、服务和终端。
+本页介绍 worktree 的存放位置、分支与 PR 的检出方式、`.worktreeinclude` 如何复制 Git 忽略的文件，以及如何通过 `corso.json` 配置初始化钩子、脚本、服务和终端。
 
 ## 目录结构与工作流程 {#layout-and-workflow}
 
-默认情况下，Paseo 在 `$PASEO_HOME/worktrees/` 下创建 worktree，并按源检出路径的哈希分组。你可以在 `config.json` 中使用 `worktrees.root` 修改基础目录。每个 worktree 在对应工作区创建时都会获得一个 slug 和一个分支。
+默认情况下，Corso 在 `$CORSO_HOME/worktrees/` 下创建 worktree，并按源检出路径的哈希分组。你可以在 `config.json` 中使用 `worktrees.root` 修改基础目录。每个 worktree 在对应工作区创建时都会获得一个 slug 和一个分支。
 
 ```text
-~/.paseo/worktrees/
+~/.corso/worktrees/
 └── 1vnnm9k3/               # hash of source checkout path
     ├── tidy-fox/           # worktree slug
     └── bold-owl/
 ```
 
-使用自定义根目录时，Paseo 会在其下保持相同的哈希目录结构：
+使用自定义根目录时，Corso 会在其下保持相同的哈希目录结构：
 
 ```json
 {
   "worktrees": {
-    "root": "/mnt/fast/paseo-worktrees"
+    "root": "/mnt/fast/corso-worktrees"
   }
 }
 ```
 
-插件可以通过 [`worktree.create.before`](/docs/reference/plugins#worktreecreatebefore) 将 worktree 放到磁盘上的任意位置。[worktree-placement 示例](https://github.com/getpaseo/paseo/tree/main/plugin-examples/worktree-placement) 会把 worktree 放在源检出目录旁边。Paseo 会验证该路径，拒绝已存在的目标目录，并在该位置管理列表、归档和删除。恢复时直接使用已记录的路径，不运行创建钩子。
+插件可以通过 [`worktree.create.before`](/docs/reference/plugins#worktreecreatebefore) 将 worktree 放到磁盘上的任意位置。[worktree-placement 示例](https://github.com/bbdyno/Corso/tree/main/plugin-examples/worktree-placement) 会把 worktree 放在源检出目录旁边。Corso 会验证该路径，拒绝已存在的目标目录，并在该位置管理列表、归档和删除。恢复时直接使用已记录的路径，不运行创建钩子。
 
 典型的 worktree 生命周期如下：
 
-1. 使用 **新建 worktree** 隔离方式创建工作区。Paseo 会创建 worktree、复制 `.worktreeinclude` 匹配的文件并运行 setup 钩子。
+1. 使用 **新建 worktree** 隔离方式创建工作区。Corso 会创建 worktree、复制 `.worktreeinclude` 匹配的文件并运行 setup 钩子。
 2. 在该工作区中启动一个或多个 Agent 会话、终端或服务。
 3. 对照基础分支审查 diff，然后合并分支或创建 PR。
-4. 归档工作区。使用某个 Paseo 管理 worktree 的最后一个工作区归档后，Paseo 会运行 teardown 钩子并删除该 worktree 目录。
+4. 归档工作区。使用某个 Corso 管理 worktree 的最后一个工作区归档后，Corso 会运行 teardown 钩子并删除该 worktree 目录。
 
 定时任务运行结束后默认会自动归档其工作区。关闭 **运行结束后归档**（Archive on finish），即可[保留运行工作区](/docs/schedules#keep-run-workspaces)及其 worktree，直到你手动归档。
 
@@ -51,14 +51,14 @@ Git worktree 为[工作区](/docs/workspaces)提供独立的工作目录和分�
 
 从 PR 新建分支时，新分支从该 PR 的最新提交开始且不设置上游分支，因此推送不会覆盖原 PR 分支。工作区的基础分支为该 PR 的分支（如果 PR 来自 fork，则为基础目标分支）。
 
-Git 同一时间只允许一个 worktree 检出某个分支。如果你对已被其他 worktree 检出的分支选择 **检出**，Paseo 会在 **已有 worktree** 下选中该 worktree，而不会创建重复副本。
+Git 同一时间只允许一个 worktree 检出某个分支。如果你对已被其他 worktree 检出的分支选择 **检出**，Corso 会在 **已有 worktree** 下选中该 worktree，而不会创建重复副本。
 
-以下 CLI 示例默认以当前目录为源检出。传入 `--path ~/dev/my-app` 可指定其他检出目录（参见 [CLI 工作区命令](/docs/reference/cli#paseo-workspace)）。
+以下 CLI 示例默认以当前目录为源检出。传入 `--path ~/dev/my-app` 可指定其他检出目录（参见 [CLI 工作区命令](/docs/reference/cli#corso-workspace)）。
 
 从基础分支分出新分支：
 
 ```bash
-paseo workspace create \
+corso workspace create \
   --isolation worktree \
   --mode branch-off \
   --new-branch feature/auth \
@@ -66,12 +66,12 @@ paseo workspace create \
   --base origin/main
 ```
 
-使用 `origin/main` 可显式基于远程跟踪分支创建。Paseo 会先于 `refs/heads/main` 解析远程跟踪引用，因此当本地分支领先远程时，`--base main` 可能会遗漏未推送的本地提交。如需基于本地提交分出分支，请传入 `refs/heads/main`。
+使用 `origin/main` 可显式基于远程跟踪分支创建。Corso 会先于 `refs/heads/main` 解析远程跟踪引用，因此当本地分支领先远程时，`--base main` 可能会遗漏未推送的本地提交。如需基于本地提交分出分支，请传入 `refs/heads/main`。
 
 检出一个已有分支：
 
 ```bash
-paseo workspace create \
+corso workspace create \
   --isolation worktree \
   --mode checkout-branch \
   --branch feature/existing \
@@ -81,27 +81,27 @@ paseo workspace create \
 在独立工作区中打开一个 PR：
 
 ```bash
-paseo workspace create \
+corso workspace create \
   --isolation worktree \
   --mode checkout-pr \
   --pr-number 2186
 ```
 
-当 Paseo 无法从源检出推断代码托管平台时，添加 `--forge <name>`。
+当 Corso 无法从源检出推断代码托管平台时，添加 `--forge <name>`。
 
 ## 在已有 worktree 中工作 {#work-in-an-existing-worktree}
 
-要在磁盘上已有的 Git worktree 中继续工作，将 **隔离** 设为 **已有 worktree** 并选择目标目录。列表会显示该仓库的所有 Git worktree，包括使用 `git worktree add` 创建的目录。工作区会沿用该 worktree 当前检出的分支，Paseo 不会新建分支，也不会运行 setup。
+要在磁盘上已有的 Git worktree 中继续工作，将 **隔离** 设为 **已有 worktree** 并选择目标目录。列表会显示该仓库的所有 Git worktree，包括使用 `git worktree add` 创建的目录。工作区会沿用该 worktree 当前检出的分支，Corso 不会新建分支，也不会运行 setup。
 
 在 CLI 中，指向该 worktree 目录创建一个本地工作区：
 
 ```bash
-paseo workspace create --isolation local --path ~/dev/my-app-feature
+corso workspace create --isolation local --path ~/dev/my-app-feature
 ```
 
 ## 使用 .worktreeinclude 复制本地文件 {#copy-local-files-with-worktreeinclude}
 
-在源检出根目录添加 `.worktreeinclude` 文件，可以将 `.env` 或本地配置文件等选定的 Git 忽略文件复制到新建的 worktree 中。Paseo 会在 setup 钩子、终端和首个 Agent 会话启动之前复制匹配的文件。
+在源检出根目录添加 `.worktreeinclude` 文件，可以将 `.env` 或本地配置文件等选定的 Git 忽略文件复制到新建的 worktree 中。Corso 会在 setup 钩子、终端和首个 Agent 会话启动之前复制匹配的文件。
 
 如果项目的 `.gitignore` 忽略了 `.env` 和 `config/*.local.json`，可以创建以下 `.worktreeinclude`：
 
@@ -110,7 +110,7 @@ paseo workspace create --isolation local --path ~/dev/my-app-feature
 config/*.local.json
 ```
 
-通过 Paseo 创建 worktree 时，已有的 `.env` 和 `config/dev.local.json` 等匹配文件会被复制到新 worktree 的相同相对路径，同时仍保持不被 Git 跟踪。你可以提交 `.worktreeinclude` 与团队共享匹配规则；每位成员只需在本地提供各自的忽略文件。
+通过 Corso 创建 worktree 时，已有的 `.env` 和 `config/dev.local.json` 等匹配文件会被复制到新 worktree 的相同相对路径，同时仍保持不被 Git 跟踪。你可以提交 `.worktreeinclude` 与团队共享匹配规则；每位成员只需在本地提供各自的忽略文件。
 
 ### 模式语法 {#pattern-syntax}
 
@@ -125,7 +125,7 @@ config/*.local.json
 
 模式只会匹配 Git 已经忽略的文件。在 `.worktreeinclude` 中列出路径并不会让 Git 忽略它，仍需正常配置 `.gitignore`。已跟踪文件以及未被 Git 忽略的未跟踪文件都不会被复制。
 
-对于被 Git 整体忽略的目录（例如 `node_modules/`），除非模式明确写出该目录或其中的路径，否则 Paseo 不会进入该目录查找。像 `.env` 这样的纯文件名会匹配 `.env` 和 `apps/web/.env`，但不会匹配 `node_modules/pkg/.env`。要从被忽略的目录中复制文件，请在模式中直接写出该目录，例如 `node_modules/pkg/.env` 或 `.secrets/`。第一段路径带有通配符的模式（例如 `**/.env` 或 `*/.env`）会扫描包括 `node_modules/` 在内的所有被忽略目录，因此在大型仓库中应直接指定具体目录。
+对于被 Git 整体忽略的目录（例如 `node_modules/`），除非模式明确写出该目录或其中的路径，否则 Corso 不会进入该目录查找。像 `.env` 这样的纯文件名会匹配 `.env` 和 `apps/web/.env`，但不会匹配 `node_modules/pkg/.env`。要从被忽略的目录中复制文件，请在模式中直接写出该目录，例如 `node_modules/pkg/.env` 或 `.secrets/`。第一段路径带有通配符的模式（例如 `**/.env` 或 `*/.env`）会扫描包括 `node_modules/` 在内的所有被忽略目录，因此在大型仓库中应直接指定具体目录。
 
 ### 文件复制时机 {#when-files-are-copied}
 
@@ -140,9 +140,9 @@ config/*.local.json
 
 本地已有的文件适合用 `.worktreeinclude` 复制；安装依赖、生成文件或拉取密钥则应使用 [setup 钩子](#setup-and-teardown)。setup 运行时，复制的文件已经就位。
 
-## paseo.json {#paseojson}
+## corso.json {#corsojson}
 
-在仓库根目录放置 `paseo.json` 来配置 worktree 钩子、脚本、服务和自动打开的终端。如果新建 worktree 的检出中已包含已提交的 `paseo.json`，Paseo 会保留并读取该文件；如果检出中不存在该文件，Paseo 会从源工作目录复制 `paseo.json`（包括未提交的修改）。完整字段见[配置参考](/docs/reference/configuration#paseojson)。
+在仓库根目录放置 `corso.json` 来配置 worktree 钩子、脚本、服务和自动打开的终端。如果新建 worktree 的检出中已包含已提交的 `corso.json`，Corso 会保留并读取该文件；如果检出中不存在该文件，Corso 会从源工作目录复制 `corso.json`（包括未提交的修改）。完整字段见[配置参考](/docs/reference/configuration#corsojson)。
 
 ```json
 {
@@ -174,7 +174,7 @@ config/*.local.json
 
 两个字段都接受多行 shell 脚本或命令数组；无论哪种写法，命令都会按顺序依次执行。
 
-命令以 worktree 目录作为 `cwd` 运行。使用 `$PASEO_SOURCE_CHECKOUT_PATH` 可以访问原始检出中的文件，例如未跟踪的配置或本地缓存。
+命令以 worktree 目录作为 `cwd` 运行。使用 `$CORSO_SOURCE_CHECKOUT_PATH` 可以访问原始检出中的文件，例如未跟踪的配置或本地缓存。
 
 所有 teardown 命令默认共用 1 分钟时限。可以通过 `teardownTimeoutMs` 按毫秒修改时限：
 
@@ -187,13 +187,13 @@ config/*.local.json
 }
 ```
 
-达到时限后，Paseo 会尝试终止该命令及其子进程并停止等待输出。如果 teardown 失败或超时，工作区仍会完成归档，而 worktree 会保留在磁盘上。`teardownTimeoutMs` 接受 `1` 到 `2147483647` 之间的整数；其他值会回退到默认时限。
+达到时限后，Corso 会尝试终止该命令及其子进程并停止等待输出。如果 teardown 失败或超时，工作区仍会完成归档，而 worktree 会保留在磁盘上。`teardownTimeoutMs` 接受 `1` 到 `2147483647` 之间的整数；其他值会回退到默认时限。
 
 ## 脚本与服务 {#scripts-and-services}
 
-`scripts` 定义可以在 worktree 中按需运行的具名命令。为脚本设置 `"type": "service"` 后，Paseo 会将其作为长时间运行的进程进行监管、分配本地端口（`http://localhost:<port>`）并监测健康状态。由于 daemon 不再反向代理工作区服务，如需从其他设备访问服务，请开启[公共隧道](#public-tunnels)。
+`scripts` 定义可以在 worktree 中按需运行的具名命令。为脚本设置 `"type": "service"` 后，Corso 会将其作为长时间运行的进程进行监管、分配本地端口（`http://localhost:<port>`）并监测健康状态。由于 daemon 不再反向代理工作区服务，如需从其他设备访问服务，请开启[公共隧道](#public-tunnels)。
 
-你可以在应用的 **Scripts** 菜单中运行它们，也可以在自动化流程中使用 [`paseo script`](/docs/reference/cli#paseo-script) 和 [MCP 工作区脚本工具](/docs/reference/mcp)进行管理。
+你可以在应用的 **Scripts** 菜单中运行它们，也可以在自动化流程中使用 [`corso script`](/docs/reference/cli#corso-script) 和 [MCP 工作区脚本工具](/docs/reference/mcp)进行管理。
 
 ### 普通脚本 {#plain-scripts}
 
@@ -214,27 +214,27 @@ config/*.local.json
   "scripts": {
     "web": {
       "type": "service",
-      "command": "npm run dev -- --port $PASEO_PORT",
+      "command": "npm run dev -- --port $CORSO_PORT",
       "port": 3000
     },
     "api": {
       "type": "service",
-      "command": "npm run api -- --port $PASEO_PORT"
+      "command": "npm run api -- --port $CORSO_PORT"
     }
   }
 }
 ```
 
-省略 `port` 可让 Paseo 自动分配端口。让服务绑定 `$PASEO_PORT` 而不是写死端口，确保每个 worktree 运行独立副本时不发生端口冲突。
+省略 `port` 可让 Corso 自动分配端口。让服务绑定 `$CORSO_PORT` 而不是写死端口，确保每个 worktree 运行独立副本时不发生端口冲突。
 
-`paseo.json` 中没有 `healthcheck` 字段。Paseo 会自动每隔 3 秒对每个正在运行的 `service` 脚本所分配的端口发起 TCP 探测，并在工作区行和 **Scripts** 菜单中显示服务是否健康。
+`corso.json` 中没有 `healthcheck` 字段。Corso 会自动每隔 3 秒对每个正在运行的 `service` 脚本所分配的端口发起 TCP 探测，并在工作区行和 **Scripts** 菜单中显示服务是否健康。
 
 ### 动态端口分配 {#dynamic-port-allocation}
 
-默认情况下，Paseo 向操作系统申请一个可用的临时端口。你可以在 `~/.paseo/config.json` 中全局配置端口范围，或在 `paseo.json` 中按项目配置（范围包含两端）：
+默认情况下，Corso 向操作系统申请一个可用的临时端口。你可以在 `~/.corso/config.json` 中全局配置端口范围，或在 `corso.json` 中按项目配置（范围包含两端）：
 
 ```json
-// ~/.paseo/config.json
+// ~/.corso/config.json
 {
   "worktrees": {
     "servicePorts": { "range": "3000-4000" }
@@ -243,7 +243,7 @@ config/*.local.json
 ```
 
 ```json
-// paseo.json
+// corso.json
 {
   "worktree": {
     "servicePorts": { "range": "3000-4000" }
@@ -263,28 +263,28 @@ config/*.local.json
 }
 ```
 
-Paseo 在工作区目录中直接执行 `portScript`（不经过 shell），并传入四个位置参数：服务名称、工作区 ID、分支名称（分离头指针时为空字符串）和 worktree 路径。相同的值也会写入环境变量 `PASEO_SCRIPTNAME`、`PASEO_WORKSPACE_ID`、`PASEO_BRANCH_NAME` 和 `PASEO_WORKTREE_PATH`。由于不通过 shell 执行，`portScript` 必须指向真正的可执行文件（编译后的二进制文件，或带有 `#!/bin/bash` 等 shebang 的脚本），不能是内联 shell 命令或管道。
+Corso 在工作区目录中直接执行 `portScript`（不经过 shell），并传入四个位置参数：服务名称、工作区 ID、分支名称（分离头指针时为空字符串）和 worktree 路径。相同的值也会写入环境变量 `CORSO_SCRIPTNAME`、`CORSO_WORKSPACE_ID`、`CORSO_BRANCH_NAME` 和 `CORSO_WORKTREE_PATH`。由于不通过 shell 执行，`portScript` 必须指向真正的可执行文件（编译后的二进制文件，或带有 `#!/bin/bash` 等 shebang 的脚本），不能是内联 shell 命令或管道。
 
-该可执行文件必须向 stdout 输出一个有效的 TCP 端口。在同一配置块中，`portScript` 优先于 `range`。Paseo 信任外部分配器返回的端口，即使该端口已被占用（例如供 Paseo 附着到已有服务）。
+该可执行文件必须向 stdout 输出一个有效的 TCP 端口。在同一配置块中，`portScript` 优先于 `range`。Corso 信任外部分配器返回的端口，即使该端口已被占用（例如供 Corso 附着到已有服务）。
 
 ### 公共隧道 {#public-tunnels}
 
-每个运行中的服务都监听在分配给它的 `http://localhost:<port>` 上。要通过 HTTPS 公开分享运行中的服务，请打开工作区的 **Scripts** 菜单，选择 **隧道**，然后选择一个已注册的隧道提供程序（例如 Cloudflare Tunnel 或 Tailscale Funnel）。当你停止或重启服务、进程退出或归档工作区时，Paseo 会自动关闭该隧道。
+每个运行中的服务都监听在分配给它的 `http://localhost:<port>` 上。要通过 HTTPS 公开分享运行中的服务，请打开工作区的 **Scripts** 菜单，选择 **隧道**，然后选择一个已注册的隧道提供程序（例如 Cloudflare Tunnel 或 Tailscale Funnel）。当你停止或重启服务、进程退出或归档工作区时，Corso 会自动关闭该隧道。
 
 ### 服务之间的访问 {#service-to-service}
 
 同一工作区中启动的服务可以通过环境变量获取彼此的本地端口和 URL。以上述 `web` 和 `api` 服务为例，每个进程会收到：
 
 ```text
-PASEO_PORT=3000                         # this service's port
-PASEO_URL=http://localhost:3000         # this service's local URL
-PASEO_SERVICE_API_PORT=51732
-PASEO_SERVICE_API_URL=http://localhost:51732
-PASEO_SERVICE_WEB_PORT=3000
-PASEO_SERVICE_WEB_URL=http://localhost:3000
+CORSO_PORT=3000                         # this service's port
+CORSO_URL=http://localhost:3000         # this service's local URL
+CORSO_SERVICE_API_PORT=51732
+CORSO_SERVICE_API_URL=http://localhost:51732
+CORSO_SERVICE_WEB_PORT=3000
+CORSO_SERVICE_WEB_URL=http://localhost:3000
 ```
 
-脚本名称会转为大写，非字母数字字符替换为 `_`。让前端指向 `$PASEO_SERVICE_API_URL`，而不是写死端口。
+脚本名称会转为大写，非字母数字字符替换为 `_`。让前端指向 `$CORSO_SERVICE_API_URL`，而不是写死端口。
 
 ## 终端 {#terminals}
 
@@ -305,33 +305,33 @@ PASEO_SERVICE_WEB_URL=http://localhost:3000
 
 Setup 钩子、teardown 钩子、普通脚本和服务都能读取以下环境变量：
 
-- `$PASEO_SOURCE_CHECKOUT_PATH`：原始仓库根目录。
-- `$PASEO_WORKTREE_PATH`：worktree 目录。
-- `$PASEO_BRANCH_NAME`：worktree 所在分支。
-- `$PASEO_WORKTREE_PORT`：旧版按 worktree 分配的端口（在服务中优先使用 `$PASEO_PORT`）。
+- `$CORSO_SOURCE_CHECKOUT_PATH`：原始仓库根目录。
+- `$CORSO_WORKTREE_PATH`：worktree 目录。
+- `$CORSO_BRANCH_NAME`：worktree 所在分支。
+- `$CORSO_WORKTREE_PORT`：旧版按 worktree 分配的端口（在服务中优先使用 `$CORSO_PORT`）。
 
 服务还会额外收到：
 
-- `$PASEO_PORT`：该服务分配到的端口。
-- `$PASEO_URL`：该服务的本地 URL（`http://localhost:<port>`）。如需从其他设备访问，请开启[公共隧道](#public-tunnels)。
-- `$PASEO_SERVICE_<NAME>_PORT` 和 `$PASEO_SERVICE_<NAME>_URL`：同工作区其他服务的端口和 URL。
+- `$CORSO_PORT`：该服务分配到的端口。
+- `$CORSO_URL`：该服务的本地 URL（`http://localhost:<port>`）。如需从其他设备访问，请开启[公共隧道](#public-tunnels)。
+- `$CORSO_SERVICE_<NAME>_PORT` 和 `$CORSO_SERVICE_<NAME>_URL`：同工作区其他服务的端口和 URL。
 - `$HOST`：仅本地访问的 daemon 为 `127.0.0.1`，绑定所有网络接口时为 `0.0.0.0`。
 
 ## 管理工作区 {#manage-the-workspace}
 
-通过 CLI 列出、重命名、归档工作区，或在其中运行 Agent（参见 [CLI 工作区命令](/docs/reference/cli#paseo-workspace)）：
+通过 CLI 列出、重命名、归档工作区，或在其中运行 Agent（参见 [CLI 工作区命令](/docs/reference/cli#corso-workspace)）：
 
 ```bash
-paseo workspace ls
-paseo run --workspace <workspace-id> "implement auth"
-paseo workspace rename <workspace-id> "Auth rework"
-paseo workspace archive <workspace-id>
+corso workspace ls
+corso run --workspace <workspace-id> "implement auth"
+corso workspace rename <workspace-id> "Auth rework"
+corso workspace archive <workspace-id>
 ```
 
 通过一条命令同时创建由 worktree 支撑的工作区并启动首个 Agent 会话：
 
 ```bash
-paseo run \
+corso run \
   --new-workspace worktree \
   --worktree-mode branch-off \
   --new-branch feature/auth \

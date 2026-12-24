@@ -19,7 +19,7 @@ import { claudeQuery, type ClaudeQueryInput, type ClaudeQueryContext } from "./q
 export const CLAUDE_DISCOVERY_WAIT_MS = 10_000;
 // Long enough for the CLI to finish an OAuth token refresh it started before the wait ended.
 const DISCOVERY_EXIT_GRACE_MS = 60_000;
-const DISCOVERY_CWD_PREFIX = "paseo-claude-model-discovery-";
+const DISCOVERY_CWD_PREFIX = "corso-claude-model-discovery-";
 
 export type ClaudeApiProvider = NonNullable<AccountInfo["apiProvider"]>;
 

@@ -5,7 +5,7 @@ import type {
   McpServerApproval,
   McpServerStatus,
   SessionOutboundMessage,
-} from "@getpaseo/protocol/messages";
+} from "@corso/protocol/messages";
 import {
   createMcpServerModel,
   type McpServerClient,

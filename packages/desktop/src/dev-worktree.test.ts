@@ -29,8 +29,8 @@ function nestedDirectory(checkout: string): string {
 }
 
 beforeEach(() => {
-  root = realpathSync.native(mkdtempSync(path.join(tmpdir(), "paseo-dev-worktree-")));
-  mainCheckout = path.join(root, "paseo");
+  root = realpathSync.native(mkdtempSync(path.join(tmpdir(), "corso-dev-worktree-")));
+  mainCheckout = path.join(root, "corso");
   mkdirSync(mainCheckout);
   git(mainCheckout, "init", "-b", "main");
   git(mainCheckout, "config", "user.name", "Test");

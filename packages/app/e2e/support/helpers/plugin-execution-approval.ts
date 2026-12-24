@@ -16,9 +16,9 @@ export async function createClientProbePlugin(spec: ClientProbePluginSpec): Prom
   directory: string;
   cleanup: () => Promise<void>;
 }> {
-  const directory = await mkdtemp(path.join(tmpdir(), `paseo-plugin-approval-${spec.id}-`));
+  const directory = await mkdtemp(path.join(tmpdir(), `corso-plugin-approval-${spec.id}-`));
   await writeFile(
-    path.join(directory, "paseo-plugin.json"),
+    path.join(directory, "corso-plugin.json"),
     JSON.stringify({
       id: spec.id,
       name: spec.name,
@@ -33,9 +33,9 @@ export async function createClientProbePlugin(spec: ClientProbePluginSpec): Prom
     path.join(directory, "index.client.tsx"),
     `import React from "react";
 import { Text, View } from "react-native";
-import { SidebarRow } from "@getpaseo/plugin/client/ui";
+import { SidebarRow } from "@corso/plugin/client/ui";
 
-const executed = (globalThis.__paseoPluginExecutions = globalThis.__paseoPluginExecutions || []);
+const executed = (globalThis.__corsoPluginExecutions = globalThis.__corsoPluginExecutions || []);
 executed.push(${JSON.stringify(spec.markerKey)});
 
 function ProbeScreen({ theme }) {
@@ -249,7 +249,7 @@ export async function approveClientPluginsInUi(
 
 export async function getExecutedPluginMarkers(page: Page): Promise<string[]> {
   return page.evaluate(() => {
-    const raw = (globalThis as { __paseoPluginExecutions?: unknown }).__paseoPluginExecutions;
+    const raw = (globalThis as { __corsoPluginExecutions?: unknown }).__corsoPluginExecutions;
     return Array.isArray(raw) ? raw.filter((item): item is string => typeof item === "string") : [];
   });
 }
@@ -270,9 +270,9 @@ export async function expectExecutedPluginMarkersContain(
 
 export async function reloadKeepingPersistedState(page: Page): Promise<void> {
   await page.evaluate(() => {
-    const nonce = localStorage.getItem("@paseo:e2e-seed-nonce");
+    const nonce = localStorage.getItem("@corso:e2e-seed-nonce");
     if (!nonce) throw new Error("Expected e2e seed nonce before reload");
-    localStorage.setItem("@paseo:e2e-disable-default-seed-once", nonce);
+    localStorage.setItem("@corso:e2e-disable-default-seed-once", nonce);
   });
   await page.reload();
 }

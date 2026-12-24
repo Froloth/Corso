@@ -209,7 +209,7 @@ describe("public expression evaluation", () => {
                 subject_key: ref("subject.key"),
                 subject_tier: ref("subject.data.tier"),
                 shout: ref("values.shout"),
-                prompt: ref("paseo.prompt"),
+                prompt: ref("corso.prompt"),
                 label: tpl`${ref("event.repo")}#${ref("inputs.n")}`,
                 fallback: expr.coalesce(ref("event.missing"), "fallback"),
               },

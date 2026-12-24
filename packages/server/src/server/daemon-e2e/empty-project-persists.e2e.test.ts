@@ -5,10 +5,10 @@ import { afterEach, expect, test } from "vitest";
 import { createGitFixture } from "../../test-utils/git-fixture.js";
 import { createTempDirSync } from "../../test-utils/temp-dir.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestCorsoDaemon, type TestCorsoDaemon } from "../test-utils/corso-daemon.js";
 import { type PersistedProjectRecord } from "../workspace-registry.js";
 
-const cleanupDaemons = new Set<TestPaseoDaemon>();
+const cleanupDaemons = new Set<TestCorsoDaemon>();
 const cleanupClients = new Set<DaemonClient>();
 
 function restoreEnv(name: string, previous: string | undefined): void {
@@ -27,15 +27,15 @@ afterEach(async () => {
 });
 
 test("project.add creates a project without creating a workspace", async () => {
-  const previousSupervised = process.env.PASEO_SUPERVISED;
-  process.env.PASEO_SUPERVISED = "0";
+  const previousSupervised = process.env.CORSO_SUPERVISED;
+  process.env.CORSO_SUPERVISED = "0";
   try {
     const repoFixture = await createGitFixture();
     const repoRoot = repoFixture.dir;
-    const paseoHomeRoot = createTempDirSync("paseo-add-project-home-");
-    const workDir = createTempDirSync("paseo-add-project-work-");
+    const corsoHomeRoot = createTempDirSync("corso-add-project-home-");
+    const workDir = createTempDirSync("corso-add-project-work-");
 
-    const daemon = await createTestPaseoDaemon({ paseoHomeRoot, workDir, cleanup: false });
+    const daemon = await createTestCorsoDaemon({ corsoHomeRoot, workDir, cleanup: false });
     cleanupDaemons.add(daemon);
     const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
     cleanupClients.add(client);
@@ -63,23 +63,23 @@ test("project.add creates a project without creating a workspace", async () => {
       }),
     ]);
   } finally {
-    restoreEnv("PASEO_SUPERVISED", previousSupervised);
+    restoreEnv("CORSO_SUPERVISED", previousSupervised);
   }
 }, 30_000);
 
 test("archiving the last workspace leaves the project parent with no workspaces", async () => {
-  const previousSupervised = process.env.PASEO_SUPERVISED;
-  process.env.PASEO_SUPERVISED = "0";
+  const previousSupervised = process.env.CORSO_SUPERVISED;
+  process.env.CORSO_SUPERVISED = "0";
   try {
     const repoFixture = await createGitFixture();
     const repoRoot = repoFixture.dir;
-    const paseoHomeRoot = createTempDirSync("paseo-empty-project-home-");
-    const workDir = createTempDirSync("paseo-empty-project-work-");
+    const corsoHomeRoot = createTempDirSync("corso-empty-project-home-");
+    const workDir = createTempDirSync("corso-empty-project-work-");
 
-    const paseoHome = path.join(paseoHomeRoot, ".paseo");
-    const projectsPath = path.join(paseoHome, "projects", "projects.json");
+    const corsoHome = path.join(corsoHomeRoot, ".corso");
+    const projectsPath = path.join(corsoHome, "projects", "projects.json");
 
-    const daemon = await createTestPaseoDaemon({ paseoHomeRoot, workDir, cleanup: false });
+    const daemon = await createTestCorsoDaemon({ corsoHomeRoot, workDir, cleanup: false });
     cleanupDaemons.add(daemon);
     const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
     cleanupClients.add(client);
@@ -113,6 +113,6 @@ test("archiving the last workspace leaves the project parent with no workspaces"
       persistedProjects.find((project) => project.projectId === projectId)?.archivedAt,
     ).toBeNull();
   } finally {
-    restoreEnv("PASEO_SUPERVISED", previousSupervised);
+    restoreEnv("CORSO_SUPERVISED", previousSupervised);
   }
 }, 30_000);

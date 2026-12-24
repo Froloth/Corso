@@ -1,3 +1,3 @@
 import { installIntlPolyfills } from "./intl-polyfill";
 
-installIntlPolyfills(() => require("../desktop/src/NativePaseoDesktop").default.timezone());
+installIntlPolyfills(() => require("../desktop/src/NativeCorsoDesktop").default.timezone());

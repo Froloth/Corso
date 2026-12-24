@@ -5,7 +5,7 @@
   },
   "ignorePatterns": [".dev/**", "packages/react-native-enriched-markdown/**"],
   "plugins": ["react", "react-perf", "unicorn", "typescript", "oxc", "import", "promise"],
-  "jsPlugins": ["./scripts/oxlint/paseo-plugin.mjs"],
+  "jsPlugins": ["./scripts/oxlint/corso-plugin.mjs"],
   "categories": {
     "correctness": "error",
     "suspicious": "error",
@@ -90,7 +90,7 @@
     {
       "files": ["packages/server/src/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}"],
       "rules": {
-        "paseo/no-sync-io": [
+        "corso/no-sync-io": [
           "error",
           {
             "allow": {
@@ -219,7 +219,7 @@
                 "writeFileSync"
               ],
               // TODO: CLI shim lookup moved out of terminal.ts; migrate the executable-resolution boundary together.
-              "terminal/paseo-cli-path.ts": ["existsSync"],
+              "terminal/corso-cli-path.ts": ["existsSync"],
               // Node loader thread: TypeScript terminal-worker resolution runs in the loader, outside the daemon event loop.
               "terminal/terminal-ts-loader.mjs": ["existsSync"],
               // Terminal child process: executable preparation and shell integration run in the worker-backed terminal manager.
@@ -246,13 +246,13 @@
         "packages/server/src/server/daemon-e2e/**",
         "packages/server/src/server/agent/providers/pi/extensions/*-test.ts"
       ],
-      "rules": { "paseo/no-sync-io": "off" }
+      "rules": { "corso/no-sync-io": "off" }
     },
     // Windows CI flake burn-down allowlists for legacy server tests. New tests and migrated files must stay off these lists.
     {
       "files": ["packages/server/src/**/*.test.ts"],
       "rules": {
-        "paseo/no-raw-temp-fs": [
+        "corso/no-raw-temp-fs": [
           "error",
           {
             "allow": {
@@ -611,7 +611,7 @@
               "server/daemon-e2e/oversized-timeline.e2e.test.ts": ["mkdtempSync", "rmSync"],
               "server/daemon-e2e/peer-message-permissions.test.ts": ["mkdtemp", "rm"],
               "server/daemon-e2e/pi-autonomous-send.real.e2e.test.ts": ["mkdtempSync", "rmSync"],
-              "server/daemon-e2e/pi-paseo-tools.real.e2e.test.ts": ["mkdtemp", "rm"],
+              "server/daemon-e2e/pi-corso-tools.real.e2e.test.ts": ["mkdtemp", "rm"],
               "server/daemon-e2e/pi-rewind.real.e2e.test.ts": [
                 "mkdtemp",
                 "mkdtempSync",
@@ -700,8 +700,8 @@
               "server/orchestration-skills/internal/selection-store.test.ts": ["mkdtemp", "rm"],
               "server/orchestration-skills/internal/sync.test.ts": ["mkdtemp", "rm"],
               "server/owner-ipc.test.ts": ["mkdtemp", "rm"],
-              "server/paseo-home.test.ts": ["mkdtempSync", "rmSync"],
-              "server/paseo-worktree-service.test.ts": ["mkdtempSync", "rmSync"],
+              "server/corso-home.test.ts": ["mkdtempSync", "rmSync"],
+              "server/corso-worktree-service.test.ts": ["mkdtempSync", "rmSync"],
               "server/persisted-config-edit.test.ts": ["mkdtemp", "rm"],
               "server/persisted-config.test.ts": ["mkdtempSync", "rmSync"],
               "server/pid-lock.test.ts": ["mkdtemp", "rm"],
@@ -792,7 +792,7 @@
               "server/speech/providers/local/worker-runtime.test.ts": ["mkdtempSync", "rmSync"],
               "server/sync/sync.test.ts": ["mkdtempSync", "rmSync"],
               "server/terminal-activity-route.test.ts": ["mkdtempSync", "rmSync"],
-              "server/test-utils/paseo-daemon.test.ts": ["mkdtemp", "rm"],
+              "server/test-utils/corso-daemon.test.ts": ["mkdtemp", "rm"],
               "server/utils/diff-highlighter.test.ts": ["mkdtempSync", "rmSync"],
               "server/voice-local-agent.e2e.test.ts": ["mkdtempSync", "rmSync"],
               "server/voice-roundtrip.e2e.test.ts": ["mkdtempSync", "rmSync"],
@@ -857,7 +857,7 @@
               "utils/git-config-snapshot.test.ts": ["mkdtempSync", "rmSync"],
               "utils/git-file-contents.test.ts": ["mkdtempSync", "rmSync"],
               "utils/git-repository-discovery.test.ts": ["mkdtempSync", "rmSync"],
-              "utils/paseo-config-file.test.ts": ["mkdtempSync", "rmSync"],
+              "utils/corso-config-file.test.ts": ["mkdtempSync", "rmSync"],
               "utils/path.test.ts": ["mkdtempSync", "rmSync"],
               "utils/project-custom-icon.test.ts": ["mkdtemp", "rm"],
               "utils/project-icon.test.ts": ["mkdtempSync", "rmSync"],
@@ -876,7 +876,7 @@
             }
           }
         ],
-        "paseo/no-raw-pid-liveness-assert": [
+        "corso/no-raw-pid-liveness-assert": [
           "error",
           {
             "allow": [
@@ -891,7 +891,7 @@
             ]
           }
         ],
-        "paseo/require-poll-timeout": [
+        "corso/require-poll-timeout": [
           "error",
           {
             "allow": [
@@ -1312,10 +1312,10 @@
     {
       "files": ["packages/app/src/**/*.{ts,tsx}"],
       "rules": {
-        "paseo/no-raw-pressable": "error",
-        "paseo/no-raw-settings-row": "error",
-        "paseo/no-raw-text-input": "error",
-        "paseo/rich-text-boundary": "error"
+        "corso/no-raw-pressable": "error",
+        "corso/no-raw-settings-row": "error",
+        "corso/no-raw-text-input": "error",
+        "corso/rich-text-boundary": "error"
       }
     },
     // Styled input chrome and focus rings are owned by FormTextInput / SearchField in
@@ -1337,7 +1337,7 @@
         "packages/app/src/workspace-rename/internal/inline-title-field.tsx"
       ],
       "rules": {
-        "paseo/no-raw-text-input": "off"
+        "corso/no-raw-text-input": "off"
       }
     },
     // Press feedback is owned by the primitives in components/ui. Raw pressable burn-down:
@@ -1426,7 +1426,7 @@
         "packages/app/src/workspace/open-in-editor/button.tsx"
       ],
       "rules": {
-        "paseo/no-raw-pressable": "off"
+        "corso/no-raw-pressable": "off"
       }
     },
     {

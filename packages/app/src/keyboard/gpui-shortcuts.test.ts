@@ -131,7 +131,7 @@ function workspaceCandidate(id: string): SwitcherWorkspaceCandidate {
     workspaceKey: `host-a:${id}`,
     name: `Workspace ${id}`,
     title: `Workspace ${id}`,
-    project: { viewKey: "proj-1", name: "paseo", id: "proj-1", repoRoot: "/repo" },
+    project: { viewKey: "proj-1", name: "corso", id: "proj-1", repoRoot: "/repo" },
     currentBranch: `feat/${id}`,
     prHint: null,
     changeRequestNumber: null,
@@ -150,8 +150,8 @@ describe("GPUI keyboard shortcuts", () => {
     gpuiHardware.forwardGpuiKeyEvent(gpuiKey("2", "Digit2", { metaKey: true }), "down");
 
     expect(shortcuts.ranIds()).toEqual([
-      "paseo/command-center.toggle",
-      "paseo/workspace.navigate.index",
+      "corso/command-center.toggle",
+      "corso/workspace.navigate.index",
     ]);
     shortcuts.dispose();
   });
@@ -174,8 +174,8 @@ describe("GPUI keyboard shortcuts", () => {
       }
 
       expect(shortcuts.ranIds()).toEqual([
-        "paseo/workspace.pane.close",
-        "paseo/workspace.pane.close",
+        "corso/workspace.pane.close",
+        "corso/workspace.pane.close",
       ]);
     } finally {
       shortcuts.dispose();
@@ -188,7 +188,7 @@ describe("GPUI keyboard shortcuts", () => {
     gpuiHardware.forwardGpuiKeyEvent(gpuiKey("k", "KeyK", { metaKey: true }), "down");
     gpuiHardware.forwardGpuiKeyEvent(gpuiKey("k", "KeyK", { ctrlKey: true }), "down");
 
-    expect(shortcuts.ranIds()).toEqual(["paseo/command-center.toggle"]);
+    expect(shortcuts.ranIds()).toEqual(["corso/command-center.toggle"]);
     shortcuts.dispose();
   });
 
@@ -228,7 +228,7 @@ describe("GPUI keyboard shortcuts", () => {
     expect(view.names()).toContain("Ctrl+KeyJ");
     expect(view.names()).not.toContain("Ctrl+KeyK");
     gpuiHardware.forwardGpuiKeyEvent(gpuiKey("j", "KeyJ", { ctrlKey: true }), "down");
-    expect(shortcuts.ranIds()).toEqual(["paseo/command-center.toggle"]);
+    expect(shortcuts.ranIds()).toEqual(["corso/command-center.toggle"]);
   });
 
   it("claims a scoped shortcut for a subscribed view only while its scope is visible", () => {

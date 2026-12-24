@@ -1,5 +1,5 @@
-import type { AgentProvider, ToolCallDetail } from "@getpaseo/protocol/agent-types";
-import type { AgentStreamEventPayload } from "@getpaseo/protocol/messages";
+import type { AgentProvider, ToolCallDetail } from "@corso/protocol/agent-types";
+import type { AgentStreamEventPayload } from "@corso/protocol/messages";
 type CanonicalToolStatus = "running" | "completed" | "failed" | "canceled";
 export function canonicalToolTimeline(params: {
   provider: AgentProvider;

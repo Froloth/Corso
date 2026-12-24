@@ -3,7 +3,7 @@ import { z } from "zod";
 export const PluginIdSchema = z.string().regex(/^[a-z][a-z0-9-]*$/);
 // Semver validation belongs at the manifest/runtime boundary, not on the wire.
 export const PluginRequirementsSchema = z.object({
-  paseo: z.string().optional(),
+  corso: z.string().optional(),
   app: z.string().optional(),
 });
 export type PluginRequirements = z.infer<typeof PluginRequirementsSchema>;

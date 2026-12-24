@@ -28,7 +28,7 @@ function createFakeTransport(features: Record<string, boolean | undefined>): {
     enabled: true,
     tunnel: null,
     publicUrl: null,
-    mcpUrls: ["http://127.0.0.1:6767/mcp"],
+    mcpUrls: ["http://127.0.0.1:7373/mcp"],
     auth: {
       bearerTokens: true,
       defaultPermissions: [],
@@ -192,7 +192,7 @@ function createFakeTransport(features: Record<string, boolean | undefined>): {
 function createClient(features: Record<string, boolean | undefined>) {
   const { transport, sent, pushSessionMessage } = createFakeTransport(features);
   const client = new DaemonClient({
-    url: "ws://127.0.0.1:6767",
+    url: "ws://127.0.0.1:7373",
     clientId: "test-mcp-server-client",
     reconnect: { enabled: false },
     transportFactory: () => transport,

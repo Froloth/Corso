@@ -123,4 +123,4 @@ function TabStripRegressionRoot() {
   );
 }
 
-AppRegistry.registerComponent("Paseo", () => TabStripRegressionRoot);
+AppRegistry.registerComponent("Corso", () => TabStripRegressionRoot);

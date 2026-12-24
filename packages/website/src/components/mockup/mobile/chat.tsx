@@ -16,7 +16,7 @@ import { useTranslation } from "react-i18next";
 import { HOMEPAGE_PR } from "../homepage-pr";
 import { CodexIcon } from "../icons";
 
-// The conversation is the desktop mockup's: the "Paseo homepage" workspace on devbox.
+// The conversation is the desktop mockup's: the "Corso homepage" workspace on devbox.
 const TOOL_ROWS = [
   "sed -n '1,240p' src/components/hero.tsx",
   "npm run typecheck",
@@ -34,9 +34,9 @@ function Header() {
       </svg>
       <span className="min-w-0 flex-1">
         <span className="block text-[15px] font-medium leading-[19px] text-mock-fg">
-          Paseo homepage
+          Corso homepage
         </span>
-        <span className="block text-[13px] leading-[16px]">paseo</span>
+        <span className="block text-[13px] leading-[16px]">corso</span>
       </span>
       <span className="flex w-[132px] shrink-0 items-center justify-around">
         <span className="grid size-[16px] place-items-center rounded-[2px] border-[1.5px] text-[10px] leading-none">

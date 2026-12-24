@@ -1,5 +1,5 @@
-import type { AgentMetric } from "@getpaseo/protocol/agent-types";
-import { continuesMetricTurn, findTimelineTurnFooter } from "@getpaseo/protocol/timeline-turn";
+import type { AgentMetric } from "@corso/protocol/agent-types";
+import { continuesMetricTurn, findTimelineTurnFooter } from "@corso/protocol/timeline-turn";
 import { isTurnTrigger } from "@/agent-stream/turn-membership";
 import type { StreamItem, TimelinePosition } from "@/types/stream";
 

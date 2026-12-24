@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
 
-import { isolatePaseoHome } from "../../../../test-utils/isolated-paseo-home.js";
+import { isolateCorsoHome } from "../../../../test-utils/isolated-corso-home.js";
 import type { AgentStreamEvent } from "../../agent-sdk-types.js";
 import { streamOmpCoreHistory, type OmpCapturedUserMessageEntry } from "./message-history.js";
 import type { OmpAgentMessage } from "./rpc-types.js";
@@ -13,7 +13,7 @@ import { FakeOmp } from "./test-utils/fake-omp.js";
 import { OMP_HISTORY_MAPPER_HOOKS } from "./history-hooks.js";
 import { readActiveOmpEntryChain, readOmpHistoryTodoState, streamOmpHistory } from "./history.js";
 
-isolatePaseoHome();
+isolateCorsoHome();
 
 async function collectHistory(
   messages: OmpAgentMessage[],
@@ -135,7 +135,7 @@ describe("OMP history mapper", () => {
       {
         role: "assistant",
         content: [
-          { type: "toolCall", id: "web-1", name: "web_search", arguments: { query: "Paseo" } },
+          { type: "toolCall", id: "web-1", name: "web_search", arguments: { query: "Corso" } },
         ],
       },
       {
@@ -280,7 +280,7 @@ describe("OMP history mapper", () => {
     });
   });
 
-  test("replays a Paseo browser tool result whose details error is an object", async () => {
+  test("replays a Corso browser tool result whose details error is an object", async () => {
     const events = await collectHistory([
       {
         role: "assistant",
@@ -1134,7 +1134,7 @@ describe("OMP history mapper", () => {
     expect(events[1]).toMatchObject({ type: "timeline", timestamp: "2026-10-05T04:31:19.537Z" });
   });
 
-  // repro: getpaseo/paseo#6854 — OMP writes credential_pin between messages for OAuth account affinity
+  // repro: bbdyno/Corso#6854 — OMP writes credential_pin between messages for OAuth account affinity
   test("ignores credential_pin control entries during history replay", async () => {
     const dir = await mkdtemp(join(tmpdir(), "omp-credential-pin-history-"));
     const sessionFile = join(dir, "session.jsonl");

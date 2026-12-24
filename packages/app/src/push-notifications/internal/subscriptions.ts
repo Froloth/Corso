@@ -1,9 +1,9 @@
-import { parseServerInfoStatusPayload } from "@getpaseo/protocol/messages";
+import { parseServerInfoStatusPayload } from "@corso/protocol/messages";
 import {
   DEFAULT_NOTIFICATION_PREFERENCES,
   normalizeNotificationPreferences,
   type NotificationPreferences,
-} from "@getpaseo/protocol/notification-preferences";
+} from "@corso/protocol/notification-preferences";
 import type { QueryClient } from "@tanstack/react-query";
 import { queryClient as appQueryClient } from "@/data/query-client";
 import {

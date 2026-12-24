@@ -123,7 +123,7 @@ async function clickGuestInputPhysically(page, call, browserId, selector) {
   );
   expect(rect, `Could not find ${selector} in guest`).toBeTruthy();
   const webviewOrigin = await page.evaluate((id) => {
-    const webview = document.querySelector(`[data-paseo-browser-id="${id}"]`);
+    const webview = document.querySelector(`[data-corso-browser-id="${id}"]`);
     if (!webview) return null;
     const box = webview.getBoundingClientRect();
     return { x: box.left, y: box.top };
@@ -170,7 +170,7 @@ export async function runBrowserFocusIsolationRegression({
 
     await page.waitForFunction(
       (id) => {
-        const surface = document.querySelector(`[data-paseo-browser-surface="${id}"]`);
+        const surface = document.querySelector(`[data-corso-browser-surface="${id}"]`);
         return (
           surface instanceof HTMLElement &&
           surface.style.width === "1px" &&
@@ -280,7 +280,7 @@ export async function runBrowserFocusIsolationRegression({
       .click({ timeout: timeoutMs });
     await page.waitForFunction(
       (id) => {
-        const surface = document.querySelector(`[data-paseo-browser-surface="${id}"]`);
+        const surface = document.querySelector(`[data-corso-browser-surface="${id}"]`);
         return (
           surface instanceof HTMLElement &&
           surface.getAttribute("aria-hidden") === "false" &&
@@ -339,12 +339,12 @@ export async function runBrowserFocusIsolationRegression({
     // (d) IME composition active in composer during agent pointer press:
     // pointer press must be refused without blurring or ending composition, then succeed after.
     await splitComposer.evaluate((el) => {
-      globalThis.__paseoImeEvents = { blur: 0, compositionend: 0 };
+      globalThis.__corsoImeEvents = { blur: 0, compositionend: 0 };
       el.addEventListener("blur", () => {
-        globalThis.__paseoImeEvents.blur += 1;
+        globalThis.__corsoImeEvents.blur += 1;
       });
       el.addEventListener("compositionend", () => {
-        globalThis.__paseoImeEvents.compositionend += 1;
+        globalThis.__corsoImeEvents.compositionend += 1;
       });
       el.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true }));
       el.dispatchEvent(
@@ -368,7 +368,7 @@ export async function runBrowserFocusIsolationRegression({
         retryable: true,
       },
     });
-    const imeEventsDuringClick = await page.evaluate(() => globalThis.__paseoImeEvents);
+    const imeEventsDuringClick = await page.evaluate(() => globalThis.__corsoImeEvents);
     expect(imeEventsDuringClick).toEqual({ blur: 0, compositionend: 0 });
     expect(await splitComposer.evaluate((el) => el === document.activeElement)).toBe(true);
     expect(
@@ -396,7 +396,7 @@ export async function runBrowserFocusIsolationRegression({
     // (c) Physical user click into the presented browser pane still focuses it and accepts typing.
     await call("browser_fill", { browserId, ref: typingRef, value: "" });
     const guestWebContentsId = await page.evaluate((id) => {
-      const webview = document.querySelector(`[data-paseo-browser-id="${id}"]`);
+      const webview = document.querySelector(`[data-corso-browser-id="${id}"]`);
       return typeof webview?.getWebContentsId === "function" ? webview.getWebContentsId() : null;
     }, browserId);
     expect(guestWebContentsId, "Presented browser webview had no webContentsId").toBeTruthy();
@@ -411,7 +411,7 @@ export async function runBrowserFocusIsolationRegression({
       .poll(
         () =>
           page.evaluate(
-            () => document.activeElement?.getAttribute("data-paseo-browser-id") ?? null,
+            () => document.activeElement?.getAttribute("data-corso-browser-id") ?? null,
           ),
         { timeout: 5_000 },
       )

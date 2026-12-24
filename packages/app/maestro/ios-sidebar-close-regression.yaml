@@ -1,4 +1,4 @@
-appId: sh.paseo.debug
+appId: dev.bbdyno.corso.debug
 ---
 # Establish Schedules with the sidebar closed. The New button then proves a close
 # swipe did not activate the row below it.

@@ -25,7 +25,7 @@ async function reportFromDaemonWorker({
   workerModule: string;
   env: NodeJS.ProcessEnv;
 }): Promise<unknown> {
-  const root = await createTempDir("paseo-supervisor-env-");
+  const root = await createTempDir("corso-supervisor-env-");
   const reportPath = path.join(root, "worker-report.json");
   const preloadPath = path.join(root, "worker-preload.mjs");
   const readyPath = path.join(root, "daemon-ready");
@@ -156,7 +156,7 @@ test.runIf(loaderKey && loaderEnv)(
   60_000,
 );
 
-test("daemon worker runs Paseo's threadpool size and its children do not inherit it", async () => {
+test("daemon worker runs Corso's threadpool size and its children do not inherit it", async () => {
   const size = withDefaultThreadpoolSize({ env: {} }).UV_THREADPOOL_SIZE;
 
   const report = await reportFromDaemonWorker({

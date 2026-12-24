@@ -1,6 +1,6 @@
 import { UnicodeGraphemesAddon } from "@xterm/addon-unicode-graphemes";
 import xterm from "@xterm/headless";
-import { TerminalInputModeTracker } from "@getpaseo/protocol/terminal-input-mode";
+import { TerminalInputModeTracker } from "@corso/protocol/terminal-input-mode";
 import { loadGhosttyVtModule, type GhosttyVtModule } from "./ghostty-vt/index.js";
 import {
   bufferLogicalLines,
@@ -30,7 +30,7 @@ export type TerminalVtEngineResolver = (env: NodeJS.ProcessEnv) => TerminalVtEng
 
 /**
  * Builds a resolver for which VT engine backs new terminals: `ghostty` unless
- * PASEO_TERMINAL_VT_ENGINE=xterm asks for the rollback engine. An unrecognized value is passed to
+ * CORSO_TERMINAL_VT_ENGINE=xterm asks for the rollback engine. An unrecognized value is passed to
  * `warn` once per resolver and treated as the default.
  */
 export function createTerminalVtEngineResolver(
@@ -38,7 +38,7 @@ export function createTerminalVtEngineResolver(
 ): TerminalVtEngineResolver {
   const warnedValues = new Set<string>();
   return (env) => {
-    const value = env.PASEO_TERMINAL_VT_ENGINE?.trim().toLowerCase();
+    const value = env.CORSO_TERMINAL_VT_ENGINE?.trim().toLowerCase();
     if (value === undefined || value === "" || value === "ghostty") {
       return "ghostty";
     }
@@ -48,7 +48,7 @@ export function createTerminalVtEngineResolver(
     if (!warnedValues.has(value)) {
       warnedValues.add(value);
       warn(
-        `Ignoring PASEO_TERMINAL_VT_ENGINE=${JSON.stringify(value)}; expected "ghostty" or "xterm". Using ghostty.`,
+        `Ignoring CORSO_TERMINAL_VT_ENGINE=${JSON.stringify(value)}; expected "ghostty" or "xterm". Using ghostty.`,
       );
     }
     return "ghostty";
@@ -179,7 +179,7 @@ function loadGhostty(): Promise<GhosttyVtModule> {
 
 /**
  * Creates the engine selected by `resolveTerminalVtEngine`. Both engines measure text the way
- * Paseo clients render it: grapheme-cluster widths give every emoji cluster (VS16, skin-tone,
+ * Corso clients render it: grapheme-cluster widths give every emoji cluster (VS16, skin-tone,
  * flags, ZWJ sequences) one two-column cell, matching color-emoji fonts. Clients replay the
  * serialized ANSI with the same table, so cells and the cursor line up after reconnect. See
  * docs/terminal-rendering.md.
@@ -224,9 +224,9 @@ const DEFAULT_COLOR_OSC_REPLY_PREFIXES = ["\x1b]10;", "\x1b]11;", "\x1b]12;"];
  *   and a client that answers them itself would double the reply.
  * - XTVERSION names libghostty, which programs read as a promise of Ghostty-only features.
  * - OSC 10/11/12 replies mirror the terminator of the query; the xterm engine always ends them
- *   with ST, which is what programs and the Paseo app rely on.
+ *   with ST, which is what programs and the Corso app rely on.
  */
-function toPaseoReply(reply: string): string | undefined {
+function toCorsoReply(reply: string): string | undefined {
   if (reply.startsWith("\x1b]4;") || reply.startsWith("\x1b]21;") || reply.startsWith("\x1bP>|")) {
     return undefined;
   }
@@ -259,7 +259,7 @@ function createGhosttyEmulator(
     palette: palette.current,
     callbacks: {
       onWritePty: (data) => {
-        const reply = toPaseoReply(data);
+        const reply = toCorsoReply(data);
         if (reply !== undefined) {
           callbacks.onWritePty(reply);
         }
@@ -339,7 +339,7 @@ function createGhosttyEmulator(
   };
 }
 
-// COMPAT(xterm-vt-engine): added in v0.22.0 as the PASEO_TERMINAL_VT_ENGINE=xterm rollback;
+// COMPAT(xterm-vt-engine): added in v0.22.0 as the CORSO_TERMINAL_VT_ENGINE=xterm rollback;
 // remove with the xterm dependencies in ghostty-vt 4/4, after the libghostty-vt soak.
 function createXtermEmulator(options: HeadlessTerminalOptions): HeadlessTerminalEmulator {
   const { callbacks } = options;

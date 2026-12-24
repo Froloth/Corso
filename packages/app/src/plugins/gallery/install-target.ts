@@ -2,7 +2,7 @@ import {
   pluginReviewNoteCount,
   type PluginListing,
   type PluginListingDetail,
-} from "@getpaseo/protocol/plugin-registry";
+} from "@corso/protocol/plugin-registry";
 import { pluginDisplayName } from "@/plugins/plugin-list";
 import { listingAuthor, listingSource, listingText, listingVersion } from "./listing";
 import type { PluginInstall } from "./operations";

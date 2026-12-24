@@ -139,7 +139,7 @@ test.describe("file explorer collapse and refresh", () => {
     await workspace?.cleanup();
   });
 
-  async function createFileOutsidePaseo(filePath: string): Promise<void> {
+  async function createFileOutsideCorso(filePath: string): Promise<void> {
     await writeFile(path.join(workspace.repoPath, filePath), "# New output\n");
   }
 
@@ -164,7 +164,7 @@ test.describe("file explorer collapse and refresh", () => {
     await test.step("Refresh and reopen the cached folder after a file is created", async () => {
       await collapseFolder(page, "docs");
       await expectExplorerEntryHidden(page, "guide.md");
-      await createFileOutsidePaseo("docs/NEW.md");
+      await createFileOutsideCorso("docs/NEW.md");
       await refreshFiles(page);
       await expandFolder(page, "docs");
       await expectExplorerEntryVisible(page, "guide.md");
@@ -172,7 +172,7 @@ test.describe("file explorer collapse and refresh", () => {
     });
 
     await test.step("Refresh the expanded folder after another file is created", async () => {
-      await createFileOutsidePaseo("docs/NEXT.md");
+      await createFileOutsideCorso("docs/NEXT.md");
       await refreshFiles(page);
       await expectExplorerEntryVisible(page, "NEXT.md");
     });
@@ -188,7 +188,7 @@ test.describe("file explorer collapse and refresh", () => {
     await expandFolder(page, "docs");
     await gate.waitForHeldDirectoryListingResponse("docs");
     await collapseFolder(page, "docs");
-    await createFileOutsidePaseo("docs/DELAYED.md");
+    await createFileOutsideCorso("docs/DELAYED.md");
     await refreshFiles(page);
     await releaseAndFlushDirectoryListing(page, gate, "docs", {
       folder: "assets",
@@ -211,7 +211,7 @@ test.describe("file explorer collapse and refresh", () => {
     await page.reload();
     await openFileExplorer(page);
     await gate.waitForHeldDirectoryListingResponse("docs");
-    await createFileOutsidePaseo("docs/RESTORED.md");
+    await createFileOutsideCorso("docs/RESTORED.md");
     await refreshFiles(page);
     await expectExplorerEntryVisible(page, "RESTORED.md");
     await expectExplorerEntryVisible(page, "guide.md");

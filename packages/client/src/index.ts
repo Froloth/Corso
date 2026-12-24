@@ -1,12 +1,12 @@
-import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
-import { workspaceLabelKey } from "@getpaseo/protocol/workspace-labels";
+import { CLIENT_CAPS } from "@corso/protocol/client-capabilities";
+import { workspaceLabelKey } from "@corso/protocol/workspace-labels";
 export type { TerminalReplayEvent, TerminalStreamEvent } from "./terminal-stream-router.js";
-import type { AgentAddress } from "@getpaseo/protocol/addresses";
-import { parentAddressLabels } from "@getpaseo/protocol/agent-labels";
-export type { AgentAddress } from "@getpaseo/protocol/addresses";
-import { createHostActions, type PaseoHostActions } from "./hosts/index.js";
-export type { PaseoHostActions } from "./hosts/index.js";
-export type { HostAdd, HostUpdate, HostSummary, HostDirectory } from "@getpaseo/protocol/hosts";
+import type { AgentAddress } from "@corso/protocol/addresses";
+import { parentAddressLabels } from "@corso/protocol/agent-labels";
+export type { AgentAddress } from "@corso/protocol/addresses";
+import { createHostActions, type CorsoHostActions } from "./hosts/index.js";
+export type { CorsoHostActions } from "./hosts/index.js";
+export type { HostAdd, HostUpdate, HostSummary, HostDirectory } from "@corso/protocol/hosts";
 import type {
   DaemonClientsSnapshot,
   DaemonSessionSummary,
@@ -14,7 +14,7 @@ import type {
   HelloClientInfo,
   HelloClientPlatform,
   WSClientType,
-} from "@getpaseo/protocol/daemon-clients";
+} from "@corso/protocol/daemon-clients";
 export type {
   DaemonClientsSnapshot,
   DaemonSessionSummary,
@@ -26,8 +26,8 @@ export type {
 import type { OwnedSubscription } from "./connection/index.js";
 export type { OwnedSubscription, SubscriptionObserver } from "./connection/index.js";
 import type { DaemonClientConfig } from "./daemon-client.js";
-export type { FrameCodec } from "@getpaseo/protocol/frame-transport";
-import type { AgentPermissionResponse, JsonValue } from "@getpaseo/protocol/agent-types";
+export type { FrameCodec } from "@corso/protocol/frame-transport";
+import type { AgentPermissionResponse, JsonValue } from "@corso/protocol/agent-types";
 import type {
   ActiveTurnBehavior,
   AgentSnapshotPayload,
@@ -57,9 +57,9 @@ import type {
   WorkspaceDescriptorPayload,
   WorkspaceArchiveWarning,
   WorkspaceCreateRequest,
-} from "@getpaseo/protocol/messages";
-import type { DaemonPermission } from "@getpaseo/protocol/daemon-permissions";
-export type { DaemonPermission } from "@getpaseo/protocol/daemon-permissions";
+} from "@corso/protocol/messages";
+import type { DaemonPermission } from "@corso/protocol/daemon-permissions";
+export type { DaemonPermission } from "@corso/protocol/daemon-permissions";
 import type {
   AccessAccountEntry,
   AccessAccountSummary,
@@ -69,7 +69,7 @@ import type {
   AccessMode,
   AccessPolicy,
   SessionScope,
-} from "@getpaseo/protocol/access";
+} from "@corso/protocol/access";
 import {
   attachAccessAccountsListener,
   DaemonClient,
@@ -119,13 +119,13 @@ export type {
   AccessSessionSetScopeResponse,
   AccessStatusGetResponse,
   SessionScope,
-} from "@getpaseo/protocol/access";
+} from "@corso/protocol/access";
 export {
   AgentQueueCollection,
   ARCHIVE_HEAD_LIMIT,
   ArchivedAgentHead,
   ArchivedWorkspaceHead,
-} from "@getpaseo/protocol/sync/resources";
+} from "@corso/protocol/sync/resources";
 export type {
   SyncCollectionDescriptor,
   SyncCursor,
@@ -133,7 +133,7 @@ export type {
   SyncResponseMeta,
   SyncStreamDescriptor,
   SyncUpdatePayload,
-} from "@getpaseo/protocol/sync/descriptor";
+} from "@corso/protocol/sync/descriptor";
 export {
   type CollectionState,
   type PersistedSyncState,
@@ -152,21 +152,21 @@ export {
 } from "./sync/index.js";
 import {
   createTerminalActions,
-  type PaseoTerminalActions,
-  type PaseoWorkspaceTerminalActions,
+  type CorsoTerminalActions,
+  type CorsoWorkspaceTerminalActions,
 } from "./terminals/index.js";
 export type {
-  PaseoTerminal,
-  PaseoTerminalActions,
-  PaseoTerminalHandle,
-  PaseoTerminalCreateOptions,
-  PaseoTerminalListOptions,
-  PaseoTerminalListResult,
-  PaseoTerminalCaptureOptions,
-  PaseoTerminalCaptureResult,
-  PaseoWorkspaceTerminalActions,
+  CorsoTerminal,
+  CorsoTerminalActions,
+  CorsoTerminalHandle,
+  CorsoTerminalCreateOptions,
+  CorsoTerminalListOptions,
+  CorsoTerminalListResult,
+  CorsoTerminalCaptureOptions,
+  CorsoTerminalCaptureResult,
+  CorsoWorkspaceTerminalActions,
 } from "./terminals/index.js";
-import type { PluginTimelineItem } from "@getpaseo/protocol/agent-types";
+import type { PluginTimelineItem } from "@corso/protocol/agent-types";
 import type {
   AgentBackgroundWorkItem,
   AgentQueueItem,
@@ -197,14 +197,14 @@ export type ConnectionState =
   | { status: "disconnected"; reason?: string }
   | { status: "disposed" };
 
-export interface PaseoLogger {
+export interface CorsoLogger {
   debug(obj: object, msg?: string): void;
   info(obj: object, msg?: string): void;
   warn(obj: object, msg?: string): void;
   error(obj: object, msg?: string): void;
 }
 
-export interface PaseoClientConfig {
+export interface CorsoClientConfig {
   capabilities?: DaemonClientConfig["capabilities"];
   frameCodecs?: DaemonClientConfig["frameCodecs"];
   url: string;
@@ -220,7 +220,7 @@ export interface PaseoClientConfig {
   pinnedDaemonPublicKeyB64?: DaemonClientConfig["pinnedDaemonPublicKeyB64"];
   authHeader?: string;
   suppressSendErrors?: boolean;
-  logger?: PaseoLogger;
+  logger?: CorsoLogger;
   connectTimeoutMs?: number;
   e2ee?: {
     enabled?: boolean;
@@ -235,99 +235,99 @@ export interface PaseoClientConfig {
   runtimeMetricsWindowMs?: number;
 }
 
-export type PaseoWorkspace = WorkspaceDescriptorPayload;
-export type PaseoAgent = AgentSnapshotPayload;
-export type PaseoAgentListOptions = FetchAgentsOptions;
-export type PaseoProject = WorkspaceProjectDescriptorPayload;
-export type PaseoProjectListOptions = Omit<ProjectListRequestMessage, "type" | "requestId"> & {
+export type CorsoWorkspace = WorkspaceDescriptorPayload;
+export type CorsoAgent = AgentSnapshotPayload;
+export type CorsoAgentListOptions = FetchAgentsOptions;
+export type CorsoProject = WorkspaceProjectDescriptorPayload;
+export type CorsoProjectListOptions = Omit<ProjectListRequestMessage, "type" | "requestId"> & {
   requestId?: string;
 };
-export type PaseoProjectListResult = ProjectListResponseMessage["payload"];
-export type PaseoProjectUpdate = Extract<
+export type CorsoProjectListResult = ProjectListResponseMessage["payload"];
+export type CorsoProjectUpdate = Extract<
   SessionOutboundMessage,
   { type: "project.update" }
 >["payload"];
-export type PaseoProjectUpdateHandler = (update: PaseoProjectUpdate) => void;
+export type CorsoProjectUpdateHandler = (update: CorsoProjectUpdate) => void;
 
-export interface PaseoAgentListResult {
-  subscription?: OwnedSubscription<PaseoAgentListResult>;
+export interface CorsoAgentListResult {
+  subscription?: OwnedSubscription<CorsoAgentListResult>;
   requestId: string;
   subscriptionId?: string | null;
   entries: FetchAgentsEntry[];
   pageInfo: FetchAgentsPageInfo;
 }
-export type PaseoWorkspaceListOptions = Omit<
+export type CorsoWorkspaceListOptions = Omit<
   FetchWorkspacesRequestMessage,
   "type" | "requestId"
 > & {
   requestId?: string;
 };
 
-export interface PaseoWorkspaceListResult {
-  subscription?: OwnedSubscription<PaseoWorkspaceListResult>;
+export interface CorsoWorkspaceListResult {
+  subscription?: OwnedSubscription<CorsoWorkspaceListResult>;
   requestId: string;
   subscriptionId?: string | null;
-  entries: PaseoWorkspace[];
+  entries: CorsoWorkspace[];
   pageInfo: FetchWorkspacesResponseMessage["payload"]["pageInfo"];
 }
 
-export interface PaseoWorkspaceOpenOptions {
+export interface CorsoWorkspaceOpenOptions {
   cwd: string;
   requestId?: string;
 }
 
-export type PaseoWorkspaceCreateOptions = Omit<
+export type CorsoWorkspaceCreateOptions = Omit<
   WorkspaceCreateRequest,
   "type" | "requestId" | "agent" | "subscribe"
 > & {
   requestId?: string;
   agent?: Omit<
-    PaseoAgentCreateOptions,
+    CorsoAgentCreateOptions,
     "worktree" | "git" | "onEvent" | "idempotencyKey" | "requestId"
   >;
   onEvent?: (snapshot: CreationSnapshot) => void;
 };
 
 /** What archiving would destroy or interrupt. `plugin` is set when a plugin reported it. */
-export type PaseoArchiveWarning = WorkspaceArchiveWarning;
+export type CorsoArchiveWarning = WorkspaceArchiveWarning;
 
-export interface PaseoWorkspaceArchiveOptions {
-  /** Archive even when Paseo or a plugin warns. Plugin checks do not run. */
+export interface CorsoWorkspaceArchiveOptions {
+  /** Archive even when Corso or a plugin warns. Plugin checks do not run. */
   force?: boolean;
   requestId?: string;
 }
 
-export interface PaseoWorkspaceArchiveResult {
+export interface CorsoWorkspaceArchiveResult {
   requestId: string;
   workspaceId: string;
   /** Null when the archive did not happen; `warnings` then says why when it was blocked. */
   archivedAt: string | null;
   error: string | null;
   /** Present when warnings blocked the archive. Nothing was changed; pass `force` to proceed. */
-  warnings?: PaseoArchiveWarning[];
+  warnings?: CorsoArchiveWarning[];
 }
 
-export type PaseoWorkspaceUpdate = Extract<
+export type CorsoWorkspaceUpdate = Extract<
   SessionOutboundMessage,
   { type: "workspace_update" }
 >["payload"];
 
-export type PaseoWorkspaceUpdateHandler = (update: PaseoWorkspaceUpdate) => void;
+export type CorsoWorkspaceUpdateHandler = (update: CorsoWorkspaceUpdate) => void;
 
-export interface PaseoWorkspaceHandle {
+export interface CorsoWorkspaceHandle {
   readonly id: string;
   readonly projectId: string | null;
   readonly directory: string | null;
   readonly name: string | null;
-  readonly status: PaseoWorkspace["status"] | null;
-  /** Data plugins stored on the workspace. Paseo never reads a key. */
-  readonly metadata: NonNullable<PaseoWorkspace["metadata"]> | null;
+  readonly status: CorsoWorkspace["status"] | null;
+  /** Data plugins stored on the workspace. Corso never reads a key. */
+  readonly metadata: NonNullable<CorsoWorkspace["metadata"]> | null;
   readonly agents: {
-    create(options: PaseoWorkspaceAgentCreateOptions): Promise<PaseoAgentHandle>;
+    create(options: CorsoWorkspaceAgentCreateOptions): Promise<CorsoAgentHandle>;
   };
-  readonly terminals: PaseoWorkspaceTerminalActions;
-  current(): PaseoWorkspace | null;
-  refresh(options?: { requestId?: string }): Promise<PaseoWorkspace | null>;
+  readonly terminals: CorsoWorkspaceTerminalActions;
+  current(): CorsoWorkspace | null;
+  refresh(options?: { requestId?: string }): Promise<CorsoWorkspace | null>;
   setTitle(title: string | null, requestId?: string): Promise<{ title: string | null }>;
   /** Top-level keys replace; `null` removes the key. Needs a host with `entityMetadata`. */
   setMetadata(patch: Record<string, JsonValue>): Promise<void>;
@@ -337,85 +337,85 @@ export interface PaseoWorkspaceHandle {
     baseRef: string;
     requestId?: string;
   }): Promise<{ baseRef: string | null }>;
-  archive(options?: PaseoWorkspaceArchiveOptions): Promise<PaseoWorkspaceArchiveResult>;
+  archive(options?: CorsoWorkspaceArchiveOptions): Promise<CorsoWorkspaceArchiveResult>;
   // COMPAT(workspaceArchiveWarnings): added in v0.22.0, remove after 2027-06-15.
   /** @deprecated Pass `{ requestId }` instead. */
-  archive(requestId: string | undefined): Promise<PaseoWorkspaceArchiveResult>;
+  archive(requestId: string | undefined): Promise<CorsoWorkspaceArchiveResult>;
   /**
    * Subscribes to already-emitted daemon workspace_update events for this id.
    * This returns a local unsubscribe function; it does not own app cache state or
    * send a daemon unsubscribe RPC. Call `workspaces.list({ subscribe: {} })` when
    * the daemon should start streaming workspace directory updates.
    */
-  subscribe(handler: (update: PaseoWorkspaceUpdate) => void): () => void;
+  subscribe(handler: (update: CorsoWorkspaceUpdate) => void): () => void;
 }
 
-export interface PaseoProjectActions {
-  list(options?: PaseoProjectListOptions): Promise<PaseoProjectListResult>;
-  subscribe(handler: PaseoProjectUpdateHandler): () => void;
+export interface CorsoProjectActions {
+  list(options?: CorsoProjectListOptions): Promise<CorsoProjectListResult>;
+  subscribe(handler: CorsoProjectUpdateHandler): () => void;
 }
 
-export interface PaseoWorkspaceActions {
-  list(options: PaseoWorkspaceListOptions & { subscribe: {} }): Promise<
-    PaseoWorkspaceListResult & {
+export interface CorsoWorkspaceActions {
+  list(options: CorsoWorkspaceListOptions & { subscribe: {} }): Promise<
+    CorsoWorkspaceListResult & {
       subscriptionId: string;
-      subscription: OwnedSubscription<PaseoWorkspaceListResult>;
+      subscription: OwnedSubscription<CorsoWorkspaceListResult>;
     }
   >;
-  list(options?: PaseoWorkspaceListOptions): Promise<PaseoWorkspaceListResult>;
-  ref(workspace: string | PaseoWorkspace): PaseoWorkspaceHandle;
+  list(options?: CorsoWorkspaceListOptions): Promise<CorsoWorkspaceListResult>;
+  ref(workspace: string | CorsoWorkspace): CorsoWorkspaceHandle;
   open(
-    input: string | PaseoWorkspaceOpenOptions,
+    input: string | CorsoWorkspaceOpenOptions,
     requestId?: string,
-  ): Promise<PaseoWorkspaceHandle>;
-  create(options: PaseoWorkspaceCreateOptions): Promise<PaseoWorkspaceHandle>;
+  ): Promise<CorsoWorkspaceHandle>;
+  create(options: CorsoWorkspaceCreateOptions): Promise<CorsoWorkspaceHandle>;
   archive(
-    workspace: string | PaseoWorkspaceHandle,
-    options?: PaseoWorkspaceArchiveOptions,
-  ): Promise<PaseoWorkspaceArchiveResult>;
+    workspace: string | CorsoWorkspaceHandle,
+    options?: CorsoWorkspaceArchiveOptions,
+  ): Promise<CorsoWorkspaceArchiveResult>;
   // COMPAT(workspaceArchiveWarnings): added in v0.22.0, remove after 2027-06-15.
   /** @deprecated Pass `{ requestId }` instead. */
   archive(
-    workspace: string | PaseoWorkspaceHandle,
+    workspace: string | CorsoWorkspaceHandle,
     requestId: string | undefined,
-  ): Promise<PaseoWorkspaceArchiveResult>;
+  ): Promise<CorsoWorkspaceArchiveResult>;
   /**
    * Local event subscription over the low-level driver's workspace_update stream.
    * The returned function only removes this SDK listener.
    */
-  subscribe(handler: PaseoWorkspaceUpdateHandler): () => void;
+  subscribe(handler: CorsoWorkspaceUpdateHandler): () => void;
 }
 
-type PaseoAgentSessionConfig = CreateAgentRequestMessage["config"];
-export type PaseoAgentProvider = PaseoAgentSessionConfig["provider"];
+type CorsoAgentSessionConfig = CreateAgentRequestMessage["config"];
+export type CorsoAgentProvider = CorsoAgentSessionConfig["provider"];
 
-export type PaseoProviderFeatureValues = Record<string, unknown>;
+export type CorsoProviderFeatureValues = Record<string, unknown>;
 
-export interface PaseoAgentConfig {
+export interface CorsoAgentConfig {
   /** Provider and model in `provider/model` format. */
   provider: string;
-  modeId?: PaseoAgentSessionConfig["modeId"];
-  thinkingOptionId?: PaseoAgentSessionConfig["thinkingOptionId"];
+  modeId?: CorsoAgentSessionConfig["modeId"];
+  thinkingOptionId?: CorsoAgentSessionConfig["thinkingOptionId"];
   /** @deprecated Put these in `options`; they are folded into it on send. */
-  featureValues?: PaseoProviderFeatureValues;
+  featureValues?: CorsoProviderFeatureValues;
   /**
    * JSON-safe provider settings, validated by the selected provider. They include the settings the
    * provider offers a composer control for, such as `service_tier` or `fast_mode`.
    */
-  options?: PaseoAgentSessionConfig["providerOptions"];
-  systemPrompt?: PaseoAgentSessionConfig["systemPrompt"];
-  toolPolicy?: PaseoAgentSessionConfig["toolPolicy"];
-  mcpServers?: PaseoAgentSessionConfig["mcpServers"];
+  options?: CorsoAgentSessionConfig["providerOptions"];
+  systemPrompt?: CorsoAgentSessionConfig["systemPrompt"];
+  toolPolicy?: CorsoAgentSessionConfig["toolPolicy"];
+  mcpServers?: CorsoAgentSessionConfig["mcpServers"];
 }
 
-export interface PaseoAgentCreateOptions {
+export interface CorsoAgentCreateOptions {
   idempotencyKey?: string;
   agentId?: string;
   onEvent?: (snapshot: CreationSnapshot) => void;
-  config: PaseoAgentConfig;
+  config: CorsoAgentConfig;
   cwd: string;
-  parent?: string | AgentAddress | PaseoAgentHandle;
-  title?: PaseoAgentSessionConfig["title"];
+  parent?: string | AgentAddress | CorsoAgentHandle;
+  title?: CorsoAgentSessionConfig["title"];
   env?: CreateAgentRequestMessage["env"];
   prompt?: string;
   clientMessageId?: string;
@@ -437,14 +437,14 @@ export interface PaseoAgentCreateOptions {
   metadata?: CreateAgentRequestMessage["metadata"];
 }
 
-export type PaseoWorkspaceAgentCreateOptions = Omit<PaseoAgentCreateOptions, "cwd">;
+export type CorsoWorkspaceAgentCreateOptions = Omit<CorsoAgentCreateOptions, "cwd">;
 
-export interface PaseoAgentRefetchResult {
-  agent: PaseoAgent;
+export interface CorsoAgentRefetchResult {
+  agent: CorsoAgent;
   project: ProjectPlacementPayload | null;
 }
 
-export interface PaseoAgentTimelineRefetchOptions {
+export interface CorsoAgentTimelineRefetchOptions {
   direction?: FetchAgentTimelineDirection;
   cursor?: FetchAgentTimelineCursor;
   limit?: number;
@@ -457,34 +457,34 @@ export interface PaseoAgentTimelineRefetchOptions {
   requestId?: string;
 }
 
-export type PaseoAgentSendOptions = SendMessageOptions;
+export type CorsoAgentSendOptions = SendMessageOptions;
 
-export interface PaseoAgentRunOptions extends PaseoAgentSendOptions {
+export interface CorsoAgentRunOptions extends CorsoAgentSendOptions {
   timeoutMs?: number;
 }
 
-export type PaseoAgentRunResult = WaitForFinishResult;
-export type PaseoAgentPermissionResponse = AgentPermissionResponse;
+export type CorsoAgentRunResult = WaitForFinishResult;
+export type CorsoAgentPermissionResponse = AgentPermissionResponse;
 
-export interface PaseoAgentRespondToPermissionOptions {
+export interface CorsoAgentRespondToPermissionOptions {
   requestId: string;
-  response: PaseoAgentPermissionResponse;
+  response: CorsoAgentPermissionResponse;
 }
 
-export interface PaseoAgentCommandsOptions {
+export interface CorsoAgentCommandsOptions {
   requestId?: string;
 }
 
-export type PaseoAgentCommandsResult = ListCommandsResponse["payload"];
+export type CorsoAgentCommandsResult = ListCommandsResponse["payload"];
 
-export type PaseoAgentUpdate = Extract<SessionOutboundMessage, { type: "agent_update" }>["payload"];
+export type CorsoAgentUpdate = Extract<SessionOutboundMessage, { type: "agent_update" }>["payload"];
 
-export type PaseoAgentStream = Extract<SessionOutboundMessage, { type: "agent_stream" }>["payload"];
+export type CorsoAgentStream = Extract<SessionOutboundMessage, { type: "agent_stream" }>["payload"];
 
-export type PaseoAgentUpdateHandler = (update: PaseoAgentUpdate) => void;
+export type CorsoAgentUpdateHandler = (update: CorsoAgentUpdate) => void;
 
-export type PaseoAgentTimelineEvent =
-  | PaseoAgentStream
+export type CorsoAgentTimelineEvent =
+  | CorsoAgentStream
   | {
       agentId: string;
       event: { type: "replacement"; epoch: string };
@@ -504,16 +504,16 @@ export type PaseoAgentTimelineEvent =
     }
   | { agentId: string; event: { type: "error"; error: string } };
 
-export type PaseoAgentTimelineSubscription = ReturnType<DaemonClient["subscribeAgentTimeline"]>;
+export type CorsoAgentTimelineSubscription = ReturnType<DaemonClient["subscribeAgentTimeline"]>;
 
-export interface PaseoAgentTimelineHandle {
+export interface CorsoAgentTimelineHandle {
   append(item: Omit<PluginTimelineItem, "pluginId">): Promise<{ seq: number; epoch: string }>;
   /**
    * Fetches a fresh timeline page through the existing daemon RPC. If the daemon
    * includes an agent snapshot in the response, the parent handle is updated to
    * that value.
    */
-  refetch(options?: PaseoAgentTimelineRefetchOptions): Promise<FetchAgentTimelinePayload>;
+  refetch(options?: CorsoAgentTimelineRefetchOptions): Promise<FetchAgentTimelinePayload>;
   /**
    * Delivers live events only. After reconnect, subscription_restored precedes
    * subsequent updates. History may have been missed; use refetch() to request
@@ -524,19 +524,19 @@ export interface PaseoAgentTimelineHandle {
    * Await the returned unsubscribe function's `ready` promise before starting
    * work that must be observed. It rejects if establishment fails.
    */
-  subscribe(handler: (event: PaseoAgentTimelineEvent) => void): PaseoAgentTimelineSubscription;
+  subscribe(handler: (event: CorsoAgentTimelineEvent) => void): CorsoAgentTimelineSubscription;
 }
 
-export type PaseoAgentBackgroundWorkItem = AgentBackgroundWorkItem;
+export type CorsoAgentBackgroundWorkItem = AgentBackgroundWorkItem;
 
-export interface PaseoAgentBackgroundWorkHandle {
+export interface CorsoAgentBackgroundWorkHandle {
   /** Stop one item and wait for provider confirmation. */
   stop(
-    item: PaseoAgentBackgroundWorkItem,
+    item: CorsoAgentBackgroundWorkItem,
     options?: { requestId?: string; timeout?: number },
   ): Promise<void>;
   /** Reads the agent's current background work once. */
-  list(options?: { requestId?: string; timeout?: number }): Promise<PaseoAgentBackgroundWorkItem[]>;
+  list(options?: { requestId?: string; timeout?: number }): Promise<CorsoAgentBackgroundWorkItem[]>;
   /**
    * Calls `listener` with the agent's current list once the subscription is established, again
    * after each reconnect, then with the full list each time it changes. Returns the unsubscribe
@@ -547,44 +547,44 @@ export interface PaseoAgentBackgroundWorkHandle {
    * reconnect reads the list again.
    */
   subscribe(
-    listener: (items: PaseoAgentBackgroundWorkItem[]) => void,
-    options?: PaseoAgentBackgroundWorkSubscribeOptions,
+    listener: (items: CorsoAgentBackgroundWorkItem[]) => void,
+    options?: CorsoAgentBackgroundWorkSubscribeOptions,
   ): () => void;
 }
 
-export interface PaseoAgentBackgroundWorkSubscribeOptions {
+export interface CorsoAgentBackgroundWorkSubscribeOptions {
   /** Receives the error when reading the agent's current list fails. */
   onError?: (error: unknown) => void;
 }
 
-export type PaseoAgentQueueItem = AgentQueueItem;
-export type PaseoAgentQueueState = AgentQueueListResult;
-export type PaseoAgentQueueWithdrawResult = AgentQueueWithdrawResult;
-export type PaseoAgentQueuePromoteResult = AgentQueuePromoteResult;
+export type CorsoAgentQueueItem = AgentQueueItem;
+export type CorsoAgentQueueState = AgentQueueListResult;
+export type CorsoAgentQueueWithdrawResult = AgentQueueWithdrawResult;
+export type CorsoAgentQueuePromoteResult = AgentQueuePromoteResult;
 
-export interface PaseoAgentQueueSubscribeOptions {
+export interface CorsoAgentQueueSubscribeOptions {
   /** Receives the error when reading the agent's current queue fails. */
   onError?: (error: unknown) => void;
 }
 
-export interface PaseoAgentQueueHandle {
-  list(options?: { requestId?: string; timeout?: number }): Promise<PaseoAgentQueueState>;
+export interface CorsoAgentQueueHandle {
+  list(options?: { requestId?: string; timeout?: number }): Promise<CorsoAgentQueueState>;
   withdraw(
     messageId: string,
     options?: { requestId?: string; timeout?: number },
-  ): Promise<PaseoAgentQueueWithdrawResult>;
+  ): Promise<CorsoAgentQueueWithdrawResult>;
   promote(
     messageId: string,
     activeTurnBehavior: ActiveTurnBehavior,
     options?: { requestId?: string; timeout?: number },
-  ): Promise<PaseoAgentQueuePromoteResult>;
+  ): Promise<CorsoAgentQueuePromoteResult>;
   subscribe(
-    listener: (state: PaseoAgentQueueState) => void,
-    options?: PaseoAgentQueueSubscribeOptions,
+    listener: (state: CorsoAgentQueueState) => void,
+    options?: CorsoAgentQueueSubscribeOptions,
   ): () => void;
 }
 
-export interface PaseoAgentHandle {
+export interface CorsoAgentHandle {
   readonly id: string;
   readonly address: AgentAddress;
   /**
@@ -596,35 +596,35 @@ export interface PaseoAgentHandle {
    */
   readonly workspaceId: string | null;
   readonly cwd: string | null;
-  readonly status: PaseoAgent["status"] | null;
-  readonly capabilities: PaseoAgent["capabilities"] | null;
-  readonly availableModes: PaseoAgent["availableModes"] | null;
-  readonly pendingPermissions: PaseoAgent["pendingPermissions"] | null;
-  readonly activeTurn: NonNullable<PaseoAgent["activeTurn"]> | null;
-  readonly lastUsage: NonNullable<PaseoAgent["lastUsage"]> | null;
-  readonly lastError: NonNullable<PaseoAgent["lastError"]> | null;
+  readonly status: CorsoAgent["status"] | null;
+  readonly capabilities: CorsoAgent["capabilities"] | null;
+  readonly availableModes: CorsoAgent["availableModes"] | null;
+  readonly pendingPermissions: CorsoAgent["pendingPermissions"] | null;
+  readonly activeTurn: NonNullable<CorsoAgent["activeTurn"]> | null;
+  readonly lastUsage: NonNullable<CorsoAgent["lastUsage"]> | null;
+  readonly lastError: NonNullable<CorsoAgent["lastError"]> | null;
   /** @deprecated Use `controls` and `options`. */
-  readonly features: NonNullable<PaseoAgent["features"]> | null;
+  readonly features: NonNullable<CorsoAgent["features"]> | null;
   /** The provider options the agent runs with: `config.json` defaults merged with its own. */
-  readonly options: NonNullable<PaseoAgent["options"]> | null;
+  readonly options: NonNullable<CorsoAgent["options"]> | null;
   /** How the provider wants its options drawn. Controls hold no value; read `options`. */
-  readonly controls: NonNullable<PaseoAgent["controls"]> | null;
-  /** Data plugins stored on the agent. Paseo never reads a key. */
-  readonly metadata: NonNullable<PaseoAgent["metadata"]> | null;
-  readonly runtimeInfo: NonNullable<PaseoAgent["runtimeInfo"]> | null;
-  readonly archivedAt: NonNullable<PaseoAgent["archivedAt"]> | null;
-  readonly timeline: PaseoAgentTimelineHandle;
-  readonly backgroundWork: PaseoAgentBackgroundWorkHandle;
-  readonly queue: PaseoAgentQueueHandle;
-  current(): PaseoAgent | null;
-  refresh(requestId?: string): Promise<PaseoAgentRefetchResult | null>;
+  readonly controls: NonNullable<CorsoAgent["controls"]> | null;
+  /** Data plugins stored on the agent. Corso never reads a key. */
+  readonly metadata: NonNullable<CorsoAgent["metadata"]> | null;
+  readonly runtimeInfo: NonNullable<CorsoAgent["runtimeInfo"]> | null;
+  readonly archivedAt: NonNullable<CorsoAgent["archivedAt"]> | null;
+  readonly timeline: CorsoAgentTimelineHandle;
+  readonly backgroundWork: CorsoAgentBackgroundWorkHandle;
+  readonly queue: CorsoAgentQueueHandle;
+  current(): CorsoAgent | null;
+  refresh(requestId?: string): Promise<CorsoAgentRefetchResult | null>;
   /**
    * Reopens the provider session with current configuration, rerunning session-open hooks.
    * Interrupts a running turn and returns the refreshed snapshot.
    */
-  reload(options?: { requestId?: string }): Promise<PaseoAgentRefetchResult | null>;
-  send(text: string, options?: PaseoAgentSendOptions): Promise<void>;
-  respondToPermission(options: PaseoAgentRespondToPermissionOptions): Promise<void>;
+  reload(options?: { requestId?: string }): Promise<CorsoAgentRefetchResult | null>;
+  send(text: string, options?: CorsoAgentSendOptions): Promise<void>;
+  respondToPermission(options: CorsoAgentRespondToPermissionOptions): Promise<void>;
   /**
    * Changes the agent's own options: top-level keys replace, `null` removes the key so the
    * `config.json` default (or the provider's own default) applies again. Resolves once the
@@ -634,9 +634,9 @@ export interface PaseoAgentHandle {
   /** Top-level keys replace; `null` removes the key. Needs a host with `entityMetadata`. */
   setMetadata(patch: Record<string, JsonValue>): Promise<void>;
   /** Sends a prompt and resolves when that turn finishes or needs attention. */
-  run(text: string, options?: PaseoAgentRunOptions): Promise<PaseoAgentRunResult>;
+  run(text: string, options?: CorsoAgentRunOptions): Promise<CorsoAgentRunResult>;
   /** Waits for the current turn, including one started with `prompt`. */
-  waitForFinish(timeoutMs?: number): Promise<PaseoAgentRunResult>;
+  waitForFinish(timeoutMs?: number): Promise<CorsoAgentRunResult>;
   /**
    * Asks the running session for the slash commands and skills it actually
    * loaded. Providers answer from the live session, so this sees built-in and
@@ -644,111 +644,111 @@ export interface PaseoAgentHandle {
    * `error` string; a provider that cannot answer reports it there rather than
    * rejecting.
    */
-  commands(options?: PaseoAgentCommandsOptions): Promise<PaseoAgentCommandsResult>;
+  commands(options?: CorsoAgentCommandsOptions): Promise<CorsoAgentCommandsResult>;
   archive(): Promise<{ archivedAt: string }>;
   detach(): Promise<void>;
-  subscribe(handler: (update: PaseoAgentUpdate) => void): () => void;
+  subscribe(handler: (update: CorsoAgentUpdate) => void): () => void;
 }
 
-export interface PaseoAgentActions {
-  list(options: PaseoAgentListOptions & { subscribe: {} }): Promise<
-    PaseoAgentListResult & {
+export interface CorsoAgentActions {
+  list(options: CorsoAgentListOptions & { subscribe: {} }): Promise<
+    CorsoAgentListResult & {
       subscriptionId: string;
-      subscription: OwnedSubscription<PaseoAgentListResult>;
+      subscription: OwnedSubscription<CorsoAgentListResult>;
     }
   >;
-  list(options?: PaseoAgentListOptions): Promise<PaseoAgentListResult>;
-  ref(agent: string | PaseoAgent): PaseoAgentHandle;
-  create(options: PaseoAgentCreateOptions): Promise<PaseoAgentHandle>;
+  list(options?: CorsoAgentListOptions): Promise<CorsoAgentListResult>;
+  ref(agent: string | CorsoAgent): CorsoAgentHandle;
+  create(options: CorsoAgentCreateOptions): Promise<CorsoAgentHandle>;
   /**
    * Local event subscription over the low-level driver's agent_update stream.
    * The returned function only removes this SDK listener.
    */
-  subscribe(handler: PaseoAgentUpdateHandler): () => void;
+  subscribe(handler: CorsoAgentUpdateHandler): () => void;
 }
 
-export type PaseoProviderModelsResult = ListProviderModelsResponseMessage["payload"];
-export type PaseoProviderModesResult = ListProviderModesResponseMessage["payload"];
-type PaseoProviderControlsDraft = ProviderControlsListRequestMessage["draftConfig"];
-export interface PaseoProviderControlsInput extends Omit<
-  PaseoProviderControlsDraft,
+export type CorsoProviderModelsResult = ListProviderModelsResponseMessage["payload"];
+export type CorsoProviderModesResult = ListProviderModesResponseMessage["payload"];
+type CorsoProviderControlsDraft = ProviderControlsListRequestMessage["draftConfig"];
+export interface CorsoProviderControlsInput extends Omit<
+  CorsoProviderControlsDraft,
   "provider" | "model"
 > {
   /** Provider and model in `provider/model` format. */
   provider: string;
 }
-export type PaseoProviderControlsResult = ProviderControlsListResponseMessage["payload"];
-/** @deprecated Use `PaseoProviderControlsInput`. */
-export type PaseoProviderFeaturesInput = Omit<
+export type CorsoProviderControlsResult = ProviderControlsListResponseMessage["payload"];
+/** @deprecated Use `CorsoProviderControlsInput`. */
+export type CorsoProviderFeaturesInput = Omit<
   ListProviderFeaturesRequestMessage["draftConfig"],
   "provider" | "model"
 > & { provider: string };
-/** @deprecated Use `PaseoProviderControlsResult`. */
-export type PaseoProviderFeaturesResult = ListProviderFeaturesResponseMessage["payload"];
-export type PaseoProviderAvailabilityResult = ListAvailableProvidersResponse["payload"];
-export type PaseoProviderSnapshotResult = GetProvidersSnapshotResponseMessage["payload"];
-export type PaseoProviderSnapshotUpdate = Extract<
+/** @deprecated Use `CorsoProviderControlsResult`. */
+export type CorsoProviderFeaturesResult = ListProviderFeaturesResponseMessage["payload"];
+export type CorsoProviderAvailabilityResult = ListAvailableProvidersResponse["payload"];
+export type CorsoProviderSnapshotResult = GetProvidersSnapshotResponseMessage["payload"];
+export type CorsoProviderSnapshotUpdate = Extract<
   SessionOutboundMessage,
   { type: "providers_snapshot_update" }
 >["payload"];
-export type PaseoProviderRefreshResult = RefreshProvidersSnapshotResponseMessage["payload"];
-export type PaseoProviderDiagnosticResult = ProviderDiagnosticResponseMessage["payload"];
-export type PaseoProviderUsageResult = ProviderUsageListResponseMessage["payload"];
-export interface PaseoProviderUsageOptions {
+export type CorsoProviderRefreshResult = RefreshProvidersSnapshotResponseMessage["payload"];
+export type CorsoProviderDiagnosticResult = ProviderDiagnosticResponseMessage["payload"];
+export type CorsoProviderUsageResult = ProviderUsageListResponseMessage["payload"];
+export interface CorsoProviderUsageOptions {
   requestId?: string;
 }
 
-export interface PaseoProviderListOptions {
+export interface CorsoProviderListOptions {
   cwd?: string;
   requestId?: string;
 }
 
-export interface PaseoProviderRefreshOptions {
+export interface CorsoProviderRefreshOptions {
   cwd?: string;
-  providers?: PaseoAgentProvider[];
+  providers?: CorsoAgentProvider[];
   requestId?: string;
 }
 
-export interface PaseoProviderWaitOptions extends PaseoProviderListOptions {
+export interface CorsoProviderWaitOptions extends CorsoProviderListOptions {
   timeoutMs?: number;
 }
 
-export interface PaseoProviderActions {
+export interface CorsoProviderActions {
   listModels(
-    provider: PaseoAgentProvider,
-    options?: PaseoProviderListOptions,
-  ): Promise<PaseoProviderModelsResult>;
+    provider: CorsoAgentProvider,
+    options?: CorsoProviderListOptions,
+  ): Promise<CorsoProviderModelsResult>;
   listModes(
-    provider: PaseoAgentProvider,
-    options?: PaseoProviderListOptions,
-  ): Promise<PaseoProviderModesResult>;
+    provider: CorsoAgentProvider,
+    options?: CorsoProviderListOptions,
+  ): Promise<CorsoProviderModesResult>;
   /**
    * The controls a draft agent would show and the options it would run with, resolved by the
    * daemon from `config.json` defaults and the draft's own `providerOptions`.
    */
   listControls(
-    draftConfig: PaseoProviderControlsInput,
+    draftConfig: CorsoProviderControlsInput,
     options?: { requestId?: string },
-  ): Promise<PaseoProviderControlsResult>;
+  ): Promise<CorsoProviderControlsResult>;
   /** @deprecated Use `listControls`. */
   listFeatures(
-    draftConfig: PaseoProviderFeaturesInput,
+    draftConfig: CorsoProviderFeaturesInput,
     options?: { requestId?: string },
-  ): Promise<PaseoProviderFeaturesResult>;
-  listAvailable(options?: { requestId?: string }): Promise<PaseoProviderAvailabilityResult>;
-  snapshot(options?: PaseoProviderListOptions): Promise<PaseoProviderSnapshotResult>;
+  ): Promise<CorsoProviderFeaturesResult>;
+  listAvailable(options?: { requestId?: string }): Promise<CorsoProviderAvailabilityResult>;
+  snapshot(options?: CorsoProviderListOptions): Promise<CorsoProviderSnapshotResult>;
   /** Resolves after the daemon's lazy provider discovery has finished. */
-  waitForReady(options?: PaseoProviderWaitOptions): Promise<PaseoProviderSnapshotResult>;
-  refresh(options?: PaseoProviderRefreshOptions): Promise<PaseoProviderRefreshResult>;
+  waitForReady(options?: CorsoProviderWaitOptions): Promise<CorsoProviderSnapshotResult>;
+  refresh(options?: CorsoProviderRefreshOptions): Promise<CorsoProviderRefreshResult>;
   diagnostic(
-    provider: PaseoAgentProvider,
+    provider: CorsoAgentProvider,
     options?: { requestId?: string },
-  ): Promise<PaseoProviderDiagnosticResult>;
-  listUsage(options?: PaseoProviderUsageOptions): Promise<PaseoProviderUsageResult>;
-  subscribe(handler: (update: PaseoProviderSnapshotUpdate) => void): () => void;
+  ): Promise<CorsoProviderDiagnosticResult>;
+  listUsage(options?: CorsoProviderUsageOptions): Promise<CorsoProviderUsageResult>;
+  subscribe(handler: (update: CorsoProviderSnapshotUpdate) => void): () => void;
 }
 
-export interface PaseoConfigActions {
+export interface CorsoConfigActions {
   /**
    * Reads daemon config through the existing config RPC. Provider profiles,
    * custom provider entries, keys/env, custom binaries, and provider enablement
@@ -773,7 +773,7 @@ export interface AccessStatus {
   currentAccount: AccessAccountSummary & { permissions: DaemonPermission[] };
 }
 
-export interface PaseoAccessActions {
+export interface CorsoAccessActions {
   status(): Promise<AccessStatus>;
   setPolicy(input: { mode?: AccessMode; relayRequiresAuth?: true }): Promise<AccessPolicy>;
   accounts: {
@@ -810,28 +810,28 @@ export interface PaseoAccessActions {
   };
 }
 
-export interface PaseoApi {
-  readonly hosts: PaseoHostActions;
+export interface CorsoApi {
+  readonly hosts: CorsoHostActions;
   readonly authentication: DaemonClient["authentication"];
-  readonly access: PaseoAccessActions;
+  readonly access: CorsoAccessActions;
   dispose(): Promise<void>;
   observeEvents: DaemonClient["observeEvents"];
-  readonly terminals: PaseoTerminalActions;
-  readonly workspaces: PaseoWorkspaceActions;
-  readonly projects: PaseoProjectActions;
-  readonly agents: PaseoAgentActions;
-  readonly providers: PaseoProviderActions;
-  readonly config: PaseoConfigActions;
+  readonly terminals: CorsoTerminalActions;
+  readonly workspaces: CorsoWorkspaceActions;
+  readonly projects: CorsoProjectActions;
+  readonly agents: CorsoAgentActions;
+  readonly providers: CorsoProviderActions;
+  readonly config: CorsoConfigActions;
 }
 
-export interface PaseoClient extends PaseoApi {
+export interface CorsoClient extends CorsoApi {
   connect(): Promise<void>;
   close(): Promise<void>;
   ensureConnected(): void;
   getConnectionState(): ConnectionState;
 }
 
-export function createPaseoClient(config: PaseoClientConfig): PaseoClient {
+export function createCorsoClient(config: CorsoClientConfig): CorsoClient {
   const daemonClient = new DaemonClient({
     ...config,
     // The SDK's archive returns warnings and takes `force`, so it asks the daemon to check.
@@ -839,7 +839,7 @@ export function createPaseoClient(config: PaseoClientConfig): PaseoClient {
     clientId: config.clientId ?? createGeneratedClientId(),
     clientType: "cli",
   });
-  const api = createPaseoApi(daemonClient);
+  const api = createCorsoApi(daemonClient);
   return {
     ...api,
     connect: () => daemonClient.connect(),
@@ -856,7 +856,7 @@ export function createPaseoClient(config: PaseoClientConfig): PaseoClient {
 }
 
 function toDaemonAgentCreateOptions(
-  options: PaseoAgentCreateOptions,
+  options: CorsoAgentCreateOptions,
   placement?: { workspaceId: string; cwd: string },
   serverId?: string,
 ): CreateAgentRequestOptions {
@@ -892,19 +892,19 @@ function toDaemonAgentCreateOptions(
   };
 }
 
-export function createPaseoApi(
+export function createCorsoApi(
   daemonClient: DaemonClient,
   scopeOptions?: { signal?: AbortSignal },
-): PaseoApi {
+): CorsoApi {
   const handles = new Set<{ release(): Promise<void> }>();
-  const agentListeners = new Set<PaseoAgentUpdateHandler>();
-  const workspaceListeners = new Set<PaseoWorkspaceUpdateHandler>();
+  const agentListeners = new Set<CorsoAgentUpdateHandler>();
+  const workspaceListeners = new Set<CorsoWorkspaceUpdateHandler>();
   const lifetime = new AbortController();
   const assertActive = () => {
     if (!lifetime.signal.aborted) return;
     // A closed client says why, which explains more than this API's own state.
     daemonClient.assertOpen();
-    throw new Error("Paseo API is disposed");
+    throw new Error("Corso API is disposed");
   };
   const own = <T extends { release(): Promise<void> }>(create: () => T): T => {
     assertActive();
@@ -917,14 +917,14 @@ export function createPaseoApi(
     };
     return handle;
   };
-  const listenAgents = (handler: PaseoAgentUpdateHandler) => {
+  const listenAgents = (handler: CorsoAgentUpdateHandler) => {
     assertActive();
     agentListeners.add(handler);
     return () => {
       agentListeners.delete(handler);
     };
   };
-  const listenWorkspaces = (handler: PaseoWorkspaceUpdateHandler) => {
+  const listenWorkspaces = (handler: CorsoWorkspaceUpdateHandler) => {
     assertActive();
     workspaceListeners.add(handler);
     return () => {
@@ -939,7 +939,7 @@ export function createPaseoApi(
     own,
   );
   const createAgent = async (
-    options: PaseoAgentCreateOptions,
+    options: CorsoAgentCreateOptions,
     placement?: { workspaceId: string; cwd: string },
   ) => {
     const serverId = daemonClient.getLastServerInfoMessage()?.serverId;
@@ -1009,16 +1009,16 @@ export function createPaseoApi(
     };
   };
 
-  function listWorkspaces(options: PaseoWorkspaceListOptions & { subscribe: {} }): Promise<
-    PaseoWorkspaceListResult & {
+  function listWorkspaces(options: CorsoWorkspaceListOptions & { subscribe: {} }): Promise<
+    CorsoWorkspaceListResult & {
       subscriptionId: string;
-      subscription: OwnedSubscription<PaseoWorkspaceListResult>;
+      subscription: OwnedSubscription<CorsoWorkspaceListResult>;
     }
   >;
-  function listWorkspaces(options?: PaseoWorkspaceListOptions): Promise<PaseoWorkspaceListResult>;
+  function listWorkspaces(options?: CorsoWorkspaceListOptions): Promise<CorsoWorkspaceListResult>;
   async function listWorkspaces(
-    options?: PaseoWorkspaceListOptions,
-  ): Promise<PaseoWorkspaceListResult> {
+    options?: CorsoWorkspaceListOptions,
+  ): Promise<CorsoWorkspaceListResult> {
     if (!options?.subscribe) return daemonClient.fetchWorkspaces(options);
     if (options.subscribe.subscriptionId !== undefined)
       throw new Error("Subscription IDs are assigned by the host");
@@ -1033,14 +1033,14 @@ export function createPaseoApi(
     return { ...(await subscription.ready), subscription };
   }
 
-  function listAgents(options: PaseoAgentListOptions & { subscribe: {} }): Promise<
-    PaseoAgentListResult & {
+  function listAgents(options: CorsoAgentListOptions & { subscribe: {} }): Promise<
+    CorsoAgentListResult & {
       subscriptionId: string;
-      subscription: OwnedSubscription<PaseoAgentListResult>;
+      subscription: OwnedSubscription<CorsoAgentListResult>;
     }
   >;
-  function listAgents(options?: PaseoAgentListOptions): Promise<PaseoAgentListResult>;
-  async function listAgents(options?: PaseoAgentListOptions): Promise<PaseoAgentListResult> {
+  function listAgents(options?: CorsoAgentListOptions): Promise<CorsoAgentListResult>;
+  async function listAgents(options?: CorsoAgentListOptions): Promise<CorsoAgentListResult> {
     if (!options?.subscribe) return daemonClient.fetchAgents(options);
     if (options.subscribe.subscriptionId !== undefined)
       throw new Error("Subscription IDs are assigned by the host");
@@ -1061,7 +1061,7 @@ export function createPaseoApi(
       own,
       assertActive,
       signal: lifetime.signal,
-      api: createPaseoApi,
+      api: createCorsoApi,
     }),
     observeEvents,
     terminals,
@@ -1100,8 +1100,8 @@ export function createPaseoApi(
         return createWorkspaceHandle(result.workspace);
       },
       archive: (
-        workspace: string | PaseoWorkspaceHandle,
-        options?: PaseoWorkspaceArchiveOptions | string,
+        workspace: string | CorsoWorkspaceHandle,
+        options?: CorsoWorkspaceArchiveOptions | string,
       ) => archiveWorkspace(daemonClient, resolveWorkspaceId(workspace), options),
       subscribe: listenWorkspaces,
     },
@@ -1225,18 +1225,18 @@ export function createPaseoApi(
   };
 }
 
-type WorkspaceHandleFactory = (workspace: string | PaseoWorkspace) => PaseoWorkspaceHandle;
-type AgentHandleFactory = (agent: string | PaseoAgent) => PaseoAgentHandle;
+type WorkspaceHandleFactory = (workspace: string | CorsoWorkspace) => CorsoWorkspaceHandle;
+type AgentHandleFactory = (agent: string | CorsoAgent) => CorsoAgentHandle;
 type CreateAgent = (
-  options: PaseoAgentCreateOptions,
+  options: CorsoAgentCreateOptions,
   placement?: { workspaceId: string; cwd: string },
-) => Promise<PaseoAgentHandle>;
+) => Promise<CorsoAgentHandle>;
 
 function createWorkspaceHandleFactory(
   daemonClient: DaemonClient,
   createAgent: CreateAgent,
-  terminals: PaseoTerminalActions,
-  listen: (handler: PaseoWorkspaceUpdateHandler) => () => void,
+  terminals: CorsoTerminalActions,
+  listen: (handler: CorsoWorkspaceUpdateHandler) => () => void,
 ): WorkspaceHandleFactory {
   return (workspace) => {
     const id = typeof workspace === "string" ? workspace : workspace.id;
@@ -1297,7 +1297,7 @@ function createWorkspaceHandleFactory(
         }),
       setBaseBranch: (options) =>
         daemonClient.setWorkspaceBaseBranch({ ...options, workspaceId: id }),
-      archive: async (options?: PaseoWorkspaceArchiveOptions | string) => {
+      archive: async (options?: CorsoWorkspaceArchiveOptions | string) => {
         const result = await archiveWorkspace(daemonClient, id, options);
         if (current) {
           current = { ...current, archivingAt: result.archivedAt };
@@ -1362,7 +1362,7 @@ function subscribeAgentObservation<T>(
 
 function createAgentHandleFactory(
   daemonClient: DaemonClient,
-  listen: (handler: PaseoAgentUpdateHandler) => () => void,
+  listen: (handler: CorsoAgentUpdateHandler) => () => void,
   subscribeTimeline: DaemonClient["subscribeAgentTimeline"],
   observeBackgroundWork: () => ReturnType<DaemonClient["observeAgentBackgroundWork"]>,
   own: <T extends { release(): Promise<void> }>(create: () => T) => T,
@@ -1372,7 +1372,7 @@ function createAgentHandleFactory(
     let current = typeof agent === "string" ? null : agent;
 
     let serverId = daemonClient.getLastServerInfoMessage()?.serverId;
-    const handle: PaseoAgentHandle = {
+    const handle: CorsoAgentHandle = {
       id,
       get address() {
         serverId ??= daemonClient.getLastServerInfoMessage()?.serverId;
@@ -1596,9 +1596,9 @@ function createAgentHandleFactory(
 async function openWorkspace(
   daemonClient: DaemonClient,
   createWorkspaceHandle: WorkspaceHandleFactory,
-  input: string | PaseoWorkspaceOpenOptions,
+  input: string | CorsoWorkspaceOpenOptions,
   requestId?: string,
-): Promise<PaseoWorkspaceHandle> {
+): Promise<CorsoWorkspaceHandle> {
   const options = typeof input === "string" ? { cwd: input, requestId } : input;
   const result = await daemonClient.openProject(options.cwd, options.requestId);
   if (result.error || !result.workspace) {
@@ -1610,22 +1610,22 @@ async function openWorkspace(
 function archiveWorkspace(
   daemonClient: DaemonClient,
   workspaceId: string,
-  options: PaseoWorkspaceArchiveOptions | string | undefined,
-): Promise<PaseoWorkspaceArchiveResult> {
+  options: CorsoWorkspaceArchiveOptions | string | undefined,
+): Promise<CorsoWorkspaceArchiveResult> {
   // COMPAT(workspaceArchiveWarnings): added in v0.22.0, remove after 2027-06-15. A string is the
   // deprecated positional request id.
   const resolved = typeof options === "string" ? { requestId: options } : (options ?? {});
   return daemonClient.archiveWorkspace(workspaceId, resolved.requestId, { force: resolved.force });
 }
 
-function resolveWorkspaceId(workspace: string | PaseoWorkspaceHandle): string {
+function resolveWorkspaceId(workspace: string | CorsoWorkspaceHandle): string {
   return typeof workspace === "string" ? workspace : workspace.id;
 }
 
 function foreignParentHandle(
-  parent: PaseoAgentCreateOptions["parent"],
+  parent: CorsoAgentCreateOptions["parent"],
   serverId: string | undefined,
-): PaseoAgentHandle | null {
+): CorsoAgentHandle | null {
   if (!parent || typeof parent === "string" || !("address" in parent)) return null;
   return parent.address.serverId === serverId ? null : parent;
 }
@@ -1633,15 +1633,15 @@ function foreignParentHandle(
 // A host inherits background from a caller it can see. A parent on another host is invisible to
 // it, so a handle passes its own value on. A bare foreign address can't; pass background then.
 async function inheritParentBackground(
-  options: PaseoAgentCreateOptions,
-  parent: PaseoAgentHandle,
-): Promise<PaseoAgentCreateOptions> {
+  options: CorsoAgentCreateOptions,
+  parent: CorsoAgentHandle,
+): Promise<CorsoAgentCreateOptions> {
   const snapshot = parent.current() ?? (await parent.refresh())?.agent;
   return snapshot?.background ? { ...options, background: true } : options;
 }
 
 function encodeParent(
-  parent: string | AgentAddress | PaseoAgentHandle,
+  parent: string | AgentAddress | CorsoAgentHandle,
   serverId?: string,
 ): Pick<CreateAgentRequestOptions, "callerAgentId" | "labels"> {
   if (typeof parent === "string") return { callerAgentId: parent };
@@ -1665,8 +1665,8 @@ function parseProviderModel(selection: string): { provider: string; model: strin
 
 function listProviderUsage(
   daemonClient: DaemonClient,
-  options?: PaseoProviderUsageOptions,
-): Promise<PaseoProviderUsageResult> {
+  options?: CorsoProviderUsageOptions,
+): Promise<CorsoProviderUsageResult> {
   daemonClient.ensureConnected();
   // COMPAT(providerUsageList): added in v0.1.98, remove after 2027-02-28 once daemon floor >= v0.1.98.
   if (daemonClient.getLastServerInfoMessage()?.features?.providerUsageList !== true) {
@@ -1679,26 +1679,26 @@ async function waitForProvidersReady(
   daemonClient: DaemonClient,
   observation: ReturnType<DaemonClient["observeEvents"]>,
   signal: AbortSignal,
-  options: PaseoProviderWaitOptions = {},
-): Promise<PaseoProviderSnapshotResult> {
+  options: CorsoProviderWaitOptions = {},
+): Promise<CorsoProviderSnapshotResult> {
   const { timeoutMs = 60_000, ...snapshotOptions } = options;
 
   try {
     await observation.ready;
-    if (signal.aborted) throw new Error("Paseo API is disposed");
-    return await new Promise<PaseoProviderSnapshotResult>((resolve, reject) => {
+    if (signal.aborted) throw new Error("Corso API is disposed");
+    return await new Promise<CorsoProviderSnapshotResult>((resolve, reject) => {
       let settled = false;
       let requestId: string | null = null;
       let snapshotCwd: string | undefined;
-      const pendingUpdates = new Map<string | undefined, PaseoProviderSnapshotUpdate>();
-      let latestEntries: PaseoProviderSnapshotResult["entries"] = [];
+      const pendingUpdates = new Map<string | undefined, CorsoProviderSnapshotUpdate>();
+      let latestEntries: CorsoProviderSnapshotResult["entries"] = [];
 
       const cleanup = () => {
         clearTimeout(timeout);
         unsubscribe();
         signal.removeEventListener("abort", abort);
       };
-      const finish = (snapshot: PaseoProviderSnapshotResult) => {
+      const finish = (snapshot: CorsoProviderSnapshotResult) => {
         if (settled) return;
         settled = true;
         cleanup();
@@ -1710,7 +1710,7 @@ async function waitForProvidersReady(
         cleanup();
         reject(error instanceof Error ? error : new Error(String(error)));
       };
-      const updateMatches = (update: PaseoProviderSnapshotUpdate) => update.cwd === snapshotCwd;
+      const updateMatches = (update: CorsoProviderSnapshotUpdate) => update.cwd === snapshotCwd;
 
       const unsubscribe = observation.subscribe({
         snapshot: () => {},
@@ -1727,7 +1727,7 @@ async function waitForProvidersReady(
           finish({ ...update, requestId });
         },
       });
-      const abort = () => fail(new Error("Paseo API is disposed"));
+      const abort = () => fail(new Error("Corso API is disposed"));
       signal.addEventListener("abort", abort, { once: true });
 
       const timeout = setTimeout(() => {
@@ -1772,7 +1772,7 @@ function createGeneratedClientId(): string {
     typeof globalThis.crypto?.randomUUID === "function"
       ? globalThis.crypto.randomUUID()
       : Math.random().toString(36).slice(2);
-  return `paseo-sdk-${randomId}`;
+  return `corso-sdk-${randomId}`;
 }
 
 export type { DiffCompare, DiffState, DiffEntry, ResolvedShas } from "./diff/index.js";

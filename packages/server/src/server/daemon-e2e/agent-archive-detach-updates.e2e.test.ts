@@ -1,12 +1,12 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { expect, test } from "vitest";
-import type { AgentSnapshotPayload, SessionOutboundMessage } from "@getpaseo/protocol/messages";
-import { PARENT_AGENT_ID_LABEL } from "@getpaseo/protocol/agent-labels";
+import type { AgentSnapshotPayload, SessionOutboundMessage } from "@corso/protocol/messages";
+import { PARENT_AGENT_ID_LABEL } from "@corso/protocol/agent-labels";
 
 import { createTempDirSync } from "../../test-utils/temp-dir.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestCorsoDaemon, type TestCorsoDaemon } from "../test-utils/corso-daemon.js";
 
 const CREATED_AT = "2026-11-04T08:00:00.000Z";
 const UPDATED_AT = "2026-11-04T09:00:00.000Z";
@@ -21,12 +21,12 @@ test.each([false, true])(
   "parent archive preserves a stored survivor for subscribers (filtered=%s)",
   async (filtered) => {
     const fixture = seedFixture();
-    let daemon: TestPaseoDaemon | null = null;
+    let daemon: TestCorsoDaemon | null = null;
     let observer: DaemonClient | null = null;
     let actor: DaemonClient | null = null;
     try {
-      daemon = await createTestPaseoDaemon({
-        paseoHomeRoot: fixture.paseoHomeRoot,
+      daemon = await createTestCorsoDaemon({
+        corsoHomeRoot: fixture.corsoHomeRoot,
         workDir: fixture.workDir,
         cleanup: false,
       });
@@ -84,14 +84,14 @@ function seedFixture() {
   const root = createTempDirSync("archive-detach-");
   const parentCwd = path.join(root, "parent");
   const childCwd = path.join(root, "child");
-  const paseoHomeRoot = path.join(root, "home");
+  const corsoHomeRoot = path.join(root, "home");
   const workDir = path.join(root, "static");
   mkdirSync(workDir);
   mkdirSync(parentCwd);
   mkdirSync(childCwd);
-  const paseoHome = path.join(paseoHomeRoot, ".paseo");
-  const projectsDir = path.join(paseoHome, "projects");
-  const agentsDir = path.join(paseoHome, "agents");
+  const corsoHome = path.join(corsoHomeRoot, ".corso");
+  const projectsDir = path.join(corsoHome, "projects");
+  const agentsDir = path.join(corsoHome, "agents");
   mkdirSync(projectsDir, { recursive: true });
   mkdirSync(agentsDir, { recursive: true });
   const project = (projectId: string, rootPath: string) => ({
@@ -152,7 +152,7 @@ function seedFixture() {
     path.join(agentsDir, "child-manual.json"),
     agent("child-manual", childCwd, "ws-child", { [PARENT_AGENT_ID_LABEL]: "parent" }),
   );
-  return { paseoHomeRoot, workDir };
+  return { corsoHomeRoot, workDir };
 }
 
 function writeJson(filePath: string, value: unknown): void {

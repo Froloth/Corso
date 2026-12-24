@@ -1,12 +1,12 @@
 ---
 title: 自定义 Provider
-description: 在 ~/.paseo/config.json 中配置自定义 Provider、替代端点、多个配置、自定义二进制和 ACP Agent。
+description: 在 ~/.corso/config.json 中配置自定义 Provider、替代端点、多个配置、自定义二进制和 ACP Agent。
 nav: 自定义 Provider
 ---
 
 # 自定义 Provider {#custom-providers}
 
-在 [`~/.paseo/config.json`](/docs/reference/configuration#configjson) 的 `agents.providers` 下配置自定义 Provider、二进制文件覆盖和未列入目录的 ACP Agent。内置 [Provider](/docs/providers) 之外的定制都在这里完成。你可以：
+在 [`~/.corso/config.json`](/docs/reference/configuration#configjson) 的 `agents.providers` 下配置自定义 Provider、二进制文件覆盖和未列入目录的 ACP Agent。内置 [Provider](/docs/providers) 之外的定制都在这里完成。你可以：
 
 - **扩展**内置 Provider，让它指向不同的 API，例如 Z.AI、阿里云通义千问、代理或自托管端点。
 - **添加多个 Provider 配置**：针对同一个底层 Provider 创建多个条目，使用不同的凭据或精选的模型列表。
@@ -14,7 +14,7 @@ nav: 自定义 Provider
 - **添加 ACP Agent**：注册 Gemini CLI、Qwen Code，或任何通过 stdio 使用 Agent Client Protocol 的 Agent。
 - **禁用**你不使用的 Provider。
 
-编辑 `~/.paseo/config.json` 后运行 `paseo reload`。Provider 的修改会应用到之后的启动，无需重启 daemon。
+编辑 `~/.corso/config.json` 后运行 `corso reload`。Provider 的修改会应用到之后的启动，无需重启 daemon。
 
 Provider ID 必须是小写字母、数字和连字符（`/^[a-z][a-z0-9-]*$/`）。新的自定义 Provider 需要 `extends`（一个内置 Provider ID 或 `"acp"`）和 `label`。要覆盖内置的 Provider 插件，请使用它的 Provider ID 并省略 `extends`。对于 [Muse Code](/docs/providers/muse-code)，在 `agents.providers.muse` 下设置命令或环境变量覆盖。
 
@@ -151,7 +151,7 @@ Z.AI 通过兼容 Anthropic 的端点提供 GLM 模型。把 `ANTHROPIC_BASE_URL
 
 ## ACP Provider {#acp-providers}
 
-将 `extends` 设为 `"acp"` 并提供 `command`，即可添加任何通过 stdio 使用 [ACP](https://agentclientprotocol.com) 的 Agent。Paseo 启动该进程、发送 `initialize` JSON-RPC 请求，并读取 Agent 在运行时报告的能力、模式和模型。
+将 `extends` 设为 `"acp"` 并提供 `command`，即可添加任何通过 stdio 使用 [ACP](https://agentclientprotocol.com) 的 Agent。Corso 启动该进程、发送 `initialize` JSON-RPC 请求，并读取 Agent 在运行时报告的能力、模式和模型。
 
 ```json
 {
@@ -205,7 +205,7 @@ Z.AI 通过兼容 Anthropic 的端点提供 GLM 模型。把 `ANTHROPIC_BASE_URL
 
 ## 完整参考 {#full-reference}
 
-- 完整的字段参考（`extends`、`label`、`command`、`env`、`options`、`models`、`additionalModels`、`disallowedTools`、`paseoTools`、`enabled`、`order`）、模型和思考选项的 schema，以及每种套餐更深入的示例，请参见 GitHub 上的 [docs/custom-providers.md](https://github.com/getpaseo/paseo/blob/main/docs/custom-providers.md)。
-- `paseoTools` 配置请参见[按 Provider 限制 Paseo 工具](/docs/mcp#limit-paseo-tools-by-provider)。
+- 完整的字段参考（`extends`、`label`、`command`、`env`、`options`、`models`、`additionalModels`、`disallowedTools`、`corsoTools`、`enabled`、`order`）、模型和思考选项的 schema，以及每种套餐更深入的示例，请参见 GitHub 上的 [docs/custom-providers.md](https://github.com/bbdyno/Corso/blob/main/docs/custom-providers.md)。
+- `corsoTools` 配置请参见[按 Provider 限制 Corso 工具](/docs/mcp#limit-corso-tools-by-provider)。
 - 顶层 daemon 配置与重载行为请参见 [`config.json` 参考](/docs/reference/configuration#configjson)。
 - 要将 Provider 集成打包为可安装的插件，请参见 [Provider 插件](/docs/plugins/providers)。

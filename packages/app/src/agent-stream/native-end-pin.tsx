@@ -19,15 +19,15 @@ import {
 // LegendList renders can be flattened away. Absolute positioning keeps it out of the flow.
 //
 // A drag owns the offset from the frame it begins, but the pin stays until JS stops following a
-// round trip later. The scroll view subclasses in `modules/paseo-scroll` recognise the pin by its
+// round trip later. The scroll view subclasses in `modules/corso-scroll` recognise the pin by its
 // native ID and skip its correction while the user drags, so a line mounting in those frames grows
 // below the rows under the finger.
 // While the stream places its initial rows at the end, the scroll view subclasses in
-// `modules/paseo-scroll` recognise `paseo-initial-end-pin` and pin `scrollY` to `maxScrollY` in the
+// `modules/corso-scroll` recognise `corso-initial-end-pin` and pin `scrollY` to `maxScrollY` in the
 // same layout pass where content height updates, skipping the JS `scrollTo` round-trip before
-// reveal. Once `onReady` fires, the anchor swaps its native ID in place to `paseo-end-pin`.
-const END_PIN_NATIVE_ID = "paseo-end-pin";
-const INITIAL_END_PIN_NATIVE_ID = "paseo-initial-end-pin";
+// reveal. Once `onReady` fires, the anchor swaps its native ID in place to `corso-end-pin`.
+const END_PIN_NATIVE_ID = "corso-end-pin";
+const INITIAL_END_PIN_NATIVE_ID = "corso-initial-end-pin";
 const END_ANCHOR_STYLE: ViewStyle = {
   position: "absolute",
   bottom: 0,
@@ -58,7 +58,7 @@ export function resolveInitialEndPinMode(os: string): InitialEndPinMode {
   // `oldState == nullptr`), so settling on the first `onContentSizeChange` reveals before the
   // tail row reaches its final height (`5/5` switches jumped by `+140..+470 pt` in live QA).
   // Keep initial native end-pinning active on Android until iOS markdown reports its final height
-  // on initial layout. `PaseoScrollViewComponentView.mm` remains accurate and ready once enabled.
+  // on initial layout. `CorsoScrollViewComponentView.mm` remains accurate and ready once enabled.
   return os === "android" ? "native" : "none";
 }
 

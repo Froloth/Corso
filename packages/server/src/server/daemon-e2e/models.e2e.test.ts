@@ -7,10 +7,10 @@ import { createTempDir } from "../../test-utils/temp-dir.js";
 import { loadConfig } from "../config.js";
 import { findExecutable } from "../../executable-resolution/executable-resolution.js";
 import { BuiltinPluginLoader } from "../plugins/builtin/index.js";
-import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestCorsoDaemon } from "../test-utils/corso-daemon.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { execFileSync } from "node:child_process";
-import { BUILTIN_PROVIDER_IDS } from "@getpaseo/protocol/provider-manifest";
+import { BUILTIN_PROVIDER_IDS } from "@corso/protocol/provider-manifest";
 import { createDaemonTestContext } from "../test-utils/index.js";
 import { createTestAgentClient, createTestAgentClients } from "../test-utils/fake-agent-client.js";
 
@@ -115,12 +115,12 @@ test("Antigravity creates an agent and answers a prompt with real agy", async ({
     skip("agy is not resolvable");
     return;
   }
-  const cwd = await createTempDir("paseo-antigravity-e2e-");
-  const daemon = await createTestPaseoDaemon({
+  const cwd = await createTempDir("corso-antigravity-e2e-");
+  const daemon = await createTestCorsoDaemon({
     agentClients: {},
     mcpEnabled: false,
     builtinPlugins: new BuiltinPluginLoader(undefined, ["antigravity-provider"]),
-    providerOverrides: { antigravity: { command: [command], paseoTools: { enabled: false } } },
+    providerOverrides: { antigravity: { command: [command], corsoTools: { enabled: false } } },
   });
   const client = new DaemonClient({
     url: `ws://127.0.0.1:${daemon.port}/ws`,
@@ -148,7 +148,7 @@ test("Antigravity creates an agent and answers a prompt with real agy", async ({
         type: "notification",
         level: "warning",
         message:
-          "Antigravity is running with full access\nAntigravity's CLI cannot ask for permission when another app drives it, so Paseo starts it with --dangerously-skip-permissions. Every tool call, including shell commands, runs without asking.",
+          "Antigravity is running with full access\nAntigravity's CLI cannot ask for permission when another app drives it, so Corso starts it with --dangerously-skip-permissions. Every tool call, including shell commands, runs without asking.",
       },
     ]);
     await client.sendMessage(agent.id, "Reply with exactly ANTIGRAVITY_E2E_OK. No tools.");
@@ -175,11 +175,11 @@ test.each(["one page", "two pages"])(
       path.resolve(import.meta.dirname, "antigravity-session-list-fixture.cjs"),
     ];
     if (pages === "two pages") command.push("--paginated");
-    const daemon = await createTestPaseoDaemon({
+    const daemon = await createTestCorsoDaemon({
       agentClients: {},
       mcpEnabled: false,
       builtinPlugins: new BuiltinPluginLoader(undefined, ["antigravity-provider"]),
-      providerOverrides: { antigravity: { command, paseoTools: { enabled: false } } },
+      providerOverrides: { antigravity: { command, corsoTools: { enabled: false } } },
     });
     const client = new DaemonClient({
       url: `ws://127.0.0.1:${daemon.port}/ws`,
@@ -188,7 +188,7 @@ test.each(["one page", "two pages"])(
     const providers = ["antigravity"];
     try {
       await client.connect();
-      await client.refreshProvidersSnapshot({ cwd: daemon.paseoHome, providers });
+      await client.refreshProvidersSnapshot({ cwd: daemon.corsoHome, providers });
 
       const search = await client.fetchRecentProviderSessions({
         providers,
@@ -210,18 +210,18 @@ test.each(["one page", "two pages"])(
 );
 
 test("Antigravity returns a late full page before Import Session times out", async () => {
-  const controlDir = await createTempDir("paseo-antigravity-listing-");
+  const controlDir = await createTempDir("corso-antigravity-listing-");
   const command = [
     process.execPath,
     path.resolve(import.meta.dirname, "antigravity-session-list-fixture.cjs"),
     "--stall-after-first-page",
     controlDir,
   ];
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestCorsoDaemon({
     agentClients: {},
     mcpEnabled: false,
     builtinPlugins: new BuiltinPluginLoader(undefined, ["antigravity-provider"]),
-    providerOverrides: { antigravity: { command, paseoTools: { enabled: false } } },
+    providerOverrides: { antigravity: { command, corsoTools: { enabled: false } } },
   });
   const client = new DaemonClient({
     url: `ws://127.0.0.1:${daemon.port}/ws`,
@@ -230,7 +230,7 @@ test("Antigravity returns a late full page before Import Session times out", asy
   const providers = ["antigravity"];
   try {
     await client.connect();
-    await client.refreshProvidersSnapshot({ cwd: daemon.paseoHome, providers });
+    await client.refreshProvidersSnapshot({ cwd: daemon.corsoHome, providers });
     vi.useFakeTimers({ toFake: ["performance", "setTimeout", "clearTimeout"] });
     const result = client.fetchRecentProviderSessions({ providers });
     let returned = false;
@@ -283,9 +283,9 @@ async function waitForFixture(condition: () => boolean, description: string): Pr
 }
 
 test("answers a directory the client never asked about with a hash it already holds", async () => {
-  const root = await createTempDir("paseo-known-hashes-");
+  const root = await createTempDir("corso-known-hashes-");
   const agentClients = createTestAgentClients();
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestCorsoDaemon({
     mcpEnabled: false,
     agentClients,
     // Keep host-installed provider CLIs out of a snapshot test that only checks hash reuse.
@@ -327,12 +327,12 @@ test("answers a directory the client never asked about with a hash it already ho
 }, 60000);
 
 test("bundled fx requires a config entry and lists models instead of its providers", async () => {
-  const root = await createTempDir("paseo-fx-optin-");
-  const workDir = await createTempDir("paseo-fx-work-");
+  const root = await createTempDir("corso-fx-optin-");
+  const workDir = await createTempDir("corso-fx-work-");
   const record = path.join(root, "launches.txt");
   await writeFile(record, "");
-  const daemon = await createTestPaseoDaemon({
-    paseoHomeRoot: root,
+  const daemon = await createTestCorsoDaemon({
+    corsoHomeRoot: root,
     workDir,
     cleanup: false,
     mcpEnabled: false,
@@ -368,12 +368,12 @@ test("bundled fx requires a config entry and lists models instead of its provide
 }, 60000);
 
 test("bundled Hoplite requires a config entry and removal survives restart", async () => {
-  const root = await createTempDir("paseo-hoplite-optin-");
-  const workDir = await createTempDir("paseo-hoplite-work-");
+  const root = await createTempDir("corso-hoplite-optin-");
+  const workDir = await createTempDir("corso-hoplite-work-");
   const record = path.join(root, "launches.txt");
   await writeFile(record, "");
   const options = {
-    paseoHomeRoot: root,
+    corsoHomeRoot: root,
     workDir,
     cleanup: false,
     mcpEnabled: false,
@@ -382,7 +382,7 @@ test("bundled Hoplite requires a config entry and removal survives restart", asy
       "antigravity-provider",
     ]),
   };
-  let daemon = await createTestPaseoDaemon(options);
+  let daemon = await createTestCorsoDaemon(options);
   const connect = async () => {
     const client = new DaemonClient({
       url: `ws://127.0.0.1:${daemon.port}/ws`,
@@ -452,10 +452,10 @@ test("bundled Hoplite requires a config entry and removal survives restart", asy
     ).toBe(false);
     await client.close();
     await daemon.close();
-    daemon = await createTestPaseoDaemon({
+    daemon = await createTestCorsoDaemon({
       ...options,
       workDir: daemon.workDir,
-      providerOverrides: loadConfig(daemon.paseoHome, { env: {} }).providerOverrides,
+      providerOverrides: loadConfig(daemon.corsoHome, { env: {} }).providerOverrides,
     });
     client = await connect();
     expect(
@@ -468,16 +468,16 @@ test("bundled Hoplite requires a config entry and removal survives restart", asy
     ).toBe(false);
     expect((await client.getDaemonConfig()).config.providers?.hoplite).toBeUndefined();
     const persisted = JSON.parse(
-      await readFile(path.join(daemon.paseoHome, "config.json"), "utf8"),
+      await readFile(path.join(daemon.corsoHome, "config.json"), "utf8"),
     );
     expect(persisted.agents?.providers?.hoplite).toBeUndefined();
     const launchesAfterRemoval = await readFile(record, "utf8");
     await client.close();
     await daemon.close();
-    daemon = await createTestPaseoDaemon({
+    daemon = await createTestCorsoDaemon({
       ...options,
       workDir: daemon.workDir,
-      providerOverrides: loadConfig(daemon.paseoHome, { env: {} }).providerOverrides,
+      providerOverrides: loadConfig(daemon.corsoHome, { env: {} }).providerOverrides,
     });
     client = await connect();
     const restarted = await client.getProvidersSnapshot();
@@ -507,11 +507,11 @@ test("provider installation reaches the client: version unchanged, Install link 
       },
     },
   });
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestCorsoDaemon({
     agentClients: { codex },
     mcpEnabled: false,
     builtinPlugins: new BuiltinPluginLoader(undefined, ["muse-provider"]),
-    providerOverrides: { muse: { command: ["paseo-e2e-missing-muse"] } },
+    providerOverrides: { muse: { command: ["corso-e2e-missing-muse"] } },
   });
   const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
   try {
@@ -529,7 +529,7 @@ test("provider installation reaches the client: version unchanged, Install link 
       provider: "muse",
       error: null,
       installation: {
-        installUrl: "https://paseo.sh/docs/muse-code",
+        installUrl: "https://corso.invalid/docs/muse-code",
         inspection: { status: "not_installed" },
       },
     });
@@ -558,11 +558,11 @@ test("provider update checks reach the client: versions unchanged, failures inco
       },
     },
   });
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestCorsoDaemon({
     agentClients: { codex, claude },
     mcpEnabled: false,
     builtinPlugins: new BuiltinPluginLoader(undefined, ["muse-provider"]),
-    providerOverrides: { muse: { command: ["paseo-e2e-missing-muse"] } },
+    providerOverrides: { muse: { command: ["corso-e2e-missing-muse"] } },
   });
   const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
   try {
@@ -613,7 +613,7 @@ test("a provider update outlives the client that started it and a new client rea
       },
     },
   });
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestCorsoDaemon({
     agentClients: { codex },
     mcpEnabled: false,
     builtinPlugins: new BuiltinPluginLoader(undefined, []),
@@ -683,10 +683,10 @@ test("a provider update outlives the client that started it and a new client rea
 }, 60000);
 
 test("bundled goose lists configured providers and switches models across providers", async () => {
-  const root = await createTempDir("paseo-goose-models-");
-  const workDir = await createTempDir("paseo-goose-work-");
-  const daemon = await createTestPaseoDaemon({
-    paseoHomeRoot: root,
+  const root = await createTempDir("corso-goose-models-");
+  const workDir = await createTempDir("corso-goose-work-");
+  const daemon = await createTestCorsoDaemon({
+    corsoHomeRoot: root,
     workDir,
     cleanup: false,
     mcpEnabled: false,
@@ -745,9 +745,9 @@ async function withRestartedThinkingChat(
   { loadModel, savedMode }: { loadModel: string; savedMode?: string },
   run: (client: DaemonClient, agentId: string) => Promise<void>,
 ): Promise<void> {
-  const root = await createTempDir("paseo-acp-thinking-resume-");
+  const root = await createTempDir("corso-acp-thinking-resume-");
   const options = {
-    paseoHomeRoot: root,
+    corsoHomeRoot: root,
     workDir: path.join(root, "static"),
     cleanup: false,
     mcpEnabled: false,
@@ -879,7 +879,7 @@ test("set_daemon_config_request rejects invalid provider patches and strips unkn
 
     const afterRejectedConfig = await ctx.client.getDaemonConfig();
     expect(afterRejectedConfig.config.providers).toEqual(beforeConfig.config.providers);
-    const persistedPath = path.join(ctx.daemon.paseoHome, "config.json");
+    const persistedPath = path.join(ctx.daemon.corsoHome, "config.json");
     // The daemon may never have written config.json before this point.
     const persisted = JSON.parse(
       await readFile(persistedPath, "utf8").catch((error: NodeJS.ErrnoException) => {

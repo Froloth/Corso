@@ -7,10 +7,10 @@ import { DAEMONLESS_DESKTOP_SETTINGS } from "./desktop-settings";
 import { openPhoneHostsPicker, phoneFloatingControls } from "./phone-sidebar";
 import { readEvaluatedModules, recordModuleEvaluation } from "./module-evaluation";
 
-const DISABLE_DEFAULT_SEED_ONCE_KEY = "@paseo:e2e-disable-default-seed-once";
-const SEED_NONCE_KEY = "@paseo:e2e-seed-nonce";
-const REGISTRY_KEY = "@paseo:daemon-registry";
-const E2E_KEY = "@paseo:e2e";
+const DISABLE_DEFAULT_SEED_ONCE_KEY = "@corso:e2e-disable-default-seed-once";
+const SEED_NONCE_KEY = "@corso:e2e-seed-nonce";
+const REGISTRY_KEY = "@corso:daemon-registry";
+const E2E_KEY = "@corso:e2e";
 const STORAGE_SEED_HTML = "<!doctype html><html><body>storage seed</body></html>";
 
 /** What the desktop app finds behind its bridge: its own daemon still starting, or turned off. */
@@ -152,7 +152,7 @@ class StartupScenario {
 
         localStorage.setItem(keys.e2e, "1");
         localStorage.setItem(keys.registry, JSON.stringify(storedRegistry));
-        localStorage.setItem("@paseo:create-agent-preferences", JSON.stringify(storedPreferences));
+        localStorage.setItem("@corso:create-agent-preferences", JSON.stringify(storedPreferences));
         localStorage.setItem(keys.disableDefaultSeedOnce, nonce);
       },
       {
@@ -267,7 +267,7 @@ class StartupAssertions {
 async function installDesktopBridge(page: Page, daemon: DesktopDaemon): Promise<void> {
   const settings = daemon === "disabled" ? DAEMONLESS_DESKTOP_SETTINGS : null;
   await page.addInitScript((desktopSettings) => {
-    (window as unknown as { paseoDesktop: unknown }).paseoDesktop = {
+    (window as unknown as { corsoDesktop: unknown }).corsoDesktop = {
       platform: "darwin",
       invoke: async (command: string) => {
         if (command === "get_desktop_settings") {

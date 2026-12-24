@@ -5,7 +5,7 @@ import { ToastApiProvider } from "@/contexts/toast-api-context";
 import { recordingToast, renderInHost } from "./render-in-host";
 import { SignInCommand } from "./sign-in-command";
 
-const COMMAND = "ACME_HOME=/home/me/.paseo/provider-instances/acme-work acme login";
+const COMMAND = "ACME_HOME=/home/me/.corso/provider-instances/acme-work acme login";
 
 it("shows the host's sign-in command and copies it", async () => {
   const toast = recordingToast();

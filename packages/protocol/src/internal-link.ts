@@ -1,4 +1,4 @@
-export const PASEO_LINK_SCHEME = "paseo:";
+export const CORSO_LINK_SCHEME = "corso:";
 
 export const INTERNAL_SETTINGS_SECTION_SLUGS = [
   "general",
@@ -17,7 +17,7 @@ const INTERNAL_SETTINGS_SECTION_SET = new Set<string>(INTERNAL_SETTINGS_SECTION_
 
 const STATIC_TOP_LEVEL_HOSTS = new Set(["sessions", "schedules", "open-project", "new"]);
 
-export type PaseoStaticRoute =
+export type CorsoStaticRoute =
   | "/settings"
   | `/settings/${InternalSettingsSectionSlug}`
   | "/sessions"
@@ -25,10 +25,10 @@ export type PaseoStaticRoute =
   | "/open-project"
   | "/new";
 
-export type PaseoInternalLinkTarget =
+export type CorsoInternalLinkTarget =
   | { kind: "agent"; serverId: string; agentId: string }
   | { kind: "workspace"; serverId: string; workspaceId: string }
-  | { kind: "route"; route: PaseoStaticRoute };
+  | { kind: "route"; route: CorsoStaticRoute };
 
 function normalizeSegment(value: string): string {
   return value.trim();
@@ -43,7 +43,7 @@ function decodeSegmentStrict(raw: string): string | null {
   }
 }
 
-export function buildInternalLinkRoute(target: PaseoInternalLinkTarget): string {
+export function buildInternalLinkRoute(target: CorsoInternalLinkTarget): string {
   if (target.kind === "agent") {
     const serverId = normalizeSegment(target.serverId);
     const agentId = normalizeSegment(target.agentId);
@@ -65,11 +65,11 @@ export function buildInternalLinkRoute(target: PaseoInternalLinkTarget): string 
   return target.route;
 }
 
-export function buildInternalLink(target: PaseoInternalLinkTarget): string {
-  return `paseo:/${buildInternalLinkRoute(target)}`;
+export function buildInternalLink(target: CorsoInternalLinkTarget): string {
+  return `corso:/${buildInternalLinkRoute(target)}`;
 }
 
-function parseHostTarget(segments: readonly string[]): PaseoInternalLinkTarget | null {
+function parseHostTarget(segments: readonly string[]): CorsoInternalLinkTarget | null {
   if (segments.length !== 3) {
     return null;
   }
@@ -88,7 +88,7 @@ function parseHostTarget(segments: readonly string[]): PaseoInternalLinkTarget |
   return null;
 }
 
-function parseSettingsTarget(segments: readonly string[]): PaseoInternalLinkTarget | null {
+function parseSettingsTarget(segments: readonly string[]): CorsoInternalLinkTarget | null {
   if (segments.length === 0) {
     return { kind: "route", route: "/settings" };
   }
@@ -107,7 +107,7 @@ function parseSettingsTarget(segments: readonly string[]): PaseoInternalLinkTarg
 
 function isPlainInternalUrl(url: URL): boolean {
   return (
-    url.protocol.toLowerCase() === PASEO_LINK_SCHEME &&
+    url.protocol.toLowerCase() === CORSO_LINK_SCHEME &&
     !url.username &&
     !url.password &&
     !url.port &&
@@ -117,13 +117,13 @@ function isPlainInternalUrl(url: URL): boolean {
 }
 
 /**
- * Parses a navigable in-app `paseo://` URL into a typed target.
+ * Parses a navigable in-app `corso://` URL into a typed target.
  *
- * Intentionally rejects Electron's bundle origin (`paseo://app/...`), host pairing
- * links (`paseo://pair#offer=...` / `#connect=`), query/hash parameters, and unknown
- * paths so untrusted or non-navigable `paseo:` links are never routed or bounced out.
+ * Intentionally rejects Electron's bundle origin (`corso://app/...`), host pairing
+ * links (`corso://pair#offer=...` / `#connect=`), query/hash parameters, and unknown
+ * paths so untrusted or non-navigable `corso:` links are never routed or bounced out.
  */
-export function parseInternalLink(input: string): PaseoInternalLinkTarget | null {
+export function parseInternalLink(input: string): CorsoInternalLinkTarget | null {
   let url: URL;
   try {
     url = new URL(input);
@@ -153,14 +153,14 @@ export function parseInternalLink(input: string): PaseoInternalLinkTarget | null
   if (STATIC_TOP_LEVEL_HOSTS.has(host) && segments.length === 0) {
     return {
       kind: "route",
-      route: `/${host}` as PaseoStaticRoute,
+      route: `/${host}` as CorsoStaticRoute,
     };
   }
 
   return null;
 }
 
-export function isPaseoInternalLinkTarget(value: unknown): value is PaseoInternalLinkTarget {
+export function isCorsoInternalLinkTarget(value: unknown): value is CorsoInternalLinkTarget {
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
     return false;
   }

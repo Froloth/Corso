@@ -4,11 +4,11 @@ import path from "node:path";
 import { createTempDir } from "../test-utils/temp-dir.js";
 import { createPersistedWorkspaceRecord } from "./workspace-registry.js";
 import { afterEach, beforeEach, expect, test } from "vitest";
-import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
-import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
-import { DaemonClient, type WebSocketLike } from "@getpaseo/client/internal/daemon-client";
+import { CLIENT_CAPS } from "@corso/protocol/client-capabilities";
+import type { SessionOutboundMessage } from "@corso/protocol/messages";
+import { DaemonClient, type WebSocketLike } from "@corso/client/internal/daemon-client";
 import { WebSocket } from "ws";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "./test-utils/paseo-daemon.js";
+import { createTestCorsoDaemon, type TestCorsoDaemon } from "./test-utils/corso-daemon.js";
 import {
   MockLoadTestAgentClient,
   MockLoadTestAgentSession,
@@ -161,11 +161,11 @@ function legacyAttentionResult(message: SessionOutboundMessage) {
   };
 }
 
-let daemon: TestPaseoDaemon;
+let daemon: TestCorsoDaemon;
 const clients: ConnectedClient[] = [];
 
 beforeEach(async () => {
-  daemon = await createTestPaseoDaemon();
+  daemon = await createTestCorsoDaemon();
 });
 
 afterEach(async () => {
@@ -215,10 +215,10 @@ async function connect(input: {
 }
 
 async function startDaemonWithMockAgents(
-  home: { paseoHomeRoot: string; workDir: string; cleanup: boolean } | Record<string, never> = {},
+  home: { corsoHomeRoot: string; workDir: string; cleanup: boolean } | Record<string, never> = {},
 ): Promise<void> {
   await daemon.close();
-  daemon = await createTestPaseoDaemon({
+  daemon = await createTestCorsoDaemon({
     isDev: true,
     agentClients: { mock: new MockLoadTestAgentClient() },
     ...home,
@@ -284,14 +284,14 @@ test("subscribing with a cursor answers whether each chat is at its head", async
 });
 
 test("subscribing with a cursor answers behind for a stored agent and leaves it unloaded", async () => {
-  const paseoHomeRoot = await createTempDir("paseo-freshness-");
-  const workDir = await createTempDir("paseo-freshness-work-");
-  await startDaemonWithMockAgents({ paseoHomeRoot, workDir, cleanup: false });
+  const corsoHomeRoot = await createTempDir("corso-freshness-");
+  const workDir = await createTempDir("corso-freshness-work-");
+  await startDaemonWithMockAgents({ corsoHomeRoot, workDir, cleanup: false });
   const before = await connectForFreshness("freshness-before-restart");
   const stored = await createChatAtHead(before, "Stored");
   before.close();
   await before.client.close();
-  await startDaemonWithMockAgents({ paseoHomeRoot, workDir, cleanup: false });
+  await startDaemonWithMockAgents({ corsoHomeRoot, workDir, cleanup: false });
   expect(daemon.daemon.agentManager.getAgent(stored.agentId)).toBeNull();
 
   const connected = await connectForFreshness("freshness-after-restart");
@@ -308,7 +308,7 @@ test("subscribing with a cursor answers behind for a stored agent and leaves it 
 
 test("notification timeline items are sent only to clients that advertise support", async () => {
   await daemon.close();
-  daemon = await createTestPaseoDaemon({
+  daemon = await createTestCorsoDaemon({
     isDev: true,
     agentClients: { mock: new MockLoadTestAgentClient() },
   });
@@ -385,7 +385,7 @@ test("notification timeline items are sent only to clients that advertise suppor
 
 test("plugin timeline items are sent only to clients that advertise support", async () => {
   await daemon.close();
-  daemon = await createTestPaseoDaemon({
+  daemon = await createTestCorsoDaemon({
     isDev: true,
     agentClients: { mock: new MockLoadTestAgentClient() },
   });
@@ -473,7 +473,7 @@ test("plugin timeline items are sent only to clients that advertise support", as
 
 test("a rewind reaches each client in the shape it can apply", async () => {
   await daemon.close();
-  daemon = await createTestPaseoDaemon({
+  daemon = await createTestCorsoDaemon({
     isDev: true,
     agentClients: { mock: new MockLoadTestAgentClient() },
   });
@@ -660,7 +660,7 @@ test("real WebSocket sessions enforce selective delivery, retained resets, downg
     ["A", "B", "C"].map((title) =>
       legacy.client.createAgent({
         provider: "codex",
-        cwd: daemon.paseoHome,
+        cwd: daemon.corsoHome,
         title: `Selective ${title}`,
         workspaceId,
         modeId: "full-access",
@@ -795,9 +795,9 @@ test("real WebSocket sessions enforce selective delivery, retained resets, downg
 
 test("blocked setup remains readable on mixed-capability sockets sharing a session", async () => {
   await daemon.close();
-  const root = await createTempDir("paseo-blocked-compat-");
-  const workDir = await createTempDir("paseo-blocked-compat-work-");
-  const projects = path.join(root, ".paseo", "projects");
+  const root = await createTempDir("corso-blocked-compat-");
+  const workDir = await createTempDir("corso-blocked-compat-work-");
+  const projects = path.join(root, ".corso", "projects");
   await mkdir(projects, { recursive: true });
   const workspace = createPersistedWorkspaceRecord({
     workspaceId: "blocked-workspace",
@@ -815,7 +815,7 @@ test("blocked setup remains readable on mixed-capability sockets sharing a sessi
     },
   });
   await writeFile(path.join(projects, "workspaces.json"), JSON.stringify([workspace]));
-  daemon = await createTestPaseoDaemon({ paseoHomeRoot: root, workDir, cleanup: false });
+  daemon = await createTestCorsoDaemon({ corsoHomeRoot: root, workDir, cleanup: false });
   const legacy = await connect({ clientId: "setup-shared", selective: false });
   const capable = await connect({
     clientId: "setup-shared",
@@ -827,7 +827,7 @@ test("blocked setup remains readable on mixed-capability sockets sharing a sessi
   expect(oldStatus.snapshot).toMatchObject({
     status: "failed",
     error:
-      "Workspace setup is blocked pending approval of code from a fork pull request. Update Paseo to review and run setup.",
+      "Workspace setup is blocked pending approval of code from a fork pull request. Update Corso to review and run setup.",
   });
   expect(newStatus.snapshot).toMatchObject({
     status: "blocked",
@@ -873,7 +873,7 @@ class CompatibilityProvider extends MockLoadTestAgentClient {
 test("plugin items are gated in provider child streams, child fetches, and rewind replay", async () => {
   await daemon.close();
   const provider = new CompatibilityProvider();
-  daemon = await createTestPaseoDaemon({ isDev: true, agentClients: { mock: provider } });
+  daemon = await createTestCorsoDaemon({ isDev: true, agentClients: { mock: provider } });
   const legacy = await connect({ clientId: "provider-shared", selective: false });
   const capable = await connect({
     clientId: "provider-shared",
@@ -973,7 +973,7 @@ test("plugin items are gated in provider child streams, child fetches, and rewin
 
 async function createAttentionWorkspace(client: DaemonClient): Promise<string> {
   const result = await client.createWorkspace({
-    source: { kind: "directory", path: daemon.paseoHome },
+    source: { kind: "directory", path: daemon.corsoHome },
   });
   if (!result.workspace) throw new Error(result.error ?? "Expected workspace");
   return result.workspace.id;

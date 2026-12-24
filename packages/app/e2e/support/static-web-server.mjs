@@ -40,7 +40,7 @@ function resolveInsideRoot(rootDir, pathname) {
   return resolved;
 }
 
-const RESERVED_LOCAL_PORTS = new Set([6767, 6768, 61680]);
+const RESERVED_LOCAL_PORTS = new Set([7373, 7374, 61680]);
 
 export async function startStaticWebServer(distDir) {
   const rootDir = path.resolve(distDir);

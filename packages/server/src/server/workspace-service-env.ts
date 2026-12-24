@@ -33,14 +33,14 @@ export function buildWorkspaceServiceEnv(
 
   const env: Record<string, string> = {
     HOST: resolveServiceBindHost(options.daemonListenHost),
-    PASEO_PORT: String(selfPeer.port),
-    PASEO_URL: buildLocalServiceUrl(selfPeer.port),
+    CORSO_PORT: String(selfPeer.port),
+    CORSO_URL: buildLocalServiceUrl(selfPeer.port),
   };
 
   for (const peer of options.peers) {
     const envName = normalizeServiceEnvName(peer.scriptName);
-    env[`PASEO_SERVICE_${envName}_PORT`] = String(peer.port);
-    env[`PASEO_SERVICE_${envName}_URL`] = buildLocalServiceUrl(peer.port);
+    env[`CORSO_SERVICE_${envName}_PORT`] = String(peer.port);
+    env[`CORSO_SERVICE_${envName}_URL`] = buildLocalServiceUrl(peer.port);
   }
 
   return env;

@@ -7,7 +7,7 @@ import {
   BrowserAutomationTabInfoSchema,
   type BrowserAutomationErrorCode,
   type BrowserAutomationExecuteResponse,
-} from "@getpaseo/protocol/browser-automation/rpc-schemas";
+} from "@corso/protocol/browser-automation/rpc-schemas";
 
 export const BrowserHostTargetSchema = z.object({
   browserHostId: z.string(),

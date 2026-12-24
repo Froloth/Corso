@@ -1,6 +1,6 @@
 import type { HighlightStyle } from "./types.js";
 
-// How the Pierre engine's syntax scopes become Paseo's roles. The engine colors tokens from a
+// How the Pierre engine's syntax scopes become Corso's roles. The engine colors tokens from a
 // theme, so this theme gives each role its own color, which names the role again in the tokens that
 // come back. Every scope is listed, so none falls back to a shorter scope's role by accident.
 
@@ -71,7 +71,7 @@ for (const role of Object.keys(ROLE_SCOPES) as HighlightStyle[]) {
 }
 
 export const ROLE_THEME = {
-  name: "paseo-roles",
+  name: "corso-roles",
   appearance: "dark",
   style: { "editor.foreground": FOREGROUND, syntax: Object.fromEntries(syntax) },
 };

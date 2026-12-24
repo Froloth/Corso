@@ -1,18 +1,18 @@
 import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import path from "node:path";
-import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
-import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
+import { CLIENT_CAPS } from "@corso/protocol/client-capabilities";
+import type { SessionOutboundMessage } from "@corso/protocol/messages";
 import { expect, test } from "vitest";
 import type { AgentSession, AgentStreamEvent } from "../agent/agent-sdk-types.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { createTestAgentClient } from "../test-utils/fake-agent-client.js";
-import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestCorsoDaemon } from "../test-utils/corso-daemon.js";
 
 test("provider subagent archive persists across restart, preserves timeline descriptor, clears on resume, and emits remove to legacy clients", async () => {
   const artifactRoot = path.resolve(".artifacts");
   mkdirSync(artifactRoot, { recursive: true });
   const cwd = mkdtempSync(path.join(artifactRoot, "provider-subagent-archive-"));
-  const paseoHomeRoot = path.join(cwd, "home");
+  const corsoHomeRoot = path.join(cwd, "home");
   const workDir = path.join(cwd, "static");
 
   const listeners = new Set<(event: AgentStreamEvent) => void>();
@@ -44,13 +44,13 @@ test("provider subagent archive persists across restart, preserves timeline desc
     return client;
   };
 
-  let daemon: Awaited<ReturnType<typeof createTestPaseoDaemon>> | undefined;
+  let daemon: Awaited<ReturnType<typeof createTestCorsoDaemon>> | undefined;
   let capable: DaemonClient | undefined;
   let legacy: DaemonClient | undefined;
 
   try {
-    daemon = await createTestPaseoDaemon({
-      paseoHomeRoot,
+    daemon = await createTestCorsoDaemon({
+      corsoHomeRoot,
       workDir,
       pluginsEnabled: false,
       cleanup: false,
@@ -178,8 +178,8 @@ test("provider subagent archive persists across restart, preserves timeline desc
     // Restart daemon and confirm archivedAt persists in SQLite.
     await Promise.all([capable.close(), legacy.close()]);
     await daemon.close();
-    daemon = await createTestPaseoDaemon({
-      paseoHomeRoot,
+    daemon = await createTestCorsoDaemon({
+      corsoHomeRoot,
       workDir,
       pluginsEnabled: false,
       cleanup: false,

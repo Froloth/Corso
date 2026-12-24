@@ -42,32 +42,32 @@ function createFakeMacBundle(options: {
   root: string;
   shimPath: string;
 } {
-  const root = mkdtempSync(join(tmpdir(), "paseo-cli-shim-test-"));
-  const appPath = join(root, "Paseo.app");
+  const root = mkdtempSync(join(tmpdir(), "corso-cli-shim-test-"));
+  const appPath = join(root, "Corso.app");
   const contentsPath = join(appPath, "Contents");
   const resourcesPath = join(contentsPath, "Resources");
-  const shimPath = join(resourcesPath, "bin", "paseo");
-  const mainPath = join(contentsPath, "MacOS", "Paseo");
+  const shimPath = join(resourcesPath, "bin", "corso");
+  const mainPath = join(contentsPath, "MacOS", "Corso");
   const genericHelperPath = join(
     contentsPath,
     "Frameworks",
-    "Paseo Helper.app",
+    "Corso Helper.app",
     "Contents",
     "MacOS",
-    "Paseo Helper",
+    "Corso Helper",
   );
   const pluginHelperPath = join(
     contentsPath,
     "Frameworks",
-    "Paseo Helper (Plugin).app",
+    "Corso Helper (Plugin).app",
     "Contents",
     "MacOS",
-    "Paseo Helper (Plugin)",
+    "Corso Helper (Plugin)",
   );
 
   mkdirSync(dirname(shimPath), { recursive: true });
   mkdirSync(dirname(mainPath), { recursive: true });
-  copyFileSync(join(packageRoot, "bin", "paseo"), shimPath);
+  copyFileSync(join(packageRoot, "bin", "corso"), shimPath);
   chmodSync(shimPath, 0o755);
 
   writeExecutable(mainPath, "#!/bin/sh\necho main-executable\n");
@@ -83,7 +83,7 @@ function createFakeMacBundle(options: {
       pluginHelperPath,
       [
         "#!/bin/sh",
-        'printf "plugin-helper env=%s/%s cli=%s\\n" "$ELECTRON_RUN_AS_NODE" "$PASEO_NODE_ENV" "$PASEO_CLI"',
+        'printf "plugin-helper env=%s/%s cli=%s\\n" "$ELECTRON_RUN_AS_NODE" "$CORSO_NODE_ENV" "$CORSO_CLI"',
         'printf "args=%s\\n" "$*"',
         "",
       ].join("\n"),
@@ -114,10 +114,10 @@ describe("desktop packaging", () => {
     const config = readFileSync(join(packageRoot, "electron-builder.yml"), "utf8");
 
     expect(config).toContain(
-      "node_modules/@getpaseo/server/dist/server/terminal/shell-integration/**/*",
+      "node_modules/@corso/server/dist/server/terminal/shell-integration/**/*",
     );
     expect(config).not.toContain(
-      "node_modules/@getpaseo/server/dist/src/terminal/shell-integration/**/*",
+      "node_modules/@corso/server/dist/src/terminal/shell-integration/**/*",
     );
   });
 
@@ -125,15 +125,15 @@ describe("desktop packaging", () => {
     const config = readFileSync(join(packageRoot, "electron-builder.yml"), "utf8");
 
     expect(config).toContain("!**/*.map");
-    expect(config).toContain("!node_modules/@getpaseo/*/src/**");
-    expect(config).toContain("!node_modules/@getpaseo/**/*.test.*");
-    expect(config).toContain("!node_modules/@getpaseo/**/*.spec.*");
+    expect(config).toContain("!node_modules/@corso/*/src/**");
+    expect(config).toContain("!node_modules/@corso/**/*.test.*");
+    expect(config).toContain("!node_modules/@corso/**/*.spec.*");
   });
 
   it("excludes the bundled daemon web UI from the packaged app", () => {
     const config = readFileSync(join(packageRoot, "electron-builder.yml"), "utf8");
 
-    expect(config).toContain("!node_modules/@getpaseo/server/dist/server/web-ui/**");
+    expect(config).toContain("!node_modules/@corso/server/dist/server/web-ui/**");
   });
 
   it("uses the server skill catalog without a duplicate desktop resource", () => {
@@ -150,15 +150,15 @@ describe("desktop packaging", () => {
     expect(runtimeTrace).toContain('"packages/server/dist/server/skills/**"');
   });
 
-  it("registers Paseo agent links with the operating system", () => {
+  it("registers Corso agent links with the operating system", () => {
     const config = readFileSync(join(packageRoot, "electron-builder.yml"), "utf8");
 
-    expect(config).toContain("name: Paseo agent link");
-    expect(config).toContain("- paseo");
+    expect(config).toContain("name: Corso agent link");
+    expect(config).toContain("- corso");
   });
 
   // electron-builder packs production dependencies declared in package.json into
-  // app.asar. Runtime code in runtime-paths.ts and bin/paseo dynamically resolves
+  // app.asar. Runtime code in runtime-paths.ts and bin/corso dynamically resolves
   // these workspace packages by string, so static analysis (TypeScript, Knip) cannot
   // see the link. If a runtime-required workspace dep is dropped from
   // dependencies, the build still succeeds but ships a broken bundle. This
@@ -169,7 +169,7 @@ describe("desktop packaging", () => {
     };
     const deps = pkg.dependencies ?? {};
 
-    for (const required of ["@getpaseo/cli", "@getpaseo/server"]) {
+    for (const required of ["@corso/cli", "@corso/server"]) {
       expect(deps[required], `${required} must be declared in dependencies`).toBe("*");
     }
   });
@@ -188,7 +188,7 @@ describe("desktop packaging", () => {
       expect(result.stdout).toContain(`plugin-helper env=1/production cli=${bundle.shimPath}`);
       expect(result.stdout).toContain("node-entrypoint-runner.js");
       expect(result.stdout).toContain("node-script");
-      expect(result.stdout).toContain("@getpaseo/cli/dist/index.js");
+      expect(result.stdout).toContain("@corso/cli/dist/index.js");
       expect(result.stdout).toContain("--version");
       expect(result.stdout).not.toContain("main-executable");
       expect(result.stdout).not.toContain("generic-helper-executable");
@@ -208,7 +208,7 @@ describe("desktop packaging", () => {
       const result = spawnSync(bundle.shimPath, ["--version"], { encoding: "utf8" });
 
       expect(result.status).toBe(1);
-      expect(result.stderr).toContain("Bundled Paseo Helper (Plugin) executable not found");
+      expect(result.stderr).toContain("Bundled Corso Helper (Plugin) executable not found");
       expect(result.stdout).not.toContain("main-executable");
       expect(result.stdout).not.toContain("generic-helper-executable");
     } finally {
@@ -275,7 +275,7 @@ describe("desktop packaging", () => {
 
     expect(macSign.default).toBe(macSign.sign);
 
-    const appPath = "/tmp/release/mac-arm64/Paseo.app";
+    const appPath = "/tmp/release/mac-arm64/Corso.app";
     const appPlist = join(packageRoot, "build", "entitlements.mac.plist");
     const inheritPlist = join(packageRoot, "build", "entitlements.mac.inherit.plist");
     const loginHelperPlist = join(packageRoot, "build", "entitlements.mac.login.plist");
@@ -329,31 +329,31 @@ describe("desktop packaging", () => {
       entitlements: appPlist,
     });
 
-    expect(forFile("Contents/Frameworks/Paseo Helper (Plugin).app")).toEqual({
+    expect(forFile("Contents/Frameworks/Corso Helper (Plugin).app")).toEqual({
       hardenedRuntime: true,
       timestamp: "http://timestamp.apple.com/ts01",
       additionalArguments: ["--strict"],
       entitlements: macSign.PLUGIN_HELPER_ENTITLEMENTS_PATH,
     });
     expect(
-      forFile("Contents/Frameworks/Paseo Helper (Plugin).app/Contents/MacOS/Paseo Helper (Plugin)")
+      forFile("Contents/Frameworks/Corso Helper (Plugin).app/Contents/MacOS/Corso Helper (Plugin)")
         .entitlements,
     ).toBe(macSign.PLUGIN_HELPER_ENTITLEMENTS_PATH);
 
     for (const libraryValidatedPath of [
-      "Contents/Frameworks/Paseo Helper.app",
-      "Contents/Frameworks/Paseo Helper.app/Contents/MacOS/Paseo Helper",
-      "Contents/Frameworks/Paseo Helper (GPU).app",
-      "Contents/Frameworks/Paseo Helper (GPU).app/Contents/MacOS/Paseo Helper (GPU)",
-      "Contents/Frameworks/Paseo Helper (Renderer).app",
-      "Contents/Frameworks/Paseo Helper (Renderer).app/Contents/MacOS/Paseo Helper (Renderer)",
+      "Contents/Frameworks/Corso Helper.app",
+      "Contents/Frameworks/Corso Helper.app/Contents/MacOS/Corso Helper",
+      "Contents/Frameworks/Corso Helper (GPU).app",
+      "Contents/Frameworks/Corso Helper (GPU).app/Contents/MacOS/Corso Helper (GPU)",
+      "Contents/Frameworks/Corso Helper (Renderer).app",
+      "Contents/Frameworks/Corso Helper (Renderer).app/Contents/MacOS/Corso Helper (Renderer)",
       "Contents/Frameworks/Squirrel.framework/Versions/A/Resources/ShipIt",
-      "Contents/Resources/app.asar.unpacked/Paseo Helper (Plugin).app/Contents/MacOS/fake",
+      "Contents/Resources/app.asar.unpacked/Corso Helper (Plugin).app/Contents/MacOS/fake",
     ]) {
       expect(forFile(libraryValidatedPath).entitlements, libraryValidatedPath).toBe(inheritPlist);
     }
 
-    expect(forFile("Contents/Library/LoginItems/Paseo Login Helper.app").entitlements).toBe(
+    expect(forFile("Contents/Library/LoginItems/Corso Login Helper.app").entitlements).toBe(
       loginHelperPlist,
     );
 
@@ -384,26 +384,26 @@ describe("desktop packaging", () => {
       ) => void;
     };
 
-    const root = mkdtempSync(join(tmpdir(), "paseo-darwin-smoke-test-"));
+    const root = mkdtempSync(join(tmpdir(), "corso-darwin-smoke-test-"));
     try {
-      const appPath = join(root, "Paseo.app");
+      const appPath = join(root, "Corso.app");
       const pluginHelperExe = join(
         appPath,
         "Contents",
         "Frameworks",
-        "Paseo Helper (Plugin).app",
+        "Corso Helper (Plugin).app",
         "Contents",
         "MacOS",
-        "Paseo Helper (Plugin)",
+        "Corso Helper (Plugin)",
       );
       const genericHelperExe = join(
         appPath,
         "Contents",
         "Frameworks",
-        "Paseo Helper.app",
+        "Corso Helper.app",
         "Contents",
         "MacOS",
-        "Paseo Helper",
+        "Corso Helper",
       );
       const bundledAddon = join(
         appPath,
@@ -411,7 +411,7 @@ describe("desktop packaging", () => {
         "Resources",
         "app.asar.unpacked",
         "node_modules",
-        "@getpaseo",
+        "@bbdyno",
         "server",
         "node_modules",
         "node-pty",
@@ -429,19 +429,19 @@ describe("desktop packaging", () => {
       const entitlementsByPath = new Map<string, string>([
         [appPath, readFileSync(join(packageRoot, "build", "entitlements.mac.plist"), "utf8")],
         [
-          join(appPath, "Contents", "Frameworks", "Paseo Helper.app"),
+          join(appPath, "Contents", "Frameworks", "Corso Helper.app"),
           readFileSync(join(packageRoot, "build", "entitlements.mac.inherit.plist"), "utf8"),
         ],
         [
-          join(appPath, "Contents", "Frameworks", "Paseo Helper (GPU).app"),
+          join(appPath, "Contents", "Frameworks", "Corso Helper (GPU).app"),
           readFileSync(join(packageRoot, "build", "entitlements.mac.inherit.plist"), "utf8"),
         ],
         [
-          join(appPath, "Contents", "Frameworks", "Paseo Helper (Renderer).app"),
+          join(appPath, "Contents", "Frameworks", "Corso Helper (Renderer).app"),
           readFileSync(join(packageRoot, "build", "entitlements.mac.inherit.plist"), "utf8"),
         ],
         [
-          join(appPath, "Contents", "Frameworks", "Paseo Helper (Plugin).app"),
+          join(appPath, "Contents", "Frameworks", "Corso Helper (Plugin).app"),
           readFileSync(join(packageRoot, "build", "entitlements.mac.plugin.plist"), "utf8"),
         ],
       ]);
@@ -552,10 +552,10 @@ describe("desktop packaging", () => {
           arch: "arm64",
           log: () => {},
           spawnSync: createFakeSpawn({
-            missingRuntimeFlagFor: join(appPath, "Contents", "Frameworks", "Paseo Helper.app"),
+            missingRuntimeFlagFor: join(appPath, "Contents", "Frameworks", "Corso Helper.app"),
           }),
         }),
-      ).toThrow(/Expected Hardened Runtime flag on Paseo Helper\.app/);
+      ).toThrow(/Expected Hardened Runtime flag on Corso Helper\.app/);
 
       const badEntitlements = new Map(entitlementsByPath);
       badEntitlements.set(
@@ -569,7 +569,7 @@ describe("desktop packaging", () => {
           log: () => {},
           spawnSync: createFakeSpawn({ entitlementsOverride: badEntitlements }),
         }),
-      ).toThrow(/Unexpected macOS entitlements on Paseo\.app/);
+      ).toThrow(/Unexpected macOS entitlements on Corso\.app/);
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
@@ -589,19 +589,19 @@ it("installs the Linux helper as root-owned 4755 regardless of root's namespace 
   expect(installer).not.toContain("chmod 0755");
 });
 
-it("prunes bundled Claude Agent SDK binaries whether hoisted or nested under @getpaseo/server", async () => {
+it("prunes bundled Claude Agent SDK binaries whether hoisted or nested under @corso/server", async () => {
   const afterPack = requireFromTest("../../scripts/after-pack.js").default as (context: {
     appOutDir: string;
     electronPlatformName: string;
     arch: number;
   }) => Promise<void>;
 
-  const root = mkdtempSync(join(tmpdir(), "paseo-after-pack-claude-sdk-"));
+  const root = mkdtempSync(join(tmpdir(), "corso-after-pack-claude-sdk-"));
   try {
     const appOutDir = join(root, "dist");
     const unpackedNodeModules = join(
       appOutDir,
-      "Paseo.app",
+      "Corso.app",
       "Contents",
       "Resources",
       "app.asar.unpacked",
@@ -609,7 +609,7 @@ it("prunes bundled Claude Agent SDK binaries whether hoisted or nested under @ge
     );
     const roots = [
       unpackedNodeModules,
-      join(unpackedNodeModules, "@getpaseo", "server", "node_modules"),
+      join(unpackedNodeModules, "@bbdyno", "server", "node_modules"),
     ];
 
     const fixtures = roots.map((moduleRoot) => {

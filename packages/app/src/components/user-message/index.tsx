@@ -2,7 +2,7 @@ import { useState, useCallback, useLayoutEffect, useMemo, useRef, type ReactNode
 import { Text, View, type LayoutChangeEvent, type ViewStyle } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
-import type { AgentMessage } from "@getpaseo/protocol/agent-message";
+import type { AgentMessage } from "@corso/protocol/agent-message";
 import { HostAccountAvatar } from "@/accounts";
 import { Button } from "@/components/ui/button";
 import { CONTROL_HEIGHTS } from "@/components/ui/control-geometry";

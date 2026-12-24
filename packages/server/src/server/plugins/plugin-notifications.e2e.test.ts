@@ -6,13 +6,13 @@ import { afterEach, describe, expect, test } from "vitest";
 import {
   DEFAULT_NOTIFICATION_PREFERENCES,
   type NotificationPreferences,
-} from "@getpaseo/protocol/notification-preferences";
-import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
+} from "@corso/protocol/notification-preferences";
+import type { SessionOutboundMessage } from "@corso/protocol/messages";
 import { PRESENCE_THRESHOLD_MS } from "../agent-attention-policy.js";
 import { resolveDaemonVersion } from "../daemon-version.js";
 import { createPushNotifications, type PushPayload } from "../push/index.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
-import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestCorsoDaemon } from "../test-utils/corso-daemon.js";
 
 const roots: string[] = [];
 
@@ -21,22 +21,22 @@ afterEach(async () => {
 });
 
 async function writeNotificationPlugin(pluginId: string): Promise<string> {
-  const dir = await mkdtemp(path.join(tmpdir(), `paseo-${pluginId}-`));
+  const dir = await mkdtemp(path.join(tmpdir(), `corso-${pluginId}-`));
   roots.push(dir);
   await writeFile(
-    path.join(dir, "paseo-plugin.json"),
+    path.join(dir, "corso-plugin.json"),
     JSON.stringify({
       id: pluginId,
-      requirements: { paseo: `>=${resolveDaemonVersion(import.meta.url)}` },
+      requirements: { corso: `>=${resolveDaemonVersion(import.meta.url)}` },
     }),
   );
   await writeFile(
     path.join(dir, "index.server.ts"),
-    `import { defineRpc } from "@getpaseo/plugin";
+    `import { defineRpc } from "@corso/plugin";
 import type {
   PluginNotificationSendInput,
   PluginServerContext,
-} from "@getpaseo/plugin/server";
+} from "@corso/plugin/server";
 import { z } from "zod";
 
 const sendRpc = defineRpc({
@@ -58,7 +58,7 @@ export default function contribute(server: PluginServerContext) {
 
 describe("plugin notifications E2E", () => {
   test("delivers in-app plugin.notification when client is present, suppresses when focused on target agent, and enforces dedup, rate limit, and 1024-byte data limit", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-notif-home-"));
+    const home = await mkdtemp(path.join(tmpdir(), "corso-plugin-notif-home-"));
     roots.push(home);
     const deliveries: Array<{ tokens: string[]; payload: PushPayload }> = [];
     const pushNotifications = createPushNotifications({
@@ -68,7 +68,7 @@ describe("plugin notifications E2E", () => {
         deliveries.push({ tokens, payload });
       },
     });
-    const daemon = await createTestPaseoDaemon({
+    const daemon = await createTestCorsoDaemon({
       pushNotifications,
     });
     const client = new DaemonClient({
@@ -228,10 +228,10 @@ describe("plugin notifications E2E", () => {
   }, 60_000);
 
   test("reports sent when nobody is watching the target agent", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-away-home-"));
+    const home = await mkdtemp(path.join(tmpdir(), "corso-plugin-away-home-"));
     roots.push(home);
     const deliveries: PushPayload[] = [];
-    const daemon = await createTestPaseoDaemon({
+    const daemon = await createTestCorsoDaemon({
       pushNotifications: createPushNotifications({
         logger: pino({ level: "silent" }),
         filePath: path.join(home, "push-tokens.json"),
@@ -302,7 +302,7 @@ describe("plugin notifications E2E", () => {
   }, 60_000);
 
   test("filters Expo push notifications per device token using two-knob preferences and per-plugin mute when away", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-push-home-"));
+    const home = await mkdtemp(path.join(tmpdir(), "corso-plugin-push-home-"));
     roots.push(home);
     const deliveries: Array<{ tokens: string[]; payload: PushPayload }> = [];
     const pushNotifications = createPushNotifications({
@@ -312,7 +312,7 @@ describe("plugin notifications E2E", () => {
         deliveries.push({ tokens, payload });
       },
     });
-    const daemon = await createTestPaseoDaemon({
+    const daemon = await createTestCorsoDaemon({
       pushNotifications,
     });
     const client = new DaemonClient({

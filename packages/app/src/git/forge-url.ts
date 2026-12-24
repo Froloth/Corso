@@ -15,8 +15,8 @@ import {
   forgeWebHost,
   isForgeCloudHost,
   parseGitRemoteLocation,
-} from "@getpaseo/protocol/git-remote";
-import type { ForgeWeb } from "@getpaseo/protocol/messages";
+} from "@corso/protocol/git-remote";
+import type { ForgeWeb } from "@corso/protocol/messages";
 import type { ForgeReferenceSigil } from "@/git/client-forge-module";
 import { getClientForgeLogicModule } from "@/git/forges";
 

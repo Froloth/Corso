@@ -5,7 +5,7 @@ import {
   getScriptConfigs,
   getWorktreeTerminalSpecs,
   isServiceScript,
-  paseoConfigParseError,
+  corsoConfigParseError,
   processCarriageReturns,
   runWorktreeSetupCommands,
   type WorktreeConfig,
@@ -13,7 +13,7 @@ import {
   type WorktreeRuntimeEnv,
   type PrepareWorktreeLifecycleCommand,
 } from "../utils/worktree.js";
-import type { ProjectConfigStore } from "../utils/paseo-config-file.js";
+import type { ProjectConfigStore } from "../utils/corso-config-file.js";
 import { allocateWorkspaceServicePort } from "./workspace-service-port-allocator.js";
 import type { WorkspaceScriptRuntimeStore } from "./workspace-script-runtime-store.js";
 import { closeServiceTunnel, type TunnelManager } from "./tunnels/index.js";
@@ -29,7 +29,7 @@ import {
   refreshWorkspaceServicePort,
   type WorkspaceServicePortAllocationRequest,
 } from "./workspace-service-port-registry.js";
-import type { PaseoServicePortAllocation } from "@getpaseo/protocol/paseo-config-schema";
+import type { CorsoServicePortAllocation } from "@corso/protocol/corso-config-schema";
 
 const MAX_WORKTREE_SETUP_COMMAND_OUTPUT_BYTES = 64 * 1024;
 const WORKTREE_SETUP_TRUNCATION_MARKER = "\n...<output truncated in the middle>...\n";
@@ -373,7 +373,7 @@ export interface SpawnWorkspaceScriptOptions {
   terminalManager: TerminalManager;
   tunnelManager?: Pick<TunnelManager, "close"> | null;
   projectConfigStore: Pick<ProjectConfigStore, "read">;
-  globalServicePorts?: PaseoServicePortAllocation;
+  globalServicePorts?: CorsoServicePortAllocation;
   /** Lets plugins wrap or refuse a service's port script; see `command.run.before`. */
   prepareCommand?: PrepareWorktreeLifecycleCommand;
   logger?: Logger;
@@ -394,7 +394,7 @@ async function setupServiceScript(params: {
   workspaceId: string;
   daemonListenHost: string | null | undefined;
   existingRuntimeEntry: ReturnType<WorkspaceScriptRuntimeStore["get"]>;
-  servicePortAllocation: PaseoServicePortAllocation | undefined;
+  servicePortAllocation: CorsoServicePortAllocation | undefined;
   prepareCommand: PrepareWorktreeLifecycleCommand | undefined;
 }): Promise<ServiceScriptSetupResult> {
   const {
@@ -521,12 +521,12 @@ export async function spawnWorkspaceScript(
   } = options;
   const configResult = await projectConfigStore.read(repoRoot);
   if (!configResult.ok) {
-    throw paseoConfigParseError(configResult);
+    throw corsoConfigParseError(configResult);
   }
   const scriptConfigs = getScriptConfigs(configResult.config);
   const config = scriptConfigs.get(scriptName);
   if (!config) {
-    throw new Error(`Script '${scriptName}' is not configured in paseo.json`);
+    throw new Error(`Script '${scriptName}' is not configured in corso.json`);
   }
 
   const serviceScript = isServiceScript(config);

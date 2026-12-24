@@ -5,19 +5,19 @@ describe("buildAbsoluteExplorerPath", () => {
   it("builds a POSIX absolute path from a relative explorer path", () => {
     expect(
       buildAbsoluteExplorerPath({
-        workspaceRoot: "/workspaces/paseo",
+        workspaceRoot: "/workspaces/corso",
         entryPath: "packages/app/src/components/file-explorer-pane.tsx",
       }),
-    ).toBe("/workspaces/paseo/packages/app/src/components/file-explorer-pane.tsx");
+    ).toBe("/workspaces/corso/packages/app/src/components/file-explorer-pane.tsx");
   });
 
   it("returns workspace root when entry path points to explorer root", () => {
     expect(
       buildAbsoluteExplorerPath({
-        workspaceRoot: "/workspaces/paseo",
+        workspaceRoot: "/workspaces/corso",
         entryPath: ".",
       }),
-    ).toBe("/workspaces/paseo");
+    ).toBe("/workspaces/corso");
   });
 
   it.each(["/", "C:\\", "C:/"])("keeps the filesystem root %s absolute", (root) => {
@@ -27,25 +27,25 @@ describe("buildAbsoluteExplorerPath", () => {
   it("trims trailing separators from workspace root before joining", () => {
     expect(
       buildAbsoluteExplorerPath({
-        workspaceRoot: "/workspaces/paseo/",
+        workspaceRoot: "/workspaces/corso/",
         entryPath: "README.md",
       }),
-    ).toBe("/workspaces/paseo/README.md");
+    ).toBe("/workspaces/corso/README.md");
   });
 
   it("builds a Windows absolute path with backslash separators", () => {
     expect(
       buildAbsoluteExplorerPath({
-        workspaceRoot: "C:\\repo\\paseo",
+        workspaceRoot: "C:\\repo\\corso",
         entryPath: "packages/app/src/components/file-explorer-pane.tsx",
       }),
-    ).toBe("C:\\repo\\paseo\\packages\\app\\src\\components\\file-explorer-pane.tsx");
+    ).toBe("C:\\repo\\corso\\packages\\app\\src\\components\\file-explorer-pane.tsx");
   });
 
   it("passes through an already-absolute entry path", () => {
     expect(
       buildAbsoluteExplorerPath({
-        workspaceRoot: "/workspaces/paseo",
+        workspaceRoot: "/workspaces/corso",
         entryPath: "/tmp/another/location.txt",
       }),
     ).toBe("/tmp/another/location.txt");

@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { preloadMarkdownParser } from "@/components/markdown/parser-ready";
-import type { PluginUpdatePreview } from "@getpaseo/protocol/messages";
+import type { PluginUpdatePreview } from "@corso/protocol/messages";
 import { pluginUpdatesQueryKey } from "@/plugins/plugin-list";
 import {
   fetchQueryOptions,

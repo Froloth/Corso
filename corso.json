@@ -1,0 +1,32 @@
+{
+  "worktree": {
+    "setup": [
+      "npm ci",
+      "node ./scripts/seed-ios-native-cache.mjs",
+      "node ./scripts/seed-worktree-dev-state.mjs",
+      "npm run build:server",
+      "npm run build --workspace=@corso/expo-two-way-audio"
+    ]
+  },
+  "scripts": {
+    "daemon": {
+      "type": "service",
+      "command": "CORSO_DEV_MANAGED_HOME=1 CORSO_DEV_ROOT=\"${CORSO_WORKTREE_PATH:-$PWD}\" CORSO_HOME=\"${CORSO_WORKTREE_PATH:-$PWD}/.dev/corso-home\" CORSO_SKIP_DEV_SERVER_BUILD=1 CORSO_LISTEN=0.0.0.0:${CORSO_PORT:-7374} ./scripts/dev-daemon.sh"
+    },
+    "app": {
+      "type": "service",
+      "command": "CORSO_DEV_MANAGED_HOME=1 CORSO_DEV_ROOT=\"${CORSO_WORKTREE_PATH:-$PWD}\" CORSO_HOME=\"${CORSO_WORKTREE_PATH:-$PWD}/.dev/corso-home\" CORSO_LISTEN=0.0.0.0:${CORSO_SERVICE_DAEMON_PORT:-7374} CORSO_DEV_DAEMON_ENDPOINT=localhost:${CORSO_SERVICE_DAEMON_PORT:-7374} EXPO_PORT=${CORSO_PORT:-} ./scripts/dev-app.sh"
+    },
+    "desktop": {
+      "type": "service",
+      "command": "CORSO_DEV_MANAGED_HOME=1 CORSO_DEV_ROOT=\"${CORSO_WORKTREE_PATH:-$PWD}\" CORSO_HOME=\"${CORSO_WORKTREE_PATH:-$PWD}/.dev/corso-home\" CORSO_LISTEN=0.0.0.0:${CORSO_SERVICE_DAEMON_PORT:-7374} CORSO_DEV_DAEMON_ENDPOINT=localhost:${CORSO_SERVICE_DAEMON_PORT:-7374} EXPO_PORT=${CORSO_PORT:-} exec ./packages/desktop/scripts/dev.sh"
+    },
+    "ios-simulator": {
+      "type": "service",
+      "command": "CORSO_DEV_MANAGED_HOME=1 CORSO_DEV_ROOT=\"$PWD\" CORSO_HOME=\"$PWD/.dev/corso-home\" CORSO_LISTEN=0.0.0.0:${CORSO_SERVICE_DAEMON_PORT} CORSO_DEV_DAEMON_ENDPOINT=localhost:${CORSO_SERVICE_DAEMON_PORT} ./scripts/corso-ios-simulator-service.sh"
+    },
+    "typecheck": {
+      "command": "npm run typecheck"
+    }
+  }
+}

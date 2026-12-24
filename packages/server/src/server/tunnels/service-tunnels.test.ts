@@ -1,6 +1,6 @@
 import net from "node:net";
 import { afterEach, describe, expect, it } from "vitest";
-import type { TunnelTarget } from "@getpaseo/plugin/server";
+import type { TunnelTarget } from "@corso/plugin/server";
 import { TunnelManager } from "./manager.js";
 import {
   buildServiceTunnelExposureId,
@@ -86,16 +86,16 @@ describe("service tunnels", () => {
       buildServiceTunnelSlug({
         scriptName: "dev",
         branchName: "main",
-        projectName: "paseo",
+        projectName: "corso",
       }),
-    ).toBe("dev--paseo");
+    ).toBe("dev--corso");
     expect(
       buildServiceTunnelSlug({
         scriptName: "dev",
         branchName: null,
-        projectName: "paseo",
+        projectName: "corso",
       }),
-    ).toBe("dev--paseo");
+    ).toBe("dev--corso");
 
     const longSlug = buildServiceTunnelSlug({
       scriptName: "very-long-service-name",
@@ -118,12 +118,12 @@ describe("service tunnels", () => {
         providerId: "fake",
         port,
         branchName: "feat/login",
-        projectName: "paseo",
+        projectName: "corso",
       });
 
       expect(exposure.id).toBe("service:wks_1:web");
       expect(targets).toEqual([
-        expect.objectContaining({ host, port, label: "web", slug: "web--feat-login--paseo" }),
+        expect.objectContaining({ host, port, label: "web", slug: "web--feat-login--corso" }),
       ]);
     },
   );
@@ -140,7 +140,7 @@ describe("service tunnels", () => {
         providerId: "fake",
         port,
         branchName: null,
-        projectName: "paseo",
+        projectName: "corso",
       }),
     ).rejects.toThrow(`Service 'web' is not accepting connections on port ${port}`);
     expect(targets).toEqual([]);

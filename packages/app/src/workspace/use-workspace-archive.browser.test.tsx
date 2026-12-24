@@ -10,8 +10,8 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import type { WorkspaceArchiveWarning } from "@getpaseo/protocol/messages";
+import type { DaemonClient } from "@corso/client/internal/daemon-client";
+import type { WorkspaceArchiveWarning } from "@corso/protocol/messages";
 import { clearWorkspaceArchivePending } from "@/contexts/session-workspace-upserts";
 import { CoreRegistriesProvider } from "@/core-actions/testing";
 import { ToastProvider } from "@/contexts/toast-context";
@@ -103,9 +103,9 @@ function makeWorkspace(input: {
     lastUserMessageAt: null,
     id: WORKSPACE_ID,
     projectId: "prj-1",
-    projectDisplayName: "paseo",
-    projectRootPath: "/repo/paseo",
-    workspaceDirectory: "/repo/paseo/ws-1",
+    projectDisplayName: "corso",
+    projectRootPath: "/repo/corso",
+    workspaceDirectory: "/repo/corso/ws-1",
     projectKind: "git",
     workspaceKind: input.workspaceKind,
     name: "feature-branch",
@@ -146,7 +146,7 @@ function makeAgent(input: { id: string; status?: Agent["status"]; turn?: TurnLiv
     pendingPermissions: [],
     persistence: null,
     title: null,
-    cwd: "/repo/paseo/ws-1",
+    cwd: "/repo/corso/ws-1",
     workspaceId: WORKSPACE_ID,
     model: null,
     parentAgentId: null,
@@ -259,11 +259,11 @@ async function mountArchiveHook(input: {
     })),
   }));
   const getCheckoutStatus = vi.fn(async () => ({
-    cwd: "/repo/paseo/ws-1",
+    cwd: "/repo/corso/ws-1",
     requestId: "git-1",
     isGit: true,
-    isPaseoOwnedWorktree: input.workspaceKind === "worktree",
-    repoRoot: "/repo/paseo/ws-1",
+    isCorsoOwnedWorktree: input.workspaceKind === "worktree",
+    repoRoot: "/repo/corso/ws-1",
     currentBranch: "feature-branch",
     isDirty: input.isDirty ?? false,
     baseRef: "main",
@@ -271,7 +271,7 @@ async function mountArchiveHook(input: {
     aheadOfOrigin: input.aheadOfOrigin ?? 0,
     behindOfOrigin: 0,
     hasRemote: true,
-    remoteUrl: "git@example.com:me/paseo.git",
+    remoteUrl: "git@example.com:me/corso.git",
     error: null,
   }));
   const client = {
@@ -477,7 +477,7 @@ describe("useWorkspaceArchive running-agent confirmations", () => {
     const other: WorkspaceDescriptor = {
       ...target,
       id: "ws-other",
-      workspaceDirectory: "/repo/paseo/ws-other",
+      workspaceDirectory: "/repo/corso/ws-other",
       name: "other-branch",
     };
 
@@ -726,7 +726,7 @@ describe("useWorkspaceArchive on a host that checks archives", () => {
       workspaceKind: "worktree",
       hostWarnings: [],
       archiveResponses: [
-        { ...ARCHIVED, directoryLeftBehind: { path: "/repo/paseo/ws-1", reason: "EBUSY" } },
+        { ...ARCHIVED, directoryLeftBehind: { path: "/repo/corso/ws-1", reason: "EBUSY" } },
       ],
     });
 
@@ -736,7 +736,7 @@ describe("useWorkspaceArchive on a host that checks archives", () => {
 
     await expect
       .poll(() => document.body.textContent ?? "")
-      .toContain("Workspace archived. Its folder is still on disk: /repo/paseo/ws-1");
+      .toContain("Workspace archived. Its folder is still on disk: /repo/corso/ws-1");
   });
 });
 

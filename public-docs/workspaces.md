@@ -8,7 +8,7 @@ category: Features
 
 # Workspaces
 
-A workspace is the unit of work in Paseo. It points to one working directory on a daemon host and holds all the agent sessions, terminals, file editors, diffs, and browser tabs for that task.
+A workspace is the unit of work in Corso. It points to one working directory on a daemon host and holds all the agent sessions, terminals, file editors, diffs, and browser tabs for that task.
 
 ## Projects contain workspaces
 
@@ -35,22 +35,22 @@ When you create a workspace, **Isolation** selects the directory it operates in:
 
 - **Project directory**: uses the project's own directory, such as your main checkout. Choose this when sessions should share the files already on disk.
 - **New worktree**: creates a dedicated git worktree with its own directory and branch. Choose this when a task needs isolated files.
-- **Existing worktree**: opens a git worktree already on disk, using whatever branch it has checked out. The picker lists every git worktree of the repository, including worktrees created outside Paseo.
+- **Existing worktree**: opens a git worktree already on disk, using whatever branch it has checked out. The picker lists every git worktree of the repository, including worktrees created outside Corso.
 
-Multiple workspaces can share the same worktree. Paseo removes a worktree that it created only after the last workspace referencing it is archived. Paseo never removes a worktree that it did not create.
+Multiple workspaces can share the same worktree. Corso removes a worktree that it created only after the last workspace referencing it is archived. Corso never removes a worktree that it did not create.
 
 ## Create a workspace
 
-Create a workspace from the **New workspace** screen in the app, or with the [CLI workspace commands](/docs/reference/cli#paseo-workspace):
+Create a workspace from the **New workspace** screen in the app, or with the [CLI workspace commands](/docs/reference/cli#corso-workspace):
 
 ```bash
-paseo workspace create --isolation local --path ~/dev/my-app --title main
-paseo workspace create --isolation worktree --path ~/dev/my-app --base origin/main
+corso workspace create --isolation local --path ~/dev/my-app --title main
+corso workspace create --isolation worktree --path ~/dev/my-app --base origin/main
 ```
 
 You can create a workspace without starting an agent session right away. Its directory is ready immediately, so you can open terminals, start services, or browse files first and add an agent session later.
 
-Creating a workspace and starting an agent session are separate operations. [The CLI](/docs/cli#context-and-targets) covers how `paseo run` picks or creates a workspace based on flags and caller context.
+Creating a workspace and starting an agent session are separate operations. [The CLI](/docs/cli#context-and-targets) covers how `corso run` picks or creates a workspace based on flags and caller context.
 
 ## Run parallel tasks
 
@@ -77,7 +77,7 @@ Send follow-up corrections to that workspace's agent session. For an independent
 
 In the workspace, open **New terminal** from the Command Center to install dependencies, run tests, or start a local development server.
 
-Because processes across worktrees share the machine's network ports, give each running server its own port. To automate setup commands and allocate distinct service ports automatically for every worktree, configure [`paseo.json`](/docs/worktrees#paseojson).
+Because processes across worktrees share the machine's network ports, give each running server its own port. To automate setup commands and allocate distinct service ports automatically for every worktree, configure [`corso.json`](/docs/worktrees#corsojson).
 
 For a web app, open **New browser** in the desktop app and navigate to that workspace's dev server URL. Verify the first implementation, then switch workspaces to test the second one.
 
@@ -89,6 +89,6 @@ You can also have the agent verify the live page in a browser tab. Enable [brows
 
 Once the diff and tests pass, commit and open a pull request from the workspace terminal or through the agent session.
 
-For independent tasks, merge each branch separately. For competing implementations, keep the version you want and [archive the other workspace](/docs/worktrees#manage-the-workspace) to run teardown and remove a Paseo-managed worktree once no workspace references it.
+For independent tasks, merge each branch separately. For competing implementations, keep the version you want and [archive the other workspace](/docs/worktrees#manage-the-workspace) to run teardown and remove a Corso-managed worktree once no workspace references it.
 
 To have an agent create workspaces, launch workers, and collect results automatically, use [orchestration](/docs/orchestration). To automate worktree setup hooks, scripts, and services per repository, configure [Git worktrees](/docs/worktrees).

@@ -6,9 +6,9 @@ import { expect, type Page } from "@playwright/test";
 import {
   decodeFileTransferFrame,
   FileTransferOpcode,
-} from "@getpaseo/protocol/binary-frames/file-transfer";
-import { decodeHostRouteFrame } from "@getpaseo/protocol/binary-frames/host-route";
-import { MAX_WEBSOCKET_MESSAGE_BYTES } from "@getpaseo/protocol/websocket-message-limit";
+} from "@corso/protocol/binary-frames/file-transfer";
+import { decodeHostRouteFrame } from "@corso/protocol/binary-frames/host-route";
+import { MAX_WEBSOCKET_MESSAGE_BYTES } from "@corso/protocol/websocket-message-limit";
 import { test } from "../support/fixtures";
 import { gotoAppShell } from "../support/helpers/app";
 import { connectDaemonClient } from "../support/helpers/daemon-client-loader";
@@ -172,7 +172,7 @@ const SERVED_PROTOCOL_FILES = new Set([
 ]);
 
 async function verifyProductionWebCodecInChromium(page: Page, bombB64: string, validText: string) {
-  const origin = "https://paseo-codec-test.local";
+  const origin = "https://corso-codec-test.local";
   await page.route(`${origin}/**`, async (route) => {
     const url = new URL(route.request().url());
     if (url.pathname === "/index.html") {
@@ -328,7 +328,7 @@ test.describe("Routed host frame compression in browser", () => {
       `// ${startMarker}\n` +
       Array.from(
         { length: 450 },
-        (_, i) => `export const routedLine${i} = "Paseo routed browser deflate-raw line ${i}";`,
+        (_, i) => `export const routedLine${i} = "Corso routed browser deflate-raw line ${i}";`,
       ).join("\n") +
       `\n// ${endMarker}\n`;
 
@@ -406,7 +406,7 @@ test.describe("Routed host frame compression in browser", () => {
     page,
   }) => {
     const bombB64 = deflateRawSync(Buffer.alloc(20 * 1024 * 1024), { level: 9 }).toString("base64");
-    const sampleText = "Paseo Chromium deflate-raw boundary check 🚀 ".repeat(200);
+    const sampleText = "Corso Chromium deflate-raw boundary check 🚀 ".repeat(200);
     const result = await verifyProductionWebCodecInChromium(page, bombB64, sampleText);
 
     expect(result.exactMatch).toBe(true);

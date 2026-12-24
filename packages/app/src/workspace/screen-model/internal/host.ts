@@ -1,4 +1,4 @@
-import type { CreateTerminalResponse, TerminalProfile } from "@getpaseo/protocol/messages";
+import type { CreateTerminalResponse, TerminalProfile } from "@corso/protocol/messages";
 import type { OpenInSidePanePreferences } from "@/hooks/use-settings";
 import type { WorkspaceDescriptor } from "@/stores/session-store";
 import type { WorkspaceLayoutStore } from "@/stores/workspace-layout-store";

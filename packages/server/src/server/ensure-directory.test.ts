@@ -9,7 +9,7 @@ describe("ensureDirectory", () => {
   let directory: string;
 
   beforeEach(async () => {
-    directory = await mkdtemp(path.join(os.tmpdir(), "paseo-ensure-directory-"));
+    directory = await mkdtemp(path.join(os.tmpdir(), "corso-ensure-directory-"));
   });
 
   afterEach(async () => {

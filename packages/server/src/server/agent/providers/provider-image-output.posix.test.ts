@@ -14,21 +14,21 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 let materializeProviderImage: typeof import("./provider-image-output.js").materializeProviderImage;
 
 describe.skipIf(process.platform === "win32")("materializeProviderImage", () => {
-  const originalPaseoHome = process.env.PASEO_HOME;
+  const originalCorsoHome = process.env.CORSO_HOME;
   let testHome: string | null = null;
 
   beforeEach(async () => {
-    testHome = mkdtempSync(path.join(os.tmpdir(), "paseo-provider-images-posix-"));
-    process.env.PASEO_HOME = testHome;
+    testHome = mkdtempSync(path.join(os.tmpdir(), "corso-provider-images-posix-"));
+    process.env.CORSO_HOME = testHome;
     vi.resetModules();
     ({ materializeProviderImage } = await import("./provider-image-output.js"));
   });
 
   afterEach(() => {
-    if (originalPaseoHome === undefined) {
-      delete process.env.PASEO_HOME;
+    if (originalCorsoHome === undefined) {
+      delete process.env.CORSO_HOME;
     } else {
-      process.env.PASEO_HOME = originalPaseoHome;
+      process.env.CORSO_HOME = originalCorsoHome;
     }
     if (testHome) {
       rmSync(testHome, { recursive: true, force: true });
@@ -36,17 +36,17 @@ describe.skipIf(process.platform === "win32")("materializeProviderImage", () => 
     }
   });
 
-  test("writes image attachments under a private directory in the paseo home", async () => {
+  test("writes image attachments under a private directory in the corso home", async () => {
     const materialized = await materializeProviderImage({
       data: "YWJjMTIz",
       mimeType: "image/png",
     });
     const attachmentDir = path.dirname(materialized.path);
 
-    // Exactly "paseo-attachments" — no mkdtemp suffix. The old per-process temp
+    // Exactly "corso-attachments" — no mkdtemp suffix. The old per-process temp
     // directory is what let the OS reap these images out from under the app.
-    expect(path.basename(attachmentDir)).toBe("paseo-attachments");
-    expect(attachmentDir).toBe(path.join(testHome as string, "paseo-attachments"));
+    expect(path.basename(attachmentDir)).toBe("corso-attachments");
+    expect(attachmentDir).toBe(path.join(testHome as string, "corso-attachments"));
     expect(existsSync(materialized.path)).toBe(true);
     expect(statSync(attachmentDir).mode & 0o777).toBe(0o700);
     expect(statSync(materialized.path).mode & 0o777).toBe(0o600);
@@ -55,7 +55,7 @@ describe.skipIf(process.platform === "win32")("materializeProviderImage", () => 
     const image = { data: "c3ltbGluayByZWdyZXNzaW9u", mimeType: "image/png" };
     const first = await materializeProviderImage(image);
     const dir = path.dirname(first.path);
-    const target = mkdtempSync(path.join(os.tmpdir(), "paseo-image-symlink-test-"));
+    const target = mkdtempSync(path.join(os.tmpdir(), "corso-image-symlink-test-"));
     const targetFile = path.join(target, path.basename(first.path));
     try {
       rmSync(dir, { recursive: true });

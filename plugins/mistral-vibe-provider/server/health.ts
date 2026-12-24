@@ -1,5 +1,5 @@
 import { createInterface } from "node:readline";
-import { execCommand, spawnProcess, terminateProcess } from "@getpaseo/plugin/server";
+import { execCommand, spawnProcess, terminateProcess } from "@corso/plugin/server";
 import type {
   ProviderError,
   ProviderInspection,
@@ -8,10 +8,10 @@ import type {
   ProviderLaunch,
   ProviderStatus,
   ProviderStatusRequest,
-} from "@getpaseo/plugin/server/provider";
+} from "@corso/plugin/server/provider";
 import { z } from "zod";
 
-export const VIBE_DOCS_URL = "https://paseo.sh/docs/providers/mistral-vibe";
+export const VIBE_DOCS_URL = "https://corso.invalid/docs/providers/mistral-vibe";
 export const VIBE_INSTALL_URL = "https://docs.mistral.ai/mistral-vibe/introduction/install";
 
 const MIN_VIBE_VERSION = [3, 2, 5] as const;

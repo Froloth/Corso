@@ -1,12 +1,12 @@
-import { ARCHIVE_HEAD_LIMIT, ArchivedAgentHead, ArchivedWorkspaceHead } from "@getpaseo/client";
-import type { FetchAgentHistoryEntry } from "@getpaseo/client/internal/daemon-client";
+import { ARCHIVE_HEAD_LIMIT, ArchivedAgentHead, ArchivedWorkspaceHead } from "@corso/client";
+import type { FetchAgentHistoryEntry } from "@corso/client/internal/daemon-client";
 import type {
   ArchivedAgentHeadItem,
   ArchivedWorkspaceHeadItem,
   ArchiveHeadMeta,
   SessionInboundMessage,
   SessionOutboundMessage,
-} from "@getpaseo/protocol/messages";
+} from "@corso/protocol/messages";
 import {
   createMemoryCollectionBackend,
   createSyncTestHost,
@@ -22,7 +22,7 @@ import {
 // user sees.
 
 const START = Date.parse("2026-01-01T00:00:00.000Z");
-const PROJECT = { projectId: "project-paseo", projectName: "paseo" };
+const PROJECT = { projectId: "project-corso", projectName: "corso" };
 
 interface Agent {
   id: string;
@@ -106,7 +106,7 @@ function historyEntry(workspace: Workspace, agent: Agent): FetchAgentHistoryEntr
         currentBranch: null,
         remoteUrl: null,
         worktreeRoot: null,
-        isPaseoOwnedWorktree: false,
+        isCorsoOwnedWorktree: false,
         mainRepoRoot: null,
       },
     },

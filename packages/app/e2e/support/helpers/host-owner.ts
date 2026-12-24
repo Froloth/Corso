@@ -1,5 +1,5 @@
-import { createHostClient } from "@getpaseo/client/node";
-import { ACCESS_PERMISSION_PRESETS } from "@getpaseo/protocol/access";
+import { createHostClient } from "@corso/client/node";
+import { ACCESS_PERMISSION_PRESETS } from "@corso/protocol/access";
 import { readOwnerEndpointFromHome } from "../../../../server/src/server/test-utils/owner-request";
 import type { IsolatedHostDaemon } from "./isolated-host-daemon";
 
@@ -14,8 +14,8 @@ export interface HostOwner {
 }
 
 export async function connectHostOwner(daemon: IsolatedHostDaemon): Promise<HostOwner> {
-  const endpoint = readOwnerEndpointFromHome(daemon.paseoHome);
-  if (!endpoint) throw new Error(`Daemon in ${daemon.paseoHome} published no owner endpoint`);
+  const endpoint = readOwnerEndpointFromHome(daemon.corsoHome);
+  if (!endpoint) throw new Error(`Daemon in ${daemon.corsoHome} published no owner endpoint`);
   const client = createHostClient(endpoint, {
     clientId: "cid_e2e_host_owner",
     clientType: "cli",

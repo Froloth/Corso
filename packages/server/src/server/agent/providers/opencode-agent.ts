@@ -1,4 +1,4 @@
-import type { ProviderOptions } from "@getpaseo/protocol/agent-types";
+import type { ProviderOptions } from "@corso/protocol/agent-types";
 import { applyProviderOptionsPatch } from "../option-controls.js";
 import { assertChangesAreLive, validateProviderOptions } from "../provider-options.js";
 import {
@@ -366,9 +366,9 @@ type OpenCodeAgentConfig = Omit<AgentSessionConfig, "providerOptions"> & {
 };
 
 const OPENCODE_SESSION_ENV_KEYS = new Set([
-  "PASEO_AGENT_ID",
-  "PASEO_AGENT_CWD",
-  "PASEO_WORKSPACE_ID",
+  "CORSO_AGENT_ID",
+  "CORSO_AGENT_CWD",
+  "CORSO_WORKSPACE_ID",
 ]);
 
 function requiresDedicatedOpenCodeServer(
@@ -1471,7 +1471,7 @@ export class OpenCodeAgentClient implements AgentClient {
     this.bridge = deps.bridge;
     this.capabilities = {
       ...OPENCODE_CAPABILITIES,
-      ...(this.bridge ? { supportsNativePaseoTools: true } : {}),
+      ...(this.bridge ? { supportsNativeCorsoTools: true } : {}),
     };
     this.runtimeSettings = runtimeSettings;
     this.createOpenCodeClient = deps.createClient ?? createSdkOpenCodeClient;
@@ -1677,7 +1677,7 @@ export class OpenCodeAgentClient implements AgentClient {
     return this.bridge.bindSession({
       sessionId,
       env: launchContext.env ?? {},
-      tools: launchContext.paseoTools,
+      tools: launchContext.corsoTools,
     });
   }
 
@@ -3733,7 +3733,7 @@ class OpenCodeAgentSession implements AgentSession {
   }
 
   /**
-   * The OpenCode session outlives the server process that served it, and Paseo starts the
+   * The OpenCode session outlives the server process that served it, and Corso starts the
    * next server on a new port. Move to the current server before talking to OpenCode again,
    * so the session does not keep calling a port nothing listens on.
    */

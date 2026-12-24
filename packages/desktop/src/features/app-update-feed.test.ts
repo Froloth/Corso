@@ -30,7 +30,7 @@ import { listPrunedNightlyReleases } from "../../../../scripts/nightly-release.m
 import { configureAppUpdateFeed } from "./app-update-feed";
 import type { AppReleaseChannel } from "./app-update-types";
 
-const RELEASES_PATH = "/getpaseo/paseo/releases";
+const RELEASES_PATH = "/bbdyno/Corso/releases";
 // GitHub's releases.atom lists this many of the newest releases and tags.
 const ATOM_FEED_SIZE = 10;
 
@@ -40,7 +40,7 @@ interface FakeRelease {
   assets: Map<string, string>;
 }
 
-function manifest(version: string, fileName = `Paseo-${version}-arm64.zip`): string {
+function manifest(version: string, fileName = `Corso-${version}-arm64.zip`): string {
   return [
     `version: ${version}`,
     "files:",
@@ -62,18 +62,18 @@ class FakeGitHub {
       tag: `v${version}`,
       prerelease: false,
       assets: new Map([
-        ["latest-mac.yml", manifest(version, `Paseo-${version}-arm64.zip`)],
-        ["latest-linux.yml", manifest(version, "Paseo-x86_64.AppImage")],
-        ["latest.yml", manifest(version, `Paseo-Setup-${version}.exe`)],
+        ["latest-mac.yml", manifest(version, `Corso-${version}-arm64.zip`)],
+        ["latest-linux.yml", manifest(version, "Corso-x86_64.AppImage")],
+        ["latest.yml", manifest(version, `Corso-Setup-${version}.exe`)],
       ]),
     });
   }
 
   publishNightly(version: string, { prune = true }: { prune?: boolean } = {}): void {
     const assets = new Map([
-      ["nightly-mac.yml", manifest(version, `Paseo-${version}-arm64.zip`)],
-      ["nightly-linux.yml", manifest(version, "Paseo-x86_64.AppImage")],
-      ["nightly.yml", manifest(version, `Paseo-Setup-${version}.exe`)],
+      ["nightly-mac.yml", manifest(version, `Corso-${version}-arm64.zip`)],
+      ["nightly-linux.yml", manifest(version, "Corso-x86_64.AppImage")],
+      ["nightly.yml", manifest(version, `Corso-Setup-${version}.exe`)],
     ]);
     this.releases.push({ tag: `v${version}`, prerelease: true, assets });
     if (prune) {
@@ -181,7 +181,7 @@ class HarnessUpdater extends AppUpdater {
   ) {
     super(null, {
       version,
-      name: "Paseo",
+      name: "Corso",
       isPackaged: true,
       appUpdateConfigPath: path.join(userDataPath, "app-update.yml"),
       userDataPath,
@@ -216,10 +216,10 @@ class HarnessUpdater extends AppUpdater {
 
 type Reader = (updater: HarnessUpdater) => void;
 
-/** The configuration Paseo shipped before Nightly, reading app-update.yml's GitHub feed. */
+/** The configuration Corso shipped before Nightly, reading app-update.yml's GitHub feed. */
 function shippedReader(channel: "stable" | "beta"): Reader {
   return (updater) => {
-    updater.setFeedURL({ provider: "github", owner: "getpaseo", repo: "paseo" });
+    updater.setFeedURL({ provider: "github", owner: "bbdyno", repo: "corso" });
     updater.allowPrerelease = channel === "beta";
     updater.channel = channel === "beta" ? "beta" : "latest";
     updater.allowDowngrade = false;
@@ -236,7 +236,7 @@ function currentReader(channel: AppReleaseChannel): Reader {
 let userDataPath = "";
 
 beforeAll(async () => {
-  userDataPath = await mkdtemp(path.join(os.tmpdir(), "paseo-update-feed-"));
+  userDataPath = await mkdtemp(path.join(os.tmpdir(), "corso-update-feed-"));
 });
 
 afterAll(async () => {
@@ -356,15 +356,15 @@ describe("updates across 30 pruned per-Nightly releases followed by a Stable", (
     const expectedByPlatform: [NodeJS.Platform, string][] = [
       [
         "darwin",
-        `https://github.com/getpaseo/paseo/releases/download/v${version}/Paseo-${version}-arm64.zip`,
+        `https://github.com/bbdyno/Corso/releases/download/v${version}/Corso-${version}-arm64.zip`,
       ],
       [
         "linux",
-        `https://github.com/getpaseo/paseo/releases/download/v${version}/Paseo-x86_64.AppImage`,
+        `https://github.com/bbdyno/Corso/releases/download/v${version}/Corso-x86_64.AppImage`,
       ],
       [
         "win32",
-        `https://github.com/getpaseo/paseo/releases/download/v${version}/Paseo-Setup-${version}.exe`,
+        `https://github.com/bbdyno/Corso/releases/download/v${version}/Corso-Setup-${version}.exe`,
       ],
     ];
 
@@ -381,12 +381,12 @@ describe("updates across 30 pruned per-Nightly releases followed by a Stable", (
   it("downloads and SHA-512 verifies a versioned Nightly installer over HTTP", async () => {
     const version = "0.21.4-nightly.20261218.1";
     const tag = `v${version}`;
-    const payload = Buffer.from("paseo-nightly-appimage-binary-payload-v1");
+    const payload = Buffer.from("corso-nightly-appimage-binary-payload-v1");
     const fixture = await startLoopbackNightlyFixture({ version, payload });
 
     try {
       const { updater, configuredOptions } = await fixture.createUpdater();
-      expect(configuredOptions).toEqual([{ provider: "github", owner: "getpaseo", repo: "paseo" }]);
+      expect(configuredOptions).toEqual([{ provider: "github", owner: "bbdyno", repo: "corso" }]);
       const checkResult = await updater.checkForUpdates();
       expect(checkResult?.isUpdateAvailable).toBe(true);
       expect(checkResult?.updateInfo.version).toBe(version);
@@ -397,13 +397,13 @@ describe("updates across 30 pruned per-Nightly releases followed by a Stable", (
       expect(fixture.requestedPaths).toEqual([
         `${RELEASES_PATH}.atom`,
         `${RELEASES_PATH}/download/${tag}/nightly-linux.yml`,
-        `${RELEASES_PATH}/download/${tag}/Paseo-x86_64.AppImage`,
+        `${RELEASES_PATH}/download/${tag}/Corso-x86_64.AppImage`,
       ]);
 
       fixture.setServedPayload(Buffer.from("tampered-nightly-appimage-binary-payload!"));
       const { updater: tamperUpdater, configuredOptions: tamperOptions } =
         await fixture.createUpdater();
-      expect(tamperOptions).toEqual([{ provider: "github", owner: "getpaseo", repo: "paseo" }]);
+      expect(tamperOptions).toEqual([{ provider: "github", owner: "bbdyno", repo: "corso" }]);
       const tamperCheck = await tamperUpdater.checkForUpdates();
       await expect(tamperUpdater.downloadUpdate(tamperCheck?.cancellationToken)).rejects.toThrow(
         /sha512 checksum mismatch/i,
@@ -426,10 +426,10 @@ async function startLoopbackNightlyFixture({
   const nightlyLinuxYml = [
     `version: ${version}`,
     "files:",
-    "  - url: Paseo-x86_64.AppImage",
+    "  - url: Corso-x86_64.AppImage",
     `    sha512: ${sha512}`,
     `    size: ${payload.byteLength}`,
-    "path: Paseo-x86_64.AppImage",
+    "path: Corso-x86_64.AppImage",
     `sha512: ${sha512}`,
     "releaseDate: '2026-12-18T05:00:00.000Z'",
     "",
@@ -456,7 +456,7 @@ async function startLoopbackNightlyFixture({
       res.end(nightlyLinuxYml);
       return;
     }
-    if (requestPath === `${RELEASES_PATH}/download/${tag}/Paseo-x86_64.AppImage`) {
+    if (requestPath === `${RELEASES_PATH}/download/${tag}/Corso-x86_64.AppImage`) {
       res.writeHead(200, {
         "content-type": "application/octet-stream",
         "content-length": String(servedPayload.byteLength),
@@ -468,8 +468,8 @@ async function startLoopbackNightlyFixture({
     res.end("Not Found");
   });
 
-  const rootDir = await mkdtemp(path.join(os.tmpdir(), "paseo-nightly-download-"));
-  const installedAppImage = path.join(rootDir, "installed-Paseo-x86_64.AppImage");
+  const rootDir = await mkdtemp(path.join(os.tmpdir(), "corso-nightly-download-"));
+  const installedAppImage = path.join(rootDir, "installed-Corso-x86_64.AppImage");
   await writeFile(installedAppImage, "previous-stable-appimage");
 
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -484,11 +484,11 @@ async function startLoopbackNightlyFixture({
     const configPath = path.join(cacheDir, "app-update.yml");
     await writeFile(
       configPath,
-      "provider: github\nowner: getpaseo\nrepo: paseo\nupdaterCacheDirName: paseo-updater\n",
+      "provider: github\nowner: bbdyno\nrepo: corso\nupdaterCacheDirName: corso-updater\n",
     );
     const updater = new AppImageUpdater(null, {
       version: "0.21.3",
-      name: "Paseo",
+      name: "Corso",
       isPackaged: true,
       appUpdateConfigPath: configPath,
       userDataPath: cacheDir,

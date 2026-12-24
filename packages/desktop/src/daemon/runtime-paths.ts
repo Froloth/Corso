@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
-import { sourceLoaderExecArgv } from "@getpaseo/server/source-loader";
+import { sourceLoaderExecArgv } from "@corso/server/source-loader";
 import { app } from "electron";
 import {
   createNodeEntrypointInvocation as createSharedNodeEntrypointInvocation,
@@ -16,7 +16,7 @@ import {
   type PackageInfo,
 } from "./package-paths.js";
 
-const SERVER_PACKAGE_NAME = "@getpaseo/server";
+const SERVER_PACKAGE_NAME = "@corso/server";
 
 const esmRequire = createRequire(__filename);
 
@@ -46,7 +46,7 @@ export function resolveDaemonRunnerEntrypoint(): NodeEntrypointSpec {
         filePath: path.join(
           resolvePackagedAsarPath(),
           "node_modules",
-          "@getpaseo",
+          "@bbdyno",
           "server",
           "dist",
           "scripts",

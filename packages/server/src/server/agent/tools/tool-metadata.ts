@@ -2,23 +2,23 @@ import {
   BUILTIN_TOOL_GROUPS,
   type BuiltInToolGroup,
   type DaemonPermission,
-} from "@getpaseo/protocol/messages";
-import type { PaseoToolGroup, PaseoToolScope } from "./types.js";
+} from "@corso/protocol/messages";
+import type { CorsoToolGroup, CorsoToolScope } from "./types.js";
 
-export interface PaseoToolMetadata {
-  readonly group: PaseoToolGroup;
-  readonly scope: PaseoToolScope;
+export interface CorsoToolMetadata {
+  readonly group: CorsoToolGroup;
+  readonly scope: CorsoToolScope;
   readonly permission: DaemonPermission;
 }
 
 const BUILTIN_TOOL_GROUP_SET: ReadonlySet<string> = new Set(BUILTIN_TOOL_GROUPS);
 
-export function isBuiltInToolGroup(group: PaseoToolGroup): group is BuiltInToolGroup {
+export function isBuiltInToolGroup(group: CorsoToolGroup): group is BuiltInToolGroup {
   return BUILTIN_TOOL_GROUP_SET.has(group);
 }
 
 export function isToolAllowedInScope(
-  toolScope: PaseoToolScope,
+  toolScope: CorsoToolScope,
   catalogScope: "agent" | "top-level",
 ): boolean {
   return toolScope === "both" || toolScope === catalogScope;
@@ -117,6 +117,6 @@ export const BUILTIN_TOOL_METADATA = {
     scope: "agent",
     permission: "workspace.read",
   },
-} as const satisfies Record<string, PaseoToolMetadata>;
+} as const satisfies Record<string, CorsoToolMetadata>;
 
 export type BuiltInToolName = keyof typeof BUILTIN_TOOL_METADATA;

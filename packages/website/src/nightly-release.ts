@@ -1,9 +1,9 @@
-import { isNightlyVersion } from "@getpaseo/protocol/release-track";
+import { isNightlyVersion } from "@corso/protocol/release-track";
 
-const GITHUB_RELEASES_BASE = "https://github.com/getpaseo/paseo/releases";
+const GITHUB_RELEASES_BASE = "https://github.com/bbdyno/Corso/releases";
 
 export const NIGHTLY_ISSUE_URL =
-  "https://github.com/getpaseo/paseo/issues/new?template=bug-report.yml";
+  "https://github.com/bbdyno/Corso/issues/new?template=bug-report.yml";
 
 export function nightlyChangesUrl(version: string): string {
   return `${GITHUB_RELEASES_BASE}/tag/v${version}`;
@@ -78,7 +78,7 @@ function isOptionalWindowsAsset(value: unknown, version: string | null): boolean
   if (value === undefined || value === null) return true;
   if (typeof value !== "string" || version === null) return false;
   const escaped = version.replaceAll(".", "\\.");
-  return new RegExp(`^Paseo-Setup-${escaped}(?:-(?:x64|arm64))?\\.exe$`).test(value);
+  return new RegExp(`^Corso-Setup-${escaped}(?:-(?:x64|arm64))?\\.exe$`).test(value);
 }
 
 function hasValidNightlyVersions(record: Record<string, unknown>): boolean {
@@ -108,9 +108,9 @@ function hasAllAssets(release: NightlyGitHubRelease, names: string[]): boolean {
 
 function pickNightlyWindowsAssets(release: NightlyGitHubRelease, version: string) {
   const present = new Set(release.assets.map((asset) => asset.name));
-  const x64 = `Paseo-Setup-${version}-x64.exe`;
-  const arm64 = `Paseo-Setup-${version}-arm64.exe`;
-  const combined = `Paseo-Setup-${version}.exe`;
+  const x64 = `Corso-Setup-${version}-x64.exe`;
+  const arm64 = `Corso-Setup-${version}-arm64.exe`;
+  const combined = `Corso-Setup-${version}.exe`;
   if (present.has(x64) && present.has(arm64)) {
     return { x64, arm64 };
   }
@@ -162,15 +162,15 @@ export function selectNightlyRelease(
     candidates.find(({ release, version }) => hasAllAssets(release, requiredAssets(version)))
       ?.version ?? null;
 
-  const macos = findFor((v) => [`Paseo-${v}-arm64.dmg`, `Paseo-${v}-x64.dmg`]);
+  const macos = findFor((v) => [`Corso-${v}-arm64.dmg`, `Corso-${v}-x64.dmg`]);
   const windowsMatch = findNightlyWindowsRelease(candidates);
   const windows = windowsMatch?.version ?? null;
   const linux = findFor((v) => [
-    "Paseo-x86_64.AppImage",
-    `Paseo-${v}-amd64.deb`,
-    `Paseo-${v}-x86_64.rpm`,
+    "Corso-x86_64.AppImage",
+    `Corso-${v}-amd64.deb`,
+    `Corso-${v}-x86_64.rpm`,
   ]);
-  const android = findFor((v) => [`Paseo-${v}-android.apk`]);
+  const android = findFor((v) => [`Corso-${v}-android.apk`]);
   const npm = record?.npm ?? null;
   const ios = record?.ios ?? null;
 
@@ -190,7 +190,7 @@ export async function fetchNightlyRecordForVersion(
 ): Promise<NightlyRelease | null> {
   const url = `${GITHUB_RELEASES_BASE}/download/v${version}/nightly.json`;
   const response = await fetch(url, {
-    headers: { "User-Agent": "paseo-website" },
+    headers: { "User-Agent": "corso-website" },
     cf: { cacheEverything: true, cacheTtl: 60, cacheKey: `github-nightly-record:v${version}` },
   } as RequestInit);
   if (response.status === 404) return null;
@@ -205,22 +205,22 @@ export function nightlyDownloadUrls(release: NightlyRelease) {
   if (release.windowsArm64Asset !== null) {
     windowsExeArm64 = file(
       release.windows,
-      (v) => release.windowsArm64Asset ?? `Paseo-Setup-${v}-arm64.exe`,
+      (v) => release.windowsArm64Asset ?? `Corso-Setup-${v}-arm64.exe`,
     );
   }
   return {
-    macAppleSilicon: file(release.macos, (v) => `Paseo-${v}-arm64.dmg`),
-    macIntel: file(release.macos, (v) => `Paseo-${v}-x64.dmg`),
+    macAppleSilicon: file(release.macos, (v) => `Corso-${v}-arm64.dmg`),
+    macIntel: file(release.macos, (v) => `Corso-${v}-x64.dmg`),
     windowsExeX64: file(
       release.windows,
-      (v) => release.windowsX64Asset ?? `Paseo-Setup-${v}-x64.exe`,
+      (v) => release.windowsX64Asset ?? `Corso-Setup-${v}-x64.exe`,
     ),
     windowsExeArm64,
     // Unversioned filename matches Stable so electron-updater replaces the
     // installed AppImage in place and preserves shortcuts and CLI symlinks.
-    linuxAppImage: file(release.linux, () => "Paseo-x86_64.AppImage"),
-    linuxDeb: file(release.linux, (v) => `Paseo-${v}-amd64.deb`),
-    linuxRpm: file(release.linux, (v) => `Paseo-${v}-x86_64.rpm`),
-    androidApk: file(release.android, (v) => `Paseo-${v}-android.apk`),
+    linuxAppImage: file(release.linux, () => "Corso-x86_64.AppImage"),
+    linuxDeb: file(release.linux, (v) => `Corso-${v}-amd64.deb`),
+    linuxRpm: file(release.linux, (v) => `Corso-${v}-x86_64.rpm`),
+    androidApk: file(release.android, (v) => `Corso-${v}-android.apk`),
   };
 }

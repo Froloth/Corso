@@ -5,8 +5,8 @@ import {
   type AccessInvitationSummary,
   type AccessPermissionPreset,
   type AccessPolicy,
-} from "@getpaseo/protocol/access";
-import { composeInviteLinks, type InviteLinks } from "@getpaseo/protocol/invite-links";
+} from "@corso/protocol/access";
+import { composeInviteLinks, type InviteLinks } from "@corso/protocol/invite-links";
 import type {
   CommandError,
   CommandOptions,
@@ -50,7 +50,7 @@ export interface AccessPolicyView {
   relayRequiresAuth: boolean;
   updatedAt: string;
   account: AccessStatus["account"];
-  /** The daemon is stopped; the policy was read or written in `paseo.db`. */
+  /** The daemon is stopped; the policy was read or written in `corso.db`. */
   offline: boolean;
   /** Remote sessions closed because the policy changed. Set by commands that change it. */
   disconnectedSessionCount?: number;
@@ -66,7 +66,7 @@ function describePolicy(view: AccessPolicyView): string {
 }
 
 const PASSWORD_NOTE =
-  "A daemon password also admits its holder and keeps access control on. Manage it with: paseo daemon set-password";
+  "A daemon password also admits its holder and keeps access control on. Manage it with: corso daemon set-password";
 
 const policySchema: OutputSchema<AccessPolicyView> = {
   idField: "mode",
@@ -84,7 +84,7 @@ const policySchema: OutputSchema<AccessPolicyView> = {
       `Access control: ${describePolicy(view)}`,
       `Account:        ${view.account.label} (${view.account.id})`,
       view.offline
-        ? "Daemon:         stopped, editing paseo.db directly; the next start picks this up"
+        ? "Daemon:         stopped, editing corso.db directly; the next start picks this up"
         : "Daemon:         running",
       PASSWORD_NOTE,
     ];
@@ -193,12 +193,12 @@ const inviteSchema: OutputSchema<AccessInviteView> = {
       `Token:  ${view.token}`,
     ];
     if (view.links.app) lines.push(`App:    ${view.links.app}`);
-    if (view.links.relay) lines.push(`Relay:  paseo --host '${view.links.relay}' ls`);
-    if (view.links.direct) lines.push(`Direct: paseo --host '${view.links.direct}' ls`);
+    if (view.links.relay) lines.push(`Relay:  corso --host '${view.links.relay}' ls`);
+    if (view.links.direct) lines.push(`Direct: corso --host '${view.links.direct}' ls`);
     if (!view.links.app && !view.links.direct) {
       lines.push(
         "",
-        "No shareable address found. Enable relay (paseo daemon pair --relay) or expose the daemon's",
+        "No shareable address found. Enable relay (corso daemon pair --relay) or expose the daemon's",
         "TCP port, then append ?invite=<token> to the address you share.",
       );
     }
@@ -450,7 +450,7 @@ export async function runRevokeCommand(
       throw accessCommandError(
         "NOT_FOUND",
         `No active ${target.kind} ${target.id}`,
-        "List what exists with: paseo access ls",
+        "List what exists with: corso access ls",
       );
     }
     return single({ ...target, revoked: true }, revokeSchema);

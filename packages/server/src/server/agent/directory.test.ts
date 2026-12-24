@@ -3,7 +3,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, test } from "vitest";
-import { PARENT_AGENT_ID_LABEL } from "@getpaseo/protocol/agent-labels";
+import { PARENT_AGENT_ID_LABEL } from "@corso/protocol/agent-labels";
 
 import { createTestLogger } from "../../test-utils/test-logger.js";
 import { projectTestStoredAgent } from "./test-utils/agent-projector.js";
@@ -196,7 +196,7 @@ test("scoped status queries retain cross-workspace parent context", async () => 
     ...base,
     id: "child",
     workspaceId: "hidden",
-    labels: { "paseo.parent-agent-id": "parent" },
+    labels: { "corso.parent-agent-id": "parent" },
     lastStatus: "running",
   });
   const agents = await directory.list({
@@ -218,9 +218,9 @@ async function withAgentQueryDirectory(run: (directory: AgentDirectory) => Promi
   const queryHome = await mkdtemp(join(tmpdir(), "agent-directory-query-"));
   try {
     const userHome = homedir();
-    const repoCwd = join(userHome, "dev", "paseo");
+    const repoCwd = join(userHome, "dev", "corso");
     const subCwd = join(repoCwd, "packages", "server");
-    const siblingCwd = join(userHome, "dev", "paseo-other");
+    const siblingCwd = join(userHome, "dev", "corso-other");
     const workspaces: PersistedWorkspaceRecord[] = [
       {
         workspaceId: "wks_main",
@@ -319,14 +319,14 @@ async function withAgentQueryDirectory(run: (directory: AgentDirectory) => Promi
         if (!ws) return null;
         return {
           projectKey: ws.projectId,
-          projectName: ws.projectId === "prj_1" ? "Paseo Repo" : "Other Repo",
+          projectName: ws.projectId === "prj_1" ? "Corso Repo" : "Other Repo",
           workspaceName: ws.displayName,
           checkout: {
             isGit: true,
             currentBranch: ws.branch ?? null,
             repoRoot: ws.cwd,
             worktreeRoot: ws.cwd,
-            isPaseoWorktree: ws.kind === "worktree",
+            isCorsoWorktree: ws.kind === "worktree",
             remoteUrl: null,
           },
         };
@@ -349,7 +349,7 @@ async function withAgentQueryDirectory(run: (directory: AgentDirectory) => Promi
 test("queryAgents filters by workspaceId, cwd, statuses, labels, archived, and background", async () => {
   await withAgentQueryDirectory(async (queryDir) => {
     // cwd expands ~/ and matches descendants but not sibling prefix (sorted by updated_at desc)
-    const byCwd = await queryDir.queryAgents({ cwd: "~/dev/paseo" });
+    const byCwd = await queryDir.queryAgents({ cwd: "~/dev/corso" });
     expect(byCwd.entries.map((e) => e.agent.id)).toEqual(["ag-idle", "ag-running"]);
     expect(byCwd.totalCount).toBe(2);
     expect(byCwd.hasMore).toBe(false);
@@ -387,7 +387,7 @@ test.runIf(process.platform === "win32")(
   "queryAgents expands ~\\ backslash home prefix on Windows",
   async () => {
     await withAgentQueryDirectory(async (queryDir) => {
-      const byBackslashCwd = await queryDir.queryAgents({ cwd: "~\\dev\\paseo" });
+      const byBackslashCwd = await queryDir.queryAgents({ cwd: "~\\dev\\corso" });
       expect(byBackslashCwd.entries.map((e) => e.agent.id)).toEqual(["ag-idle", "ag-running"]);
     });
   },
@@ -487,7 +487,7 @@ test("queryAgents defaults to updated_at desc with cursor pagination without que
             currentBranch: null,
             repoRoot: ws.cwd,
             worktreeRoot: ws.cwd,
-            isPaseoWorktree: false,
+            isCorsoWorktree: false,
             remoteUrl: null,
           },
         };

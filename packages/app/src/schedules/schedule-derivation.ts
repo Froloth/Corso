@@ -1,4 +1,4 @@
-import type { ScheduleSummary } from "@getpaseo/protocol/schedule/types";
+import type { ScheduleSummary } from "@corso/protocol/schedule/types";
 import type { TFunction } from "i18next";
 import { describeScheduleCwd } from "@/schedules/schedule-project-targets";
 

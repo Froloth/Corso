@@ -1,9 +1,9 @@
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { PortalHost, PortalProvider } from "@gorhom/portal";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import { PARENT_AGENT_ID_LABEL } from "@getpaseo/protocol/agent-labels";
-import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
-import { MutableDaemonConfigSchema } from "@getpaseo/protocol/messages";
+import type { DaemonClient } from "@corso/client/internal/daemon-client";
+import { PARENT_AGENT_ID_LABEL } from "@corso/protocol/agent-labels";
+import type { SessionOutboundMessage } from "@corso/protocol/messages";
+import { MutableDaemonConfigSchema } from "@corso/protocol/messages";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import React, { act, useLayoutEffect, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";

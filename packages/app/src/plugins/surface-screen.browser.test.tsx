@@ -1,4 +1,4 @@
-import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import { DaemonClient } from "@corso/client/internal/daemon-client";
 import { act, cleanup, render } from "@testing-library/react";
 import React from "react";
 import { Text, View } from "react-native";
@@ -88,7 +88,7 @@ function installScreenPlugin() {
     [
       {
         id: PLUGIN_ID,
-        requirements: { paseo: ">=0.8.0" },
+        requirements: { corso: ">=0.8.0" },
         clientBundle: `(function(require) {
           const React = require("react");
           const { Text } = require("react-native");

@@ -41,35 +41,35 @@ export function isLikelyNamespacedToolName(name: string): boolean {
   return false;
 }
 
-function isPaseoServerName(server: string): boolean {
+function isCorsoServerName(server: string): boolean {
   const normalized = normalizeToolName(server);
-  return normalized === "paseo" || normalized.startsWith("paseo_");
+  return normalized === "corso" || normalized.startsWith("corso_");
 }
 
 /** `mcp` decides when the call carries it; the name is read for calls recorded without it. */
-export function isPaseoToolName(name: string, mcp?: McpToolIdentity): boolean {
+export function isCorsoToolName(name: string, mcp?: McpToolIdentity): boolean {
   const normalized = normalizeToolName(mcp ? mcp.tool : name);
   if (isSpeakToolName(normalized)) {
     return false;
   }
-  return getPaseoToolLeafName(name, mcp) !== null;
+  return getCorsoToolLeafName(name, mcp) !== null;
 }
 
-export function getPaseoToolLeafName(name: string, mcp?: McpToolIdentity): string | null {
+export function getCorsoToolLeafName(name: string, mcp?: McpToolIdentity): string | null {
   if (mcp) {
-    return isPaseoServerName(mcp.server) ? normalizeToolName(mcp.tool) : null;
+    return isCorsoServerName(mcp.server) ? normalizeToolName(mcp.tool) : null;
   }
   const normalized = normalizeToolName(name);
   if (normalized.includes("__")) {
     const segments = normalized.split("__").filter((s) => s.length > 0);
-    if (segments.length >= 3 && segments[0] === "mcp" && isPaseoServerName(segments[1])) {
+    if (segments.length >= 3 && segments[0] === "mcp" && isCorsoServerName(segments[1])) {
       return segments.slice(2).join("__");
     }
     return null;
   }
   if (normalized.includes(".")) {
     const [firstSegment, ...rest] = normalized.split(".");
-    return isPaseoServerName(firstSegment) ? rest.join(".") : null;
+    return isCorsoServerName(firstSegment) ? rest.join(".") : null;
   }
   return null;
 }

@@ -1,10 +1,10 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { afterEach, expect, test, vi } from "vitest";
-import { createPaseoApi, createPaseoClient } from "./index.js";
-import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
+import { createCorsoApi, createCorsoClient } from "./index.js";
+import { CLIENT_CAPS } from "@corso/protocol/client-capabilities";
 import { DaemonClient } from "./daemon-client.js";
-import type { PaseoAgent, PaseoClient, PaseoWorkspace } from "./index.js";
+import type { CorsoAgent, CorsoClient, CorsoWorkspace } from "./index.js";
 
 type FakeWebSocketHandler = (...args: unknown[]) => void;
 
@@ -102,8 +102,8 @@ async function connectClient(
     providersSnapshotCwd: true,
     ownedSubscriptions: true,
   },
-): Promise<{ client: PaseoClient; ws: FakeWebSocket }> {
-  const client = createPaseoClient({
+): Promise<{ client: CorsoClient; ws: FakeWebSocket }> {
+  const client = createCorsoClient({
     url: "ws://daemon.test",
     webSocketFactory: (url) => new FakeWebSocket(url),
     reconnect: { enabled: false },
@@ -118,7 +118,7 @@ async function connectClient(
     clientType: "cli",
     protocolVersion: 1,
   });
-  expect(hello.clientId).toEqual(expect.stringMatching(/^paseo-sdk-/));
+  expect(hello.clientId).toEqual(expect.stringMatching(/^corso-sdk-/));
   ws.message(
     sessionMessage({
       type: "status",
@@ -151,13 +151,13 @@ function acknowledgeObservation(ws: FakeWebSocket, subscriptionId: string): void
   );
 }
 
-async function observeAgents(client: PaseoClient, ws: FakeWebSocket): Promise<string> {
+async function observeAgents(client: CorsoClient, ws: FakeWebSocket): Promise<string> {
   const ready = client.agents.list({ subscribe: {} });
   acknowledgeObservation(ws, "agents-sdk");
   return (await ready).subscriptionId!;
 }
 
-function createWorkspace(input: Partial<PaseoWorkspace> = {}): PaseoWorkspace {
+function createWorkspace(input: Partial<CorsoWorkspace> = {}): CorsoWorkspace {
   return {
     id: "workspace_sdk",
     projectId: "project_sdk",
@@ -178,7 +178,7 @@ function createWorkspace(input: Partial<PaseoWorkspace> = {}): PaseoWorkspace {
   };
 }
 
-function createAgent(input: Partial<PaseoAgent> = {}): PaseoAgent {
+function createAgent(input: Partial<CorsoAgent> = {}): CorsoAgent {
   return {
     id: "agent_sdk",
     provider: "codex",
@@ -210,7 +210,7 @@ function createAgent(input: Partial<PaseoAgent> = {}): PaseoAgent {
   };
 }
 
-test("createPaseoClient exposes workspace list through the daemon client", async () => {
+test("createCorsoClient exposes workspace list through the daemon client", async () => {
   const { client, ws } = await connectClient();
 
   const listPromise = client.workspaces.list({
@@ -255,16 +255,16 @@ test("createPaseoClient exposes workspace list through the daemon client", async
   await client.close();
 });
 
-test("createPaseoApi borrows daemon capabilities without exposing connection ownership", () => {
+test("createCorsoApi borrows daemon capabilities without exposing connection ownership", () => {
   const daemonClient = new DaemonClient({
     url: "ws://daemon.test",
     clientId: "borrowed-api",
     reconnect: { enabled: false },
   });
 
-  const paseo = createPaseoApi(daemonClient);
+  const corso = createCorsoApi(daemonClient);
 
-  expect(Object.keys(paseo).sort()).toEqual([
+  expect(Object.keys(corso).sort()).toEqual([
     "access",
     "agents",
     "authentication",
@@ -277,9 +277,9 @@ test("createPaseoApi borrows daemon capabilities without exposing connection own
     "terminals",
     "workspaces",
   ]);
-  expect("connect" in paseo).toBe(false);
-  expect("close" in paseo).toBe(false);
-  expect("skills" in paseo.agents).toBe(false);
+  expect("connect" in corso).toBe(false);
+  expect("close" in corso).toBe(false);
+  expect("skills" in corso.agents).toBe(false);
 });
 
 test("agent handles send permission responses for their agent", async () => {
@@ -476,7 +476,7 @@ test("agent actions list the daemon directory without exposing the low-level cli
                 isGit: false,
                 currentBranch: null,
                 remoteUrl: null,
-                isPaseoOwnedWorktree: false,
+                isCorsoOwnedWorktree: false,
                 mainRepoRoot: null,
               },
             },
@@ -658,11 +658,11 @@ function sentHello(ws: FakeWebSocket): { capabilities: Record<string, unknown> }
   return hello as { capabilities: Record<string, unknown> };
 }
 
-test("createPaseoClient asks for archive warnings unless the caller opts out", async () => {
+test("createCorsoClient asks for archive warnings unless the caller opts out", async () => {
   const { ws } = await connectClient();
   expect(sentHello(ws).capabilities[CLIENT_CAPS.workspaceArchiveWarnings]).toBe(true);
 
-  const optedOut = createPaseoClient({
+  const optedOut = createCorsoClient({
     url: "ws://daemon.test",
     webSocketFactory: (url) => new FakeWebSocket(url),
     reconnect: { enabled: false },
@@ -1883,14 +1883,14 @@ test("agent config requires provider/model syntax", async () => {
 test("canceled timeline handles and captured state are collectible while their API stays alive", async () => {
   const source = `
     import assert from "node:assert/strict";
-    import { createPaseoApi } from ${JSON.stringify(new URL("./index.ts", import.meta.url).href)};
+    import { createCorsoApi } from ${JSON.stringify(new URL("./index.ts", import.meta.url).href)};
     import { DaemonClient } from ${JSON.stringify(new URL("./daemon-client.ts", import.meta.url).href)};
     const drivers = [], apis = [];
     let errors = 0;
     async function batch(mode) {
       const driver = new DaemonClient({ url: "ws://127.0.0.1:1/ws", clientId: mode, reconnect: { enabled: false } });
       const scope = new AbortController();
-      const api = createPaseoApi(driver, { signal: scope.signal });
+      const api = createCorsoApi(driver, { signal: scope.signal });
       drivers.push(driver); apis.push(api);
       const refs = [], ready = [];
       for (let i = 0; i < 100; i++) {
@@ -1929,7 +1929,7 @@ test("canceled timeline handles and captured state are collectible while their A
     for (const result of Object.values(disposed)) assert.deepEqual(result, { handles: 0, states: 0 });
   `;
   const env = Object.fromEntries(
-    Object.entries(process.env).filter(([key]) => !/^(PASEO_|EXPO_|E2E_|AGENT_BROWSER_)/.test(key)),
+    Object.entries(process.env).filter(([key]) => !/^(CORSO_|EXPO_|E2E_|AGENT_BROWSER_)/.test(key)),
   );
   const result = await promisify(execFile)(
     process.execPath,
@@ -1954,8 +1954,8 @@ test("qualified parents preserve foreign identity without resolving an equal loc
   expect(request).toMatchObject({
     labels: {
       task: "preserved",
-      "paseo.parent-agent-id": "same-parent",
-      "paseo.parent-server-id": "srv_parent_elsewhere",
+      "corso.parent-agent-id": "same-parent",
+      "corso.parent-server-id": "srv_parent_elsewhere",
     },
   });
   ws.message(

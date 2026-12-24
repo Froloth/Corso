@@ -53,7 +53,7 @@ describe("buildConnectedClientsSnapshot", () => {
           identity: {
             transport: "direct",
             peer: "external",
-            localEndpoint: "100.87.1.2:6767",
+            localEndpoint: "100.87.1.2:7373",
           },
           connectedAt: "2026-11-28T11:00:00.000Z",
         }),
@@ -65,7 +65,7 @@ describe("buildConnectedClientsSnapshot", () => {
         }),
       ],
       {
-        isTailscaleEndpoint: (endpoint) => endpoint === "100.87.1.2:6767",
+        isTailscaleEndpoint: (endpoint) => endpoint === "100.87.1.2:7373",
       },
     );
 
@@ -85,7 +85,7 @@ describe("buildConnectedClientsSnapshot", () => {
     expect(snapshot.sessions[1]).toMatchObject({
       principalId: "hub:dmn_1",
       clientType: "hub",
-      name: "Paseo Hub",
+      name: "Corso Hub",
       transport: "hub",
       permissions: ["hub.execute", "workspace.read"],
     });
@@ -226,7 +226,7 @@ describe("buildConnectedClientsSnapshot", () => {
           identity: {
             transport: "direct",
             peer: "external",
-            localEndpoint: "100.87.1.2:6767",
+            localEndpoint: "100.87.1.2:7373",
             remoteAddress: "::ffff:100.84.12.9",
           },
         }),
@@ -264,7 +264,7 @@ describe("buildConnectedClientsSnapshot", () => {
           },
         }),
       ],
-      { isTailscaleEndpoint: (endpoint) => endpoint === "100.87.1.2:6767" },
+      { isTailscaleEndpoint: (endpoint) => endpoint === "100.87.1.2:7373" },
     );
 
     const byId = new Map(snapshot.sessions.map((s) => [s.sessionId, s]));
@@ -307,7 +307,7 @@ describe("buildConnectedClientsSnapshot", () => {
           peer: "external",
           remoteAddress: "192.168.1.25",
           userAgent:
-            "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Paseo/0.18.2 Chrome/130.0.0.0 Electron/33.2.0 Safari/537.36",
+            "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Corso/0.18.2 Chrome/130.0.0.0 Electron/33.2.0 Safari/537.36",
         },
       }),
     ]);

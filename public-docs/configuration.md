@@ -1,6 +1,6 @@
 ---
 title: Configuration
-description: Configure the Paseo daemon with config.json, apply changes live with paseo reload, and customize metadata generation.
+description: Configure the Corso daemon with config.json, apply changes live with corso reload, and customize metadata generation.
 nav: Configuration
 order: 17
 category: Features
@@ -8,23 +8,23 @@ category: Features
 
 # Configuration
 
-Managed Paseo daemons load their settings from `$PASEO_HOME/config.json` and built-in defaults. Foreground deployments can layer environment variables on top of that file.
+Managed Corso daemons load their settings from `$CORSO_HOME/config.json` and built-in defaults. Foreground deployments can layer environment variables on top of that file.
 
 ## Where configuration lives
 
-By default, Paseo stores its home directory at `~/.paseo`, and its main configuration file is:
+By default, Corso stores its home directory at `~/.corso`, and its main configuration file is:
 
 ```bash
-~/.paseo/config.json
+~/.corso/config.json
 ```
 
-Override the home directory with `PASEO_HOME` or by passing `--home <dir>` to a CLI command. Add `"$schema": "https://paseo.sh/schemas/paseo.config.v1.json"` for editor autocompletion and validation, or browse every key in the [`config.json` schema](/docs/reference/configuration#configjson).
+Override the home directory with `CORSO_HOME` or by passing `--home <dir>` to a CLI command. Add `"$schema": "https://corso.invalid/schemas/corso.config.v1.json"` for editor autocompletion and validation, or browse every key in the [`config.json` schema](/docs/reference/configuration#configjson).
 
 ## Precedence
 
-Managed `paseo daemon start` and Paseo Desktop launches apply built-in defaults followed by `config.json`. Inherited daemon-setting environment variables are stripped from managed launches so `config.json` stays authoritative.
+Managed `corso daemon start` and Corso Desktop launches apply built-in defaults followed by `config.json`. Inherited daemon-setting environment variables are stripped from managed launches so `config.json` stays authoritative.
 
-Foreground `paseo daemon run`, Docker containers, and direct supervisor launches apply deployment [environment variables](/docs/reference/configuration#environment-variables) after `config.json`. Existing legacy supervisor flags keep their precedence across worker restarts. List fields such as `daemon.hostnames` and `daemon.cors.allowedOrigins` append across sources.
+Foreground `corso daemon run`, Docker containers, and direct supervisor launches apply deployment [environment variables](/docs/reference/configuration#environment-variables) after `config.json`. Existing legacy supervisor flags keep their precedence across worker restarts. List fields such as `daemon.hostnames` and `daemon.cors.allowedOrigins` append across sources.
 
 ## Minimal example
 
@@ -32,10 +32,10 @@ Configure the listen address, allowed hostnames, and built-in agent tools in `co
 
 ```json
 {
-  "$schema": "https://paseo.sh/schemas/paseo.config.v1.json",
+  "$schema": "https://corso.invalid/schemas/corso.config.v1.json",
   "version": 1,
   "daemon": {
-    "listen": "127.0.0.1:6767",
+    "listen": "127.0.0.1:7373",
     "hostnames": ["localhost", ".localhost"],
     "tools": {
       "enabled": true
@@ -49,42 +49,42 @@ Configure the listen address, allowed hostnames, and built-in agent tools in `co
 Edit `config.json` safely through the CLI:
 
 ```bash
-paseo daemon config get daemon.listen --home ~/paseo-test
-paseo daemon config set daemon.listen 127.0.0.1:6800 --home ~/paseo-test
-paseo daemon config unset features.webUi.enabled --home ~/paseo-test
+corso daemon config get daemon.listen --home ~/corso-test
+corso daemon config set daemon.listen 127.0.0.1:6800 --home ~/corso-test
+corso daemon config unset features.webUi.enabled --home ~/corso-test
 ```
 
-`get [path]` reads the configured value without creating a home directory and marks missing fields as unset. `set` parses JSON values first and falls back to a string (pass `--string` to force a literal string). Pass `--json` for JSON output, and use whole-object JSON for dynamic keys containing dots. Unknown paths, invalid values, and invalid existing files are rejected without writing. Manage passwords with `paseo daemon set-password`.
+`get [path]` reads the configured value without creating a home directory and marks missing fields as unset. `set` parses JSON values first and falls back to a string (pass `--string` to force a literal string). Pass `--json` for JSON output, and use whole-object JSON for dynamic keys containing dots. Unknown paths, invalid values, and invalid existing files are rejected without writing. Manage passwords with `corso daemon set-password`.
 
 A valid edit saves the file and reloads the daemon once if the instance is reachable. Output separates applied changes, restart-required paths, and deployment overrides. A stopped or unreachable instance reports **saved; not applied**, and a failed reload reports **saved; reload failed** with a nonzero exit while keeping the saved file. Configuration edits never restart the daemon implicitly.
 
 After editing `config.json` directly in an editor, reload the running daemon:
 
 ```bash
-paseo reload
+corso reload
 ```
 
 The daemon validates the entire file before applying any change. It applies live-reloadable settings such as `daemon.tools`, `agents.providers`, and `daemon.auth.password` immediately, and lists any remaining paths that require a restart or are controlled by deployment overrides (`overrideControlledPaths`).
 
-Settings such as changing the primary address in `daemon.listen` or editing `log` require a restart. Review the full path-by-path list under [reloadable vs restart-required settings](/docs/reference/configuration#reloadable-settings). When `paseo reload` reports restart-required paths, run:
+Settings such as changing the primary address in `daemon.listen` or editing `log` require a restart. Review the full path-by-path list under [reloadable vs restart-required settings](/docs/reference/configuration#reloadable-settings). When `corso reload` reports restart-required paths, run:
 
 ```bash
-paseo daemon restart
+corso daemon restart
 ```
 
 ## Common settings
 
 ### Listen addresses
 
-Set `daemon.listen` to a single TCP address, a comma-separated list of TCP addresses (such as `127.0.0.1:6767,100.101.102.103:6767`), or a Unix socket or named pipe path (always treated as one address, even if it contains a comma).
+Set `daemon.listen` to a single TCP address, a comma-separated list of TCP addresses (such as `127.0.0.1:7373,100.101.102.103:7373`), or a Unix socket or named pipe path (always treated as one address, even if it contains a comma).
 
-The first address is the primary listener and requires a restart to change. Adding or removing extra TCP listeners applies live on `paseo reload`, and removing an extra listener disconnects clients using it. The daemon retries unavailable extra addresses and reports their state in `paseo daemon status`.
+The first address is the primary listener and requires a restart to change. Adding or removing extra TCP listeners applies live on `corso reload`, and removing an extra listener disconnects clients using it. The daemon retries unavailable extra addresses and reports their state in `corso daemon status`.
 
 ### Agent providers and idle runtimes
 
 Configure built-in provider overrides and custom providers under `agents.providers` following [Providers](/docs/providers).
 
-Paseo releases resumable idle agent runtimes after one hour when its baseline safety rules and any implemented provider check allow cleanup, and your next prompt resumes the same conversation. `agents.idleRuntimeCleanup` defaults to `true`. Turn it off in **Settings → Host → Daemon** (**Release idle agents**) or in `config.json`:
+Corso releases resumable idle agent runtimes after one hour when its baseline safety rules and any implemented provider check allow cleanup, and your next prompt resumes the same conversation. `agents.idleRuntimeCleanup` defaults to `true`. Turn it off in **Settings → Host → Daemon** (**Release idle agents**) or in `config.json`:
 
 ```json
 {
@@ -94,25 +94,25 @@ Paseo releases resumable idle agent runtimes after one hour when its baseline sa
 }
 ```
 
-Changes apply live in Settings and on `paseo reload`. Active work, subagents, pending finish notifications, and running ACP terminals prevent cleanup.
+Changes apply live in Settings and on `corso reload`. Active work, subagents, pending finish notifications, and running ACP terminals prevent cleanup.
 
 ### Worktrees
 
-Paseo creates managed worktrees under `$PASEO_HOME/worktrees` by default. Set `worktrees.root` to place new worktrees elsewhere (relative paths resolve against `PASEO_HOME`, and changes require a daemon restart):
+Corso creates managed worktrees under `$CORSO_HOME/worktrees` by default. Set `worktrees.root` to place new worktrees elsewhere (relative paths resolve against `CORSO_HOME`, and changes require a daemon restart):
 
 ```json
 {
   "worktrees": {
-    "root": "/mnt/fast/paseo-worktrees"
+    "root": "/mnt/fast/corso-worktrees"
   }
 }
 ```
 
-Per-project worktree setup commands, teardown hooks, scripts, and services live in [`paseo.json`](/docs/worktrees#paseojson) at the repository root.
+Per-project worktree setup commands, teardown hooks, scripts, and services live in [`corso.json`](/docs/worktrees#corsojson) at the repository root.
 
 ### Password authentication and relay {#password-authentication}
 
-Run `paseo daemon set-password` to protect network HTTP and WebSocket access with a password. Password precedence, pairing invitations, and permission presets live in [Access & permissions](/docs/server/access-and-permissions).
+Run `corso daemon set-password` to protect network HTTP and WebSocket access with a password. Password precedence, pairing invitations, and permission presets live in [Access & permissions](/docs/server/access-and-permissions).
 
 Control the opt-in relay with `daemon.relay.enabled` and `daemon.relay.requireProtectedSecurity`. Pairing and connection flows are covered in [Remote access](/docs/server/remote-access), and the cryptographic protocol and defaults are documented in [Relay encryption](/docs/security/relay-encryption).
 
@@ -124,7 +124,7 @@ Control the opt-in relay with `daemon.relay.enabled` and `daemon.relay.requirePr
 
 ## Metadata generation {#metadata-generation}
 
-Paseo uses small background model calls to generate short text artifacts separately from your active agent session:
+Corso uses small background model calls to generate short text artifacts separately from your active agent session:
 
 - **Workspace titles:** short task-shaped labels shown in the sidebar.
 - **Worktree branch names:** branch slugs for new worktree-backed workspaces.
@@ -133,9 +133,9 @@ Paseo uses small background model calls to generate short text artifacts separat
 
 ### Model selection
 
-Paseo supports **Automatic** (default) and **Manual** modes. Configure them in **Settings → Host → Workspaces** or under `agents.metadataGeneration.providers` in `config.json`. Changes apply live on `paseo reload`.
+Corso supports **Automatic** (default) and **Manual** modes. Configure them in **Settings → Host → Workspaces** or under `agents.metadataGeneration.providers` in `config.json`. Changes apply live on `corso reload`.
 
-In **Automatic** mode, Paseo tries candidates in order until one succeeds:
+In **Automatic** mode, Corso tries candidates in order until one succeeds:
 
 1. A matching `haiku` model from an enabled provider.
 2. `gpt-5.4-mini` (low reasoning).
@@ -145,7 +145,7 @@ In **Automatic** mode, Paseo tries candidates in order until one succeeds:
 
 Unmatched defaults are skipped and duplicates are removed before trying the list top to bottom.
 
-In **Manual** mode, Paseo tries only the models listed in `agents.metadataGeneration.providers` in order and never adds built-in defaults or the selected model. If every configured model fails, workspace titles and branch names are skipped and commits and pull requests receive placeholder text. Failures are logged to `$PASEO_HOME/daemon.log` with the provider, model, and error.
+In **Manual** mode, Corso tries only the models listed in `agents.metadataGeneration.providers` in order and never adds built-in defaults or the selected model. If every configured model fails, workspace titles and branch names are skipped and commits and pull requests receive placeholder text. Failures are logged to `$CORSO_HOME/daemon.log` with the provider, model, and error.
 
 ```json
 {
@@ -170,7 +170,7 @@ Selecting a model in **Settings → Host → Workspaces** replaces the first ent
 
 ### Host-wide instructions
 
-Set host-wide style guidance in **Settings → Host → Workspaces** under **Metadata generation → Instructions**, or in `config.json` (applies live on `paseo reload`):
+Set host-wide style guidance in **Settings → Host → Workspaces** under **Metadata generation → Instructions**, or in `config.json` (applies live on `corso reload`):
 
 ```json
 {
@@ -182,11 +182,11 @@ Set host-wide style guidance in **Settings → Host → Workspaces** under **Met
 }
 ```
 
-Host instructions apply alongside Paseo's default styles for titles, branch names, commit messages, and pull request drafts. When a project also defines style instructions in `paseo.json`, both apply and the project instructions take precedence on conflicts. Functional requirements (valid git branch names and JSON output format) always apply.
+Host instructions apply alongside Corso's default styles for titles, branch names, commit messages, and pull request drafts. When a project also defines style instructions in `corso.json`, both apply and the project instructions take precedence on conflicts. Functional requirements (valid git branch names and JSON output format) always apply.
 
 ### Per-project instructions
 
-Customize wording per repository by adding `metadataGeneration.<key>.instructions` to [`paseo.json`](/docs/reference/configuration#paseojson) at the repository root. Paseo reads these instructions from the repository's working tree:
+Customize wording per repository by adding `metadataGeneration.<key>.instructions` to [`corso.json`](/docs/reference/configuration#corsojson) at the repository root. Corso reads these instructions from the repository's working tree:
 
 ```json
 {
@@ -199,4 +199,4 @@ Customize wording per repository by adding `metadataGeneration.<key>.instruction
 }
 ```
 
-Each key is optional. Setting a key replaces Paseo's default style for that metadata type instead of appending to it, while functional output requirements still apply.
+Each key is optional. Setting a key replaces Corso's default style for that metadata type instead of appending to it, while functional output requirements still apply.

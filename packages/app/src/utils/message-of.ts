@@ -1,4 +1,4 @@
-import { DaemonRpcError } from "@getpaseo/client";
+import { DaemonRpcError } from "@corso/client";
 
 /** What the host said, never a request type or a code. */
 export function messageOf(error: unknown): string {

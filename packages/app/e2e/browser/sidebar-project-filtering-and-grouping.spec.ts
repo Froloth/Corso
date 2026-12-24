@@ -54,8 +54,8 @@ const PRIMARY_HOST_LABEL = "Primary Host";
 const SECONDARY_HOST_LABEL = "Secondary Host";
 const LEGACY_PRIMARY_HOST_LABEL = "Legacy Primary Host";
 const LEGACY_SECONDARY_HOST_LABEL = "Legacy Secondary Host";
-const GROUPED_PROJECT_NAME = "paseo-e2e/grouped-project";
-const SHARED_REMOTE_URL = "https://github.com/paseo-e2e/grouped-project.git";
+const GROUPED_PROJECT_NAME = "corso-e2e/grouped-project";
+const SHARED_REMOTE_URL = "https://github.com/corso-e2e/grouped-project.git";
 const SUBDIRECTORY = path.join("packages", "app");
 const REPO_FILES = [{ path: path.join(SUBDIRECTORY, "package.json"), content: "{}\n" }];
 
@@ -100,7 +100,7 @@ async function createProject(
 }
 
 async function removePersistedProjectKeys(host: IsolatedHostDaemon): Promise<void> {
-  const projectsPath = path.join(host.paseoHome, "projects", "projects.json");
+  const projectsPath = path.join(host.corsoHome, "projects", "projects.json");
   const projects = JSON.parse(await readFile(projectsPath, "utf8")) as Array<
     Record<string, unknown>
   >;
@@ -109,7 +109,7 @@ async function removePersistedProjectKeys(host: IsolatedHostDaemon): Promise<voi
 }
 
 async function seedManyProjects(): Promise<{ cleanup(): Promise<void> }> {
-  const parentDirectory = await mkdtemp(path.join(tmpdir(), "paseo-e2e-project-filter-"));
+  const parentDirectory = await mkdtemp(path.join(tmpdir(), "corso-e2e-project-filter-"));
   const client = await connectSeedClient();
   try {
     const directoryPaths = Array.from({ length: FILTER_SCROLL_PROJECT_COUNT }, (_, index) =>
@@ -145,7 +145,7 @@ async function seedProjectNamedWithTrailingSpace(): Promise<{
   projectKey: string;
   cleanup(): Promise<void>;
 }> {
-  const parentDirectory = await mkdtemp(path.join(tmpdir(), "paseo-e2e-trailing-space-"));
+  const parentDirectory = await mkdtemp(path.join(tmpdir(), "corso-e2e-trailing-space-"));
   const directoryPath = path.join(parentDirectory, `Reklamation-${randomUUID().slice(0, 8)} `);
   await mkdir(directoryPath);
   await writeFile(path.join(directoryPath, "README.md"), "# Trailing space\n");
@@ -717,7 +717,7 @@ test.describe("Sidebar project grouping and naming", () => {
       await expect(
         page.getByTestId(`sidebar-project-row-${projectEquivalenceViewKey(project.projectKey)}`),
       ).toBeVisible({ timeout: 60_000 });
-      await expect(page.getByText("Paseo ran into a problem.")).toHaveCount(0);
+      await expect(page.getByText("Corso ran into a problem.")).toHaveCount(0);
     } finally {
       await project.cleanup();
     }

@@ -27,7 +27,7 @@ esac
 `;
 
 function runAndWait({ polls, conclusion }) {
-  const sim = mkdtempSync(path.join(tmpdir(), "paseo-run-and-wait-"));
+  const sim = mkdtempSync(path.join(tmpdir(), "corso-run-and-wait-"));
   try {
     mkdirSync(path.join(sim, "bin"));
     writeFileSync(path.join(sim, "bin", "gh"), FAKE_GH);
@@ -43,7 +43,7 @@ function runAndWait({ polls, conclusion }) {
         SIM: sim,
         CONCLUSION: conclusion,
         GITHUB_SERVER_URL: "https://github.com",
-        GITHUB_REPOSITORY: "getpaseo/paseo",
+        GITHUB_REPOSITORY: "bbdyno/Corso",
       },
     });
   } finally {

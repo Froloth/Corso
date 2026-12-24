@@ -2,7 +2,7 @@ import {
   DirectoryFieldValueSchema,
   type DirectoryFieldValue,
   type ProviderConfigField,
-} from "@getpaseo/protocol/provider-config";
+} from "@corso/protocol/provider-config";
 import { useCallback, useState, useRef, useLayoutEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";

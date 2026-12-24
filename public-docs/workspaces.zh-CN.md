@@ -6,7 +6,7 @@ nav: 工作区
 
 # 工作区 {#workspaces}
 
-工作区是 Paseo 中的基本工作单元。它指向 daemon 主机上的一个具体工作目录，并容纳该任务涉及的所有 Agent 会话、终端、文件编辑器、diff 和浏览器标签页。
+工作区是 Corso 中的基本工作单元。它指向 daemon 主机上的一个具体工作目录，并容纳该任务涉及的所有 Agent 会话、终端、文件编辑器、diff 和浏览器标签页。
 
 ## 项目包含工作区 {#projects-contain-workspaces}
 
@@ -33,22 +33,22 @@ Agent 会话在工作区中运行，每个会话以一个标签页打开。同�
 
 - **项目目录**：使用项目自身的目录，例如你的主检出。当会话需要共享磁盘上已有的文件时选择此项。
 - **新建 worktree**：创建专用的 Git worktree，拥有独立的目录和分支。当任务需要隔离的文件副本时选择此项。
-- **已有 worktree**：打开磁盘上已有的 Git worktree，沿用其当前检出的分支。列表会显示该仓库的所有 Git worktree，包括在 Paseo 之外创建的 worktree。
+- **已有 worktree**：打开磁盘上已有的 Git worktree，沿用其当前检出的分支。列表会显示该仓库的所有 Git worktree，包括在 Corso 之外创建的 worktree。
 
-多个工作区可以共享同一个 worktree。对于 Paseo 创建的 worktree，只有在最后一个引用它的工作区被归档后，Paseo 才会删除该 worktree。Paseo 不会删除不是由它创建的 worktree。
+多个工作区可以共享同一个 worktree。对于 Corso 创建的 worktree，只有在最后一个引用它的工作区被归档后，Corso 才会删除该 worktree。Corso 不会删除不是由它创建的 worktree。
 
 ## 创建工作区 {#create-a-workspace}
 
-在应用的 **新建工作区** 界面中创建工作区，或使用 [CLI 工作区命令](/docs/reference/cli#paseo-workspace)：
+在应用的 **新建工作区** 界面中创建工作区，或使用 [CLI 工作区命令](/docs/reference/cli#corso-workspace)：
 
 ```bash
-paseo workspace create --isolation local --path ~/dev/my-app --title main
-paseo workspace create --isolation worktree --path ~/dev/my-app --base origin/main
+corso workspace create --isolation local --path ~/dev/my-app --title main
+corso workspace create --isolation worktree --path ~/dev/my-app --base origin/main
 ```
 
 你可以先创建工作区而不立即启动 Agent 会话。工作目录会立即就绪，你可以先打开终端、启动服务或浏览文件，稍后再添加 Agent 会话。
 
-创建工作区和启动 Agent 会话是两个独立的操作。[CLI](/docs/cli#context-and-targets) 说明了 `paseo run` 如何根据参数和调用者上下文选择或创建工作区。
+创建工作区和启动 Agent 会话是两个独立的操作。[CLI](/docs/cli#context-and-targets) 说明了 `corso run` 如何根据参数和调用者上下文选择或创建工作区。
 
 ## 并行运行任务 {#run-parallel-tasks}
 
@@ -75,7 +75,7 @@ paseo workspace create --isolation worktree --path ~/dev/my-app --base origin/ma
 
 在工作区中，从 Command Center 打开 **新建终端** 来安装依赖、运行测试或启动本地开发服务器。
 
-由于不同 worktree 中的进程仍共享本机网络端口，请为每个运行中的服务器指定不同端口。要为每个 worktree 自动运行初始化命令并分配独立服务端口，请配置 [`paseo.json`](/docs/worktrees#paseojson)。
+由于不同 worktree 中的进程仍共享本机网络端口，请为每个运行中的服务器指定不同端口。要为每个 worktree 自动运行初始化命令并分配独立服务端口，请配置 [`corso.json`](/docs/worktrees#corsojson)。
 
 对于网页应用，在桌面应用中打开 **新建浏览器** 并访问该工作区的开发服务器 URL。验证完第一个实现后，切换到另一个工作区测试第二个实现。
 
@@ -87,6 +87,6 @@ paseo workspace create --isolation worktree --path ~/dev/my-app --base origin/ma
 
 确认 diff 和测试通过后，在工作区终端中或通过 Agent 会话提交代码并创建 PR。
 
-对于相互独立的任务，分别合并各自对应的分支。对于相互竞争的实现方案，保留需要的版本并[归档另一个工作区](/docs/worktrees#manage-the-workspace)；当不再有工作区引用 Paseo 管理的 worktree 时，Paseo 会运行清理脚本并删除该 worktree 目录。
+对于相互独立的任务，分别合并各自对应的分支。对于相互竞争的实现方案，保留需要的版本并[归档另一个工作区](/docs/worktrees#manage-the-workspace)；当不再有工作区引用 Corso 管理的 worktree 时，Corso 会运行清理脚本并删除该 worktree 目录。
 
 如果想让 Agent 自动创建工作区、启动执行者并收集结果，请使用[编排](/docs/orchestration)。要按仓库自动配置 worktree 初始化钩子、脚本和服务，请配置 [Git worktree](/docs/worktrees)。

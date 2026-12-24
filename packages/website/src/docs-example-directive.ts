@@ -2,7 +2,7 @@ import GithubSlugger from "github-slugger";
 import type { Root } from "mdast";
 import { takeAnchorId } from "./docs-anchor-ids.js";
 
-// `:::example[Answer a Slack mention]` and `:::entry[\`paseo run\` — Launch an agent {#paseo-run}]`
+// `:::example[Answer a Slack mention]` and `:::entry[\`corso run\` — Launch an agent {#corso-run}]`
 // become `<details>` blocks without turning on raw HTML via rehype-raw.
 const DIRECTIVES: Record<string, { detailsClass: string; summaryClass: string }> = {
   example: {

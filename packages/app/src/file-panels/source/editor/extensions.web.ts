@@ -12,7 +12,7 @@ import {
   keymap,
   lineNumbers,
 } from "@codemirror/view";
-import type { HighlightStyle } from "@getpaseo/highlight/themes";
+import type { HighlightStyle } from "@corso/highlight/themes";
 import { createCodeMirrorHighlightStyle } from "./highlight-style";
 
 export interface EditorVisualTheme {

@@ -9,7 +9,7 @@ import {
   getCheckoutDiff,
 } from "./checkout-git.js";
 import { createTempDirSync } from "../test-utils/temp-dir.js";
-import { writePaseoWorktreeMetadata } from "./worktree-metadata.js";
+import { writeCorsoWorktreeMetadata } from "./worktree-metadata.js";
 
 function git(args: string[], cwd?: string): void {
   execFileSync("git", args, cwd ? { cwd } : {});
@@ -167,7 +167,7 @@ describe("listCheckoutCommits", () => {
     mkdirSync(join(worktreesRoot, "repo-hash"), { recursive: true });
     git(["worktree", "add", "-b", "feature", worktreeDir], repoDir);
     commitFile(worktreeDir, "feature.txt", "feature\n", "Feature work");
-    await writePaseoWorktreeMetadata(worktreeDir, { baseRefName: "deleted-base" });
+    await writeCorsoWorktreeMetadata(worktreeDir, { baseRefName: "deleted-base" });
 
     const { baseRef, commits } = await listCheckoutCommits({
       cwd: worktreeDir,
@@ -471,7 +471,7 @@ it("compares tag-based worktrees in status, history and legacy diff modes", asyn
   const context = { worktreesRoot };
   git(["tag", "v1"], mainRepoDir);
   git(["worktree", "add", "-b", "tag-feature", repoDir, "v1"], mainRepoDir);
-  await writePaseoWorktreeMetadata(repoDir, { baseRefName: "refs/tags/v1" });
+  await writeCorsoWorktreeMetadata(repoDir, { baseRefName: "refs/tags/v1" });
   commitFile(repoDir, "tag.txt", "committed\n", "tag feature");
   writeFileSync(join(repoDir, "tag.txt"), "edited\n");
   const status = await getCheckoutStatus(repoDir, context);

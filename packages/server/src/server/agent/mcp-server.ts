@@ -5,15 +5,15 @@ import type {
   StandardSchemaWithJSON,
 } from "@modelcontextprotocol/server";
 
-import { addModelVisibleStructuredContent } from "./tools/paseo-tool-serialization.js";
-import { createPaseoToolCatalog, type PaseoToolHostDependencies } from "./tools/paseo-tools.js";
-import type { PaseoToolCatalog, PaseoToolResult } from "./tools/types.js";
+import { addModelVisibleStructuredContent } from "./tools/corso-tool-serialization.js";
+import { createCorsoToolCatalog, type CorsoToolHostDependencies } from "./tools/corso-tools.js";
+import type { CorsoToolCatalog, CorsoToolResult } from "./tools/types.js";
 
-export type AgentMcpServerOptions = PaseoToolHostDependencies;
+export type AgentMcpServerOptions = CorsoToolHostDependencies;
 
 type McpToolContext = ServerContext;
 
-function toMcpToolResult(result: PaseoToolResult): CallToolResult {
+function toMcpToolResult(result: CorsoToolResult): CallToolResult {
   const modelVisibleResult = addModelVisibleStructuredContent(result);
   return {
     content: modelVisibleResult.content as CallToolResult["content"],
@@ -42,15 +42,15 @@ function createProgressNotifier(context?: McpToolContext): (() => void) | undefi
 }
 
 export async function createAgentMcpServer(options: AgentMcpServerOptions): Promise<McpServer> {
-  return createPaseoMcpServer(await createPaseoToolCatalog(options), {
+  return createCorsoMcpServer(await createCorsoToolCatalog(options), {
     name: "agent-mcp",
     version: "2.0.0",
   });
 }
 
 /** An MCP server that serves exactly the tools in `catalog`, even when it has none. */
-export function createPaseoMcpServer(
-  catalog: PaseoToolCatalog,
+export function createCorsoMcpServer(
+  catalog: CorsoToolCatalog,
   info: { name: string; version: string },
 ): McpServer {
   // Declaring the capability up front keeps tools/list answering with an empty list.
@@ -62,7 +62,7 @@ export function createPaseoMcpServer(
       {
         title: tool.title,
         description: tool.description,
-        // Paseo declares tool schemas through the `zod` root entry; the SDK types
+        // Corso declares tool schemas through the `zod` root entry; the SDK types
         // its input schema through the `zod/v4` core entry. Both are the same zod
         // runtime, but the two entry points carry distinct type identities, so a
         // single narrowing cast is required at this boundary.

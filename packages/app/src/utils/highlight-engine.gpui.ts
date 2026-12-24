@@ -5,7 +5,7 @@ import type { HighlightEngine } from "./highlight-cache";
 // after a JavaScript task, so an asynchronous compile can hang while the app is idle.
 // Outside a browser the engine may compile synchronously on first use, at any size.
 export function loadHighlightEngine(
-  importEngine: () => Promise<HighlightEngine> = () => import("@getpaseo/highlight"),
+  importEngine: () => Promise<HighlightEngine> = () => import("@corso/highlight"),
 ): Promise<HighlightEngine> {
   return importEngine();
 }

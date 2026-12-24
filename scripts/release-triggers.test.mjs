@@ -277,11 +277,11 @@ test("Nightly unifies GPUI without separate workflow chaining or GPUI_NIGHTLY_UP
   );
 });
 
-test("nightly-ios.yml is workflow_dispatch-only and distributes to the Paseo Beta TestFlight group", () => {
+test("nightly-ios.yml is workflow_dispatch-only and distributes to the Corso Beta TestFlight group", () => {
   const path = "packages/app/.eas/workflows/nightly-ios.yml";
   const workflow = workflows.get(path);
   assert.deepEqual(Object.keys(triggersOf(workflow)), ["workflow_dispatch"]);
-  assert.deepEqual(workflow.jobs.distribute_ios.params.external_groups, ["Paseo Beta"]);
+  assert.deepEqual(workflow.jobs.distribute_ios.params.external_groups, ["Corso Beta"]);
   assert.equal(workflow.jobs.distribute_ios.params.wait_processing_timeout_seconds, 3600);
   for (const tag of ["v0.21.4", "v0.21.4-beta.1", NIGHTLY_TAG]) {
     assert.ok(!startedWorkflows({ name: "push", tag }).includes(path), tag);
@@ -434,7 +434,7 @@ test("a Nightly npm dispatch runs the publish job", () => {
   const inputs = {
     nightly_version: NIGHTLY_VERSION,
     nightly_commit: "0123456789abcdef0123456789abcdef01234567",
-    package: "@getpaseo/highlight",
+    package: "@corso/highlight",
     dry_run: false,
   };
   const github = { event_name: "workflow_dispatch", ref: "refs/heads/main", ref_name: "main" };

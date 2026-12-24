@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it } from "vitest";
 // electron-builder's NSIS installer asks PowerShell whether the app is still running before it
 // installs. In Windows PowerShell 5.1 `.Count` on a single CimInstance is `$null`, so one
 // running process looked like none, and a silent update installed over a running app and
-// failed (getpaseo/paseo#13138, electron-userland/electron-builder#10454). patches/ wraps the
+// failed (bbdyno/Corso#13138, electron-userland/electron-builder#10454). patches/ wraps the
 // pipeline in `@(...)`.
 const requireFromTest = createRequire(import.meta.url);
 const templatePath = join(
@@ -32,7 +32,7 @@ function readFindProcessScript(installDirectory: string): string {
 
 describe("installer process detection", () => {
   it("counts the pipeline as an array so one running process is still found", () => {
-    expect(readFindProcessScript("C:\\Paseo")).toContain("@(Get-CimInstance");
+    expect(readFindProcessScript("C:\\Corso")).toContain("@(Get-CimInstance");
   });
 });
 
@@ -59,7 +59,7 @@ describe.runIf(process.platform === "win32")("installer process detection in Pow
   }
 
   async function installDirectoryWithRunning(count: number): Promise<string> {
-    const directory = realpathSync.native(mkdtempSync(join(tmpdir(), "paseo-installer-")));
+    const directory = realpathSync.native(mkdtempSync(join(tmpdir(), "corso-installer-")));
     directories.push(directory);
     const executable = join(directory, basename(process.execPath));
     copyFileSync(process.execPath, executable);

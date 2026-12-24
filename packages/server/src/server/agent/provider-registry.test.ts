@@ -499,7 +499,7 @@ vi.mock("./providers/kimi-acp-agent.js", () => ({
   },
 }));
 
-import { ProviderOverridesSchema } from "@getpaseo/protocol/provider-config";
+import { ProviderOverridesSchema } from "@corso/protocol/provider-config";
 import {
   AGENT_PROVIDER_DEFINITIONS,
   buildProviderRegistry,
@@ -1819,8 +1819,8 @@ test("docs/custom-providers.md built-in and derived examples resolve to the expe
     omp: { enabled: true },
     opencode: {
       env: {
-        PASEO_OPENCODE_SERVER_URL: "http://127.0.0.1:4096",
-        PASEO_OPENCODE_SERVER_PASSWORD: "secret-password",
+        CORSO_OPENCODE_SERVER_URL: "http://127.0.0.1:4096",
+        CORSO_OPENCODE_SERVER_PASSWORD: "secret-password",
       },
     },
     "my-claude": {
@@ -1922,8 +1922,8 @@ test("docs/custom-providers.md built-in and derived examples resolve to the expe
   expect(registry.copilot.enabled).toBe(false);
   expect(registry.omp.enabled).toBe(true);
   expect(registry.opencode.configuration?.runtimeSettings?.env).toEqual({
-    PASEO_OPENCODE_SERVER_URL: "http://127.0.0.1:4096",
-    PASEO_OPENCODE_SERVER_PASSWORD: "secret-password",
+    CORSO_OPENCODE_SERVER_URL: "http://127.0.0.1:4096",
+    CORSO_OPENCODE_SERVER_PASSWORD: "secret-password",
   });
   // Extending claude inherits claude's base command override too.
   expect(registry["my-claude"].configuration?.runtimeSettings).toEqual({

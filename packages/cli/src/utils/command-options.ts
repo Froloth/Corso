@@ -9,7 +9,7 @@ const localCommands = new WeakSet<Command>();
 
 export function addLocalDaemonOptions<T extends Command>(command: T): T {
   localCommands.add(command);
-  command.option("--home <path>", "Local daemon home (default: ~/.paseo)");
+  command.option("--home <path>", "Local daemon home (default: ~/.corso)");
   return command;
 }
 
@@ -48,7 +48,7 @@ export interface SubcommandSelectionQuery {
   allowDoubleDash?: boolean;
 }
 
-const DOUBLE_DASH_SENTINEL = "__PASEO_DOUBLE_DASH__";
+const DOUBLE_DASH_SENTINEL = "__CORSO_DOUBLE_DASH__";
 
 function runDrySubcommandParse(
   argv: readonly string[],
@@ -141,7 +141,7 @@ export function addJsonOption<T extends Command>(command: T): T {
 export function addDaemonHostOption<T extends Command>(command: T): T {
   command.option("--host <host>", DAEMON_HOST_OPTION_DESCRIPTION);
   if (!command.options.some((option) => option.long === "--home"))
-    command.option("--home <path>", "Select a local daemon home (default: ~/.paseo)");
+    command.option("--home <path>", "Select a local daemon home (default: ~/.corso)");
   return command;
 }
 

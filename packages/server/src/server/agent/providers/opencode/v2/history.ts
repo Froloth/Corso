@@ -142,12 +142,12 @@ export async function syncTailMessagesByIds(
  */
 function compactSettledMessage(message: SessionMessageInfo): SessionMessageInfo {
   if (message.type === "user") {
-    const schema = message.metadata?.paseoOutputSchema;
+    const schema = message.metadata?.corsoOutputSchema;
     return {
       ...message,
       text: "",
       ...(schema !== undefined
-        ? { metadata: { paseoOutputSchema: schema } }
+        ? { metadata: { corsoOutputSchema: schema } }
         : { metadata: undefined }),
     };
   }
@@ -157,7 +157,7 @@ function compactSettledMessage(message: SessionMessageInfo): SessionMessageInfo 
     if (part.type !== "tool") continue;
     const structured =
       part.name === STRUCTURED_OUTPUT_TOOL && part.state.status === "completed"
-        ? part.state.metadata?.paseoStructuredOutput
+        ? part.state.metadata?.corsoStructuredOutput
         : undefined;
     if (part.state.status === "completed") {
       compactedTools.push({
@@ -166,7 +166,7 @@ function compactSettledMessage(message: SessionMessageInfo): SessionMessageInfo 
           status: "completed",
           input: {},
           content: [{ type: "text", text: "" }],
-          metadata: structured !== undefined ? { paseoStructuredOutput: structured } : {},
+          metadata: structured !== undefined ? { corsoStructuredOutput: structured } : {},
         },
       });
     } else if (part.state.status === "error") {

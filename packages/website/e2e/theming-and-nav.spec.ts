@@ -197,7 +197,7 @@ for (const viewport of [
       await waitForHydration(page);
 
       const header = page.locator("header").first();
-      const brand = header.getByRole("link", { name: "Paseo" });
+      const brand = header.getByRole("link", { name: "Corso" });
       const nav = header.getByRole("navigation", { name: "Primary navigation" });
       const github = header.getByRole("link", { name: /GitHub/ });
       const [headerBox, brandBox, navBox, githubBox] = await Promise.all([
@@ -264,7 +264,7 @@ test.describe("mobile navigation and docs drawers", () => {
     });
 
     await test.step("puts every row on one left rail at one height", async () => {
-      const logoLeft = await dialog.getByRole("link", { name: "Paseo" }).evaluate(leftEdge);
+      const logoLeft = await dialog.getByRole("link", { name: "Corso" }).evaluate(leftEdge);
       const rows = await dialog
         .locator("nav a, section a, section button")
         .evaluateAll(measureDrawerRows);

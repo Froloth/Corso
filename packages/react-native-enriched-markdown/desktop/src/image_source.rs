@@ -1,6 +1,6 @@
 //! Which image URLs the Markdown renderer loads, and how.
 //!
-//! By the time Markdown reaches the renderer, Paseo's app layer has already
+//! By the time Markdown reaches the renderer, Corso's app layer has already
 //! acquired workspace images and rewritten them to `file://` URLs it owns, and
 //! it has dropped sources it will not show. The renderer therefore loads only
 //! absolute URLs it can identify: `http(s)://`, `file://` and `data:`. A bare
@@ -143,9 +143,9 @@ mod tests {
     #[test]
     fn file_urls_become_decoded_paths_and_ignore_query_and_fragment() {
         assert_eq!(
-            resolve_image_source("file:///tmp/paseo/a%20b.png"),
+            resolve_image_source("file:///tmp/corso/a%20b.png"),
             Some(ImageSource(Source::File(PathBuf::from(
-                "/tmp/paseo/a b.png"
+                "/tmp/corso/a b.png"
             ))))
         );
         assert_eq!(

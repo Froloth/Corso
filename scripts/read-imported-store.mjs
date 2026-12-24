@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 
 /**
- * Runs `read` over a home's `paseo.db`, read-only so a running daemon is not disturbed. Returns
+ * Runs `read` over a home's `corso.db`, read-only so a running daemon is not disturbed. Returns
  * null unless the store that owns `metaTable` has imported its JSON: the daemon records that in the
  * same transaction as the last imported rows.
  */

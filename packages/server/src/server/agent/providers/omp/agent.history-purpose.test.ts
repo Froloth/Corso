@@ -11,7 +11,7 @@ import { FakeOmp } from "./test-utils/fake-omp.js";
 test("archived OMP history replays messages and todos without leaving a runtime", async () => {
   // The todo snapshot comes last; it must carry the session's time, not the time of this
   // replay, or the last turn's footer reads "Worked for <days>" ending now.
-  const directory = await mkdtemp(join(tmpdir(), "paseo-omp-history-purpose-"));
+  const directory = await mkdtemp(join(tmpdir(), "corso-omp-history-purpose-"));
   const sessionFile = join(directory, "session.jsonl");
   const entries = [
     { type: "session", id: "root", parentId: null },

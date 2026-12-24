@@ -1,4 +1,4 @@
-import type { DaemonSessionSummary } from "@getpaseo/protocol/daemon-clients";
+import type { DaemonSessionSummary } from "@corso/protocol/daemon-clients";
 
 /** The host's live sessions, or why they cannot be listed. Reading them needs `access.manage`. */
 export type LiveClients =

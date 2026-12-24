@@ -1,4 +1,4 @@
-import type { ParsedDiffFile } from "@getpaseo/protocol/messages";
+import type { ParsedDiffFile } from "@corso/protocol/messages";
 import type { BuildDiffDocumentModelInput, DiffPalette, TextMeasurer } from "./types";
 
 export const testDiffPalette: DiffPalette = {

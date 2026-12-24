@@ -1,0 +1,764 @@
+import { measureMainThreadWork } from "../../test-utils/main-thread-work.js";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
+import pino from "pino";
+import { createCorsoDaemon } from "../bootstrap.js";
+import { BuiltinPluginLoader } from "./builtin/index.js";
+import { loadConfig } from "../config.js";
+import { createRequire } from "node:module";
+import { runInNewContext } from "node:vm";
+import { fileURLToPath } from "node:url";
+import { build } from "esbuild";
+import { EventEmitter, once } from "node:events";
+import { resolveDaemonVersion } from "../daemon-version.js";
+import { getHostName } from "../host-name.js";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { expect, test } from "vitest";
+import { z } from "zod";
+import { createTempDir } from "../../test-utils/temp-dir.js";
+import { DaemonClient } from "../test-utils/daemon-client.js";
+import { createTestCorsoDaemon } from "../test-utils/corso-daemon.js";
+import { createTestAgentClient, createTestAgentClients } from "../test-utils/fake-agent-client.js";
+
+test.each(["React Native", "native"])(
+  "provider readiness works with %s AbortController",
+  async (runtime) => {
+    const require = createRequire(import.meta.url);
+    const reactNativeRequire = createRequire(require.resolve("react-native/package.json"));
+    const { AbortController: ReactNativeAbortController } = reactNativeRequire(
+      "abort-controller/dist/abort-controller",
+    );
+    const bundle = await build({
+      entryPoints: [fileURLToPath(new URL("../../../../client/src/index.ts", import.meta.url))],
+      bundle: true,
+      write: false,
+      format: "iife",
+      globalName: "corsoSdk",
+      platform: "browser",
+    });
+    // A separate runtime starts with React Native's real abort implementation.
+    // Node's globals and the daemon's runtime remain unchanged.
+    const sdk: typeof import("@corso/client") = runInNewContext(
+      `${bundle.outputFiles[0]!.text}\ncorsoSdk`,
+      {
+        AbortController: runtime === "React Native" ? ReactNativeAbortController : AbortController,
+        setTimeout,
+        clearTimeout,
+        queueMicrotask,
+        TextEncoder,
+        TextDecoder,
+      },
+    );
+    const daemon = await createTestCorsoDaemon({ mcpEnabled: false });
+    const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
+    const api = sdk.createCorsoApi(client);
+    try {
+      await client.connect();
+      const snapshot = await api.providers.waitForReady({ cwd: daemon.workDir });
+      expect(snapshot.entries.length).toBeGreaterThan(0);
+      expect(snapshot.entries.every((entry) => entry.status !== "loading")).toBe(true);
+      const waiting = api.providers.waitForReady({ cwd: daemon.workDir });
+      const canceled = expect(waiting).rejects.toThrow(/disposed|released/);
+      await api.dispose();
+      await canceled;
+      const { diagnostic } = await client.collectDiagnostics();
+      expect(diagnostic).toContain("Source registrations: 0");
+      expect(diagnostic).toContain("Producer listeners: 0");
+      expect(() => api.providers.waitForReady()).toThrow("disposed");
+    } finally {
+      await api.dispose();
+      await client.close();
+      await daemon.close();
+    }
+  },
+);
+
+test("plugin handlers create workspaces and agents through their Corso API", async () => {
+  const pluginDirectory = await createTempDir("corso-api-plugin-");
+  const workspaceDirectory = await createTempDir("corso-api-workspace-");
+  await writeFile(
+    path.join(pluginDirectory, "corso-plugin.json"),
+    JSON.stringify({
+      id: "corso-api",
+      requirements: { corso: `>=${resolveDaemonVersion(import.meta.url)}` },
+    }),
+  );
+  await writeFile(
+    path.join(pluginDirectory, "index.server.ts"),
+    `import { defineRpc } from "@corso/plugin";
+import { type PluginServerContext } from "@corso/plugin/server";
+import { z } from "zod";
+
+const create = defineRpc({
+  name: "create",
+  input: z.object({ path: z.string() }),
+  output: z.object({ workspaceId: z.string(), agentId: z.string() }),
+});
+
+const list = defineRpc({
+  name: "list",
+  input: z.object({}),
+  output: z.object({ agentIds: z.array(z.string()) }),
+});
+
+const append = defineRpc({
+  name: "append",
+  input: z.object({ agentId: z.string(), status: z.string() }),
+  output: z.object({ seq: z.number(), epoch: z.string() }),
+});
+
+const patchWorkspaceMetadata = defineRpc({
+  name: "patch-workspace-metadata",
+  input: z.object({ workspaceId: z.string() }),
+  output: z.object({
+    before: z.record(z.string(), z.unknown()).nullable(),
+    after: z.record(z.string(), z.unknown()).nullable(),
+  }),
+});
+
+export default function contribute(server: PluginServerContext) {
+  server.handle(create, async ({ path }, { corso }) => {
+    const workspace = await corso.workspaces.create({
+      source: { kind: "directory", path },
+      title: "Plugin workspace",
+      metadata: {
+        issues: ["https://github.com/bbdyno/Corso/issues/1"],
+        draft: true,
+      },
+    });
+    const agent = await workspace.agents.create({
+      config: { provider: "pi/test" },
+      prompt: "Created by a plugin handler",
+    });
+    return { workspaceId: workspace.id, agentId: agent.id };
+  });
+  server.handle(list, async (_input, { corso }) => {
+    const result = await corso.agents.list({ page: { limit: 100 } });
+    return { agentIds: result.entries.map((entry) => entry.agent.id) };
+  });
+  server.handle(append, ({ agentId, status }, { corso }) =>
+    corso.agents.ref(agentId).timeline.append({
+      type: "plugin",
+      id: "review-1",
+      kind: "review",
+      version: 1,
+      data: { status },
+    }),
+  );
+  server.handle(patchWorkspaceMetadata, async ({ workspaceId }, { corso }) => {
+    const handle = corso.workspaces.ref(workspaceId);
+    await handle.refresh();
+    const before = handle.metadata;
+    await handle.setMetadata({
+      issues: [
+        "https://github.com/bbdyno/Corso/issues/1",
+        "https://github.com/bbdyno/Corso/issues/2",
+      ],
+      body: "Updated via plugin handle",
+      draft: null,
+    });
+    return { before, after: handle.metadata };
+  });
+  return () => undefined;
+}`,
+  );
+
+  const daemon = await createTestCorsoDaemon({
+    agentClients: { ...createTestAgentClients(), pi: createTestAgentClient("pi") },
+  });
+  const client = new DaemonClient({
+    url: `ws://127.0.0.1:${daemon.port}/ws`,
+    appVersion: "0.4.0",
+  });
+
+  try {
+    await client.connect();
+    await client.patchDaemonConfig({ pluginsEnabled: true });
+    await expect(client.installDirectoryPlugin(pluginDirectory)).resolves.toMatchObject({
+      id: "corso-api",
+      status: "running",
+    });
+
+    const created = await client.invokePluginRpc("corso-api", "create", {
+      path: workspaceDirectory,
+    });
+
+    expect(created).toEqual({
+      workspaceId: expect.stringMatching(/^wks_/),
+      agentId: expect.stringMatching(/^[0-9a-f-]{36}$/),
+    });
+    if (typeof created !== "object" || created === null) {
+      throw new Error("Plugin returned an invalid creation result");
+    }
+    const listed = await client.invokePluginRpc("corso-api", "list", {});
+    expect(listed).toEqual({
+      agentIds: expect.arrayContaining([Reflect.get(created, "agentId")]),
+    });
+    const agentId = Reflect.get(created, "agentId");
+    await expect(
+      client.invokePluginRpc("corso-api", "append", { agentId, status: "running" }),
+    ).resolves.toEqual({ seq: expect.any(Number), epoch: expect.any(String) });
+    await client.invokePluginRpc("corso-api", "append", { agentId, status: "complete" });
+    const timeline = await client.fetchAgentTimeline(agentId, { projection: "projected" });
+    expect(timeline.entries.filter((entry) => entry.item.type === "plugin")).toEqual([
+      expect.objectContaining({
+        item: expect.objectContaining({
+          type: "plugin",
+          id: "review-1",
+          pluginId: "corso-api",
+          data: { status: "complete" },
+        }),
+      }),
+    ]);
+    const workspaceId = Reflect.get(created, "workspaceId");
+    await expect(
+      client.invokePluginRpc("corso-api", "patch-workspace-metadata", { workspaceId }),
+    ).resolves.toEqual({
+      before: {
+        issues: ["https://github.com/bbdyno/Corso/issues/1"],
+        draft: true,
+      },
+      after: {
+        issues: [
+          "https://github.com/bbdyno/Corso/issues/1",
+          "https://github.com/bbdyno/Corso/issues/2",
+        ],
+        body: "Updated via plugin handle",
+      },
+    });
+    await client.removePlugin("corso-api");
+    const workspaces = await client.fetchWorkspaces();
+    const agents = await client.fetchAgents();
+    expect(workspaces.entries).toContainEqual(
+      expect.objectContaining({
+        id: workspaceId,
+        metadata: {
+          issues: [
+            "https://github.com/bbdyno/Corso/issues/1",
+            "https://github.com/bbdyno/Corso/issues/2",
+          ],
+          body: "Updated via plugin handle",
+        },
+      }),
+    );
+    expect(agents.entries.map((entry) => entry.agent.id)).toContain(
+      Reflect.get(created, "agentId"),
+    );
+  } finally {
+    await client.close().catch(() => undefined);
+    await daemon.close();
+  }
+}, 60_000);
+
+/** Installs a server-only plugin on a fresh daemon. `close` shuts down the client and daemon. */
+async function installServerPlugin({ id, source }: { id: string; source: string }) {
+  const pluginDirectory = await createTempDir(`${id}-plugin-`);
+  await writeFile(
+    path.join(pluginDirectory, "corso-plugin.json"),
+    JSON.stringify({
+      id,
+      requirements: { corso: `>=${resolveDaemonVersion(import.meta.url)}` },
+    }),
+  );
+  await writeFile(path.join(pluginDirectory, "index.server.ts"), source);
+
+  const daemon = await createTestCorsoDaemon({ mcpEnabled: false });
+  const client = new DaemonClient({
+    url: `ws://127.0.0.1:${daemon.port}/ws`,
+    appVersion: "0.4.0",
+  });
+  const close = async () => {
+    await client.close();
+    await daemon.close();
+  };
+  try {
+    await client.connect();
+    await client.patchDaemonConfig({ pluginsEnabled: true });
+    await expect(client.installDirectoryPlugin(pluginDirectory)).resolves.toMatchObject({
+      status: "running",
+    });
+  } catch (error) {
+    await close();
+    throw error;
+  }
+  return { pluginDirectory, daemon, client, close };
+}
+
+test("a server plugin reads its host and keeps its data directory across its lifecycle", async () => {
+  const source = `import { appendFile, readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { defineRpc } from "@corso/plugin";
+import { z } from "zod";
+
+const remember = defineRpc({ name: "remember", input: z.object({ note: z.string() }), output: z.object({}) });
+const inspect = defineRpc({ name: "inspect", input: z.object({}), output: z.json() });
+
+export default async function contribute(server) {
+  const read = (name) => readFile(path.join(server.dataDir, name), "utf8").catch(() => "");
+  // Fails the load unless the directory exists before contribute runs.
+  await appendFile(path.join(server.dataDir, "starts.txt"), "start\\n");
+  const startedWith = await read("note.txt");
+  server.handle(remember, async ({ note }) => {
+    await writeFile(path.join(server.dataDir, "note.txt"), note);
+    return {};
+  });
+  server.handle(inspect, async (_input, { corso }) => ({
+    host: server.host,
+    self: (await corso.hosts.list()).self,
+    dataDir: server.dataDir,
+    startedWith,
+    starts: (await read("starts.txt")).split("\\n").filter(Boolean).length,
+    stops: (await read("stops.txt")).split("\\n").filter(Boolean).length,
+  }));
+  return () => appendFile(path.join(server.dataDir, "stops.txt"), "stop\\n");
+}`;
+
+  const { pluginDirectory, daemon, client, close } = await installServerPlugin({
+    id: "data-dir",
+    source,
+  });
+  const inspect = () => client.invokePluginRpc("data-dir", "inspect", {});
+
+  try {
+    const host = {
+      id: client.getLastServerInfoMessage()?.serverId,
+      label: getHostName(),
+    };
+    const dataDir = path.join(daemon.corsoHome, "plugin-data", "data-dir");
+    await expect(inspect()).resolves.toEqual({
+      host,
+      self: { serverId: host.id, label: host.label },
+      dataDir,
+      startedWith: "",
+      starts: 1,
+      stops: 0,
+    });
+    await client.invokePluginRpc("data-dir", "remember", { note: "kept" });
+
+    await client.reloadPlugin("data-dir");
+    await expect(inspect()).resolves.toMatchObject({ startedWith: "kept", starts: 2, stops: 1 });
+
+    await client.disablePlugin("data-dir");
+    await client.enablePlugin("data-dir");
+    await expect(inspect()).resolves.toMatchObject({ startedWith: "kept", starts: 3, stops: 2 });
+
+    await client.removePlugin("data-dir");
+    await client.installDirectoryPlugin(pluginDirectory);
+    await expect(inspect()).resolves.toMatchObject({ startedWith: "kept", starts: 4, stops: 3 });
+  } finally {
+    await close();
+  }
+}, 60_000);
+
+test("a call-scoped context.corso kept after its handler returns says so", async () => {
+  const source = `import { defineRpc } from "@corso/plugin";
+import { z } from "zod";
+
+const retain = defineRpc({ name: "retain", input: z.object({}), output: z.object({}) });
+const reuse = defineRpc({ name: "reuse", input: z.object({}), output: z.record(z.string(), z.string()) });
+
+export default function contribute(server) {
+  let retained;
+  let agent;
+  let derived;
+  server.handle(retain, async (_input, { corso }) => {
+    retained = corso;
+    agent = corso.agents.ref("agent");
+    derived = await corso.hosts.client((await corso.hosts.list()).self.serverId);
+    return {};
+  });
+  server.handle(reuse, async () => {
+    const calls = {
+      list: () => retained.agents.list(),
+      queue: () => retained.agents.ref("agent").send("hi", { activeTurnBehavior: "queue" }),
+      retainedHandle: () => agent.send("hi", { activeTurnBehavior: "queue" }),
+      observedList: () => retained.agents.list({ subscribe: {} }),
+      events: () => retained.observeEvents(["project.update"]),
+      listener: () => retained.projects.subscribe(() => {}),
+      hosts: () => retained.hosts.list(),
+      createWorkspace: () => retained.workspaces.create({ source: { kind: "directory", path: "/tmp" } }),
+      config: () => retained.config.get(),
+      providers: () => retained.providers.waitForReady(),
+      accounts: () => retained.access.accounts.list(),
+      createWithId: () => retained.workspaces.create({ source: { kind: "directory", path: "/tmp" }, workspaceId: "wks_chosen" }),
+      derivedHosts: () => derived.hosts.list(),
+      derivedConfig: () => derived.config.get(),
+    };
+    const failures = {};
+    for (const [name, call] of Object.entries(calls)) {
+      try {
+        await call();
+        failures[name] = "resolved";
+      } catch (error) {
+        failures[name] = error.message;
+      }
+    }
+    // The plugin's own client outlives every call.
+    await server.corso.agents.list();
+    return failures;
+  });
+  return () => {};
+}`;
+
+  const { client, close } = await installServerPlugin({ id: "retained-corso", source });
+
+  try {
+    await client.invokePluginRpc("retained-corso", "retain", {});
+
+    const disposed =
+      "Caller-scoped context.corso cannot be used after its handler returned; use the current handler's context.corso or server.corso.";
+    const failures = await client.invokePluginRpc("retained-corso", "reuse", {});
+    expect(failures).toEqual({
+      list: disposed,
+      queue: disposed,
+      retainedHandle: disposed,
+      observedList: disposed,
+      events: disposed,
+      listener: disposed,
+      hosts: disposed,
+      createWorkspace: disposed,
+      config: disposed,
+      providers: disposed,
+      accounts: disposed,
+      createWithId: disposed,
+      derivedHosts: disposed,
+      derivedConfig: disposed,
+    });
+  } finally {
+    await close();
+  }
+}, 60_000);
+
+test("password-protected config reload preserves startup auth and session construction does not read config", async () => {
+  const home = await createTempDir("corso-protected-config-reload-");
+  const password = "synthetic-audit-password";
+  const config = loadConfig(home, { env: { CORSO_PASSWORD: password, CORSO_RELAY_ENABLED: "0" } });
+  const daemon = await createCorsoDaemon(
+    {
+      ...config,
+      listen: "127.0.0.1:0",
+      mcpEnabled: false,
+      agentClients: createTestAgentClients(),
+    },
+    pino({ level: "silent" }),
+    {
+      builtinPlugins: new BuiltinPluginLoader(undefined, []),
+      lazyTerminalWorker: true,
+    },
+  );
+  await daemon.start();
+  const target = daemon.getListenTarget();
+  if (target?.type !== "tcp") throw new Error("Expected TCP daemon");
+  const connect = () =>
+    new DaemonClient({ url: `ws://127.0.0.1:${target.port}/ws`, password, appVersion: "0.4.0" });
+  const client = connect();
+  const replacement = connect();
+  try {
+    await client.connect();
+    await client.fetchAgents({ subscribe: {} });
+    const configPath = path.join(home, "config.json");
+    await writeFile(configPath, JSON.stringify({ daemon: { browserTools: { enabled: true } } }));
+    const { result: reloaded, blockingMs } = await measureMainThreadWork(
+      "daemon config reload main-thread work",
+      () => client.reloadDaemonConfig(),
+    );
+    expect(reloaded.appliedPaths).toContain("daemon.browserTools.enabled");
+    expect(blockingMs).toBeLessThan(50);
+    expect((await client.getDaemonConfig()).config.browserTools.enabled).toBe(true);
+    // A new physical session uses ready daemon state; corrupt config is reported only by an explicit read.
+    await writeFile(configPath, "invalid JSON");
+    await replacement.connect();
+    await replacement.fetchAgents({ subscribe: {} });
+    await expect(replacement.reloadDaemonConfig()).rejects.toThrow("Invalid JSON");
+  } finally {
+    await Promise.all([client.close(), replacement.close()]);
+    await daemon.stop();
+  }
+}, 60_000);
+
+test("daemon config reload enables and disables configured plugins without restarting", async () => {
+  const pluginDirectory = await createTempDir("corso-reload-plugin-");
+  const corsoHomeRoot = await createTempDir("corso-reload-home-");
+  const corsoHome = path.join(corsoHomeRoot, ".corso");
+  await writeFile(
+    path.join(pluginDirectory, "corso-plugin.json"),
+    JSON.stringify({
+      id: "reloadable-plugin",
+      requirements: { corso: `>=${resolveDaemonVersion(import.meta.url)}` },
+    }),
+  );
+  await writeFile(
+    path.join(pluginDirectory, "index.server.ts"),
+    `export default function contribute(server: unknown) {
+  void server;
+  return () => undefined;
+    }`,
+  );
+
+  const plugins = {
+    "reloadable-plugin": { source: "directory" as const, path: pluginDirectory, enabled: true },
+  };
+  await mkdir(corsoHome, { recursive: true });
+  await writeFile(
+    path.join(corsoHome, "config.json"),
+    `${JSON.stringify({ version: 1, pluginsEnabled: false, plugins }, null, 2)}\n`,
+  );
+  const daemon = await createTestCorsoDaemon({
+    corsoHomeRoot,
+    cleanup: false,
+    pluginsEnabled: false,
+    plugins,
+  });
+  const client = new DaemonClient({
+    url: `ws://127.0.0.1:${daemon.port}/ws`,
+    appVersion: "0.4.0",
+  });
+  const configPath = path.join(daemon.corsoHome, "config.json");
+  const catalogChanges = new EventEmitter();
+
+  async function setPluginsEnabled(enabled: boolean): Promise<void> {
+    const config = JSON.parse(await readFile(configPath, "utf8"));
+    await writeFile(
+      configPath,
+      `${JSON.stringify({ ...config, pluginsEnabled: enabled }, null, 2)}\n`,
+    );
+  }
+
+  try {
+    await client.connect();
+    const catalog = client.observeEvents(["status.plugin_catalog_changed"]);
+    catalog.subscribe({
+      snapshot: () => undefined,
+      update: (message) => {
+        if (
+          message.type === "status" &&
+          message.payload.status === "plugin_catalog_changed" &&
+          message.payload.pluginId === "reloadable-plugin"
+        ) {
+          catalogChanges.emit("changed");
+        }
+      },
+    });
+    await catalog.ready;
+    await expect(client.listPlugins()).resolves.toEqual([
+      expect.objectContaining({ id: "reloadable-plugin", status: "disabled" }),
+    ]);
+
+    const enabled = once(catalogChanges, "changed");
+    await setPluginsEnabled(true);
+    await expect(client.reloadDaemonConfig()).resolves.toMatchObject({
+      requestId: expect.any(String),
+      appliedPaths: expect.arrayContaining(["pluginsEnabled"]),
+      restartRequiredPaths: [],
+      overrideControlledPaths: [],
+    });
+    await enabled;
+    expect((await client.listPlugins()).find(({ id }) => id === "reloadable-plugin")).toMatchObject(
+      { enabled: true, status: "running" },
+    );
+
+    const disabled = once(catalogChanges, "changed");
+
+    await setPluginsEnabled(false);
+    await expect(client.reloadDaemonConfig()).resolves.toEqual({
+      requestId: expect.any(String),
+      appliedPaths: ["pluginsEnabled"],
+      restartRequiredPaths: [],
+      overrideControlledPaths: [],
+    });
+    await disabled;
+    expect((await client.listPlugins()).find(({ id }) => id === "reloadable-plugin")).toMatchObject(
+      { enabled: true, status: "disabled" },
+    );
+    await catalog.release();
+  } finally {
+    await client.close().catch(() => undefined);
+    await daemon.close();
+  }
+}, 60_000);
+
+const ReconnectingPluginStateSchema = z.object({
+  snapshots: z.array(z.string()),
+  names: z.array(z.string()),
+});
+
+async function readReconnectingPluginState(client: DaemonClient) {
+  return ReconnectingPluginStateSchema.parse(
+    await client.invokePluginRpc("reconnecting", "state", {}),
+  );
+}
+
+test("plugin host APIs and observations recover after repeated daemon-side socket closes", async () => {
+  const pluginDirectory = await createTempDir("corso-reconnecting-plugin-");
+  const workspaceDirectory = await createTempDir("corso-reconnecting-workspace-");
+  await writeFile(
+    path.join(pluginDirectory, "corso-plugin.json"),
+    JSON.stringify({ id: "reconnecting", requirements: { corso: ">=0.8.0" } }),
+  );
+  await writeFile(
+    path.join(pluginDirectory, "index.server.ts"),
+    `
+import { defineRpc } from "@corso/plugin";
+import { type PluginServerContext } from "@corso/plugin/server";
+import { z } from "zod";
+
+export default function contribute(server: PluginServerContext) {
+  const snapshots: string[] = [];
+  const names: string[] = [];
+  const snapshotWaiters = new Map<number, (id: string) => void>();
+  const nameWaiters = new Map<string, (name: string) => void>();
+  let reconnected = Promise.resolve();
+  let release: (() => Promise<void>) | undefined;
+  server.handle(defineRpc({ name: "observe", input: z.object({}), output: z.string() }), async () => {
+    const { subscription } = await server.corso.workspaces.list({ subscribe: {} });
+    subscription.subscribe({
+      snapshot: (snapshot) => {
+        const id = snapshot.subscriptionId!;
+        snapshots.push(id);
+        snapshotWaiters.get(snapshots.length)?.(id);
+        snapshotWaiters.delete(snapshots.length);
+      },
+      update: (message) => {
+        if (message.type === "workspace_update" && message.payload.kind === "upsert") {
+          const name = message.payload.workspace.name;
+          names.push(name);
+          nameWaiters.get(name)?.(name);
+          nameWaiters.delete(name);
+        }
+      },
+    });
+    release = () => subscription.release();
+    return subscription.subscriptionId!;
+  });
+  server.handle(defineRpc({ name: "wait-snapshot", input: z.object({ count: z.number().int().positive() }), output: z.string() }), ({ count }) => {
+    const id = snapshots[count - 1];
+    return id ?? new Promise<string>((resolve) => snapshotWaiters.set(count, resolve));
+  });
+  server.handle(defineRpc({ name: "wait-name", input: z.object({ name: z.string() }), output: z.string() }), ({ name }) => {
+    return names.includes(name) ? name : new Promise<string>((resolve) => nameWaiters.set(name, resolve));
+  });
+  server.handle(defineRpc({ name: "state", input: z.object({}), output: z.object({ snapshots: z.array(z.string()), names: z.array(z.string()) }) }), () => ({ snapshots, names }));
+  server.handle(defineRpc({ name: "probe", input: z.object({}), output: z.object({ pid: z.number(), projectIds: z.array(z.string()) }) }), async () => {
+    await reconnected;
+    return { pid: process.pid, projectIds: (await server.corso.projects.list()).projects.map((project) => project.projectId) };
+  });
+  server.handle(defineRpc({ name: "release", input: z.object({}), output: z.null() }), async () => {
+    await release?.();
+    return null;
+  });
+  server.handle(defineRpc({ name: "disconnect", input: z.object({}), output: z.null() }), () => new Promise((resolve) => {
+    // Inject a protocol violation through real IPC. The real daemon closes the
+    // active socket, and the worker's normal transport must observe that close.
+    function closed(message: { type: string; callScopeId?: string }) {
+      if (message.type !== "corso_close" || message.callScopeId !== undefined) return;
+      process.off("message", closed);
+      resolve(null);
+    }
+    process.on("message", closed);
+    reconnected = new Promise<void>((connected) => {
+      function ready(message: { type: string; data?: unknown; callScopeId?: string }) {
+        if (message.type !== "corso_frame" || message.callScopeId !== undefined || typeof message.data !== "string") return;
+        const frame = JSON.parse(message.data);
+        if (frame.type !== "session" || frame.message.type !== "status" || frame.message.payload.status !== "server_info") return;
+        process.off("message", ready);
+        connected();
+      }
+      process.on("message", ready);
+    });
+    process.send!({ type: "corso_frame", isBinary: false, data: JSON.stringify({
+      type: "hello", clientId: "plugin:reconnecting", clientType: "cli", protocolVersion: 1,
+    }) });
+  }));
+  return async () => { await release?.(); };
+}`,
+  );
+  const daemon = await createTestCorsoDaemon();
+  const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
+  let projectId: string | undefined;
+  try {
+    await client.connect();
+    const opened = await client.openProject(workspaceDirectory);
+    if (!opened.workspace) throw new Error(opened.error ?? "Workspace did not open");
+    projectId = opened.workspace.projectId;
+    const workspaceId = opened.workspace.id;
+    await client.patchDaemonConfig({ pluginsEnabled: true });
+    await client.installDirectoryPlugin(pluginDirectory);
+    const original = await client.invokePluginRpc("reconnecting", "probe", {});
+    expect(original).toEqual({ pid: expect.any(Number), projectIds: [projectId] });
+    const initialId = await client.invokePluginRpc("reconnecting", "observe", {});
+    const app = await client.fetchWorkspaces({ subscribe: {} });
+    const appUpdates = new EventEmitter();
+    app.subscription.subscribe({
+      snapshot: () => undefined,
+      update: (message) => {
+        if (message.type === "workspace_update" && message.payload.kind === "upsert") {
+          appUpdates.emit(message.payload.workspace.name);
+        }
+      },
+    });
+    await client.setWorkspaceTitle(workspaceId, "Before disconnect");
+    await expect(
+      client.invokePluginRpc("reconnecting", "wait-name", { name: "Before disconnect" }),
+    ).resolves.toBe("Before disconnect");
+    const ids = [initialId];
+    for (const name of ["First recovery", "Second recovery"]) {
+      await client.invokePluginRpc("reconnecting", "disconnect", {});
+      const id = await client.invokePluginRpc("reconnecting", "wait-snapshot", {
+        count: ids.length + 1,
+      });
+      ids.push(id);
+      expect((await readReconnectingPluginState(client)).snapshots).toEqual(ids);
+      expect(new Set(ids).size).toBe(ids.length);
+      expect(app.subscription.subscriptionId).toBe(app.subscriptionId);
+      const appUpdate = once(appUpdates, name);
+      await client.setWorkspaceTitle(workspaceId, name);
+      await expect(client.invokePluginRpc("reconnecting", "wait-name", { name })).resolves.toBe(
+        name,
+      );
+      await appUpdate;
+      expect(await client.invokePluginRpc("reconnecting", "probe", {})).toEqual(original);
+    }
+    await client.invokePluginRpc("reconnecting", "release", {});
+    const releasedState = await client.invokePluginRpc("reconnecting", "state", {});
+    await client.invokePluginRpc("reconnecting", "disconnect", {});
+    expect(await client.invokePluginRpc("reconnecting", "probe", {})).toEqual(original);
+    const appUpdateAfterRelease = once(appUpdates, "After release");
+    await client.setWorkspaceTitle(workspaceId, "After release");
+    await appUpdateAfterRelease;
+    await client.invokePluginRpc("reconnecting", "probe", {});
+    expect(await client.invokePluginRpc("reconnecting", "state", {})).toEqual(releasedState);
+    await app.subscription.release();
+    // Removal while reconnect is scheduled must stop the child, not reload it.
+    await client.invokePluginRpc("reconnecting", "disconnect", {});
+    await client.removePlugin("reconnecting");
+    expect(await client.listPlugins()).toEqual([]);
+    await expect(client.invokePluginRpc("reconnecting", "probe", {})).rejects.toThrow(
+      "Plugin is not available",
+    );
+  } finally {
+    if (projectId) await client.removeProject(projectId);
+    await client.close();
+    await daemon.close();
+  }
+}, 60_000);
+
+test("keeps reload and enable responsive while compiling a real plugin", async () => {
+  const directory = await createTempDir("corso-responsive-plugin-");
+  const { stdout, stderr } = await promisify(execFile)(
+    process.execPath,
+    [
+      "--import",
+      "tsx",
+      fileURLToPath(new URL("./test-fixtures/compile-responsiveness.e2e.ts", import.meta.url)),
+      directory,
+    ],
+    { timeout: 20_000 },
+  );
+  process.stderr.write(stderr);
+  const results = z
+    .array(z.object({ blockingMs: z.number() }))
+    .length(2)
+    .parse(JSON.parse(stdout));
+  for (const result of results) expect(result.blockingMs).toBeLessThan(20);
+});

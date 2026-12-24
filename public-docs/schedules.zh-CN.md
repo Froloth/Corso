@@ -8,7 +8,7 @@ nav: 定时任务与 heartbeat
 
 **定时任务**按 cron 节奏启动新的 Agent 会话：在指定时间，于指定项目或目录中，使用保存的 Agent 设置运行一段提示词。**heartbeat** 则定期向一个已有的 Agent 会话发送提示词，让它检查进展并继续同一段对话。
 
-两者都按时间节奏运行。如果需要由外部事件（例如 GitHub 评论、Linear issue、Slack 或 Discord 提及，或 webhook）触发 Agent，请参见 [Paseo Hub](/docs/hub)。
+两者都按时间节奏运行。如果需要由外部事件（例如 GitHub 评论、Linear issue、Slack 或 Discord 提及，或 webhook）触发 Agent，请参见 [Corso Hub](/docs/hub)。
 
 ## 定时任务与 heartbeat 的区别 {#schedules-vs-heartbeats}
 
@@ -28,7 +28,7 @@ nav: 定时任务与 heartbeat
 
 在应用中打开 **计划任务** 视图，即可配置项目、隔离方式、Agent 设置、cron 周期和提示词，并统一管理定时任务。运行中 Agent 会话的 heartbeat 会显示在 Composer 上方的心跳胶囊中。
 
-你也可以在任意已启用 Paseo 工具的聊天中直接向 Agent 提出需求，让它通过 [`create_schedule`](/docs/reference/mcp#create_schedule) 和 [`create_heartbeat`](/docs/reference/mcp#create_heartbeat) 管理定时任务与 heartbeat：
+你也可以在任意已启用 Corso 工具的聊天中直接向 Agent 提出需求，让它通过 [`create_schedule`](/docs/reference/mcp#create_schedule) 和 [`create_heartbeat`](/docs/reference/mcp#create_heartbeat) 管理定时任务与 heartbeat：
 
 - “每个工作日早上 9 点，分拣新的 GitHub issue 和 PR，并总结需要关注的事项。”
 - “每隔 5 分钟检查一次发布构建直到通过；如果失败，排查原因并修复。”
@@ -38,12 +38,12 @@ Agent 会根据你的描述确定周期、设置和提示词，创建完成后�
 
 ## 通过 CLI 创建与管理 {#create-and-manage-from-the-cli}
 
-在无界面的服务器或脚本中，可以使用 [`paseo schedule`](/docs/reference/cli#paseo-schedule)。
+在无界面的服务器或脚本中，可以使用 [`corso schedule`](/docs/reference/cli#corso-schedule)。
 
 每 5 分钟检查一次发布构建，最多运行 24 次：
 
 ```bash
-paseo schedule create \
+corso schedule create \
   --every 5m \
   --name build-watch \
   --provider claude/opus-4.7 \
@@ -55,7 +55,7 @@ paseo schedule create \
 每个工作日在纽约时间上午 9:00 运行早间分拣，并自动适配夏令时切换：
 
 ```bash
-paseo schedule create \
+corso schedule create \
   --cron "0 9 * * 1-5" \
   --timezone America/New_York \
   --name morning-triage \
@@ -67,46 +67,46 @@ paseo schedule create \
 查看与控制已有的定时任务：
 
 ```bash
-paseo schedule ls
-paseo schedule inspect <id>
-paseo schedule pause <id>
-paseo schedule resume <id>
-paseo schedule run-once <id>
-paseo schedule delete <id>
+corso schedule ls
+corso schedule inspect <id>
+corso schedule pause <id>
+corso schedule resume <id>
+corso schedule run-once <id>
+corso schedule delete <id>
 ```
 
-在运行中的 Paseo Agent 会话内，使用 [`paseo heartbeat`](/docs/reference/cli#paseo-heartbeat) 为同一段对话管理 heartbeat：
+在运行中的 Corso Agent 会话内，使用 [`corso heartbeat`](/docs/reference/cli#corso-heartbeat) 为同一段对话管理 heartbeat：
 
 ```bash
-paseo heartbeat create \
+corso heartbeat create \
   --cron "*/20 * * * *" \
   --name heartbeat \
   "Check the current task state and continue with the next useful step."
 
-paseo heartbeat update <id> --cron "*/10 * * * *"
-paseo heartbeat delete <id>
+corso heartbeat update <id> --cron "*/10 * * * *"
+corso heartbeat delete <id>
 ```
 
-heartbeat CLI 命令依赖 Paseo 在 Agent 会话内自动注入的 `PASEO_AGENT_ID`，并且只接受原始 `--cron` 表达式。
+heartbeat CLI 命令依赖 Corso 在 Agent 会话内自动注入的 `CORSO_AGENT_ID`，并且只接受原始 `--cron` 表达式。
 
-针对远程 daemon 执行命令时，请在命令前加上 `paseo --host <target> schedule ...` 并显式传入 `--cwd`，避免 daemon 默认认为远程机器上存在相同的本地工作目录。
+针对远程 daemon 执行命令时，请在命令前加上 `corso --host <target> schedule ...` 并显式传入 `--cwd`，避免 daemon 默认认为远程机器上存在相同的本地工作目录。
 
 ## 运行周期与时区 {#cadence-and-time-zones}
 
 cron 是标准的周期格式（`--cron "<5-field expr>"`）。对于新建 Agent 的定时任务，`--every <duration>` 支持 `5m` 或 `1h` 等常见预设，并会将其编译为 cron，而不是保存以创建时间为基准的滚动间隔。
 
-定时任务默认使用 UTC 时区。传入 `--timezone <IANA>`（例如 `America/New_York`）即可按当地墙上时间解析 cron 字段。Paseo 仍以 UTC 时间戳存储 `nextRunAt`，但会按该时区计算下一次触发时刻，因此周期任务在夏令时切换前后仍保持在相同的当地时间运行。
+定时任务默认使用 UTC 时区。传入 `--timezone <IANA>`（例如 `America/New_York`）即可按当地墙上时间解析 cron 字段。Corso 仍以 UTC 时间戳存储 `nextRunAt`，但会按该时区计算下一次触发时刻，因此周期任务在夏令时切换前后仍保持在相同的当地时间运行。
 
 默认情况下，定时任务会等待下一次匹配的 cron 时刻。创建时传入 `--run-now` 可立即触发一次运行。
 
 ## 保留运行工作区 {#keep-run-workspaces}
 
-定时任务每次运行都会创建一个工作区。**运行结束后归档**（Archive on finish）默认开启：运行结束时，Paseo 会归档该工作区及其 Agent 会话，并在最后一个活跃工作区归档后移除 Paseo 管理的 worktree。
+定时任务每次运行都会创建一个工作区。**运行结束后归档**（Archive on finish）默认开启：运行结束时，Corso 会归档该工作区及其 Agent 会话，并在最后一个活跃工作区归档后移除 Corso 管理的 worktree。
 
 如果想让每次运行的工作区保持活跃直到你手动归档，请关闭 **运行结束后归档**：
 
 - **在应用中**：在 **计划任务** 视图中打开该任务，关闭 **运行结束后归档** 并保存。
-- **在 CLI 中**：为 `paseo schedule create` 或 `paseo schedule update` 传入 `--no-archive-on-finish`。
+- **在 CLI 中**：为 `corso schedule create` 或 `corso schedule update` 传入 `--no-archive-on-finish`。
 - **通过 MCP**：向 [`create_schedule`](/docs/reference/mcp#create_schedule) 或 `update_schedule` 传入 `archiveOnFinish: false`。
 
 在创建 Agent 会话之前就失败的运行仍会被清理。使用 **Project directory** 隔离时，归档该工作区不会改动项目目录本身。

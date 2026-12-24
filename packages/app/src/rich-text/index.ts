@@ -1,5 +1,5 @@
 // The only entry point of the rich text module. Callers outside `rich-text/` import from
-// "@/rich-text"; the `paseo/rich-text-boundary` lint rule enforces it.
+// "@/rich-text"; the `corso/rich-text-boundary` lint rule enforces it.
 
 export {
   createPromptLanguage,

@@ -4,7 +4,7 @@ Sends notifications from a server lifecycle hook (`agent.turn.after`) and a plug
 and handles notification taps on the client with `client.onNotificationOpen`.
 
 ```bash
-paseo plugin add /absolute/path/to/paseo/plugin-examples/notifications
+corso plugin add /absolute/path/to/corso/plugin-examples/notifications
 ```
 
 - `index.server.ts` calls `server.notifications.send` with a deduplication `key`, a declarative

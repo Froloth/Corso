@@ -2,9 +2,9 @@ import type {
   DaemonPermission,
   SessionInboundMessage,
   SessionOutboundMessage,
-} from "@getpaseo/protocol/messages";
+} from "@corso/protocol/messages";
 import type { SessionDelivery } from "../session/owned-subscriptions/index.js";
-import { McpServerError, type PaseoMcpServer } from "./index.js";
+import { McpServerError, type CorsoMcpServer } from "./index.js";
 
 type McpServerRequest<T extends SessionInboundMessage["type"]> = Extract<
   SessionInboundMessage,
@@ -12,12 +12,12 @@ type McpServerRequest<T extends SessionInboundMessage["type"]> = Extract<
 >;
 
 /**
- * Adapts the MCP Server to a Paseo client session. A client grants a token at most the permissions
+ * Adapts the MCP Server to a Corso client session. A client grants a token at most the permissions
  * its own session holds.
  */
 export class McpServerSession {
   constructor(
-    private readonly mcpServer: PaseoMcpServer,
+    private readonly mcpServer: CorsoMcpServer,
     private readonly delivery: SessionDelivery,
     private readonly emit: (message: SessionOutboundMessage) => void,
     private readonly permissions: () => readonly DaemonPermission[],

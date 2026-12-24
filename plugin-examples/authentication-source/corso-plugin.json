@@ -1,0 +1,1 @@
+{ "id": "authentication-source", "requirements": { "corso": ">=0.11.1" } }

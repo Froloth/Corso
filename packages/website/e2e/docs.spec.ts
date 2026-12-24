@@ -29,8 +29,8 @@ test("reads one product's docs at a time, deep-links collapsible reference entri
   await recordClipboard(page);
   await openDoc(page, "/docs/cli");
 
-  await test.step("shows Paseo's pages with the current one marked", async () => {
-    await expect(productSwitcher(page)).toHaveAccessibleName("Product: Paseo");
+  await test.step("shows Corso's pages with the current one marked", async () => {
+    await expect(productSwitcher(page)).toHaveAccessibleName("Product: Corso");
     await expect(sidebar(page).getByRole("link", { name: "The CLI" })).toHaveAttribute(
       "aria-current",
       "page",
@@ -50,8 +50,8 @@ test("reads one product's docs at a time, deep-links collapsible reference entri
   await test.step("works the 2-product menu from the keyboard", async () => {
     await productSwitcher(page).press("Enter");
     await expect(page.getByRole("menuitemradio")).toHaveCount(2);
-    await expect(product(page, "Paseo")).toBeFocused();
-    await expect(product(page, "Paseo")).toHaveAttribute("aria-checked", "true");
+    await expect(product(page, "Corso")).toBeFocused();
+    await expect(product(page, "Corso")).toHaveAttribute("aria-checked", "true");
 
     await page.keyboard.press("Escape");
     await expect(page.getByRole("menu")).toHaveCount(0);
@@ -59,8 +59,8 @@ test("reads one product's docs at a time, deep-links collapsible reference entri
   });
 
   await test.step("auto-expands collapsible CLI and MCP reference entries on hash navigation and copies anchor links", async () => {
-    await openDoc(page, "/docs/reference/cli#paseo-schedule");
-    const entry = page.locator("details#paseo-schedule");
+    await openDoc(page, "/docs/reference/cli#corso-schedule");
+    const entry = page.locator("details#corso-schedule");
     await expect(entry).toHaveAttribute("open", "");
     await expect(entry).toContainText("--no-archive-on-finish");
 
@@ -68,7 +68,7 @@ test("reads one product's docs at a time, deep-links collapsible reference entri
     const anchor = entry.getByRole("link", { name: "Link to this section" });
     await anchor.click();
     await expect(entry).toHaveAttribute("open", "");
-    expect(await copiedText(page)).toContain("/docs/reference/cli#paseo-schedule");
+    expect(await copiedText(page)).toContain("/docs/reference/cli#corso-schedule");
     expect(await page.evaluate(() => window.history.state)).toEqual(stateBefore);
 
     await openDoc(page, "/docs/reference/mcp#create_schedule");
@@ -79,7 +79,7 @@ test("reads one product's docs at a time, deep-links collapsible reference entri
 
   await test.step("keeps the right outline, omits empty eyebrow on opening pages, and redirects legacy paths and fragments", async () => {
     await openDoc(page, "/docs");
-    await expectDoc(page, "/docs", "What is Paseo");
+    await expectDoc(page, "/docs", "What is Corso");
     await expect(page.getByRole("navigation", { name: "On this page" })).toBeVisible();
     // No eyebrow paragraph (empty or otherwise) precedes the H1 on unheaded opening pages.
     await expect(page.getByRole("main").locator("p:empty")).toHaveCount(0);
@@ -91,12 +91,12 @@ test("reads one product's docs at a time, deep-links collapsible reference entri
     await expect(page).toHaveURL(/\/docs\/server\/remote-access$/);
 
     await openDoc(page, "/docs/cli?source=guide#running-agents");
-    await expect(page).toHaveURL(/\/docs\/reference\/cli\?source=guide#paseo-run$/);
-    await expect(page.locator("details#paseo-run")).toHaveAttribute("open", "");
+    await expect(page).toHaveURL(/\/docs\/reference\/cli\?source=guide#corso-run$/);
+    await expect(page.locator("details#corso-run")).toHaveAttribute("open", "");
 
     await openDoc(page, "/zh-CN/docs/cli#running-agents");
-    await expect(page).toHaveURL(/\/zh-CN\/docs\/reference\/cli#paseo-run$/);
-    await expect(page.locator("details#paseo-run")).toHaveAttribute("open", "");
+    await expect(page).toHaveURL(/\/zh-CN\/docs\/reference\/cli#corso-run$/);
+    await expect(page.locator("details#corso-run")).toHaveAttribute("open", "");
 
     await openDoc(page, "/docs/browser-tools#interacting");
     await expect(page).toHaveURL(/\/docs\/reference\/mcp#browser-tools$/);
@@ -193,8 +193,8 @@ test.describe("on a phone", () => {
     });
 
     await test.step("keeps deep-linked reference entries visible below the sticky mobile header", async () => {
-      await openDoc(page, "/docs/reference/cli#paseo-schedule");
-      const entry = page.locator("details#paseo-schedule");
+      await openDoc(page, "/docs/reference/cli#corso-schedule");
+      const entry = page.locator("details#corso-schedule");
       await expect(entry).toHaveAttribute("open", "");
       const headerBox = await page.locator("header").first().boundingBox();
       const summaryBox = await entry.locator("summary").boundingBox();

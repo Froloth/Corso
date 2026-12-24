@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import * as pty from "node-pty";
 import { afterEach, describe, expect, it } from "vitest";
-import { createTerminal, resolvePaseoCliBinDir, type TerminalSession } from "../../terminal.js";
+import { createTerminal, resolveCorsoCliBinDir, type TerminalSession } from "../../terminal.js";
 import { installRegisteredAgentHooks } from "../provider-registry.js";
 
 interface ActivityPost {
@@ -147,11 +147,11 @@ describe.skipIf(!claudeAvailability.available)(
       const recorder = await createActivityRecorder();
       const terminalId = "real-claude-terminal";
       const token = "real-claude-token";
-      const configDir = createTempDir("paseo-real-claude-config-");
-      const cwd = createTempDir("paseo-real-claude-cwd-");
-      const paseoCliBinDir = resolvePaseoCliBinDir();
-      if (!paseoCliBinDir) {
-        throw new Error("Could not resolve paseo CLI bin directory");
+      const configDir = createTempDir("corso-real-claude-config-");
+      const cwd = createTempDir("corso-real-claude-cwd-");
+      const corsoCliBinDir = resolveCorsoCliBinDir();
+      if (!corsoCliBinDir) {
+        throw new Error("Could not resolve corso CLI bin directory");
       }
 
       installRegisteredAgentHooks({ configDir });
@@ -167,10 +167,10 @@ describe.skipIf(!claudeAvailability.available)(
             cwd,
             env: {
               ...process.env,
-              PASEO_TERMINAL_ID: terminalId,
-              PASEO_ACTIVITY_TOKEN: token,
-              PASEO_TERMINAL_ACTIVITY_URL: recorder.url,
-              PATH: [paseoCliBinDir, process.env.PATH].filter(isString).join(delimiter),
+              CORSO_TERMINAL_ID: terminalId,
+              CORSO_ACTIVITY_TOKEN: token,
+              CORSO_TERMINAL_ACTIVITY_URL: recorder.url,
+              PATH: [corsoCliBinDir, process.env.PATH].filter(isString).join(delimiter),
             },
           },
         );
@@ -199,10 +199,10 @@ describe.skipIf(!claudeAvailability.available)(
         if (post.state === "idle") session?.setActivity("idle");
         if (post.state === "needs-input") session?.setActivity("attention");
       });
-      const configDir = createTempDir("paseo-real-claude-interrupt-config-");
-      const paseoCliBinDir = resolvePaseoCliBinDir();
-      if (!paseoCliBinDir) {
-        throw new Error("Could not resolve paseo CLI bin directory");
+      const configDir = createTempDir("corso-real-claude-interrupt-config-");
+      const corsoCliBinDir = resolveCorsoCliBinDir();
+      if (!corsoCliBinDir) {
+        throw new Error("Could not resolve corso CLI bin directory");
       }
 
       installRegisteredAgentHooks({ configDir });
@@ -216,10 +216,10 @@ describe.skipIf(!claudeAvailability.available)(
           args: ["--settings", join(configDir, "settings.json")],
           env: {
             ...process.env,
-            PASEO_TERMINAL_ID: terminalId,
-            PASEO_ACTIVITY_TOKEN: token,
-            PASEO_TERMINAL_ACTIVITY_URL: recorder.url,
-            PATH: [paseoCliBinDir, process.env.PATH].filter(isString).join(delimiter),
+            CORSO_TERMINAL_ID: terminalId,
+            CORSO_ACTIVITY_TOKEN: token,
+            CORSO_TERMINAL_ACTIVITY_URL: recorder.url,
+            PATH: [corsoCliBinDir, process.env.PATH].filter(isString).join(delimiter),
           },
         });
 
@@ -250,11 +250,11 @@ describe.skipIf(!claudeAvailability.available)(
         if (post.state === "idle") session?.setActivity("idle");
         if (post.state === "needs-input") session?.setActivity("attention");
       });
-      const configDir = createTempDir("paseo-real-claude-permission-config-");
-      const workDir = createTempDir("paseo-real-claude-permission-work-");
-      const paseoCliBinDir = resolvePaseoCliBinDir();
-      if (!paseoCliBinDir) {
-        throw new Error("Could not resolve paseo CLI bin directory");
+      const configDir = createTempDir("corso-real-claude-permission-config-");
+      const workDir = createTempDir("corso-real-claude-permission-work-");
+      const corsoCliBinDir = resolveCorsoCliBinDir();
+      if (!corsoCliBinDir) {
+        throw new Error("Could not resolve corso CLI bin directory");
       }
 
       installRegisteredAgentHooks({ configDir });
@@ -268,10 +268,10 @@ describe.skipIf(!claudeAvailability.available)(
           args: ["--settings", join(configDir, "settings.json"), "--permission-mode", "default"],
           env: {
             ...process.env,
-            PASEO_TERMINAL_ID: terminalId,
-            PASEO_ACTIVITY_TOKEN: token,
-            PASEO_TERMINAL_ACTIVITY_URL: recorder.url,
-            PATH: [paseoCliBinDir, process.env.PATH].filter(isString).join(delimiter),
+            CORSO_TERMINAL_ID: terminalId,
+            CORSO_ACTIVITY_TOKEN: token,
+            CORSO_TERMINAL_ACTIVITY_URL: recorder.url,
+            PATH: [corsoCliBinDir, process.env.PATH].filter(isString).join(delimiter),
           },
         });
 

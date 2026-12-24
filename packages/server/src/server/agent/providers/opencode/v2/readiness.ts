@@ -24,7 +24,7 @@ export function waitForLocationReady(input: ReadinessInput): Promise<void> {
   return waitForPlugins({ ...input, requireBridge: false });
 }
 
-export function awaitPaseoPlugin(input: ReadinessInput): Promise<void> {
+export function awaitCorsoPlugin(input: ReadinessInput): Promise<void> {
   return waitForPlugins({ ...input, requireBridge: true });
 }
 
@@ -46,10 +46,10 @@ async function waitForPlugins(input: PluginReadinessInput): Promise<void> {
           client.plugin.list({ location }, { signal: request.signal }),
         );
         if (!requireBridge && plugins.data.length > 0) return;
-        const bridge = plugins.data.find((plugin) => plugin.id === "paseo");
+        const bridge = plugins.data.find((plugin) => plugin.id === "corso");
         if (requireBridge && bridge?.state.status === "active") return;
         if (requireBridge && bridge?.state.status === "failed")
-          throw new Error(`OpenCode Paseo tool bridge plugin failed: ${bridge.state.error}`);
+          throw new Error(`OpenCode Corso tool bridge plugin failed: ${bridge.state.error}`);
       } catch (error) {
         lifetime.signal.throwIfAborted();
         if (!request.timedOut()) throw error;

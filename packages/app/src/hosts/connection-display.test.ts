@@ -13,31 +13,31 @@ import {
 
 describe("isTailscaleEndpoint", () => {
   it("recognizes MagicDNS .ts.net hostnames with or without ports", () => {
-    expect(isTailscaleEndpoint("mac-mini.tail123.ts.net:6767")).toBe(true);
+    expect(isTailscaleEndpoint("mac-mini.tail123.ts.net:7373")).toBe(true);
     expect(isTailscaleEndpoint("Mac-Mini.Tail123.TS.NET:443")).toBe(true);
     expect(isTailscaleEndpoint("devbox.tailnet.ts.net")).toBe(true);
     expect(isTailscaleEndpoint(".ts.net")).toBe(false);
   });
 
   it("recognizes Tailscale IPv4 CGNAT (100.64.0.0/10) and IPv6 ULA addresses", () => {
-    expect(isTailscaleEndpoint("100.64.0.1:6767")).toBe(true);
-    expect(isTailscaleEndpoint("100.100.42.9:6767")).toBe(true);
-    expect(isTailscaleEndpoint("100.127.255.254:6767")).toBe(true);
-    expect(isTailscaleEndpoint("100.63.255.255:6767")).toBe(false);
-    expect(isTailscaleEndpoint("100.128.0.1:6767")).toBe(false);
-    expect(isTailscaleEndpoint("[fd7a:115c:a1e0::1]:6767")).toBe(true);
+    expect(isTailscaleEndpoint("100.64.0.1:7373")).toBe(true);
+    expect(isTailscaleEndpoint("100.100.42.9:7373")).toBe(true);
+    expect(isTailscaleEndpoint("100.127.255.254:7373")).toBe(true);
+    expect(isTailscaleEndpoint("100.63.255.255:7373")).toBe(false);
+    expect(isTailscaleEndpoint("100.128.0.1:7373")).toBe(false);
+    expect(isTailscaleEndpoint("[fd7a:115c:a1e0::1]:7373")).toBe(true);
   });
 
   it("does not misclassify LAN, localhost, or ordinary domains", () => {
-    expect(isTailscaleEndpoint("localhost:6767")).toBe(false);
-    expect(isTailscaleEndpoint("127.0.0.1:6767")).toBe(false);
-    expect(isTailscaleEndpoint("192.168.1.25:6767")).toBe(false);
-    expect(isTailscaleEndpoint("relay.paseo.sh:443")).toBe(false);
-    expect(isTailscaleEndpoint("not-ts.net.example.com:6767")).toBe(false);
+    expect(isTailscaleEndpoint("localhost:7373")).toBe(false);
+    expect(isTailscaleEndpoint("127.0.0.1:7373")).toBe(false);
+    expect(isTailscaleEndpoint("192.168.1.25:7373")).toBe(false);
+    expect(isTailscaleEndpoint("relay.corso.invalid:443")).toBe(false);
+    expect(isTailscaleEndpoint("not-ts.net.example.com:7373")).toBe(false);
   });
 });
 
-const MAC_SOCKET = "/var/folders/zz/abc123/T/paseo-501/owner-a1b2c3d4e5f6a7b8.sock";
+const MAC_SOCKET = "/var/folders/zz/abc123/T/corso-501/owner-a1b2c3d4e5f6a7b8.sock";
 
 function socket(path: string): HostConnection {
   return { id: `socket:${path}`, type: "directSocket", path };
@@ -70,42 +70,42 @@ describe("describeHostConnection: local routes", () => {
   it("shows a long socket path as plain Local when compact, and its last two segments when detailed", () => {
     expect(describeHostConnection(socket(MAC_SOCKET))).toEqual({
       compact: { kind: "local" },
-      detail: { kind: "localSocket", endpoint: "…/paseo-501/owner-a1b2c3d4e5f6a7b8.sock" },
+      detail: { kind: "localSocket", endpoint: "…/corso-501/owner-a1b2c3d4e5f6a7b8.sock" },
     });
-    expect(describeHostConnection(socket("/run/user/1000/paseo/owner-1234.sock")).detail).toEqual({
+    expect(describeHostConnection(socket("/run/user/1000/corso/owner-1234.sock")).detail).toEqual({
       kind: "localSocket",
-      endpoint: "…/paseo/owner-1234.sock",
+      endpoint: "…/corso/owner-1234.sock",
     });
   });
 
   it("shows a short socket path as-is", () => {
-    expect(describeHostConnection(socket("/tmp/paseo.sock")).detail).toEqual({
+    expect(describeHostConnection(socket("/tmp/corso.sock")).detail).toEqual({
       kind: "localSocket",
-      endpoint: "/tmp/paseo.sock",
+      endpoint: "/tmp/corso.sock",
     });
   });
 
   it("strips the Windows pipe prefix in the detail view", () => {
-    expect(describeHostConnection(pipe("\\\\.\\pipe\\paseo-owner-9f3c2a"))).toEqual({
+    expect(describeHostConnection(pipe("\\\\.\\pipe\\corso-owner-9f3c2a"))).toEqual({
       compact: { kind: "local" },
-      detail: { kind: "localPipe", endpoint: "paseo-owner-9f3c2a" },
+      detail: { kind: "localPipe", endpoint: "corso-owner-9f3c2a" },
     });
   });
 
   it("describes loopback TCP on this machine as Local compactly and Localhost in detail", () => {
-    expect(describeHostConnection(tcp("localhost:6767"), { isLocalHost: true })).toEqual({
+    expect(describeHostConnection(tcp("localhost:7373"), { isLocalHost: true })).toEqual({
       compact: { kind: "local" },
-      detail: { kind: "localhost", endpoint: "localhost:6767" },
+      detail: { kind: "localhost", endpoint: "localhost:7373" },
     });
-    expect(describeHostConnection(tcp("127.0.0.1:6767"), { isLocalHost: true }).detail).toEqual({
+    expect(describeHostConnection(tcp("127.0.0.1:7373"), { isLocalHost: true }).detail).toEqual({
       kind: "localhost",
-      endpoint: "127.0.0.1:6767",
+      endpoint: "127.0.0.1:7373",
     });
   });
 
   it("treats loopback TCP on another machine as a direct route", () => {
-    const direct = { kind: "direct", endpoint: "localhost:6767" };
-    expect(describeHostConnection(tcp("localhost:6767"), { isLocalHost: false })).toEqual({
+    const direct = { kind: "direct", endpoint: "localhost:7373" };
+    expect(describeHostConnection(tcp("localhost:7373"), { isLocalHost: false })).toEqual({
       compact: direct,
       detail: direct,
     });
@@ -118,24 +118,24 @@ describe("describeHostConnection: other routes", () => {
       compact: { kind, endpoint },
       detail: { kind, endpoint },
     });
-    expect(describeHostConnection(tcp("mac-mini.tail123.ts.net:6767"))).toEqual(
-      same("tailscale", "mac-mini.tail123.ts.net:6767"),
+    expect(describeHostConnection(tcp("mac-mini.tail123.ts.net:7373"))).toEqual(
+      same("tailscale", "mac-mini.tail123.ts.net:7373"),
     );
-    expect(describeHostConnection(tcp("192.168.1.25:6767"), { isLocalHost: true })).toEqual(
-      same("direct", "192.168.1.25:6767"),
+    expect(describeHostConnection(tcp("192.168.1.25:7373"), { isLocalHost: true })).toEqual(
+      same("direct", "192.168.1.25:7373"),
     );
     expect(describeHostConnection(tcp("devbox.example.com:443"))).toEqual(
       same("direct", "devbox.example.com"),
     );
     expect(
       describeHostConnection({
-        id: "relay:wss:relay.paseo.sh:443",
+        id: "relay:wss:relay.corso.invalid:443",
         type: "relay",
-        relayEndpoint: "relay.paseo.sh:443",
+        relayEndpoint: "relay.corso.invalid:443",
         useTls: true,
         daemonPublicKeyB64: "key",
       }),
-    ).toEqual(same("relay", "relay.paseo.sh"));
+    ).toEqual(same("relay", "relay.corso.invalid"));
     expect(
       describeHostConnection({
         id: "ssh:mo%40workstation::",
@@ -163,18 +163,18 @@ describe("describeHostConnection: other routes", () => {
   });
 
   it("strips default HTTP/HTTPS ports only", () => {
-    expect(formatConnectionEndpoint("relay.paseo.sh:443")).toBe("relay.paseo.sh");
+    expect(formatConnectionEndpoint("relay.corso.invalid:443")).toBe("relay.corso.invalid");
     expect(formatConnectionEndpoint("example.com:80")).toBe("example.com");
-    expect(formatConnectionEndpoint("127.0.0.1:6767")).toBe("127.0.0.1:6767");
+    expect(formatConnectionEndpoint("127.0.0.1:7373")).toBe("127.0.0.1:7373");
   });
 });
 
 describe("describeDisplayedConnection", () => {
   const socketConnection = socket(MAC_SOCKET);
   const relayConnection: HostConnection = {
-    id: "relay:wss:relay.paseo.sh:443",
+    id: "relay:wss:relay.corso.invalid:443",
     type: "relay",
-    relayEndpoint: "relay.paseo.sh:443",
+    relayEndpoint: "relay.corso.invalid:443",
     daemonPublicKeyB64: "key",
   };
 
@@ -189,7 +189,7 @@ describe("describeDisplayedConnection", () => {
       describeDisplayedConnection({ host, activeConnection: active, isLocalHost: true }),
     ).toEqual({
       compact: { kind: "local" },
-      detail: { kind: "localSocket", endpoint: "…/paseo-501/owner-a1b2c3d4e5f6a7b8.sock" },
+      detail: { kind: "localSocket", endpoint: "…/corso-501/owner-a1b2c3d4e5f6a7b8.sock" },
     });
   });
 
@@ -197,16 +197,16 @@ describe("describeDisplayedConnection", () => {
     expect(
       describeDisplayedConnection({
         host: undefined,
-        activeConnection: { type: "relay", endpoint: "relay.paseo.sh:443", display: "relay" },
+        activeConnection: { type: "relay", endpoint: "relay.corso.invalid:443", display: "relay" },
       })?.compact,
-    ).toEqual({ kind: "relay", endpoint: "relay.paseo.sh" });
+    ).toEqual({ kind: "relay", endpoint: "relay.corso.invalid" });
     expect(
       describeDisplayedConnection({
         host: undefined,
         activeConnection: {
           type: "directTcp",
-          endpoint: "localhost:6767",
-          display: "localhost:6767",
+          endpoint: "localhost:7373",
+          display: "localhost:7373",
         },
         isLocalHost: true,
       })?.compact,
@@ -223,12 +223,12 @@ describe("describeDisplayedConnection", () => {
   it("describes only the active connection through describeActiveConnection", () => {
     const active: ActiveConnection = {
       type: "directPipe",
-      endpoint: "\\\\.\\pipe\\paseo-owner-9f3c2a",
+      endpoint: "\\\\.\\pipe\\corso-owner-9f3c2a",
       display: "pipe",
     };
     expect(describeActiveConnection(active, { isLocalHost: true })).toEqual({
       compact: { kind: "local" },
-      detail: { kind: "localPipe", endpoint: "paseo-owner-9f3c2a" },
+      detail: { kind: "localPipe", endpoint: "corso-owner-9f3c2a" },
     });
   });
 
@@ -263,16 +263,16 @@ describe("connection kind labels", () => {
   it("has an English label for every kind either surface can show", () => {
     const routes: HostConnection[] = [
       socket(MAC_SOCKET),
-      pipe("\\\\.\\pipe\\paseo"),
-      tcp("localhost:6767"),
-      tcp("mac-mini.tail123.ts.net:6767"),
-      tcp("192.168.1.25:6767"),
+      pipe("\\\\.\\pipe\\corso"),
+      tcp("localhost:7373"),
+      tcp("mac-mini.tail123.ts.net:7373"),
+      tcp("192.168.1.25:7373"),
       { id: "ssh", type: "remoteSsh", host: "mo@workstation" },
       { id: "routed", type: "routed", originServerId: "srv_origin" },
       {
         id: "relay",
         type: "relay",
-        relayEndpoint: "relay.paseo.sh:443",
+        relayEndpoint: "relay.corso.invalid:443",
         daemonPublicKeyB64: "key",
       },
     ];

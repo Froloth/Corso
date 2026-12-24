@@ -3,18 +3,18 @@ import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import path from "path";
 import { WebSocket } from "ws";
 import { createTempDirSync } from "../../test-utils/temp-dir.js";
-import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import { DaemonClient } from "@corso/client/internal/daemon-client";
 import {
   WSOutboundMessageSchema,
   type TerminalState,
   type WSOutboundMessage,
-} from "@getpaseo/protocol/messages";
+} from "@corso/protocol/messages";
 import {
   decodeTerminalStreamFrame,
   encodeTerminalStreamFrame,
   TerminalStreamOpcode,
   type TerminalStreamFrame,
-} from "@getpaseo/protocol/terminal-stream-protocol";
+} from "@corso/protocol/terminal-stream-protocol";
 import { createDaemonTestContext, type DaemonTestContext } from "../test-utils/index.js";
 
 type RawSessionEnvelope = Extract<WSOutboundMessage, { type: "session" }>;
@@ -1844,7 +1844,7 @@ test.each([3000, 12050])(
           .includes(`replay-${String(count).padStart(4, "0")}`),
       10000,
     );
-    const events: import("@getpaseo/client").TerminalStreamEvent[] = [];
+    const events: import("@corso/client").TerminalStreamEvent[] = [];
     let end!: () => void;
     const completed = new Promise<void>((resolve) => {
       end = resolve;
@@ -1910,7 +1910,7 @@ test.each([false, true])(
         async () => (await ctx.client.captureTerminal(id)).lines.join("").includes("QUIET-SCREEN"),
         10000,
       );
-    const events: import("@getpaseo/client").TerminalStreamEvent[] = [];
+    const events: import("@corso/client").TerminalStreamEvent[] = [];
     const observation = ctx.client.observeTerminal(id, (event) => events.push(event));
     try {
       await observation.ready;

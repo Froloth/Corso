@@ -1,4 +1,4 @@
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@corso/client/internal/daemon-client";
 import { isLoopbackEndpoint } from "@/hosts/connection-display";
 import { keepsSavedPassword } from "@/hosts/saved-password";
 import type { HostConnection } from "@/types/host-connection";

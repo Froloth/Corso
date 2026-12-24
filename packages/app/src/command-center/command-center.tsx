@@ -515,7 +515,7 @@ function useCommandCenterCloseFocusRestore(open: boolean) {
     return focusWithRetries({
       focus: () => element.focus(),
       isFocused: () => typeof document !== "undefined" && document.activeElement === element,
-      onTimeout: () => actionRegistry.dispatch("paseo/message-input.focus"),
+      onTimeout: () => actionRegistry.dispatch("corso/message-input.focus"),
     });
   }, [actionRegistry, open]);
 }
@@ -822,7 +822,7 @@ function useShowAllRows(): CommandCenterSectionsInput["showAll"] {
   const bindings = useKeybindings();
   const archivedKeys = useMemo(
     () =>
-      displayKeysFor(bindings, "paseo/command-center.archived", getDisplayPlatform()) ?? undefined,
+      displayKeysFor(bindings, "corso/command-center.archived", getDisplayPlatform()) ?? undefined,
     [bindings],
   );
   return useMemo(

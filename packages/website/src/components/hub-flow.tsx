@@ -3,7 +3,7 @@ import type * as React from "react";
 import { useTranslation } from "react-i18next";
 import { ClaudeCodeIcon, CodexIcon, OpenCodeIcon } from "~/components/agent-icons";
 import { DiscordIcon, GitHubIcon, LinearIcon, SlackIcon } from "~/components/brand-icons";
-import { HubLockup, PaseoMark } from "~/components/paseo-brand";
+import { HubLockup, CorsoMark } from "~/components/corso-brand";
 
 export type HubTriggerSourceId =
   | "github"
@@ -97,7 +97,7 @@ export function HubLandingFlow() {
             </div>
           ))}
           <div className={`${FLOW_BOX_CLASS} text-[13px] text-muted-foreground`}>
-            <PaseoMark className="size-3.5 shrink-0 text-foreground/80" />
+            <CorsoMark className="size-3.5 shrink-0 text-foreground/80" />
             <span className="truncate">{t("landing.hubSection.flowOpenSession")}</span>
           </div>
         </div>

@@ -47,7 +47,7 @@ interface CachedTopologyEntry {
 }
 
 export interface TopologyCacheOptions {
-  readonly paseoHome?: string;
+  readonly corsoHome?: string;
   readonly logger?: Pick<Logger, "trace" | "warn"> & Partial<Pick<Logger, "debug">>;
   readonly now: () => number;
   readonly getEnv: () => NodeJS.ProcessEnv;
@@ -426,8 +426,8 @@ export function createTopologyCache(options: TopologyCacheOptions): TopologyCach
     const generationBefore = invalidationGeneration;
     const preDirs = effectiveCanCache ? await resolveGitDirsFromAncestors(normalizedCwd) : null;
 
-    const effectiveRunGit = options.paseoHome
-      ? withManagedGitDiscoveryCeiling(readOptions.runGit, options.paseoHome)
+    const effectiveRunGit = options.corsoHome
+      ? withManagedGitDiscoveryCeiling(readOptions.runGit, options.corsoHome)
       : readOptions.runGit;
 
     let beforeStampResult: TopologyStamp | null = null;
@@ -454,10 +454,10 @@ export function createTopologyCache(options: TopologyCacheOptions): TopologyCach
       return null;
     }
 
-    if (options.paseoHome) {
+    if (options.corsoHome) {
       const managedScope = await resolveManagedWorkspaceScopeAsync(
         normalizedCwd,
-        options.paseoHome,
+        options.corsoHome,
       );
       if (
         managedScope &&

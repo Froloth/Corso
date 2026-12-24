@@ -72,9 +72,9 @@ function createResolutionContext(
 }
 
 function loadAppMetroConfig(webPlatform?: string) {
-  const previous = process.env.PASEO_WEB_PLATFORM;
-  if (webPlatform === undefined) delete process.env.PASEO_WEB_PLATFORM;
-  else process.env.PASEO_WEB_PLATFORM = webPlatform;
+  const previous = process.env.CORSO_WEB_PLATFORM;
+  if (webPlatform === undefined) delete process.env.CORSO_WEB_PLATFORM;
+  else process.env.CORSO_WEB_PLATFORM = webPlatform;
 
   const configPath = path.join(APP_DIR, "metro.config.cjs");
   delete require.cache[configPath];
@@ -86,8 +86,8 @@ function loadAppMetroConfig(webPlatform?: string) {
       ) as { resolve: (...args: unknown[]) => unknown },
     };
   } finally {
-    if (previous === undefined) delete process.env.PASEO_WEB_PLATFORM;
-    else process.env.PASEO_WEB_PLATFORM = previous;
+    if (previous === undefined) delete process.env.CORSO_WEB_PLATFORM;
+    else process.env.CORSO_WEB_PLATFORM = previous;
   }
 }
 
@@ -159,11 +159,11 @@ const CASES = [
   },
   {
     label: "press feedback",
-    origin: path.join(APP_DIR, "modules/paseo-press-feedback/src/ui/index.tsx"),
+    origin: path.join(APP_DIR, "modules/corso-press-feedback/src/ui/index.tsx"),
     specifier: "./feedback",
-    gpui: path.join(APP_DIR, "modules/paseo-press-feedback/src/ui/feedback.gpui.tsx"),
-    native: path.join(APP_DIR, "modules/paseo-press-feedback/src/ui/feedback.native.tsx"),
-    web: path.join(APP_DIR, "modules/paseo-press-feedback/src/ui/feedback.tsx"),
+    gpui: path.join(APP_DIR, "modules/corso-press-feedback/src/ui/feedback.gpui.tsx"),
+    native: path.join(APP_DIR, "modules/corso-press-feedback/src/ui/feedback.native.tsx"),
+    web: path.join(APP_DIR, "modules/corso-press-feedback/src/ui/feedback.tsx"),
   },
   {
     label: "pointer capabilities",
@@ -491,7 +491,7 @@ describe("GPUI Metro platform rule", () => {
     const resolve = createDesktopResolver();
     const sourceRoots = [
       path.join(APP_DIR, "src") + path.sep,
-      path.join(APP_DIR, "../paseo-ghostty-terminal/src") + path.sep,
+      path.join(APP_DIR, "../corso-ghostty-terminal/src") + path.sep,
     ];
     const visited = new Set<string>();
     const specifiers = new Set<string>();
@@ -544,10 +544,10 @@ describe("GPUI Metro platform rule", () => {
       path.join(APP_DIR, "src/components/terminal-emulator.gpui.tsx"),
     );
 
-    expect(visited).toContain(path.join(APP_DIR, "../paseo-ghostty-terminal/src/index.ts"));
+    expect(visited).toContain(path.join(APP_DIR, "../corso-ghostty-terminal/src/index.ts"));
     expect(
       [...specifiers].filter(
-        (name) => name.startsWith("@xterm/") || name.includes("modules/paseo-terminal"),
+        (name) => name.startsWith("@xterm/") || name.includes("modules/corso-terminal"),
       ),
     ).toEqual([]);
   });
@@ -555,7 +555,7 @@ describe("GPUI Metro platform rule", () => {
   // Only a bundle runs this plugin, and it rejects some export shapes that typecheck.
   test("React Native codegen accepts the terminal package's bindings", () => {
     const { transformSync } = require("@babel/core") as typeof import("@babel/core");
-    const sources = path.join(APP_DIR, "../paseo-ghostty-terminal/src");
+    const sources = path.join(APP_DIR, "../corso-ghostty-terminal/src");
 
     for (const name of ["index.ts", "GhosttyTerminalViewNativeComponent.ts"]) {
       const file = path.join(sources, name);

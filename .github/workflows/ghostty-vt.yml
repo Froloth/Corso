@@ -3,7 +3,7 @@ name: Ghostty VT
 on:
   pull_request:
     paths:
-      - "packages/paseo-ghostty-terminal/**"
+      - "packages/corso-ghostty-terminal/**"
       - "packages/app/gpui/package-lock.json"
       - "packages/app/gpui/desktop/Cargo.lock"
       - "scripts/lib/minisign.mjs"
@@ -43,12 +43,12 @@ jobs:
         with:
           path: |
             ~/.cargo/registry
-            ~/.cache/paseo-ghostty-vt
-            packages/paseo-ghostty-terminal/crates/paseo-ghostty-vt/target
-          key: ghostty-vt-v1-${{ matrix.os }}-${{ hashFiles('packages/paseo-ghostty-terminal/VERSION', 'packages/paseo-ghostty-terminal/scripts/**', 'scripts/lib/minisign.mjs', 'packages/paseo-ghostty-terminal/crates/paseo-ghostty-vt/Cargo.lock') }}
+            ~/.cache/corso-ghostty-vt
+            packages/corso-ghostty-terminal/crates/corso-ghostty-vt/target
+          key: ghostty-vt-v1-${{ matrix.os }}-${{ hashFiles('packages/corso-ghostty-terminal/VERSION', 'packages/corso-ghostty-terminal/scripts/**', 'scripts/lib/minisign.mjs', 'packages/corso-ghostty-terminal/crates/corso-ghostty-vt/Cargo.lock') }}
 
       - name: Test
-        working-directory: packages/paseo-ghostty-terminal/crates/paseo-ghostty-vt
+        working-directory: packages/corso-ghostty-terminal/crates/corso-ghostty-vt
         run: cargo test --locked
 
   gpui-host:
@@ -79,15 +79,15 @@ jobs:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
-            ~/.cache/paseo-ghostty-vt
+            ~/.cache/corso-ghostty-vt
             .artifacts/gpui/native-deps
-            packages/paseo-ghostty-terminal/desktop/target
-          key: ghostty-gpui-v1-${{ hashFiles('packages/app/gpui/desktop/Cargo.lock', 'packages/app/gpui/package-lock.json', 'packages/paseo-ghostty-terminal/VERSION') }}
+            packages/corso-ghostty-terminal/desktop/target
+          key: ghostty-gpui-v1-${{ hashFiles('packages/app/gpui/desktop/Cargo.lock', 'packages/app/gpui/package-lock.json', 'packages/corso-ghostty-terminal/VERSION') }}
           restore-keys: |
             ghostty-gpui-v1-
 
       - name: Clear restored CMake cache before configure
-        run: find packages/paseo-ghostty-terminal/desktop/target -name CMakeCache.txt -delete 2>/dev/null || true
+        run: find packages/corso-ghostty-terminal/desktop/target -name CMakeCache.txt -delete 2>/dev/null || true
 
       - name: Install Linux GPUI build dependencies
         run: bash scripts/install-gpui-linux-deps.sh
@@ -101,9 +101,9 @@ jobs:
         run: npm run gpui:install
 
       - name: Test the JavaScript bindings
-        run: npx vitest run packages/paseo-ghostty-terminal/src/array-buffer.test.ts
+        run: npx vitest run packages/corso-ghostty-terminal/src/array-buffer.test.ts
 
       - name: Test the GPUI host
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: node packages/paseo-ghostty-terminal/scripts/test-desktop.mjs
+        run: node packages/corso-ghostty-terminal/scripts/test-desktop.mjs

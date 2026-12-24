@@ -1,5 +1,5 @@
 import path from "node:path";
-import { ProjectRemoveBlockedError } from "@getpaseo/client/internal/daemon-client-core";
+import { ProjectRemoveBlockedError } from "@corso/client/internal/daemon-client-core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { resolveProjectPath, runCreateCommand } from "./create.js";
 import { formatProjectRemoveBlockedMessage, runDeleteCommand } from "./delete.js";
@@ -9,9 +9,9 @@ import { resolveProjectName, runRenameCommand } from "./rename.js";
 
 const project = {
   projectId: "project-1",
-  projectDisplayName: "Paseo",
+  projectDisplayName: "Corso",
   projectCustomName: null,
-  projectRootPath: "/tmp/paseo",
+  projectRootPath: "/tmp/corso",
   projectKind: "git" as const,
 };
 const addProject = vi.fn(async () => ({ project, error: null }));
@@ -57,9 +57,9 @@ describe("project commands", () => {
     expect(addProject).toHaveBeenCalledWith(path.resolve("relative/project"));
     expect(result.data).toEqual({
       projectId: "project-1",
-      name: "Paseo",
+      name: "Corso",
       kind: "git",
-      path: "/tmp/paseo",
+      path: "/tmp/corso",
     });
     expect(close).toHaveBeenCalled();
   });
@@ -70,15 +70,15 @@ describe("project commands", () => {
     );
     expect(resolveProjectPath({ cwd: "/home/user" })).toBe(path.resolve("/home/user"));
     expect(
-      resolveProjectPath({ cwd: "/home/user", pathArg: "/srv/repo", daemonTarget: "host:6767" }),
+      resolveProjectPath({ cwd: "/home/user", pathArg: "/srv/repo", daemonTarget: "host:7373" }),
     ).toBe("/srv/repo");
     expect(
-      resolveProjectPath({ cwd: "/home/user", pathArg: "~/repo", daemonTarget: "host:6767" }),
+      resolveProjectPath({ cwd: "/home/user", pathArg: "~/repo", daemonTarget: "host:7373" }),
     ).toBe("~/repo");
   });
 
   it("requires a daemon-owned path for an explicit target", () => {
-    expect(() => resolveProjectPath({ cwd: "/home/user", daemonTarget: "host:6767" })).toThrow();
+    expect(() => resolveProjectPath({ cwd: "/home/user", daemonTarget: "host:7373" })).toThrow();
   });
 
   it("lists projects", async () => {

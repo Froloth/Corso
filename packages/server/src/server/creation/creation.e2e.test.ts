@@ -1,9 +1,9 @@
 import { execFileSync } from "node:child_process";
 import type { z } from "zod";
-import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
-import { BUILTIN_PROVIDER_IDS } from "@getpaseo/protocol/provider-manifest";
+import { CLIENT_CAPS } from "@corso/protocol/client-capabilities";
+import { BUILTIN_PROVIDER_IDS } from "@corso/protocol/provider-manifest";
 import { WebSocket } from "ws";
-import { SessionInboundMessageSchema, WSOutboundMessageSchema } from "@getpaseo/protocol/messages";
+import { SessionInboundMessageSchema, WSOutboundMessageSchema } from "@corso/protocol/messages";
 import { randomUUID } from "node:crypto";
 import { mkdir, mkdtemp, rm, writeFile, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -11,7 +11,7 @@ import { join } from "node:path";
 import { expect, test, vi } from "vitest";
 import pino from "pino";
 import photon from "@silvia-odwyer/photon-node";
-import type { CreationSnapshot, SessionOutboundMessage } from "@getpaseo/protocol/messages";
+import type { CreationSnapshot, SessionOutboundMessage } from "@corso/protocol/messages";
 import type { AgentClient, AgentPromptInput, AgentTimelineItem } from "../agent/agent-sdk-types.js";
 import { MockLoadTestAgentClient } from "../agent/providers/mock-load-test-agent.js";
 import { readImageDimensions } from "../agent/image-dimensions.js";
@@ -21,11 +21,11 @@ import {
   LaunchWrapUnsupportedError,
   ProviderOptionsValidationError,
 } from "../agent/provider-options.js";
-import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestCorsoDaemon } from "../test-utils/corso-daemon.js";
 
-function createCreationDaemon(options: Parameters<typeof createTestPaseoDaemon>[0] = {}) {
+function createCreationDaemon(options: Parameters<typeof createTestCorsoDaemon>[0] = {}) {
   const agentClients = options.agentClients ?? createTestAgentClients();
-  return createTestPaseoDaemon({
+  return createTestCorsoDaemon({
     ...options,
     agentClients,
     // Installed provider CLIs must not change when background naming starts.
@@ -504,7 +504,7 @@ test.each([
     await mkdir(cwd);
     try {
       const daemon = await createCreationDaemon({
-        paseoHomeRoot: root,
+        corsoHomeRoot: root,
         workDir: cwd,
         cleanup: false,
         isDev: true,
@@ -593,7 +593,7 @@ test.each([
     }
     try {
       const daemon = await createCreationDaemon({
-        paseoHomeRoot: root,
+        corsoHomeRoot: root,
         workDir: cwd,
         cleanup: false,
         isDev: true,
@@ -777,7 +777,7 @@ test.each(["create_agent_request", "agent.create.request", "directory", "worktre
       });
       expect((await client.fetchAgents()).entries).toEqual([]);
       expect((await client.fetchWorkspaces()).entries).toEqual([]);
-      expect((await client.getPaseoWorktreeList({ cwd: directory })).worktrees).toEqual([]);
+      expect((await client.getCorsoWorktreeList({ cwd: directory })).worktrees).toEqual([]);
     } finally {
       peer.close();
       await client.close();
@@ -791,7 +791,7 @@ test.each(["create_agent_request", "agent.create.request", "directory", "worktre
 async function initializeSetupRepository(directory: string): Promise<void> {
   execFileSync("git", ["init", "-b", "main", directory], { stdio: "pipe" });
   await writeFile(
-    join(directory, "paseo.json"),
+    join(directory, "corso.json"),
     JSON.stringify({
       worktree: {
         setup: [
@@ -800,7 +800,7 @@ async function initializeSetupRepository(directory: string): Promise<void> {
       },
     }),
   );
-  execFileSync("git", ["add", "paseo.json"], { cwd: directory });
+  execFileSync("git", ["add", "corso.json"], { cwd: directory });
   execFileSync(
     "git",
     [
@@ -1012,7 +1012,7 @@ test("a keyed creation without a prompt that a shutdown interrupts after the age
     config: { provider: "codex", cwd },
   });
   const first = await createCreationDaemon({
-    paseoHomeRoot: root,
+    corsoHomeRoot: root,
     workDir: cwd,
     cleanup: false,
     agentClients: { codex: heldClient },
@@ -1033,7 +1033,7 @@ test("a keyed creation without a prompt that a shutdown interrupts after the age
     await first.close();
 
     second = await createCreationDaemon({
-      paseoHomeRoot: root,
+      corsoHomeRoot: root,
       workDir: cwd,
       cleanup: false,
       agentClients: { codex: createTestAgentClient("codex") },

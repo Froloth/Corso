@@ -1,11 +1,11 @@
 {
-  "name": "@getpaseo/plugin",
+  "name": "@corso/plugin",
   "version": "0.22.4",
-  "description": "Paseo plugin SDK package",
+  "description": "Corso plugin SDK package",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/getpaseo/paseo.git",
+    "url": "git+https://github.com/bbdyno/Corso.git",
     "directory": "packages/plugin"
   },
   "files": [
@@ -98,8 +98,8 @@
     "use-sync-external-store": "1.6.0"
   },
   "devDependencies": {
-    "@getpaseo/client": "0.22.4",
-    "@getpaseo/protocol": "0.22.4",
+    "@corso/client": "0.22.4",
+    "@corso/protocol": "0.22.4",
     "@tanstack/react-query": "5.90.21",
     "@types/node": "20.19.37",
     "@types/react": "19.2.14",
@@ -110,8 +110,8 @@
     "zod": "4.6.7"
   },
   "peerDependencies": {
-    "@getpaseo/client": "0.22.4",
-    "@getpaseo/protocol": "0.22.4",
+    "@corso/client": "0.22.4",
+    "@corso/protocol": "0.22.4",
     "react": ">=19.1.0 <20",
     "react-native": ">=0.81.5",
     "zod": "4.6.7"

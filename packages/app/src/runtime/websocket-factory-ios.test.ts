@@ -1,4 +1,4 @@
-import type { WebSocketFactory } from "@getpaseo/client/internal/daemon-client-transport-types";
+import type { WebSocketFactory } from "@corso/client/internal/daemon-client-transport-types";
 import { expect, test } from "vitest";
 import { withIpv6HandshakeHeaders } from "./websocket-factory.ios";
 
@@ -13,7 +13,7 @@ function captureHandshake() {
 }
 
 test.each([
-  ["ws://[fd00::1]:6767/ws", "[fd00::1]:6767", "http://[fd00::1]:6767"],
+  ["ws://[fd00::1]:7373/ws", "[fd00::1]:7373", "http://[fd00::1]:7373"],
   ["wss://[fd00::1]:8443/ws", "[fd00::1]:8443", "https://[fd00::1]:8443"],
   ["ws://[fd00::1]/ws", "[fd00::1]", "http://[fd00::1]"],
   ["wss://[fd00::1]/ws", "[fd00::1]", "https://[fd00::1]"],
@@ -21,7 +21,7 @@ test.each([
   ["wss://[fd00::1]:443/ws", "[fd00::1]", "https://[fd00::1]"],
 ])("sends bracketed IPv6 Host and Origin for %s", (url, host, origin) => {
   const { factory, requests } = captureHandshake();
-  const protocols = ["paseo"];
+  const protocols = ["corso"];
   const headers = { Authorization: "Bearer credential" };
 
   factory(url, { headers, protocols });
@@ -34,13 +34,13 @@ test.each([
 });
 
 test.each([
-  [{ hOsT: "example.test:6767" }, { Origin: "http://[fd00::1]:6767" }],
-  [{ oRiGiN: "https://example.test" }, { Host: "[fd00::1]:6767" }],
+  [{ hOsT: "example.test:7373" }, { Origin: "http://[fd00::1]:7373" }],
+  [{ oRiGiN: "https://example.test" }, { Host: "[fd00::1]:7373" }],
 ] satisfies [Record<string, string>, Record<string, string>][])(
   "preserves explicit handshake headers regardless of case",
   (headers, defaults) => {
     const { factory, requests } = captureHandshake();
-    const url = "ws://[fd00::1]:6767/ws";
+    const url = "ws://[fd00::1]:7373/ws";
 
     factory(url, { headers });
 
@@ -48,7 +48,7 @@ test.each([
   },
 );
 
-test.each(["ws://127.0.0.1:6767/ws", "wss://relay.example.test/ws?target=[fd00::1]"])(
+test.each(["ws://127.0.0.1:7373/ws", "wss://relay.example.test/ws?target=[fd00::1]"])(
   "leaves headers to the native factory for %s",
   (url) => {
     const { factory, requests } = captureHandshake();

@@ -16,9 +16,9 @@ export interface DirectEndpoint {
 }
 
 export interface InviteLinks {
-  /** Opens the Paseo app already paired, through the relay. */
+  /** Opens the Corso app already paired, through the relay. */
   app?: string;
-  /** Pairs a CLI or SDK client through the relay: `paseo --host <this> ...`. */
+  /** Pairs a CLI or SDK client through the relay: `corso --host <this> ...`. */
   relay?: string;
   /** Pairs a client over the daemon's own TCP address, for LAN, Tailscale or another VPN. */
   direct?: string;

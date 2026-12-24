@@ -5,4 +5,4 @@ Fixed
 - Fixed Android agent push notifications arriving minutes late during Doze
 - Fixed Command Center results reordering mid-word while typing
 
-Full notes: https://paseo.sh/changelog
+Full notes: https://corso.invalid/changelog

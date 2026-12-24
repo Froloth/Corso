@@ -1,15 +1,15 @@
 {
-  "name": "@getpaseo/cli",
+  "name": "@corso/cli",
   "version": "0.22.4",
-  "description": "Paseo CLI - control your AI coding agents from the command line",
+  "description": "Corso CLI - control your AI coding agents from the command line",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/getpaseo/paseo.git",
+    "url": "git+https://github.com/bbdyno/Corso.git",
     "directory": "packages/cli"
   },
   "bin": {
-    "paseo": "bin/paseo"
+    "corso": "bin/corso"
   },
   "files": [
     "bin",
@@ -34,9 +34,9 @@
   },
   "dependencies": {
     "@clack/prompts": "1.1.0",
-    "@getpaseo/client": "0.22.4",
-    "@getpaseo/protocol": "0.22.4",
-    "@getpaseo/server": "0.22.4",
+    "@corso/client": "0.22.4",
+    "@corso/protocol": "0.22.4",
+    "@corso/server": "0.22.4",
     "chalk": "5.6.2",
     "commander": "12.1.0",
     "mime-types": "2.1.35",

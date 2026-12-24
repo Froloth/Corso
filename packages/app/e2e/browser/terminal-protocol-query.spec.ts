@@ -19,7 +19,7 @@ const OSC11_CAPTURE_SCRIPT = `
 let captured = Buffer.alloc(0);
 
 function finish() {
-  process.stdout.write("PASEO_OSC11_CAPTURE:" + JSON.stringify(captured.toString("latin1")) + "\\n");
+  process.stdout.write("CORSO_OSC11_CAPTURE:" + JSON.stringify(captured.toString("latin1")) + "\\n");
   process.exit(0);
 }
 
@@ -53,7 +53,7 @@ for (let index = 0; index < 16; index += 1) {
 }
 process.stdout.write(query + "\\x1b[c");
 setTimeout(() => {
-  process.stdout.write("PASEO_OSC4_CAPTURE:" + JSON.stringify(captured.toString("latin1")) + "\\n");
+  process.stdout.write("CORSO_OSC4_CAPTURE:" + JSON.stringify(captured.toString("latin1")) + "\\n");
   process.exit(0);
 }, 700);
 `;
@@ -314,7 +314,7 @@ test.describe("Terminal protocol queries", () => {
       await harness.setupPrompt(page);
 
       await test.step("an OSC 11 query gets exactly the daemon's reply", async () => {
-        const output = await runCaptureScript(page, "osc11-capture.cjs", "PASEO_OSC11_CAPTURE:");
+        const output = await runCaptureScript(page, "osc11-capture.cjs", "CORSO_OSC11_CAPTURE:");
         const [captureLine = "", ...rest] = output.split("\n");
         expect(captureLine.match(/\]11;rgb:[0-9a-f/]+/g) ?? []).toHaveLength(1);
         expect(browserOscReplies).toEqual([]);
@@ -322,7 +322,7 @@ test.describe("Terminal protocol queries", () => {
       });
 
       await test.step("an OSC 4 palette query gets no color reply", async () => {
-        const output = await runCaptureScript(page, "osc4-capture.cjs", "PASEO_OSC4_CAPTURE:");
+        const output = await runCaptureScript(page, "osc4-capture.cjs", "CORSO_OSC4_CAPTURE:");
         expect(output).not.toContain("rgb:");
       });
     } finally {

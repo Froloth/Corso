@@ -61,7 +61,7 @@ export type IconProps = Partial<PluginIconProps> &
   ({ name: string; icon?: never } | { icon: PluginIcon; name?: never });
 
 export declare const Icon: ComponentType<IconProps>;
-/** Renders Paseo's icon for a built-in, catalog, or plugin-provided agent provider. */
+/** Renders Corso's icon for a built-in, catalog, or plugin-provided agent provider. */
 export declare const ProviderIcon: ComponentType<PluginProviderIconProps>;
 
 export interface ProjectIconProps {
@@ -73,7 +73,7 @@ export interface ProjectIconProps {
   testID?: string;
 }
 
-/** Renders Paseo's icon for a project, falling back to a colored initial square. */
+/** Renders Corso's icon for a project, falling back to a colored initial square. */
 export declare const ProjectIcon: ComponentType<ProjectIconProps>;
 export declare const Modal: ModalComponent;
 export declare function useToast(): ToastApi;
@@ -89,7 +89,7 @@ export interface ShortcutProps {
   action: string;
 }
 /**
- * The keys that run `action` on this device, with the user's changes, drawn as Paseo draws its own
+ * The keys that run `action` on this device, with the user's changes, drawn as Corso draws its own
  * shortcut badges. Renders nothing when the action has no keys or no hardware keyboard is present.
  */
 export declare const Shortcut: ComponentType<ShortcutProps>;
@@ -248,7 +248,7 @@ export interface ComposerPillProps {
 /** A pill above an agent's composer. Render it from a composer pill item's `Component`. */
 export declare const ComposerPill: ComponentType<ComposerPillProps>;
 
-/** Paseo's loading state. Fills the panel; the panel decides when to show it. */
+/** Corso's loading state. Fills the panel; the panel decides when to show it. */
 export declare const Loading: ComponentType;
 
 /** Render a local document URL in an isolated frame. */
@@ -304,7 +304,7 @@ export type HtmlFrameErrorEvent =
     };
 
 export interface HtmlFrameProps {
-  /** A full document or a fragment. Paseo adds the doctype, CSP, viewport and a bootstrap script first. */
+  /** A full document or a fragment. Corso adds the doctype, CSP, viewport and a bootstrap script first. */
   html: string;
   csp?: HtmlFrameCsp;
   /**
@@ -332,7 +332,7 @@ export interface HtmlFrameProps {
 
 /**
  * Run HTML in an isolated, sandboxed frame: no storage, cookies or navigation, and network only to
- * the origins in `csp`. The page sees `document.documentElement.dataset.paseoPlatform` ("ios",
+ * the origins in `csp`. The page sees `document.documentElement.dataset.corsoPlatform` ("ios",
  * "android" or "web") and talks to the host with `window.parent.postMessage` on every platform;
  * the host talks back with `ref.postMessage`. A message the host posts before the page loads is
  * held until it has, but the page may still register its listener later, so start with a handshake
@@ -346,7 +346,7 @@ export interface MarkdownProps {
   children: string;
 }
 
-/** Renders Markdown using Paseo’s theme, selection, and link behavior. */
+/** Renders Markdown using Corso’s theme, selection, and link behavior. */
 export declare const Markdown: ComponentType<MarkdownProps>;
 
 export interface AgentChatComposer {
@@ -383,7 +383,7 @@ export interface ComposerControlProps {
 }
 /**
  * What a control's callback receives. A returned promise marks the control pending until it
- * settles, and Paseo reports a rejection to the user.
+ * settles, and Corso reports a rejection to the user.
  */
 export interface ToggleProps extends ComposerControlProps {
   value: boolean;
@@ -414,7 +414,7 @@ export interface ComboboxProps<
   /** What the control shows. It need not be among the search results. */
   value: ComboboxItem | null;
   /**
-   * Called when the list opens and again, debounced, as the user types. Paseo shows the loading
+   * Called when the list opens and again, debounced, as the user types. Corso shows the loading
    * and error states, keeps the previous results while a search runs, and ignores a search that a
    * newer one replaced.
    */
@@ -422,8 +422,8 @@ export interface ComboboxProps<
   onSelect(event: { item: Item }): void | Promise<void>;
 }
 /**
- * Paseo's controls. Render them from a composer item's or a New workspace item's `Component`.
- * Paseo draws them where the item sits: inline when the composer has room and as rows in its
+ * Corso's controls. Render them from a composer item's or a New workspace item's `Component`.
+ * Corso draws them where the item sits: inline when the composer has room and as rows in its
  * overflow sheet when it does not, and as a field in the New workspace setup.
  */
 export declare const Toggle: ComponentType<ToggleProps>;

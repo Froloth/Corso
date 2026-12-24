@@ -9,7 +9,7 @@ import {
   type UsageBalance,
   type UsageScope,
   type UsageWindow,
-} from "@getpaseo/plugin/server/usage";
+} from "@corso/plugin/server/usage";
 import { z } from "zod";
 import type { Logger } from "pino";
 import {
@@ -19,7 +19,7 @@ import {
   type UsageReportEntry,
   type UsageProblem,
   type UsageReport,
-} from "@getpaseo/protocol/messages";
+} from "@corso/protocol/messages";
 import { selectProviderUsageEnv } from "./provider-env.js";
 
 /** A session scope for a source that may not receive the provider's launch command. */
@@ -81,7 +81,7 @@ export interface AgentUsageLookup {
   usageProviders?(): Promise<UsageProviders>;
   resolveLaunch?(
     provider: string,
-  ): Promise<import("@getpaseo/plugin/server/provider").ProviderLaunch | undefined>;
+  ): Promise<import("@corso/plugin/server/provider").ProviderLaunch | undefined>;
   /** Whether the provider (or a custom provider derived from it) is installed and enabled. */
   isProviderActive?(provider: string, options?: { forceRefresh?: boolean }): Promise<boolean>;
 }

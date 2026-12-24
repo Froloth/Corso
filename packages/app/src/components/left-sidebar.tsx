@@ -122,7 +122,7 @@ const FOOTER_ROW_PADDING = SPACING[2];
 /** The workspace list pads its rows by this much; the top bar shares its trailing rail. */
 const LIST_INSET = SPACING[2];
 
-const DEV_BUILD_LABEL = process.env.EXPO_PUBLIC_PASEO_DEV_BUILD_LABEL?.trim() || null;
+const DEV_BUILD_LABEL = process.env.EXPO_PUBLIC_CORSO_DEV_BUILD_LABEL?.trim() || null;
 
 const ThemedGitBranch = withUnistyles(GitBranch);
 const accentForegroundColorMapping = (theme: Theme) => ({
@@ -726,8 +726,8 @@ export function SidebarFooter({
   handleOpenHostSettings: (serverId: string) => void;
   onBeforeNavigate?: () => void;
 }) {
-  const newAgentKeys = useShortcutKeys("paseo/project.open");
-  const settingsKeys = useShortcutKeys("paseo/settings.toggle");
+  const newAgentKeys = useShortcutKeys("corso/project.open");
+  const settingsKeys = useShortcutKeys("corso/settings.toggle");
   const geometry = useLeadingRegionLayout();
   const { arrangement } = useSidebarArrangement("wide");
   const footerItems = shownSidebarItems(arrangement.footer);

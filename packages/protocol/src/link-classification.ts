@@ -1,7 +1,7 @@
 import {
-  PASEO_LINK_SCHEME,
+  CORSO_LINK_SCHEME,
   parseInternalLink,
-  type PaseoInternalLinkTarget,
+  type CorsoInternalLinkTarget,
 } from "./internal-link.js";
 
 export const VALID_EXTERNAL_PROTOCOL_PATTERN = /^[a-z][a-z0-9+.-]*:$/;
@@ -37,7 +37,7 @@ const HARD_BLOCKED_EXTERNAL_PROTOCOLS = new Set([
 export type LinkBlockReason = "invalid" | "blocked-scheme" | "unroutable-internal";
 
 export type LinkClassification =
-  | { kind: "internal"; url: string; target: PaseoInternalLinkTarget }
+  | { kind: "internal"; url: string; target: CorsoInternalLinkTarget }
   | { kind: "web"; protocol: "http:" | "https:"; url: string }
   | { kind: "external-protocol"; protocol: string; url: string }
   | { kind: "block"; protocol: string | null; reason: LinkBlockReason };
@@ -48,7 +48,7 @@ export function isHardBlockedExternalProtocol(protocol: string): boolean {
 
 /**
  * Validates a persisted user-approved external protocol entry (e.g. `"vscode:"`).
- * Rejects web schemes, `paseo:`, hard-blocked schemes, and malformed values.
+ * Rejects web schemes, `corso:`, hard-blocked schemes, and malformed values.
  */
 export function normalizePersistedExternalProtocol(raw: string): string | null {
   const trimmed = raw.trim().toLowerCase();
@@ -56,7 +56,7 @@ export function normalizePersistedExternalProtocol(raw: string): string | null {
     return null;
   }
   if (
-    trimmed === PASEO_LINK_SCHEME ||
+    trimmed === CORSO_LINK_SCHEME ||
     ALWAYS_ALLOWED_WEB_PROTOCOLS.has(trimmed) ||
     HARD_BLOCKED_EXTERNAL_PROTOCOLS.has(trimmed)
   ) {
@@ -86,12 +86,12 @@ export function classifyLink(rawUrl: unknown): LinkClassification {
     return { kind: "block", protocol: null, reason: "invalid" };
   }
 
-  if (protocol === PASEO_LINK_SCHEME) {
+  if (protocol === CORSO_LINK_SCHEME) {
     const target = parseInternalLink(rawUrl);
     if (target) {
       return { kind: "internal", url: parsed.href, target };
     }
-    return { kind: "block", protocol: PASEO_LINK_SCHEME, reason: "unroutable-internal" };
+    return { kind: "block", protocol: CORSO_LINK_SCHEME, reason: "unroutable-internal" };
   }
 
   if (ALWAYS_ALLOWED_WEB_PROTOCOLS.has(protocol)) {

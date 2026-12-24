@@ -46,7 +46,7 @@ describe("docs frontmatter", () => {
     expect(incomplete).toEqual([]);
   });
 
-  it("keeps only the opening Paseo pages uncategorized", () => {
+  it("keeps only the opening Corso pages uncategorized", () => {
     const uncategorized = getDocs("en")
       .filter((doc) => !doc.frontmatter.category)
       .map((doc) => doc.href);
@@ -68,9 +68,9 @@ describe("docs products", () => {
     expect(listed).toHaveLength(getDocs("en").length);
   });
 
-  it("renders the Paseo sidebar with an unheaded opening section and zero duplicated labels", () => {
+  it("renders the Corso sidebar with an unheaded opening section and zero duplicated labels", () => {
     expect(outline(sidebar("core", "en"))).toEqual([
-      "What is Paseo",
+      "What is Corso",
       "Installation",
       "Features",
       "  Workspaces",
@@ -206,8 +206,8 @@ describe("provider documentation", () => {
   );
 
   it.each([
-    ["en", "https://paseo.sh/docs"],
-    ["zh-CN", "https://paseo.sh/zh-CN/docs"],
+    ["en", "https://corso.invalid/docs"],
+    ["zh-CN", "https://corso.invalid/zh-CN/docs"],
   ] as const)(
     "lists each provider page in the %s llms.txt, in sidebar order",
     (locale, docsUrl) => {
@@ -350,8 +350,8 @@ describe("legacy redirects", () => {
         "/docs/configuration#password-authentication",
         "/docs/security#direct-connections",
         "/docs/reference/plugins#authentication-sources",
-        "/docs/reference/cli#paseo-auth",
-        "/docs/reference/cli#paseo-hooks",
+        "/docs/reference/cli#corso-auth",
+        "/docs/reference/cli#corso-hooks",
       ];
       for (const target of expectedDirect) {
         expectLiveDocTarget(target, locale);
@@ -360,12 +360,12 @@ describe("legacy redirects", () => {
       // Independent legacy bookmarks checked end-to-end through server + fragment redirects.
       const legacyBookmarks: readonly (readonly [string, string])[] = [
         ["/docs/cli#quick-reference", "/docs/reference/cli"],
-        ["/docs/cli#running-agents", "/docs/reference/cli#paseo-run"],
-        ["/docs/cli#viewing-logs", "/docs/reference/cli#paseo-logs"],
-        ["/docs/cli#schedules", "/docs/reference/cli#paseo-schedule"],
+        ["/docs/cli#running-agents", "/docs/reference/cli#corso-run"],
+        ["/docs/cli#viewing-logs", "/docs/reference/cli#corso-logs"],
+        ["/docs/cli#schedules", "/docs/reference/cli#corso-schedule"],
         ["/docs/cli#global-options", "/docs/reference/cli#global-options"],
-        ["/docs/cli#waiting-for-agents", "/docs/reference/cli#paseo-wait"],
-        ["/docs/mcp#mental-model", "/docs/mcp#built-in-paseo-tools"],
+        ["/docs/cli#waiting-for-agents", "/docs/reference/cli#corso-wait"],
+        ["/docs/mcp#mental-model", "/docs/mcp#built-in-corso-tools"],
         ["/docs/browser-tools#interacting", "/docs/reference/mcp#browser-tools"],
         [
           "/docs/worktrees/worktreeinclude#copy-your-local-configuration",

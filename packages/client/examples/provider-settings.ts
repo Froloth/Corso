@@ -1,7 +1,7 @@
-import { createPaseoClient, type PaseoClient } from "@getpaseo/client";
+import { createCorsoClient, type CorsoClient } from "@corso/client";
 
-export function createClient(url: string): PaseoClient {
-  return createPaseoClient({
+export function createClient(url: string): CorsoClient {
+  return createCorsoClient({
     url,
   });
 }

@@ -22,23 +22,23 @@ import {
 
 const HASH = "a".repeat(64);
 
-// Materialized images live under the paseo home now, so without this every test
+// Materialized images live under the corso home now, so without this every test
 // run would read and delete the developer's real provider images.
-const originalPaseoHome = process.env.PASEO_HOME;
+const originalCorsoHome = process.env.CORSO_HOME;
 let testHome: string | null = null;
 let materializeProviderImage: typeof import("./provider-image-output.js").materializeProviderImage;
 
-function useTempPaseoHome(): string {
-  testHome = mkdtempSync(path.join(os.tmpdir(), "paseo-provider-images-"));
-  process.env.PASEO_HOME = testHome;
+function useTempCorsoHome(): string {
+  testHome = mkdtempSync(path.join(os.tmpdir(), "corso-provider-images-"));
+  process.env.CORSO_HOME = testHome;
   return testHome;
 }
 
 function attachmentsDir(): string {
   if (!testHome) {
-    throw new Error("useTempPaseoHome() must run before reading the attachments dir.");
+    throw new Error("useTempCorsoHome() must run before reading the attachments dir.");
   }
-  return path.join(testHome, "paseo-attachments");
+  return path.join(testHome, "corso-attachments");
 }
 
 async function renderImageMarkdown(imagePath: string): Promise<string> {
@@ -51,31 +51,31 @@ async function renderImageMarkdown(imagePath: string): Promise<string> {
 
 describe("isProviderImageMarkdown", () => {
   test("matches the markdown emitted for a materialized attachment", () => {
-    expect(isProviderImageMarkdown(`![Image](/tmp/paseo-attachments/${HASH}.png)`)).toBe(true);
-    expect(isProviderImageMarkdown(`![Image](/tmp/paseo-attachments-a1B2c3/${HASH}.png)`)).toBe(
+    expect(isProviderImageMarkdown(`![Image](/tmp/corso-attachments/${HASH}.png)`)).toBe(true);
+    expect(isProviderImageMarkdown(`![Image](/tmp/corso-attachments-a1B2c3/${HASH}.png)`)).toBe(
       true,
     );
-    expect(isProviderImageMarkdown(`![Image](/tmp/paseo-attachments/user-1000/${HASH}.png)`)).toBe(
+    expect(isProviderImageMarkdown(`![Image](/tmp/corso-attachments/user-1000/${HASH}.png)`)).toBe(
       true,
     );
-    expect(isProviderImageMarkdown(`![shot](/var/folders/x/paseo-attachments/${HASH}.webp)`)).toBe(
+    expect(isProviderImageMarkdown(`![shot](/var/folders/x/corso-attachments/${HASH}.webp)`)).toBe(
       true,
     );
     // Windows: backslash path separators are doubled by escapeMarkdownImageSource.
     expect(
       isProviderImageMarkdown(
-        `![Image](C:\\\\Users\\\\me\\\\AppData\\\\Local\\\\Temp\\\\paseo-attachments\\\\${HASH}.png)`,
+        `![Image](C:\\\\Users\\\\me\\\\AppData\\\\Local\\\\Temp\\\\corso-attachments\\\\${HASH}.png)`,
       ),
     ).toBe(true);
   });
 
   test("emits Windows file paths as file URIs", async () => {
     const markdown = await renderImageMarkdown(
-      `C:\\Users\\me\\AppData\\Local\\Temp\\paseo-attachments\\${HASH}.png`,
+      `C:\\Users\\me\\AppData\\Local\\Temp\\corso-attachments\\${HASH}.png`,
     );
 
     expect(markdown).toBe(
-      `\n\n![Image](file:///C:/Users/me/AppData/Local/Temp/paseo-attachments/${HASH}.png)\n\n`,
+      `\n\n![Image](file:///C:/Users/me/AppData/Local/Temp/corso-attachments/${HASH}.png)\n\n`,
     );
     expect(isProviderImageMarkdown(markdown)).toBe(true);
   });
@@ -165,7 +165,7 @@ describe("isProviderImageMarkdown", () => {
 
   test("rejects user-authored markdown that is not a materialized attachment", () => {
     // No content hash — a hand-written path, not something the writer produced.
-    expect(isProviderImageMarkdown("![diagram](./paseo-attachments/notes.png)")).toBe(false);
+    expect(isProviderImageMarkdown("![diagram](./corso-attachments/notes.png)")).toBe(false);
     expect(isProviderImageMarkdown("![logo](https://example.com/logo.png)")).toBe(false);
     // Image markdown that does not start the text.
     expect(isProviderImageMarkdown("see the chart: ![chart](x.png)")).toBe(false);
@@ -173,16 +173,16 @@ describe("isProviderImageMarkdown", () => {
 });
 
 beforeEach(async () => {
-  useTempPaseoHome();
+  useTempCorsoHome();
   vi.resetModules();
   ({ materializeProviderImage } = await import("./provider-image-output.js"));
 });
 
 afterEach(() => {
-  if (originalPaseoHome === undefined) {
-    delete process.env.PASEO_HOME;
+  if (originalCorsoHome === undefined) {
+    delete process.env.CORSO_HOME;
   } else {
-    process.env.PASEO_HOME = originalPaseoHome;
+    process.env.CORSO_HOME = originalCorsoHome;
   }
   if (testHome) {
     rmSync(testHome, { recursive: true, force: true });
@@ -208,13 +208,13 @@ describe("materializeProviderImage", () => {
     expect(existsSync(second.path)).toBe(true);
   });
 
-  test("stores images in a stable directory under the paseo home", async () => {
+  test("stores images in a stable directory under the corso home", async () => {
     const result = await materializeProviderImage({ data: "YWJjMTIz", mimeType: "image/png" });
 
     // A fixed directory, not a per-process mkdtemp one — the old shape is what
     // let the OS reap these images out from under the app after ~3 days.
     expect(path.dirname(result.path)).toBe(attachmentsDir());
-    expect(path.basename(path.dirname(result.path))).toBe("paseo-attachments");
+    expect(path.basename(path.dirname(result.path))).toBe("corso-attachments");
     // Mode assertions live in the .posix suite: Windows ignores mkdir/writeFile
     // modes and reports 0o666, so asserting them here fails on that runner.
   });
@@ -303,11 +303,11 @@ describe("provider image paragraph boundaries", () => {
 test("materialized image output retains paragraph boundaries and attachment recognition", async () => {
   const item = await renderProviderImageOutputAsAssistantMarkdown(
     { data: "YWJjMTIz", mimeType: "image/png" },
-    { materialize: async () => ({ path: `/tmp/paseo-attachments/${HASH}.png` }) },
+    { materialize: async () => ({ path: `/tmp/corso-attachments/${HASH}.png` }) },
   );
   expect(item).toEqual({
     type: "assistant_message",
-    text: `\n\n![Image](file:///tmp/paseo-attachments/${HASH}.png)\n\n`,
+    text: `\n\n![Image](file:///tmp/corso-attachments/${HASH}.png)\n\n`,
   });
   if (!item || item.type !== "assistant_message") throw new Error("Expected image output");
   expect(isProviderImageMarkdown(item.text)).toBe(true);

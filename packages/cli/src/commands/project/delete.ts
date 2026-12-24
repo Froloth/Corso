@@ -1,5 +1,5 @@
-import { ProjectRemoveBlockedError } from "@getpaseo/client/internal/daemon-client-core";
-import type { ProjectRemoveBlockedWorkspace } from "@getpaseo/protocol/messages";
+import { ProjectRemoveBlockedError } from "@corso/client/internal/daemon-client-core";
+import type { ProjectRemoveBlockedWorkspace } from "@corso/protocol/messages";
 import type { Command } from "commander";
 import type { CommandError, CommandOptions, SingleResult } from "../../output/index.js";
 import { buildDaemonConnectionCommandError, connectToDaemon } from "../../utils/client.js";

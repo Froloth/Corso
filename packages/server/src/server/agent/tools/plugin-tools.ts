@@ -1,10 +1,10 @@
 import { z } from "zod";
-import type { DaemonPermission } from "@getpaseo/protocol/messages";
-import type { ProviderPaseoToolsPolicy } from "@getpaseo/protocol/provider-config";
+import type { DaemonPermission } from "@corso/protocol/messages";
+import type { ProviderCorsoToolsPolicy } from "@corso/protocol/provider-config";
 import type { AgentManager } from "../agent-manager.js";
-import { isPaseoToolEnabled } from "../paseo-tool-policy.js";
-import type { PaseoToolDefinition } from "./types.js";
-import { addModelVisibleStructuredContent } from "./paseo-tool-serialization.js";
+import { isCorsoToolEnabled } from "../corso-tool-policy.js";
+import type { CorsoToolDefinition } from "./types.js";
+import { addModelVisibleStructuredContent } from "./corso-tool-serialization.js";
 
 const PLUGIN_TOOL_PERMISSION: DaemonPermission = "workspace.write";
 
@@ -14,9 +14,9 @@ export function registerPluginTools(options: {
   scope: "agent" | "top-level";
   toolsEnabled?: boolean;
   allowedPermissions?: ReadonlySet<DaemonPermission>;
-  tools: Map<string, PaseoToolDefinition>;
+  tools: Map<string, CorsoToolDefinition>;
   builtinNames: Set<string>;
-  policy?: ProviderPaseoToolsPolicy;
+  policy?: ProviderCorsoToolsPolicy;
 }): void {
   const {
     agentManager,
@@ -33,10 +33,10 @@ export function registerPluginTools(options: {
   for (const tool of agentManager.getPluginTools(callerAgentId)) {
     if (builtinNames.has(tool.name)) {
       throw new Error(
-        `Agent tool ${tool.name} from plugin ${tool.pluginId} collides with Paseo tool ${tool.name}`,
+        `Agent tool ${tool.name} from plugin ${tool.pluginId} collides with Corso tool ${tool.name}`,
       );
     }
-    if (!isPaseoToolEnabled(policy, tool.name)) continue;
+    if (!isCorsoToolEnabled(policy, tool.name)) continue;
     tools.set(tool.name, {
       name: tool.name,
       title: tool.title,

@@ -2,21 +2,21 @@ import { resolveDaemonVersion } from "../daemon-version.js";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { beforeEach, expect, onTestFinished, test } from "vitest";
-import { createPaseoClient, type PaseoClient } from "@getpaseo/client";
+import { createCorsoClient, type CorsoClient } from "@corso/client";
 import { createTempDir } from "../../test-utils/temp-dir.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "../test-utils/paseo-daemon.js";
-import { runPaseoCli } from "../test-utils/cli.js";
+import { createTestCorsoDaemon, type TestCorsoDaemon } from "../test-utils/corso-daemon.js";
+import { runCorsoCli } from "../test-utils/cli.js";
 import { readStoredWorkspaces } from "../test-utils/workspace-registry.js";
 
-let daemon: TestPaseoDaemon;
+let daemon: TestCorsoDaemon;
 let client: DaemonClient;
 let cwd: string;
-let sdk: PaseoClient;
+let sdk: CorsoClient;
 
 beforeEach(async () => {
   cwd = await createTempDir("terminal-workspace-sdk-");
-  const nextDaemon = await createTestPaseoDaemon();
+  const nextDaemon = await createTestCorsoDaemon();
   onTestFinished(() => nextDaemon.close());
   daemon = nextDaemon;
 
@@ -25,7 +25,7 @@ beforeEach(async () => {
   await nextClient.connect();
   client = nextClient;
 
-  const nextSdk = createPaseoClient({ url: `ws://127.0.0.1:${nextDaemon.port}/ws` });
+  const nextSdk = createCorsoClient({ url: `ws://127.0.0.1:${nextDaemon.port}/ws` });
   onTestFinished(() => nextSdk.close());
   await nextSdk.connect();
   sdk = nextSdk;
@@ -58,7 +58,7 @@ test.each([
 ])("CLI terminal capture rejects %s %j", async (flag, value) => {
   const terminal = await createQuietTerminal();
   try {
-    const result = await runPaseoCli({
+    const result = await runCorsoCli({
       daemon,
       args: ["terminal", "capture", terminal.id, flag, value, "--json"],
     });
@@ -83,7 +83,7 @@ test.each([
 ])("CLI terminal capture preserves valid ranges $args", async ({ args, lineCount }) => {
   const terminal = await createQuietTerminal();
   try {
-    const result = await runPaseoCli({
+    const result = await runCorsoCli({
       daemon,
       args: ["terminal", "capture", terminal.id, ...args, "--json"],
     });
@@ -179,21 +179,21 @@ test("terminal creation rejects unknown and archived owners, including explicit 
   expect((await client.fetchWorkspaces()).entries).toEqual([]);
 });
 
-test("plugin handlers operate terminals through their host-owned Paseo API", async () => {
+test("plugin handlers operate terminals through their host-owned Corso API", async () => {
   const workspaceId = await createWorkspace("Plugin workspace");
   const pluginDirectory = path.join(cwd, "plugin");
   await mkdir(pluginDirectory);
   await writeFile(
-    path.join(pluginDirectory, "paseo-plugin.json"),
+    path.join(pluginDirectory, "corso-plugin.json"),
     JSON.stringify({
       id: "terminal-sdk",
-      requirements: { paseo: `>=${resolveDaemonVersion(import.meta.url)}` },
+      requirements: { corso: `>=${resolveDaemonVersion(import.meta.url)}` },
     }),
   );
   await writeFile(
     path.join(pluginDirectory, "index.server.ts"),
     `
-import { defineRpc } from "@getpaseo/plugin";
+import { defineRpc } from "@corso/plugin";
 import { z } from "zod";
 const operate = defineRpc({ name: "operate", input: z.object({ workspaceId: z.string(), command: z.string() }), output: z.object({ workspaceIds: z.array(z.string()), lines: z.array(z.string()), remaining: z.number() }) });
 async function waitForTerminalOutput(terminal, text) {
@@ -206,8 +206,8 @@ async function waitForTerminalOutput(terminal, text) {
   throw new Error("Timed out waiting for plugin terminal output: " + text);
 }
 export default function contribute(server) {
-  server.handle(operate, async ({ workspaceId, command }, { paseo }) => {
-    const workspace = paseo.workspaces.ref(workspaceId);
+  server.handle(operate, async ({ workspaceId, command }, { corso }) => {
+    const workspace = corso.workspaces.ref(workspaceId);
     const terminal = await workspace.terminals.create({ command, args: ["-e", "process.stdin.setRawMode(true); process.stdin.resume(); console.log('PLUGIN READY'); let hex = ''; process.stdin.on('data', data => { hex += data.toString('hex'); console.log('PLUGIN:' + hex); });"] });
     try {
       await waitForTerminalOutput(terminal, "PLUGIN READY");
@@ -216,7 +216,7 @@ export default function contribute(server) {
       terminal.sendKeys(["Enter"]);
       const lines = await waitForTerminalOutput(terminal, "PLUGIN:456e7465720d");
       const listed = await workspace.terminals.list();
-      await paseo.terminals.ref(terminal.id).kill();
+      await corso.terminals.ref(terminal.id).kill();
       return { workspaceIds: listed.entries.map(entry => entry.workspaceId), lines, remaining: (await workspace.terminals.list()).entries.length };
     } finally {
       await terminal.kill();
@@ -265,7 +265,7 @@ test("listing by workspace ID keeps terminals in a shared directory separate", a
 
 test("script status started and stopped by one client reaches every subscribed client", async () => {
   await writeFile(
-    path.join(cwd, "paseo.json"),
+    path.join(cwd, "corso.json"),
     JSON.stringify({
       scripts: {
         sleeper: {
@@ -338,9 +338,9 @@ test.runIf(process.platform !== "win32")(
       sdk.terminals.create({
         workspaceId,
         name: "Missing command",
-        command: "paseo-test-absent-terminal-command",
+        command: "corso-test-absent-terminal-command",
       }),
-    ).rejects.toThrow("paseo-test-absent-terminal-command: command not found");
+    ).rejects.toThrow("corso-test-absent-terminal-command: command not found");
     expect((await sdk.terminals.list({ workspaceId })).entries).toEqual([]);
     const control = await sdk.terminals.create({
       workspaceId,
@@ -427,7 +427,7 @@ test("host-wide terminal observation tracks every workspace, metadata and releas
 
 test("terminal collection reports workspace script ownership after runtime registration", async () => {
   await writeFile(
-    path.join(cwd, "paseo.json"),
+    path.join(cwd, "corso.json"),
     JSON.stringify({
       scripts: {
         sleeper: {
@@ -504,10 +504,10 @@ async function observeWorkspaceScriptNames(
   return scriptNames;
 }
 
-test("editing paseo.json refreshes every subscribed client for each workspace sharing a directory", async () => {
+test("editing corso.json refreshes every subscribed client for each workspace sharing a directory", async () => {
   const first = await createWorkspace("First workspace");
   const second = await createWorkspace("Second workspace");
-  const originalRegistry = readStoredWorkspaces(daemon.paseoHome);
+  const originalRegistry = readStoredWorkspaces(daemon.corsoHome);
   expect(originalRegistry.map((workspace) => workspace.workspaceId)).toEqual(
     expect.arrayContaining([first, second]),
   );
@@ -526,13 +526,13 @@ test("editing paseo.json refreshes every subscribed client for each workspace sh
         ]);
 
     await writeFile(
-      path.join(cwd, "paseo.json"),
+      path.join(cwd, "corso.json"),
       JSON.stringify({ scripts: { build: { command: "npm run build" } } }),
     );
     await expectScripts(["build"]);
-    await rm(path.join(cwd, "paseo.json"));
+    await rm(path.join(cwd, "corso.json"));
     await expectScripts([]);
-    expect(readStoredWorkspaces(daemon.paseoHome)).toEqual(originalRegistry);
+    expect(readStoredWorkspaces(daemon.corsoHome)).toEqual(originalRegistry);
     expect((await client.listTerminals()).terminals).toEqual([]);
   } finally {
     await observer.close();

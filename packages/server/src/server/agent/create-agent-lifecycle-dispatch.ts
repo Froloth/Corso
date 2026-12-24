@@ -1,12 +1,12 @@
-import type { CreatePaseoWorktreeInput, FirstAgentSelection } from "../paseo-worktree-service.js";
+import type { CreateCorsoWorktreeInput, FirstAgentSelection } from "../corso-worktree-service.js";
 import { randomUUID } from "node:crypto";
 import type pino from "pino";
 
-import { isPaseoOwnedWorktreeCwd } from "../../utils/worktree.js";
+import { isCorsoOwnedWorktreeCwd } from "../../utils/worktree.js";
 import type { WorkspaceArchive } from "../workspace-archive/index.js";
 import type {
-  CreatePaseoWorktreeWorkflowFn,
-  CreatePaseoWorktreeWorkflowResult,
+  CreateCorsoWorktreeWorkflowFn,
+  CreateCorsoWorktreeWorkflowResult,
 } from "../worktree-session.js";
 import type {
   FirstAgentContext,
@@ -16,11 +16,11 @@ import type {
 import type { AgentManager, AgentSubscriber, SubscribeOptions } from "./agent-manager.js";
 
 interface CreateAgentLifecycleDispatchDependencies {
-  paseoHome: string;
+  corsoHome: string;
   worktreesRoot?: string;
   agentManager: Pick<AgentManager, "subscribe">;
   workspaceArchive: Pick<WorkspaceArchive, "archive">;
-  createPaseoWorktreeWorkflow: CreatePaseoWorktreeWorkflowFn;
+  createCorsoWorktreeWorkflow: CreateCorsoWorktreeWorkflowFn;
   archiveAgentForClose: (agentId: string) => Promise<unknown>;
   emit: (message: SessionOutboundMessage) => void;
   emitAgentRemove: (agentId: string) => Promise<void>;
@@ -39,7 +39,7 @@ const inactiveRegistration: LifecycleRegistration = { cancel: async () => undefi
 
 type AutoArchiveTarget =
   | { kind: "agent-only" }
-  | { kind: "created-worktree"; result: CreatePaseoWorktreeWorkflowResult };
+  | { kind: "created-worktree"; result: CreateCorsoWorktreeWorkflowResult };
 
 export class CreateAgentLifecycleDispatch {
   private readonly autoArchiveAgentIds = new Set<string>();
@@ -53,10 +53,10 @@ export class CreateAgentLifecycleDispatch {
     firstAgentSelection?: FirstAgentSelection;
     background?: boolean;
     callerWorkspaceId?: string;
-  }): Promise<CreatePaseoWorktreeWorkflowResult | null> {
+  }): Promise<CreateCorsoWorktreeWorkflowResult | null> {
     const target = input.target;
     if (!target) return null;
-    const placement: CreatePaseoWorktreeInput = { cwd: input.cwd };
+    const placement: CreateCorsoWorktreeInput = { cwd: input.cwd };
     switch (target.mode) {
       case "branch-off":
         placement.action = "branch-off";
@@ -71,13 +71,13 @@ export class CreateAgentLifecycleDispatch {
         placement.githubPrNumber = target.prNumber;
         break;
     }
-    return this.dependencies.createPaseoWorktreeWorkflow({
+    return this.dependencies.createCorsoWorktreeWorkflow({
       ...placement,
       background: input.background,
       callerWorkspaceId: input.callerWorkspaceId,
       firstAgentContext: input.firstAgentContext,
       firstAgentSelection: input.firstAgentSelection,
-      paseoHome: this.dependencies.paseoHome,
+      corsoHome: this.dependencies.corsoHome,
       worktreesRoot: this.dependencies.worktreesRoot,
     });
   }
@@ -85,7 +85,7 @@ export class CreateAgentLifecycleDispatch {
   registerAutoArchiveIfRequested(input: {
     autoArchive: boolean | undefined;
     agentId: string;
-    createdWorktree: CreatePaseoWorktreeWorkflowResult | null;
+    createdWorktree: CreateCorsoWorktreeWorkflowResult | null;
   }): LifecycleRegistration {
     if (input.autoArchive !== true) {
       return inactiveRegistration;
@@ -98,7 +98,7 @@ export class CreateAgentLifecycleDispatch {
   }
 
   async cleanupCreatedWorktreeAfterFailedAgentCreate(input: {
-    createdWorktree: CreatePaseoWorktreeWorkflowResult | null;
+    createdWorktree: CreateCorsoWorktreeWorkflowResult | null;
     createdAgentId: string | null;
   }): Promise<void> {
     const { createdWorktree, createdAgentId } = input;
@@ -154,16 +154,16 @@ export class CreateAgentLifecycleDispatch {
 
   private async archiveAutoCreatedWorktree(options: {
     agentId: string | null;
-    createdWorktree: CreatePaseoWorktreeWorkflowResult;
+    createdWorktree: CreateCorsoWorktreeWorkflowResult;
   }): Promise<void> {
     const { createdWorktree } = options;
     const worktreePath = createdWorktree.worktree.worktreePath;
-    const ownership = await isPaseoOwnedWorktreeCwd(worktreePath, {
-      paseoHome: this.dependencies.paseoHome,
+    const ownership = await isCorsoOwnedWorktreeCwd(worktreePath, {
+      corsoHome: this.dependencies.corsoHome,
       worktreesRoot: this.dependencies.worktreesRoot,
     });
     if (!ownership.allowed) {
-      throw new Error("Auto-created worktree is not a Paseo-owned worktree");
+      throw new Error("Auto-created worktree is not a Corso-owned worktree");
     }
 
     const result = await this.dependencies.workspaceArchive.archive({
@@ -227,7 +227,7 @@ export function registerAgentAutoArchive(input: {
 }
 
 function toAutoArchiveTarget(
-  createdWorktree: CreatePaseoWorktreeWorkflowResult | null,
+  createdWorktree: CreateCorsoWorktreeWorkflowResult | null,
 ): AutoArchiveTarget {
   return createdWorktree
     ? { kind: "created-worktree", result: createdWorktree }

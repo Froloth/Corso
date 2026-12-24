@@ -72,7 +72,7 @@ export class BuiltinPluginLoader {
   }
 }
 
-const PREBUILT_BUNDLES_FILENAME = "paseo-plugin.bundles.json";
+const PREBUILT_BUNDLES_FILENAME = "corso-plugin.bundles.json";
 const PrebuiltBundlesSchema = z.strictObject({
   serverBundle: z.string().min(1),
   clientBundle: z.string().nullable(),

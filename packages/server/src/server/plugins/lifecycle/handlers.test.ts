@@ -1,9 +1,9 @@
 import { expect, test, vi } from "vitest";
-import { createPaseoApi } from "@getpaseo/client";
-import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import { createCorsoApi } from "@corso/client";
+import { DaemonClient } from "@corso/client/internal/daemon-client";
 import { describeHookWorkspace, validateBeforeResult, PluginHookHandlers } from "./index.js";
 
-const paseo = createPaseoApi(
+const corso = createCorsoApi(
   new DaemonClient({ url: "ws://127.0.0.1:1/ws", clientId: "lifecycle-unit" }),
 );
 
@@ -27,7 +27,7 @@ test("a failing archive check aborts the plugin's other archive checks before it
   });
 
   await expect(
-    hooks.invoke("archive-check", "workspace.archive.before", { workspace: { id: "wks" } }, paseo),
+    hooks.invoke("archive-check", "workspace.archive.before", { workspace: { id: "wks" } }, corso),
   ).rejects.toThrow("preview service unreachable");
   expect(siblingAborted).toBe(true);
 });
@@ -48,7 +48,7 @@ test("removing an old registration twice preserves a newer registration for the 
     {
       source: { kind: "directory", path: "/project" },
     },
-    paseo,
+    corso,
   );
   expect(output).toEqual({ source: { kind: "directory", path: "/project" }, title: "new" });
 });
@@ -65,7 +65,7 @@ test("before hooks compose returned requests and preserve the original input", a
     return { ...request, title: request.title + ":second" };
   });
   const input = { source: { kind: "directory", path: "/project" } };
-  expect(await hooks.invoke("operation", "workspace.create.before", input, paseo)).toEqual({
+  expect(await hooks.invoke("operation", "workspace.create.before", input, corso)).toEqual({
     source: { kind: "directory", path: "/project" },
     title: "first:second",
   });
@@ -91,7 +91,7 @@ test("teardown aborts an active callback and removes its registrations", async (
     {
       source: { kind: "directory", path: "/project" },
     },
-    paseo,
+    corso,
   );
   hooks.close();
   await expect(invocation).rejects.toThrow("Hook aborted");
@@ -121,7 +121,7 @@ test("session-open hooks reject changes to session identity instead of silently 
         tools: [],
         mcpServers: {},
       },
-      paseo,
+      corso,
     ),
   ).rejects.toThrow("agent.open.before hooks can only change env");
 });
@@ -144,7 +144,7 @@ test("a create hook that omits metadata passes on what an earlier hook added", a
     "operation",
     "agent.create.before",
     { config: { provider: "codex", cwd: "/project" }, env: {}, metadata: { original: true } },
-    paseo,
+    corso,
   );
   expect(result).toMatchObject({ metadata: { original: true, "new.plugin": { ticket: 42 } } });
   expect(seen).toEqual([{ original: true, "new.plugin": { ticket: 42 } }]);
@@ -165,7 +165,7 @@ test("a workspace create hook that omits metadata passes on what an earlier hook
     "operation",
     "workspace.create.before",
     { source: { kind: "directory", path: "/project" }, metadata: { original: true } },
-    paseo,
+    corso,
   );
   expect(result).toMatchObject({ metadata: { original: true, "new.plugin": { ticket: 42 } } });
   expect(seen).toEqual([{ original: true, "new.plugin": { ticket: 42 } }]);
@@ -180,7 +180,7 @@ test("a workspace create hook that omits metadata passes on what an earlier hook
       "operation",
       "workspace.create.before",
       { source: { kind: "directory", path: "/project" }, metadata: { original: true } },
-      paseo,
+      corso,
     ),
   ).resolves.toMatchObject({ metadata: {} });
 });
@@ -218,7 +218,7 @@ test("a session-open hook that returns its own object without metadata or backgr
       reason: "resume",
       purpose: "interactive",
     },
-    paseo,
+    corso,
   );
   expect(result).toMatchObject({
     env: { HOOK: "1" },
@@ -251,7 +251,7 @@ test.each([{ title: "Changed" }, { labels: { changed: "true" } }, { background: 
           reason: "create",
           purpose: "interactive",
         },
-        paseo,
+        corso,
       ),
     ).rejects.toThrow(
       "agent.open.before hooks can only change env, tools, mcpServers, appendSystemPrompt, and wrap",
@@ -277,7 +277,7 @@ test("new request-changing registrations compose with legacy registrations in re
       {
         source: { kind: "directory", path: "/project" },
       },
-      paseo,
+      corso,
     ),
   ).toEqual({ source: { kind: "directory", path: "/project" }, title: "legacy:new:last" });
 });
@@ -337,10 +337,10 @@ test("legacy notifications and addHook share payloads, registration order, and c
       archivedAt: null,
     },
   };
-  await hooks.invoke("first", "workspace.create.after", payload, paseo);
+  await hooks.invoke("first", "workspace.create.after", payload, corso);
   remove();
   remove();
-  await hooks.invoke("second", "workspace.create.after", payload, paseo);
+  await hooks.invoke("second", "workspace.create.after", payload, corso);
   expect(received).toEqual([
     ["old", payload],
     ["new", payload],
@@ -365,7 +365,7 @@ test("a waiting after hook propagates failures and stops later handlers", async 
       {
         worktree: { path: "/worktree", branch: "feature", sourceCheckout: "/source" },
       },
-      paseo,
+      corso,
     ),
   ).rejects.toThrow("cannot initialize worktree");
   expect(received).toEqual(["/worktree"]);
@@ -426,13 +426,13 @@ test("session-open instructions compose, survive old hooks, and are ignored for 
     tools: [],
     mcpServers: {},
   };
-  const interactive = await hooks.invoke("interactive", "agent.open.before", input, paseo);
+  const interactive = await hooks.invoke("interactive", "agent.open.before", input, corso);
   expect(interactive).toMatchObject({ appendSystemPrompt: ["first", "second"] });
   const history = await hooks.invoke(
     "history",
     "agent.open.before",
     { ...input, purpose: "history" },
-    paseo,
+    corso,
   );
   expect(history).not.toHaveProperty("appendSystemPrompt");
 });
@@ -460,7 +460,7 @@ async function invokeOpen(results: OpenHookResult[], input: Record<string, unkno
   for (const result of results) {
     hooks.addHook("agent.open.before", async ({ request }) => result(request) as never);
   }
-  return await hooks.invoke("open", "agent.open.before", input, paseo);
+  return await hooks.invoke("open", "agent.open.before", input, corso);
 }
 
 const withWrap =
@@ -698,12 +698,12 @@ test.each(["terminal.create.before", "command.run.before"] as const)(
       const { wrap: _omitted, ...rest } = request as typeof request & { wrap?: unknown };
       return { ...rest, env: { LATER: "1" } } as never;
     });
-    await expect(hooks.invoke("first", name, initial, paseo)).resolves.toMatchObject({
+    await expect(hooks.invoke("first", name, initial, corso)).resolves.toMatchObject({
       wrap: ["/usr/bin/sandbox"],
       env: { LATER: "1" },
     });
     hooks.addHook(name, async ({ request }) => ({ ...request, wrap: ["/usr/bin/other"] }) as never);
-    await expect(hooks.invoke("second", name, initial, paseo)).rejects.toThrow(
+    await expect(hooks.invoke("second", name, initial, corso)).rejects.toThrow(
       `${name} hooks cannot change a wrap an earlier hook selected`,
     );
   },
@@ -784,7 +784,7 @@ test("agent.open.before preserves omitted capabilities and rejects mutating capa
     downstreamSeen.push((request as typeof request & { capabilities?: unknown }).capabilities);
     return undefined;
   });
-  const preserved = await hooks.invoke("preserve-caps", "agent.open.before", inputWithCaps, paseo);
+  const preserved = await hooks.invoke("preserve-caps", "agent.open.before", inputWithCaps, corso);
   expect(downstreamSeen).toEqual([capabilities]);
   expect(preserved).toMatchObject({ env: { FIRST: "1" }, capabilities });
 
@@ -798,7 +798,7 @@ test("agent.open.before preserves omitted capabilities and rejects mutating capa
     } as never;
   });
   await expect(
-    mutateReturn.invoke("mutate-return", "agent.open.before", inputWithCaps, paseo),
+    mutateReturn.invoke("mutate-return", "agent.open.before", inputWithCaps, corso),
   ).rejects.toThrow(
     "agent.open.before hooks can only change env, tools, mcpServers, appendSystemPrompt, and wrap",
   );
@@ -813,7 +813,7 @@ test("agent.open.before preserves omitted capabilities and rejects mutating capa
     } as never;
   });
   await expect(
-    mutateDisabled.invoke("mutate-disabled", "agent.open.before", inputWithCaps, paseo),
+    mutateDisabled.invoke("mutate-disabled", "agent.open.before", inputWithCaps, corso),
   ).rejects.toThrow(
     "agent.open.before hooks can only change env, tools, mcpServers, appendSystemPrompt, and wrap",
   );
@@ -836,7 +836,7 @@ test("agent.open.before preserves omitted capabilities and rejects mutating capa
     "mutate-in-place",
     "agent.open.before",
     inputWithCaps,
-    paseo,
+    corso,
   );
   expect(afterInPlace).toMatchObject({ capabilities });
 
@@ -855,7 +855,7 @@ test("agent.open.before preserves omitted capabilities and rejects mutating capa
       "partial-caps",
       "agent.open.before",
       inputWithCaps,
-      paseo,
+      corso,
     );
     expect(partialResult).toMatchObject({ env: { PARTIAL_CAPS: "1" }, capabilities });
     expect(warn).toHaveBeenCalled();
@@ -869,7 +869,7 @@ test("agent.open.before preserves omitted capabilities and rejects mutating capa
       } as never;
     });
     await expect(
-      partialMutated.invoke("partial-mutated", "agent.open.before", inputWithCaps, paseo),
+      partialMutated.invoke("partial-mutated", "agent.open.before", inputWithCaps, corso),
     ).rejects.toThrow(
       "agent.open.before hooks can only change env, tools, mcpServers, appendSystemPrompt, and wrap",
     );

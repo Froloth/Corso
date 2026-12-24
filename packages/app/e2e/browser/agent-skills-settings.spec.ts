@@ -100,27 +100,27 @@ test.describe("Host agent skills", () => {
     await expectSavedSelection(skills, { mode: "all" });
   });
 
-  test("dismisses and then accepts removal of retired paseo-loop", async ({ page, skills }) => {
+  test("dismisses and then accepts removal of retired corso-loop", async ({ page, skills }) => {
     await skills.install({ mode: "all" });
-    await skills.placeSkillOnDisk("paseo-loop", "claude", {
-      "SKILL.md": "# Retired paseo-loop\n",
+    await skills.placeSkillOnDisk("corso-loop", "claude", {
+      "SKILL.md": "# Retired corso-loop\n",
       "notes/mine.md": "user notes",
     });
     await openAgentSkillsSettings(page, skills);
     await openSkillSelection(page);
-    await expect(page.getByRole("switch", { name: "paseo-loop", exact: true })).toHaveCount(0);
+    await expect(page.getByRole("switch", { name: "corso-loop", exact: true })).toHaveCount(0);
 
     const dismissedWarning = answerNextRemovalWarning(page, "dismiss");
     await saveSkillSelection(page);
-    expect((await dismissedWarning).message()).toContain("paseo-loop");
+    expect((await dismissedWarning).message()).toContain("corso-loop");
     await expect(
-      readFile(`${skills.targets.claude}/paseo-loop/notes/mine.md`, "utf8"),
+      readFile(`${skills.targets.claude}/corso-loop/notes/mine.md`, "utf8"),
     ).resolves.toEqual("user notes");
     await expectSavedSelection(skills, { mode: "all" });
 
     const acceptedWarning = answerNextRemovalWarning(page, "accept");
     await saveSkillSelection(page);
-    expect((await acceptedWarning).message()).toContain("paseo-loop");
+    expect((await acceptedWarning).message()).toContain("corso-loop");
     await expectInstalledSkills(skills, skills.available);
     await expectSavedSelection(skills, { mode: "all" });
   });

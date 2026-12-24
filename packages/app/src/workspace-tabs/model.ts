@@ -1,5 +1,5 @@
-import type { AgentProvider } from "@getpaseo/protocol/agent-types";
-import type { JsonValue } from "@getpaseo/protocol/agent-types";
+import type { AgentProvider } from "@corso/protocol/agent-types";
+import type { JsonValue } from "@corso/protocol/agent-types";
 import type { WorkspaceFileTabTarget } from "@/workspace/file-open";
 import { parseWorkspaceRef, workspaceRefFromKey } from "@/workspace/ref";
 

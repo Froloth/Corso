@@ -9,7 +9,7 @@ let exitCleanupRegistered = false;
 /** A path for a test database that no other test uses, in a directory removed at suite end. */
 export function nextTestDatabasePath(): string {
   if (!directory) {
-    directory = createTempDirSync("paseo-database-", { cleanup: "manual" });
+    directory = createTempDirSync("corso-database-", { cleanup: "manual" });
     registerExitCleanup();
   }
   count += 1;

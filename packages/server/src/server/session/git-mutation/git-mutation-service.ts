@@ -1,5 +1,5 @@
 import type pino from "pino";
-import { getErrorMessage } from "@getpaseo/protocol/error-utils";
+import { getErrorMessage } from "@corso/protocol/error-utils";
 import {
   checkoutResolvedBranch,
   assertCheckoutBranchName,
@@ -46,12 +46,12 @@ type GitMutationGitSource = Pick<
 export function createGitMutationService(deps: {
   workspaceGitService: GitMutationGitSource;
   logger: pino.Logger;
-  paseoHome?: string;
+  corsoHome?: string;
   onGitMutation?: (cwd: string) => void;
 }): GitMutationService {
-  const { workspaceGitService, logger, paseoHome, onGitMutation } = deps;
-  const runGit = paseoHome
-    ? withManagedGitDiscoveryCeiling(runGitCommand, paseoHome)
+  const { workspaceGitService, logger, corsoHome, onGitMutation } = deps;
+  const runGit = corsoHome
+    ? withManagedGitDiscoveryCeiling(runGitCommand, corsoHome)
     : runGitCommand;
 
   async function isWorkingTreeDirty(cwd: string): Promise<boolean> {
@@ -109,8 +109,8 @@ export function createGitMutationService(deps: {
       }
       await ensureCleanWorkingTree(cwd);
       const context =
-        paseoHome && (await resolveManagedWorkspaceScopeAsync(cwd, paseoHome))
-          ? { paseoHome }
+        corsoHome && (await resolveManagedWorkspaceScopeAsync(cwd, corsoHome))
+          ? { corsoHome }
           : undefined;
       const result = await checkoutResolvedBranch({
         cwd,

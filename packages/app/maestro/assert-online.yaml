@@ -1,8 +1,8 @@
-appId: sh.paseo
+appId: dev.bbdyno.corso
 ---
 - runFlow:
     when:
-      visible: "Open in.*Paseo.*\\?"
+      visible: "Open in.*Corso.*\\?"
     commands:
       - tapOn: "Open"
 

@@ -1,4 +1,4 @@
-import type { AccessAccountAvatarGetResponse } from "@getpaseo/client";
+import type { AccessAccountAvatarGetResponse } from "@corso/client";
 import { useFetchQuery } from "@/data/query";
 import { useHostFeature } from "@/runtime/host-features";
 import { useHostRuntimeClient } from "@/runtime/host-runtime";

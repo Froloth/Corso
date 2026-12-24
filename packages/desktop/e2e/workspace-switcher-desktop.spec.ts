@@ -22,7 +22,7 @@ async function installDesktopBridgeWithGuestShortcutEmitter(page: Page): Promise
         listener(payload);
       }
     };
-    window.paseoDesktop = {
+    window.corsoDesktop = {
       platform: "darwin",
       events: {
         on: (event: string, handler: (payload: unknown) => void) => {

@@ -11,7 +11,7 @@ let container: HTMLDivElement | null = null;
 const PROPS: WorkspaceHeaderBarProps = {
   isLoading: false,
   title: "Fix login",
-  subtitle: <span data-testid="slot-subtitle">paseo</span>,
+  subtitle: <span data-testid="slot-subtitle">corso</span>,
   leading: <span data-testid="slot-leading" />,
   menu: <span data-testid="slot-menu" />,
   trailing: <span data-testid="slot-trailing" />,
@@ -49,7 +49,7 @@ it("lays out the title, subtitle and slots in reading order", () => {
   render();
 
   expect(find("workspace-header-title")?.textContent).toBe("Fix login");
-  expect(find("slot-subtitle")?.textContent).toBe("paseo");
+  expect(find("slot-subtitle")?.textContent).toBe("corso");
   expect(renderedOrder()).toEqual([
     "slot-leading",
     "workspace-header-title",

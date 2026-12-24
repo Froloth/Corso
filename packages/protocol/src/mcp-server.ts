@@ -14,7 +14,7 @@ export const McpServerTunnelStatusSchema = z.object({
 });
 
 export const McpServerAuthSettingsSchema = z.object({
-  /** Static tokens the owner created in Paseo work. */
+  /** Static tokens the owner created in Corso work. */
   bearerTokens: z.boolean(),
   /**
    * Apps can sign in over OAuth 2.1, approved by the owner from a connected device. Missing from
@@ -35,7 +35,7 @@ export const McpServerStatusSchema = z.object({
   auth: McpServerAuthSettingsSchema,
 });
 
-/** `token`: created by the owner in Paseo. `oauth`: issued to an app the owner approved. */
+/** `token`: created by the owner in Corso. `oauth`: issued to an app the owner approved. */
 export const McpServerAuthKindSchema = z.enum(["token", "oauth"]);
 
 export const McpServerCredentialSchema = z.object({
@@ -57,7 +57,7 @@ export const McpServerApprovalSchema = z.object({
   clientName: z.string(),
   /** Where the app's browser returns once the owner decides. */
   redirectHost: z.string(),
-  /** Shown on both the sign-in page and in Paseo, so the owner approves the right browser. */
+  /** Shown on both the sign-in page and in Corso, so the owner approves the right browser. */
   verificationCode: z.string(),
   createdAt: z.string(),
   expiresAt: z.string(),
@@ -175,7 +175,7 @@ export const McpServerApprovalsDecideResponseSchema = z.object({
   payload: z.object({ requestId: z.string(), approvalId: z.string() }),
 });
 
-/** A one-time code the owner types into an app's sign-in page instead of approving in Paseo. */
+/** A one-time code the owner types into an app's sign-in page instead of approving in Corso. */
 export const McpServerApprovalCodesCreateRequestSchema = z.object({
   type: z.literal("mcp_server.approval_codes.create.request"),
   requestId: z.string(),

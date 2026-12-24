@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { WorkspaceDescriptorPayload } from "@getpaseo/protocol/messages";
+import type { WorkspaceDescriptorPayload } from "@corso/protocol/messages";
 import {
   normalizeProjectDescriptor,
   normalizeWorkspaceDescriptor,
@@ -141,7 +141,7 @@ function agent(id = "agent-1"): Agent {
       {
         id,
         provider: "codex",
-        cwd: "/repo/paseo",
+        cwd: "/repo/corso",
         workspaceId: "workspace-1",
         model: null,
         createdAt: "2026-07-18T08:00:00.000Z",
@@ -174,9 +174,9 @@ function workspacePayload(): WorkspaceDescriptorPayload {
   return {
     id: "workspace-1",
     projectId: "project-1",
-    projectDisplayName: "Paseo",
-    projectRootPath: "/repo/paseo",
-    workspaceDirectory: "/repo/paseo",
+    projectDisplayName: "Corso",
+    projectRootPath: "/repo/corso",
+    workspaceDirectory: "/repo/corso",
     projectKind: "git",
     workspaceKind: "local_checkout",
     name: "main",
@@ -206,8 +206,8 @@ function directory(
   const workspace = normalizeWorkspaceDescriptor(workspacePayload());
   const project = normalizeProjectDescriptor({
     projectId: "project-1",
-    projectDisplayName: "Paseo",
-    projectRootPath: "/repo/paseo",
+    projectDisplayName: "Corso",
+    projectRootPath: "/repo/corso",
     projectKind: "git",
   });
   return {
@@ -579,7 +579,7 @@ describe("ReplicaCache", () => {
 
     expect(restoredDirectory.agents.get("agent-1")?.title).toBe("Cached agent");
     expect(restoredDirectory.workspaces.get("workspace-1")?.name).toBe("main");
-    expect(restoredDirectory.projects.get("project-1")?.projectDisplayName).toBe("Paseo");
+    expect(restoredDirectory.projects.get("project-1")?.projectDisplayName).toBe("Corso");
     expect(restoredDirectory.checkpoint).toEqual({ agents: { generation: "g", afterSeq: 12 } });
     expect(restoredTimeline).toEqual(timeline());
   });
@@ -1063,10 +1063,10 @@ describe("ReplicaCache", () => {
       id: "project-1",
       payload: JSON.stringify({
         projectId: "project-1",
-        projectDisplayName: "Paseo",
+        projectDisplayName: "Corso",
         projectCustomName: null,
         projectCustomIconRevision: null,
-        projectRootPath: "/repo/paseo",
+        projectRootPath: "/repo/corso",
         projectKind: "git",
       }),
     });
@@ -1075,7 +1075,7 @@ describe("ReplicaCache", () => {
     const restored = await cache.readDirectory(SERVER_ID);
 
     expect(restored.agents.size).toBe(0);
-    expect(restored.projects.get("project-1")?.projectDisplayName).toBe("Paseo");
+    expect(restored.projects.get("project-1")?.projectDisplayName).toBe("Corso");
     expect(storage.rows.has(`${SERVER_ID}:agent:agent-1`)).toBe(false);
     expect(storage.rows.has(`${SERVER_ID}:project:project-1`)).toBe(true);
   });
@@ -1501,7 +1501,7 @@ it("retains semantic agent messages across disk-cache reconstruction", async () 
           error: null,
           detail: { type: "plain_text", text: "Done" },
           metadata: { intent: "Deliver result" },
-          mcp: { server: "paseo", tool: "send_agent_message" },
+          mcp: { server: "corso", tool: "send_agent_message" },
           agentMessage: {
             event: "finished",
             sender: { id: "remote::worker", title: "Reviewer" },
@@ -1597,7 +1597,7 @@ it("retains workspace metadata across replica-cache reload and invalidates pre-m
   const withMetadata = normalizeWorkspaceDescriptor({
     ...workspacePayload(),
     metadata: {
-      issues: ["https://github.com/getpaseo/paseo/issues/42"],
+      issues: ["https://github.com/bbdyno/Corso/issues/42"],
       body: "Persisted across app restart",
     },
   });
@@ -1608,17 +1608,17 @@ it("retains workspace metadata across replica-cache reload and invalidates pre-m
   const restoredDirectory = await createCache(storage).readDirectory(SERVER_ID);
   const restoredWorkspace = restoredDirectory.workspaces.get(withMetadata.id);
   expect(restoredWorkspace?.metadata).toEqual({
-    issues: ["https://github.com/getpaseo/paseo/issues/42"],
+    issues: ["https://github.com/bbdyno/Corso/issues/42"],
     body: "Persisted across app restart",
   });
   expect(createPluginWorkspaceSnapshot(restoredWorkspace!, SERVER_ID).metadata).toEqual({
-    issues: ["https://github.com/getpaseo/paseo/issues/42"],
+    issues: ["https://github.com/bbdyno/Corso/issues/42"],
     body: "Persisted across app restart",
   });
 
   const restoredSingle = await createCache(storage).readWorkspace(SERVER_ID, withMetadata.id);
   expect(restoredSingle?.workspace.metadata).toEqual({
-    issues: ["https://github.com/getpaseo/paseo/issues/42"],
+    issues: ["https://github.com/bbdyno/Corso/issues/42"],
     body: "Persisted across app restart",
   });
 

@@ -1,6 +1,6 @@
 ---
 title: GitHub Copilot
-description: Install the GitHub Copilot CLI and run it in Paseo.
+description: Install the GitHub Copilot CLI and run it in Corso.
 nav: GitHub Copilot
 order: 125
 category: Features
@@ -8,15 +8,15 @@ category: Features
 
 # GitHub Copilot
 
-Paseo runs GitHub Copilot through the official Agent Client Protocol (`copilot --acp`) on your installed `copilot` CLI. It uses your local CLI and existing GitHub sign-in.
+Corso runs GitHub Copilot through the official Agent Client Protocol (`copilot --acp`) on your installed `copilot` CLI. It uses your local CLI and existing GitHub sign-in.
 
 ## Getting started
 
-GitHub Copilot is built into Paseo and enabled by default.
+GitHub Copilot is built into Corso and enabled by default.
 
 1. Install the [GitHub Copilot CLI](https://github.com/features/copilot/cli/) on your daemon host.
 2. Run `copilot` in a terminal and sign in to GitHub.
-3. In Paseo, choose **Copilot** when you start an agent.
+3. In Corso, choose **Copilot** when you start an agent.
 
 If `copilot` is outside your daemon PATH, use a [command override](/docs/providers/custom#custom-binary) and keep `--acp` in the arguments.
 

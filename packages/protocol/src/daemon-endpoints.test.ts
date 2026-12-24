@@ -16,15 +16,15 @@ import {
 
 describe("connection URI parsing", () => {
   test("round-trips a tcp host and port", () => {
-    const parsed = parseConnectionUri("tcp://localhost:6767");
+    const parsed = parseConnectionUri("tcp://localhost:7373");
 
     expect(parsed).toEqual({
       host: "localhost",
-      port: 6767,
+      port: 7373,
       isIpv6: false,
       useTls: false,
     });
-    expect(serializeConnectionUri(parsed)).toBe("tcp://localhost:6767");
+    expect(serializeConnectionUri(parsed)).toBe("tcp://localhost:7373");
   });
 
   test("round-trips an SSL-enabled tcp host and port", () => {
@@ -40,15 +40,15 @@ describe("connection URI parsing", () => {
   });
 
   test("round-trips an IPv6 host", () => {
-    const parsed = parseConnectionUri("tcp://[::1]:6767?ssl=true");
+    const parsed = parseConnectionUri("tcp://[::1]:7373?ssl=true");
 
     expect(parsed).toEqual({
       host: "::1",
-      port: 6767,
+      port: 7373,
       isIpv6: true,
       useTls: true,
     });
-    expect(serializeConnectionUri(parsed)).toBe("tcp://[::1]:6767?ssl=true");
+    expect(serializeConnectionUri(parsed)).toBe("tcp://[::1]:7373?ssl=true");
   });
 
   test("rejects a missing port", () => {
@@ -56,46 +56,46 @@ describe("connection URI parsing", () => {
   });
 
   test("rejects an invalid scheme", () => {
-    expect(() => parseConnectionUri("http://localhost:6767")).toThrow(
+    expect(() => parseConnectionUri("http://localhost:7373")).toThrow(
       "Connection URI protocol must be tcp:",
     );
   });
 
   test("parses password without including it in the public serializer", () => {
-    const parsed = parseConnectionUri("tcp://localhost:6767?ssl=true&password=secret");
+    const parsed = parseConnectionUri("tcp://localhost:7373?ssl=true&password=secret");
 
     expect(parsed).toEqual({
       host: "localhost",
-      port: 6767,
+      port: 7373,
       isIpv6: false,
       useTls: true,
       password: "secret",
     });
-    expect(serializeConnectionUri(parsed)).toBe("tcp://localhost:6767?ssl=true");
+    expect(serializeConnectionUri(parsed)).toBe("tcp://localhost:7373?ssl=true");
     expect(serializeConnectionUriForStorage(parsed)).toBe(
-      "tcp://localhost:6767?ssl=true&password=secret",
+      "tcp://localhost:7373?ssl=true&password=secret",
     );
   });
 
   test("rejects userinfo passwords", () => {
-    expect(() => parseConnectionUri("tcp://:secret@localhost:6767?ssl=true")).toThrow(
+    expect(() => parseConnectionUri("tcp://:secret@localhost:7373?ssl=true")).toThrow(
       "Connection URI userinfo is not supported",
     );
   });
 
   test("round-trips invite parameter without exposing it in public serializeConnectionUri", () => {
-    const parsed = parseConnectionUri("tcp://localhost:6767?ssl=true&invite=inv_tok_123");
+    const parsed = parseConnectionUri("tcp://localhost:7373?ssl=true&invite=inv_tok_123");
 
     expect(parsed).toEqual({
       host: "localhost",
-      port: 6767,
+      port: 7373,
       isIpv6: false,
       useTls: true,
       invite: "inv_tok_123",
     });
-    expect(serializeConnectionUri(parsed)).toBe("tcp://localhost:6767?ssl=true");
+    expect(serializeConnectionUri(parsed)).toBe("tcp://localhost:7373?ssl=true");
     expect(serializeConnectionUriForStorage(parsed)).toBe(
-      "tcp://localhost:6767?ssl=true&invite=inv_tok_123",
+      "tcp://localhost:7373?ssl=true&invite=inv_tok_123",
     );
   });
 });
@@ -108,8 +108,8 @@ describe("daemon websocket URLs", () => {
   });
 
   test("uses wss for non-443 ports when TLS is enabled", () => {
-    expect(buildDaemonWebSocketUrl("example.com:6767", { useTls: true })).toBe(
-      "wss://example.com:6767/ws",
+    expect(buildDaemonWebSocketUrl("example.com:7373", { useTls: true })).toBe(
+      "wss://example.com:7373/ws",
     );
   });
 });
@@ -118,7 +118,7 @@ describe("relay websocket URL versioning", () => {
   test("defaults relay URLs to v2", () => {
     const url = new URL(
       buildRelayWebSocketUrl({
-        endpoint: "relay.paseo.sh:443",
+        endpoint: "relay.corso.invalid:443",
         useTls: true,
         serverId: "srv_test",
         role: "client",
@@ -132,7 +132,7 @@ describe("relay websocket URL versioning", () => {
   test("includes connectionId when provided (server data sockets)", () => {
     const url = new URL(
       buildRelayWebSocketUrl({
-        endpoint: "relay.paseo.sh:443",
+        endpoint: "relay.corso.invalid:443",
         useTls: true,
         serverId: "srv_test",
         role: "server",
@@ -147,7 +147,7 @@ describe("relay websocket URL versioning", () => {
     const routeId = "rt-2nrmx77olntinarpfhkhs7win5pheswrd3tjcup6foc3uqkiz4dq";
     const withRoute = new URL(
       buildRelayWebSocketUrl({
-        endpoint: "relay.paseo.sh:443",
+        endpoint: "relay.corso.invalid:443",
         useTls: true,
         serverId: "srv_test",
         routeId,
@@ -158,7 +158,7 @@ describe("relay websocket URL versioning", () => {
 
     const withoutRoute = new URL(
       buildRelayWebSocketUrl({
-        endpoint: "relay.paseo.sh:443",
+        endpoint: "relay.corso.invalid:443",
         useTls: true,
         serverId: "srv_test",
         role: "client",
@@ -170,7 +170,7 @@ describe("relay websocket URL versioning", () => {
   test("allows explicitly requesting v1 relay URLs", () => {
     const url = new URL(
       buildRelayWebSocketUrl({
-        endpoint: "relay.paseo.sh:443",
+        endpoint: "relay.corso.invalid:443",
         useTls: true,
         serverId: "srv_test",
         role: "server",
@@ -195,7 +195,7 @@ describe("relay websocket URLs", () => {
   test("uses ws for port 443 when TLS is disabled", () => {
     const url = new URL(
       buildRelayWebSocketUrl({
-        endpoint: "relay.paseo.sh:443",
+        endpoint: "relay.corso.invalid:443",
         useTls: false,
         serverId: "srv_test",
         role: "client",
@@ -208,7 +208,7 @@ describe("relay websocket URLs", () => {
   test("uses wss for non-443 ports when TLS is enabled", () => {
     const url = new URL(
       buildRelayWebSocketUrl({
-        endpoint: "relay.paseo.sh:6767",
+        endpoint: "relay.corso.invalid:7373",
         useTls: true,
         serverId: "srv_test",
         role: "client",
@@ -233,8 +233,8 @@ describe("relay websocket URLs", () => {
 });
 
 describe("shouldUseTlsForDefaultHostedRelay", () => {
-  test("returns true for the hosted Paseo relay on port 443", () => {
-    expect(shouldUseTlsForDefaultHostedRelay("relay.paseo.sh:443")).toBe(true);
+  test("returns true for the hosted Corso relay on port 443", () => {
+    expect(shouldUseTlsForDefaultHostedRelay("relay.corso.invalid:443")).toBe(true);
   });
 
   test("returns true for any self-hosted relay on port 443", () => {
@@ -261,14 +261,14 @@ describe("relay connection URI", () => {
         v: 2 as const,
         serverId: "srv_test",
         daemonPublicKeyB64: "abc+/=",
-        relay: { endpoint: "relay.paseo.sh:443", useTls: true },
+        relay: { endpoint: "relay.corso.invalid:443", useTls: true },
       },
       password: "two words",
     };
     const uri = serializeRelayConnectionUri(parts);
     expect(parseRelayConnectionUri(uri)).toEqual(parts);
     expect(
-      parseRelayConnectionUri(`https://app.paseo.sh/#connect=${encodeURIComponent(uri)}`),
+      parseRelayConnectionUri(`https://app.corso.invalid/#connect=${encodeURIComponent(uri)}`),
     ).toEqual(parts);
   });
 });
@@ -316,7 +316,7 @@ describe("relay connection URI security mode", () => {
         v: 3 as const,
         serverId: "srv_test",
         daemonPublicKeyB64: "abc+/=",
-        relay: { endpoint: "relay.paseo.sh:443", useTls: true, routeId },
+        relay: { endpoint: "relay.corso.invalid:443", useTls: true, routeId },
         minimumSecurityMode: "protected" as const,
       },
       password: "two words",
@@ -328,7 +328,7 @@ describe("relay connection URI security mode", () => {
     expect(parsedUrl.searchParams.get("route")).toBe(routeId);
     expect(parseRelayConnectionUri(uri)).toEqual(parts);
     expect(
-      parseRelayConnectionUri(`https://app.paseo.sh/#connect=${encodeURIComponent(uri)}`),
+      parseRelayConnectionUri(`https://app.corso.invalid/#connect=${encodeURIComponent(uri)}`),
     ).toEqual(parts);
   });
 
@@ -339,7 +339,7 @@ describe("relay connection URI security mode", () => {
         v: 3,
         serverId: "srv_test",
         daemonPublicKeyB64: "abc",
-        relay: { endpoint: "relay.paseo.sh:443", routeId },
+        relay: { endpoint: "relay.corso.invalid:443", routeId },
       },
     });
     expect(new URL(omittedTlsUri).searchParams.get("ssl")).toBe("true");
@@ -350,7 +350,7 @@ describe("relay connection URI security mode", () => {
         v: 3,
         serverId: "srv_test",
         daemonPublicKeyB64: "abc",
-        relay: { endpoint: "relay.paseo.sh:443", useTls: false, routeId },
+        relay: { endpoint: "relay.corso.invalid:443", useTls: false, routeId },
       },
     });
     expect(new URL(explicitFalseUri).searchParams.has("ssl")).toBe(false);
@@ -373,7 +373,7 @@ describe("relay connection URI security mode", () => {
         v: 3 as const,
         serverId: "srv_test",
         daemonPublicKeyB64: "abc+/=",
-        relay: { endpoint: "relay.paseo.sh:443", useTls: true, routeId },
+        relay: { endpoint: "relay.corso.invalid:443", useTls: true, routeId },
         minimumSecurityMode: "protected" as const,
         invite: "inv_relay_123",
       },
@@ -390,7 +390,7 @@ describe("relay connection URI security mode", () => {
       v: 3 as const,
       serverId: "srv_test",
       daemonPublicKeyB64: "abc+/=",
-      relay: { endpoint: "relay.paseo.sh:443", useTls: true, routeId },
+      relay: { endpoint: "relay.corso.invalid:443", useTls: true, routeId },
     };
     const staleTopLevelInvite = { offer, invite: "inv_stale" } as unknown as Parameters<
       typeof serializeRelayConnectionUri

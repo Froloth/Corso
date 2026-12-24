@@ -14,20 +14,20 @@ import {
   resolveAdapter,
   withLegacyProfileFeatureValues,
 } from "./agent/option-controls.js";
-import type { AgentProfile } from "@getpaseo/protocol/agent-profile";
+import type { AgentProfile } from "@corso/protocol/agent-profile";
 import {
   MutableDaemonConfigSchema,
   MutableDaemonConfigPatchSchema,
-} from "@getpaseo/protocol/messages";
-import type { AgentSkillSelection } from "@getpaseo/protocol/messages";
-import type { SpeechSettingsPatch } from "@getpaseo/protocol/speech/rpc-schemas";
+} from "@corso/protocol/messages";
+import type { AgentSkillSelection } from "@corso/protocol/messages";
+import type { SpeechSettingsPatch } from "@corso/protocol/speech/rpc-schemas";
 import { mergeSpeechSettingsPatch, type SpeechSettingsOwner } from "./speech/speech-settings.js";
 import { resolveDaemonToolsFromMutableConfig } from "./tools-config.js";
 
-export type { MutableDaemonConfig, MutableDaemonConfigPatch } from "@getpaseo/protocol/messages";
+export type { MutableDaemonConfig, MutableDaemonConfigPatch } from "@corso/protocol/messages";
 
-type MutableDaemonConfig = import("@getpaseo/protocol/messages").MutableDaemonConfig;
-type MutableDaemonConfigPatch = import("@getpaseo/protocol/messages").MutableDaemonConfigPatch;
+type MutableDaemonConfig = import("@corso/protocol/messages").MutableDaemonConfig;
+type MutableDaemonConfigPatch = import("@corso/protocol/messages").MutableDaemonConfigPatch;
 type ProviderOverride = import("./agent/provider-launch-config.js").ProviderOverride;
 
 interface SupportedMutableConfigPatch {
@@ -571,11 +571,11 @@ export function applyMutableProviderConfigToOverrides(
     nextOverrides[providerId] = withNormalizedShownModels({
       ...previousOverride,
       ...parsedOverride,
-      ...(parsedOverride.paseoTools
+      ...(parsedOverride.corsoTools
         ? {
-            paseoTools: {
-              ...previousOverride?.paseoTools,
-              ...parsedOverride.paseoTools,
+            corsoTools: {
+              ...previousOverride?.corsoTools,
+              ...parsedOverride.corsoTools,
             },
           }
         : {}),
@@ -611,7 +611,7 @@ export interface DaemonPasswordReloadOwner {
 export class DaemonConfigStore {
   private mutations: Promise<unknown> = Promise.resolve();
   private current: MutableDaemonConfig;
-  private readonly paseoHome: string;
+  private readonly corsoHome: string;
   private readonly logger: LoggerLike | undefined;
   private readonly changeListeners = new Set<ConfigListener>();
   private readonly applyListeners = new Set<ConfigApplyListener>();
@@ -625,7 +625,7 @@ export class DaemonConfigStore {
   private lastKnownPersisted: PersistedConfig;
 
   constructor(
-    paseoHome: string,
+    corsoHome: string,
     initial: MutableDaemonConfig,
     logger?: LoggerLike,
     options: {
@@ -635,12 +635,12 @@ export class DaemonConfigStore {
       speech?: SpeechSettingsOwner;
     } = {},
   ) {
-    this.paseoHome = paseoHome;
+    this.corsoHome = corsoHome;
     this.logger = getLogger(logger);
     this.relayEnabledMutable = options.relayEnabledMutable ?? true;
     this.reloadSource = options.reloadSource;
     this.speechOwner = options.speech;
-    this.startupPersisted = options.startupPersisted ?? loadPersistedConfig(paseoHome, this.logger);
+    this.startupPersisted = options.startupPersisted ?? loadPersistedConfig(corsoHome, this.logger);
     this.lastKnownPersisted = this.startupPersisted;
     this.current = MutableDaemonConfigSchema.parse({
       ...foldConfigProfiles({ config: initial, providers: initial.providers, source: "stored" }),
@@ -723,7 +723,7 @@ export class DaemonConfigStore {
   ): Promise<MutableDaemonConfig> {
     if (parsedPatch.relay?.enabled !== undefined && !this.relayEnabledMutable) {
       throw new Error(
-        "Relay is controlled by a daemon launch override. Remove PASEO_RELAY_ENABLED or the relay CLI flag before changing it here.",
+        "Relay is controlled by a daemon launch override. Remove CORSO_RELAY_ENABLED or the relay CLI flag before changing it here.",
       );
     }
     const { removeProviders = [], ...submittedPatch } = parsedPatch;
@@ -756,7 +756,7 @@ export class DaemonConfigStore {
       try {
         this.applyReplacement(next, { removedProviders });
       } catch (error) {
-        await savePersistedConfigAsync(this.paseoHome, persistedBeforePatch, this.logger);
+        await savePersistedConfigAsync(this.corsoHome, persistedBeforePatch, this.logger);
         throw error;
       }
     }
@@ -797,10 +797,10 @@ export class DaemonConfigStore {
 
   public persistAuthPasswordHash(hash: string | null): Promise<void> {
     return this.enqueue(async () => {
-      const persisted = await loadPersistedConfigAsync(this.paseoHome, this.logger);
+      const persisted = await loadPersistedConfigAsync(this.corsoHome, this.logger);
       const nextPersisted = applyAuthPasswordHashToPersisted(persisted, hash);
       const knownNext = applyAuthPasswordHashToPersisted(this.lastKnownPersisted, hash);
-      await savePersistedConfigAsync(this.paseoHome, nextPersisted, this.logger);
+      await savePersistedConfigAsync(this.corsoHome, nextPersisted, this.logger);
       this.lastKnownPersisted = knownNext;
     });
   }
@@ -813,7 +813,7 @@ export class DaemonConfigStore {
     return this.enqueue(async () => {
       const listeners = this.listeners;
       if (!listeners) throw new Error("Tailscale is unavailable");
-      const persisted = await loadPersistedConfigAsync(this.paseoHome, this.logger);
+      const persisted = await loadPersistedConfigAsync(this.corsoHome, this.logger);
       const change = listeners.prepareTailscaleChange(
         persisted.daemon?.listen,
         enabled,
@@ -824,7 +824,7 @@ export class DaemonConfigStore {
         return { confirmationRequired: true, ...listeners.status(localEndpoint) };
       }
       await savePersistedConfigAsync(
-        this.paseoHome,
+        this.corsoHome,
         {
           ...persisted,
           daemon: { ...persisted.daemon, listen: change.listen },
@@ -845,7 +845,7 @@ export class DaemonConfigStore {
       throw new Error("Daemon config reload is unavailable for this daemon instance");
     }
 
-    const persisted = await loadPersistedConfigAsync(this.paseoHome, this.logger);
+    const persisted = await loadPersistedConfigAsync(this.corsoHome, this.logger);
     const resolved = this.reloadSource.resolve(persisted);
     // Plugin source changes require the plugin lifecycle operation or a daemon
     // restart. The global switch is independently reloadable.
@@ -1054,13 +1054,13 @@ export class DaemonConfigStore {
     change: (current: DaemonMcpServerConfig) => DaemonMcpServerConfig,
   ): Promise<void> {
     return this.enqueue(async () => {
-      const persisted = await loadPersistedConfigAsync(this.paseoHome, this.logger);
+      const persisted = await loadPersistedConfigAsync(this.corsoHome, this.logger);
       const config = change(persisted.daemon?.mcpServer ?? {});
       const withMcpServer = (source: PersistedConfig): PersistedConfig => ({
         ...source,
         daemon: { ...source.daemon, mcpServer: config },
       });
-      await savePersistedConfigAsync(this.paseoHome, withMcpServer(persisted), this.logger);
+      await savePersistedConfigAsync(this.corsoHome, withMcpServer(persisted), this.logger);
       this.lastKnownPersisted = withMcpServer(this.lastKnownPersisted);
     });
   }
@@ -1068,7 +1068,7 @@ export class DaemonConfigStore {
   public readServicePorts(): Promise<NonNullable<PersistedConfig["worktrees"]>["servicePorts"]> {
     return this.enqueue(
       async () =>
-        (await loadPersistedConfigAsync(this.paseoHome, this.logger)).worktrees?.servicePorts,
+        (await loadPersistedConfigAsync(this.corsoHome, this.logger)).worktrees?.servicePorts,
     );
   }
 
@@ -1076,7 +1076,7 @@ export class DaemonConfigStore {
     patch: Omit<SupportedMutableConfigPatch, "removeProviders">,
     removeProviders: readonly string[],
   ): Promise<{ previous: PersistedConfig; knownNext: PersistedConfig }> {
-    const persisted = await loadPersistedConfigAsync(this.paseoHome, this.logger);
+    const persisted = await loadPersistedConfigAsync(this.corsoHome, this.logger);
     const merge = (source: PersistedConfig) =>
       mergeMutablePatchIntoPersistedConfig({
         persisted: source,
@@ -1087,7 +1087,7 @@ export class DaemonConfigStore {
       });
     const nextPersisted = merge(persisted);
     const knownNext = merge(this.lastKnownPersisted);
-    await savePersistedConfigAsync(this.paseoHome, nextPersisted, this.logger);
+    await savePersistedConfigAsync(this.corsoHome, nextPersisted, this.logger);
     return { previous: persisted, knownNext };
   }
 }

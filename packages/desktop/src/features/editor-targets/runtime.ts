@@ -4,7 +4,7 @@ import { existsSync as nodeExistsSync, readdirSync as nodeReaddirSync } from "no
 import { readFile } from "node:fs/promises";
 import os from "node:os";
 import path, { posix, win32 } from "node:path";
-import { stripLinuxDesktopRuntimeEnv } from "@getpaseo/server/process";
+import { stripLinuxDesktopRuntimeEnv } from "@corso/server/process";
 import { app, shell } from "electron";
 
 import type {
@@ -38,9 +38,9 @@ export interface EditorTargetRuntimeOptions {
 }
 
 const RUNTIME_CONTROL_ENV_KEYS = [
-  "PASEO_NODE_ENV",
-  "PASEO_DESKTOP_MANAGED",
-  "PASEO_SUPERVISED",
+  "CORSO_NODE_ENV",
+  "CORSO_DESKTOP_MANAGED",
+  "CORSO_SUPERVISED",
   "ELECTRON_RUN_AS_NODE",
   "ELECTRON_NO_ATTACH_CONSOLE",
 ] as const;

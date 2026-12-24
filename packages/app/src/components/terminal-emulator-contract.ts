@@ -3,7 +3,7 @@
  * Keep this free of any emulator library's types so a new target can implement it alone.
  */
 import type { Ref } from "react";
-import type { TerminalInputModeState } from "@getpaseo/protocol/terminal-input-mode";
+import type { TerminalInputModeState } from "@corso/protocol/terminal-input-mode";
 import type { InlinePathTarget } from "@/assistant-file-links";
 import type { TerminalFile } from "../terminal/file-paste";
 import type { TerminalCharacterWidths } from "../terminal/character-widths";
@@ -82,7 +82,7 @@ export type TerminalLocalFileLinkTarget = InlinePathTarget;
 export interface TerminalEmulatorHandle {
   find?: TerminalFindHandle;
   writeOutput: (data: TerminalOutputData) => void;
-  replay: (event: import("@getpaseo/client").TerminalReplayEvent) => void;
+  replay: (event: import("@corso/client").TerminalReplayEvent) => void;
   paste: (text: string) => void;
   copySelection: (clipboard: TerminalClipboardWriter) => Promise<string>;
   clear: () => void;

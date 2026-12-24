@@ -1,4 +1,4 @@
-import { BUILTIN_PROVIDER_IDS } from "@getpaseo/protocol/provider-manifest";
+import { BUILTIN_PROVIDER_IDS } from "@corso/protocol/provider-manifest";
 
 /** Provider overrides that disable every built-in except the ones named. */
 export function onlyEnabledProviders(providers: readonly string[]) {

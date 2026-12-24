@@ -3,9 +3,9 @@ import type {
   AgentProvider,
   AgentProviderNotice,
   ProviderOptions,
-} from "@getpaseo/protocol/agent-types";
-import type { AgentConfigApply } from "@getpaseo/protocol/messages";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+} from "@corso/protocol/agent-types";
+import type { AgentConfigApply } from "@corso/protocol/messages";
+import type { DaemonClient } from "@corso/client/internal/daemon-client";
 import { createEntityMutationQueue, type EntitySlotPatch } from "@/runtime/entity-mutation-queue";
 import { getSessionAgentBase, useSessionStore, type Agent } from "@/stores/session-store";
 

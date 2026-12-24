@@ -7,9 +7,9 @@ export function ownerRequest(endpoint: string): RequestInit {
   return { dispatcher } as RequestInit;
 }
 
-export function readOwnerEndpointFromHome(paseoHome: string): string | null {
+export function readOwnerEndpointFromHome(corsoHome: string): string | null {
   try {
-    const raw = JSON.parse(readFileSync(join(paseoHome, "paseo.pid"), "utf8")) as {
+    const raw = JSON.parse(readFileSync(join(corsoHome, "corso.pid"), "utf8")) as {
       ownerEndpoint?: unknown;
     };
     return typeof raw.ownerEndpoint === "string" && raw.ownerEndpoint.length > 0

@@ -11,7 +11,7 @@ import {
 const BILLING = {
   workspaceId: "ws-billing",
   projectId: "proj-1",
-  projectName: "paseo",
+  projectName: "corso",
   name: "billing-retry",
   branch: "billing-retry",
   archivedAt: "2026-12-01T10:00:00.000Z",

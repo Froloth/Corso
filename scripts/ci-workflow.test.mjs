@@ -247,14 +247,14 @@ test("focused contracts stay inside existing required checks", () => {
   assert.doesNotMatch(changes, /Install dependencies|npm run build/);
 
   assert.match(server, /test:hub-cli-contract/);
-  assert.match(server, /npm run test --workspace=@getpaseo\/server/);
+  assert.match(server, /npm run test --workspace=@bbdyno\/server/);
   assert.ok(!jobs.has("hub-cli-contract"));
 
-  assert.match(desktop, /PASEO_WEB_PLATFORM=electron npx expo export --platform web/);
+  assert.match(desktop, /CORSO_WEB_PLATFORM=electron npx expo export --platform web/);
   assert.match(desktop, /E2E_WEB_DIST_DIR: packages\/app\/dist/);
   assert.match(desktop, /test:e2e:renderer/);
   assert.match(desktop, /test:e2e:browser-tabs/);
-  assert.match(desktop, /npm run test --workspace=@getpaseo\/desktop/);
+  assert.match(desktop, /npm run test --workspace=@bbdyno\/desktop/);
   assert.ok(!jobs.has("desktop-browser-bridge"));
   assert.ok(!jobs.has("playwright-desktop"));
 });
@@ -263,7 +263,7 @@ test("ordinary CI keeps app tests without prebuilding Android modules", () => {
   const source = readFileSync(ciWorkflowPath, "utf8");
   const app = jobBlocks(source).get("app-tests").join("\n");
   assert.match(app, /npm run build:app-deps/);
-  assert.match(app, /npm run test --workspace=@getpaseo\/app/);
+  assert.match(app, /npm run test --workspace=@bbdyno\/app/);
   assert.doesNotMatch(source, /test:android|expo prebuild|gradlew|actions\/setup-java/);
 });
 
@@ -316,7 +316,7 @@ test("PR routing declares stable behavior ownership", () => {
       "packages/plugin/**",
       "plugin-examples/**",
       "public-docs/plugins/**",
-      "skills/paseo-plugin/**",
+      "skills/corso-plugin/**",
       "packages/client/**",
       "packages/highlight/**",
       "packages/protocol/**",
@@ -401,7 +401,7 @@ test("browser and desktop tests have exclusive, directory-owned suites", () => {
   for (const path of browserSpecs) {
     assert.doesNotMatch(
       readFileSync(new URL(path, repoRoot), "utf8"),
-      /paseoDesktop|injectDesktopBridge/,
+      /corsoDesktop|injectDesktopBridge/,
     );
   }
   for (const path of desktopSpecs) {
@@ -450,7 +450,7 @@ test("Docker image installs the daemon closure traced from the lockfile tree", (
   const finalStage = stages.at(-1);
 
   assert.doesNotMatch(dockerfile, /npm install\b/, "no install resolves dependencies afresh");
-  assert.doesNotMatch(dockerfile, /npm pack\b|paseo-packs/, "no workspace tarballs");
+  assert.doesNotMatch(dockerfile, /npm pack\b|corso-packs/, "no workspace tarballs");
   assert.match(dockerfile, /^RUN .*\bnpm ci\b/m, "dependencies come from package-lock.json");
   assert.match(
     dockerfile,
@@ -465,8 +465,8 @@ test("Docker image installs the daemon closure traced from the lockfile tree", (
     "native packages resolve for the target architecture",
   );
   assert.doesNotMatch(finalStage, /\bnpm\b/, "the final stage never talks to the npm registry");
-  assert.match(finalStage, /COPY --from=\S+ \/opt\/paseo \/opt\/paseo/);
-  assert.match(finalStage, /\/usr\/local\/bin\/paseo\b/, "paseo is on PATH");
+  assert.match(finalStage, /COPY --from=\S+ \/opt\/corso \/opt\/corso/);
+  assert.match(finalStage, /\/usr\/local\/bin\/corso\b/, "corso is on PATH");
 });
 
 test("Docker checks build every published platform on a native runner without publishing", () => {
@@ -500,7 +500,7 @@ test("Docker packaging runs on main while Nix verifies packaging PRs on Linux", 
   assert.doesNotMatch(docker, /dorny\/paths-filter/);
   assert.match(
     docker,
-    /group: docker-\$\{\{ github\.workflow \}\}-\$\{\{ github\.event_name == 'workflow_dispatch' && inputs\.publish == 'true' && format\('publish-\{0\}', inputs\.paseo_version \|\| github\.run_id\) \|\| github\.ref \}\}/,
+    /group: docker-\$\{\{ github\.workflow \}\}-\$\{\{ github\.event_name == 'workflow_dispatch' && inputs\.publish == 'true' && format\('publish-\{0\}', inputs\.corso_version \|\| github\.run_id\) \|\| github\.ref \}\}/,
     "manual Docker release retries use their own concurrency group so main pushes never cancel them",
   );
   assert.equal(
@@ -581,7 +581,7 @@ test("stable iOS releases upload once and distribute to external testers before 
   const [distributionId, distributionLines] = uploads[0];
   const distribution = distributionLines.join("\n");
   assert.match(distribution, /^    type: testflight$/m);
-  assert.match(distribution, /external_groups:\s*\n\s+- Paseo Beta/);
+  assert.match(distribution, /external_groups:\s*\n\s+- Corso Beta/);
   assert.match(distribution, /^      submit_beta_review: true$/m);
   assert.match(distribution, /^      wait_processing_timeout_seconds: 3600$/m);
 
@@ -667,7 +667,7 @@ test("website tests run in their own website-gated job without blocking typechec
   assert.match(website, /run: npm run build:protocol$/m);
   assert.match(website, /run: npx vitest run packages\/website\/src --bail=1$/m);
   assert.match(website, /npx playwright install --with-deps chromium webkit/);
-  assert.match(website, /run: npm run test:e2e --workspace=@getpaseo\/website$/m);
+  assert.match(website, /run: npm run test:e2e --workspace=@bbdyno\/website$/m);
   assert.match(website, /name: website-playwright-results/);
 });
 
@@ -679,7 +679,7 @@ test("eight Playwright shards share three-worker coverage", () => {
   assert.match(webBundle, /^    needs: changes$/m);
   assert.match(
     webBundle,
-    /cd packages\/app && PASEO_WEB_PROFILING=1 npx expo export --platform web/,
+    /cd packages\/app && CORSO_WEB_PROFILING=1 npx expo export --platform web/,
   );
   assert.match(webBundle, /name: e2e-build-outputs/);
   for (let shard = 1; shard <= 8; shard++) {
@@ -704,7 +704,7 @@ test("eight Playwright shards share three-worker coverage", () => {
   const weights = /PWTEST_SHARD_WEIGHTS: "([\d:]+)"/.exec(shared)[1].split(":").map(Number);
   assert.equal(weights.length, 8);
   assert.ok(weights.every((weight) => weight > 0));
-  assert.match(shared, /npm run test:e2e --workspace=@getpaseo\/app -- --shard=/);
+  assert.match(shared, /npm run test:e2e --workspace=@bbdyno\/app -- --shard=/);
 
   // No fan-in result job: a gate needs its own runner and under contention it
   // queued 8m08s behind the last shard. Required checks name the shards directly.
@@ -720,19 +720,19 @@ test("quality preserves commands and routes each domain independently after fail
     quality: [
       "npm exec --no -- lockfile-lint --path package-lock.json --type npm --allowed-hosts npm --allowed-urls https://github.com/getpaseo/zod-aot/releases/download/v0.21.9-paseo.1/zod-aot-0.21.9-paseo.1.tgz --validate-https --validate-integrity",
       "npm run lint",
-      "node --test scripts/oxlint/paseo-plugin.test.mjs",
+      "node --test scripts/oxlint/corso-plugin.test.mjs",
     ],
-    relay: ["npm run build:relay", "npm run test --workspace=@getpaseo/relay"],
+    relay: ["npm run build:relay", "npm run test --workspace=@corso/relay"],
     sdk: [
       "npm run build:relay && npm run build:client",
       "npm run build:plugin",
-      "npm run test --workspace=@getpaseo/plugin",
-      "npm run test --workspace=@getpaseo/protocol",
-      "npm run test --workspace=@getpaseo/client",
-      "npm run test --workspace=@getpaseo/highlight",
+      "npm run test --workspace=@corso/plugin",
+      "npm run test --workspace=@corso/protocol",
+      "npm run test --workspace=@corso/client",
+      "npm run test --workspace=@corso/highlight",
       "npm run build:workflows",
-      "npm run test --workspace=@getpaseo/workflows",
-      "npm run typecheck:examples --workspace=@getpaseo/client",
+      "npm run test --workspace=@corso/workflows",
+      "npm run typecheck:examples --workspace=@corso/client",
     ],
     nix_hash: ["./scripts/update-nix.sh --check"],
   };
@@ -775,7 +775,7 @@ test("quality preserves commands and routes each domain independently after fail
 test("plugin SDK tests run on real Windows", () => {
   const sdk = jobBlocks(readFileSync(ciWorkflowPath, "utf8")).get("sdk-tests-windows").join("\n");
   assert.match(sdk, /^    runs-on: windows-latest$/m);
-  assert.match(sdk, /run: npm run test --workspace=@getpaseo\/plugin$/m);
+  assert.match(sdk, /run: npm run test --workspace=@bbdyno\/plugin$/m);
   assert.doesNotMatch(sdk, /continue-on-error/);
 });
 
@@ -785,11 +785,11 @@ test("Windows units and integration run independently with complete routed cover
   const ubuntu = jobs.get("server-tests-ubuntu").join("\n");
   const windows = jobs.get("server-tests-windows").join("\n");
   const integration = jobs.get("server-integration-windows").join("\n");
-  assert.match(ubuntu, /run: npm run test --workspace=@getpaseo\/server/);
-  assert.match(windows, /run: npm run test:unit --workspace=@getpaseo\/server -- --shard=2\/2/);
+  assert.match(ubuntu, /run: npm run test --workspace=@bbdyno\/server/);
+  assert.match(windows, /run: npm run test:unit --workspace=@bbdyno\/server -- --shard=2\/2/);
   assert.doesNotMatch(windows, /run: npm run test(?: |:integration)/);
-  assert.match(integration, /run: npm run test:unit --workspace=@getpaseo\/server -- --shard=1\/2/);
-  assert.match(integration, /run: npm run test:integration --workspace=@getpaseo\/server/);
+  assert.match(integration, /run: npm run test:unit --workspace=@bbdyno\/server -- --shard=1\/2/);
+  assert.match(integration, /run: npm run test:integration --workspace=@bbdyno\/server/);
   assert.doesNotMatch(integration, /server_plugin_tests|server_hub_contract/);
   for (const job of [windows, integration]) {
     assert.match(job, /^    needs: changes$/m, "both phases become eligible independently");
@@ -811,8 +811,8 @@ test("Windows units and integration run independently with complete routed cover
   }
   assert.match(windows, /- \*server_plugin_tests/);
   assert.match(windows, /- \*server_hub_contract/);
-  assert.match(ubuntu, /run: npm run test --workspace=@getpaseo\/builtin-plugins/);
-  assert.match(ubuntu, /run: npm run test:hub-cli-contract --workspace=@getpaseo\/server/);
+  assert.match(ubuntu, /run: npm run test --workspace=@bbdyno\/builtin-plugins/);
+  assert.match(ubuntu, /run: npm run test:hub-cli-contract --workspace=@bbdyno\/server/);
 
   const scripts = JSON.parse(
     readFileSync(new URL("packages/server/package.json", repoRoot), "utf8"),
@@ -915,9 +915,9 @@ test("macOS release xcrun wrapper retries transient stapling and notarization fa
     {
       name: "stapler success",
       steps: [{ code: 0, output: "stapled" }],
-      args: ["stapler", "staple", "-v", "Paseo signed.app"],
+      args: ["stapler", "staple", "-v", "Corso signed.app"],
       expected: 0,
-      expectedCalls: [["stapler", "staple", "-v", "Paseo signed.app"]],
+      expectedCalls: [["stapler", "staple", "-v", "Corso signed.app"]],
       expectPattern: /stapled/,
     },
     {
@@ -926,11 +926,11 @@ test("macOS release xcrun wrapper retries transient stapling and notarization fa
         { code: 68, output: networkLostError },
         { code: 0, output: "stapled" },
       ],
-      args: ["stapler", "staple", "-v", "Paseo signed.app"],
+      args: ["stapler", "staple", "-v", "Corso signed.app"],
       expected: 0,
       expectedCalls: [
-        ["stapler", "staple", "-v", "Paseo signed.app"],
-        ["stapler", "staple", "-v", "Paseo signed.app"],
+        ["stapler", "staple", "-v", "Corso signed.app"],
+        ["stapler", "staple", "-v", "Corso signed.app"],
       ],
       expectPattern: /stapled/,
     },
@@ -942,22 +942,22 @@ test("macOS release xcrun wrapper retries transient stapling and notarization fa
         { code: 68, output: networkLostError },
         { code: 68, output: networkLostError },
       ],
-      args: ["stapler", "staple", "-v", "Paseo signed.app"],
+      args: ["stapler", "staple", "-v", "Corso signed.app"],
       expected: 68,
       expectedCalls: Array.from({ length: 4 }, () => [
         "stapler",
         "staple",
         "-v",
-        "Paseo signed.app",
+        "Corso signed.app",
       ]),
       expectPattern: /network connection was lost/,
     },
     {
       name: "stapler non-network error is not retried",
       steps: [{ code: 68, output: "ticket not found" }],
-      args: ["stapler", "staple", "-v", "Paseo signed.app"],
+      args: ["stapler", "staple", "-v", "Corso signed.app"],
       expected: 68,
-      expectedCalls: [["stapler", "staple", "-v", "Paseo signed.app"]],
+      expectedCalls: [["stapler", "staple", "-v", "Corso signed.app"]],
       expectPattern: /ticket not found/,
     },
     {
@@ -970,7 +970,7 @@ test("macOS release xcrun wrapper retries transient stapling and notarization fa
       args: [
         "notarytool",
         "submit",
-        "/tmp/Paseo.zip",
+        "/tmp/Corso.zip",
         "--apple-id",
         "id",
         "--password",
@@ -986,7 +986,7 @@ test("macOS release xcrun wrapper retries transient stapling and notarization fa
         [
           "notarytool",
           "submit",
-          "/tmp/Paseo.zip",
+          "/tmp/Corso.zip",
           "--apple-id",
           "id",
           "--password",
@@ -1035,7 +1035,7 @@ test("macOS release xcrun wrapper retries transient stapling and notarization fa
       args: [
         "notarytool",
         "submit",
-        "/tmp/Paseo.zip",
+        "/tmp/Corso.zip",
         "--apple-id",
         "id",
         "--wait",
@@ -1047,7 +1047,7 @@ test("macOS release xcrun wrapper retries transient stapling and notarization fa
         [
           "notarytool",
           "submit",
-          "/tmp/Paseo.zip",
+          "/tmp/Corso.zip",
           "--apple-id",
           "id",
           "--wait",
@@ -1057,7 +1057,7 @@ test("macOS release xcrun wrapper retries transient stapling and notarization fa
         [
           "notarytool",
           "submit",
-          "/tmp/Paseo.zip",
+          "/tmp/Corso.zip",
           "--apple-id",
           "id",
           "--wait",
@@ -1073,7 +1073,7 @@ test("macOS release xcrun wrapper retries transient stapling and notarization fa
       args: [
         "notarytool",
         "submit",
-        "/tmp/Paseo.zip",
+        "/tmp/Corso.zip",
         "--apple-id",
         "id",
         "--wait",
@@ -1085,7 +1085,7 @@ test("macOS release xcrun wrapper retries transient stapling and notarization fa
         [
           "notarytool",
           "submit",
-          "/tmp/Paseo.zip",
+          "/tmp/Corso.zip",
           "--apple-id",
           "id",
           "--wait",
@@ -1101,7 +1101,7 @@ test("macOS release xcrun wrapper retries transient stapling and notarization fa
       args: [
         "notarytool",
         "submit",
-        "/tmp/Paseo.zip",
+        "/tmp/Corso.zip",
         "--apple-id",
         "id",
         "--wait",
@@ -1113,7 +1113,7 @@ test("macOS release xcrun wrapper retries transient stapling and notarization fa
         [
           "notarytool",
           "submit",
-          "/tmp/Paseo.zip",
+          "/tmp/Corso.zip",
           "--apple-id",
           "id",
           "--wait",
@@ -1152,7 +1152,7 @@ process.exit(next.code);
           encoding: "utf8",
           env: {
             ...process.env,
-            PASEO_REAL_XCRUN: realXcrun,
+            CORSO_REAL_XCRUN: realXcrun,
             XCRUN_STATE: statePath,
             PATH: `${directory}:${process.env.PATH}`,
           },
@@ -1395,7 +1395,7 @@ test("npm release offers a main-only canary with trusted publishing", () => {
     workflow,
     /if: github\.event_name == 'workflow_dispatch'[\s\S]*?REF: \${{ github\.ref }}[\s\S]*?run: test "\$REF" = refs\/heads\/main/,
   );
-  assert.match(workflow, /default: "@getpaseo\/highlight"/);
+  assert.match(workflow, /default: "@bbdyno\/highlight"/);
   assert.match(workflow, /dry_run:[\s\S]*?default: false/);
   assert.match(workflow, /--tag canary/);
   assert.match(workflow, /id-token: write/);

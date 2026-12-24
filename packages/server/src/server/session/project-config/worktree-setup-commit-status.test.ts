@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSyn
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
-import type { PaseoConfigRaw } from "@getpaseo/protocol/paseo-config-schema";
+import type { CorsoConfigRaw } from "@corso/protocol/corso-config-schema";
 import { startGitCommandMetrics, stopGitCommandMetrics } from "../../../utils/run-git-command.js";
 import { hasUncommittedWorktreeSetupChanges } from "./worktree-setup-commit-status.js";
 
@@ -15,7 +15,7 @@ afterEach(() => {
   }
 });
 
-function makeGitRepo(config?: PaseoConfigRaw): string {
+function makeGitRepo(config?: CorsoConfigRaw): string {
   const repoRoot = realpathSync(mkdtempSync(join(tmpdir(), "worktree-setup-status-test-")));
   tempDirs.push(repoRoot);
   execFileSync("git", ["init", "-b", "main"], { cwd: repoRoot });
@@ -28,8 +28,8 @@ function makeGitRepo(config?: PaseoConfigRaw): string {
   return repoRoot;
 }
 
-function writeConfig(repoRoot: string, config: PaseoConfigRaw): void {
-  writeFileSync(join(repoRoot, "paseo.json"), `${JSON.stringify(config, null, 2)}\n`);
+function writeConfig(repoRoot: string, config: CorsoConfigRaw): void {
+  writeFileSync(join(repoRoot, "corso.json"), `${JSON.stringify(config, null, 2)}\n`);
 }
 
 describe("worktree setup commit status", () => {
@@ -45,8 +45,8 @@ describe("worktree setup commit status", () => {
 
   test("reads a committed config saved with a UTF-8 byte order mark", async () => {
     const repoRoot = makeGitRepo();
-    writeFileSync(join(repoRoot, "paseo.json"), '\uFEFF{"worktree":{"setup":"npm ci"}}\n');
-    execFileSync("git", ["add", "paseo.json"], { cwd: repoRoot });
+    writeFileSync(join(repoRoot, "corso.json"), '\uFEFF{"worktree":{"setup":"npm ci"}}\n');
+    execFileSync("git", ["add", "corso.json"], { cwd: repoRoot });
     execFileSync("git", ["commit", "-m", "config"], { cwd: repoRoot });
 
     await expect(
@@ -65,7 +65,7 @@ describe("worktree setup commit status", () => {
       true,
     );
 
-    execFileSync("git", ["add", "paseo.json"], { cwd: repoRoot });
+    execFileSync("git", ["add", "corso.json"], { cwd: repoRoot });
     await expect(hasUncommittedWorktreeSetupChanges({ repoRoot, currentConfig })).resolves.toBe(
       true,
     );
@@ -96,12 +96,12 @@ describe("worktree setup commit status", () => {
     );
   });
 
-  test("resolves paseo.json relative to a nested project root", async () => {
+  test("resolves corso.json relative to a nested project root", async () => {
     const repoRoot = makeGitRepo();
     const projectRoot = join(repoRoot, "packages", "app");
     mkdirSync(projectRoot, { recursive: true });
     writeConfig(projectRoot, { worktree: { setup: "npm ci" } });
-    execFileSync("git", ["add", "packages/app/paseo.json"], { cwd: repoRoot });
+    execFileSync("git", ["add", "packages/app/corso.json"], { cwd: repoRoot });
     execFileSync("git", ["commit", "-m", "add nested config"], { cwd: repoRoot });
     const currentConfig = { worktree: { setup: "npm install" } };
     writeConfig(projectRoot, currentConfig);
@@ -111,7 +111,7 @@ describe("worktree setup commit status", () => {
   });
 
   test("skips git spawns on non-git directories", async () => {
-    const dir = mkdtempSync(join(tmpdir(), "paseo-wt-setup-nogit-"));
+    const dir = mkdtempSync(join(tmpdir(), "corso-wt-setup-nogit-"));
     tempDirs.push(dir);
 
     startGitCommandMetrics();
@@ -155,7 +155,7 @@ describe("worktree setup commit status", () => {
 
     // Move HEAD with a committed update: cache must invalidate immediately.
     writeConfig(repo, { worktree: { setup: "echo v2" } });
-    execFileSync("git", ["add", "paseo.json"], { cwd: repo });
+    execFileSync("git", ["add", "corso.json"], { cwd: repo });
     execFileSync("git", ["commit", "-m", "update setup"], { cwd: repo });
 
     startGitCommandMetrics();
@@ -170,13 +170,13 @@ describe("worktree setup commit status", () => {
 
   test("handles nested subdirectory and linked worktrees with <= 1 git spawn", async () => {
     const repo = makeGitRepo();
-    const wt = mkdtempSync(join(tmpdir(), "paseo-wt-setup-linked-"));
+    const wt = mkdtempSync(join(tmpdir(), "corso-wt-setup-linked-"));
     tempDirs.push(wt);
     rmSync(wt, { recursive: true, force: true });
 
     mkdirSync(join(repo, "apps/web"), { recursive: true });
     writeConfig(join(repo, "apps/web"), { worktree: { setup: "npm run build" } });
-    execFileSync("git", ["add", "apps/web/paseo.json"], { cwd: repo });
+    execFileSync("git", ["add", "apps/web/corso.json"], { cwd: repo });
     execFileSync("git", ["commit", "-m", "nested config"], { cwd: repo });
     execFileSync("git", ["worktree", "add", "-b", "wt-branch", wt], { cwd: repo });
 
@@ -201,7 +201,7 @@ describe("worktree setup commit status", () => {
 
   test("handles symlinked .git directories without losing setup status", async () => {
     const repo = makeGitRepo({ worktree: { setup: "npm ci" } });
-    const symlinkRepo = mkdtempSync(join(tmpdir(), "paseo-wt-setup-symgit-"));
+    const symlinkRepo = mkdtempSync(join(tmpdir(), "corso-wt-setup-symgit-"));
     tempDirs.push(symlinkRepo);
     symlinkSync(join(repo, ".git"), join(symlinkRepo, ".git"));
 
@@ -223,13 +223,13 @@ describe("worktree setup commit status", () => {
     const repo = makeGitRepo();
     mkdirSync(join(repo, "apps/web"), { recursive: true });
     writeFileSync(
-      join(repo, "apps/web/paseo.json"),
+      join(repo, "apps/web/corso.json"),
       JSON.stringify({ worktree: { setup: "npm run build" } }),
     );
-    execFileSync("git", ["add", "apps/web/paseo.json"], { cwd: repo });
+    execFileSync("git", ["add", "apps/web/corso.json"], { cwd: repo });
     execFileSync("git", ["commit", "-m", "nested config"], { cwd: repo });
 
-    const shortcutParent = mkdtempSync(join(tmpdir(), "paseo-wt-setup-shortcut-"));
+    const shortcutParent = mkdtempSync(join(tmpdir(), "corso-wt-setup-shortcut-"));
     tempDirs.push(shortcutParent);
     const shortcutPath = join(shortcutParent, "web-shortcut");
     symlinkSync(join(repo, "apps/web"), shortcutPath, "junction");

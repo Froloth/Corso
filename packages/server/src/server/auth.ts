@@ -1,9 +1,9 @@
 import { compare, hash, hashSync } from "bcryptjs";
 import type { RequestHandler } from "express";
 import type { IncomingHttpHeaders } from "node:http";
-import type { HelloRejectedAction, SessionScope } from "@getpaseo/protocol/access";
-import type { JsonValue } from "@getpaseo/protocol/agent-types";
-import type { DaemonPermission } from "@getpaseo/protocol/daemon-permissions";
+import type { HelloRejectedAction, SessionScope } from "@corso/protocol/access";
+import type { JsonValue } from "@corso/protocol/agent-types";
+import type { DaemonPermission } from "@corso/protocol/daemon-permissions";
 import type { AccessService } from "./access/index.js";
 import { isLoopbackRemoteAddress } from "./loopback-agent-endpoint.js";
 import type { DaemonPasswordStore } from "./auth/daemon-password-store.js";
@@ -127,7 +127,7 @@ export function extractWsBearerProtocol(value: string | undefined): string | nul
   for (const protocol of value.split(",")) {
     const trimmed = protocol.trim();
     const segments = trimmed.split(".");
-    if (segments[0] === "paseo" && segments[1] === "bearer" && segments.length >= 3) {
+    if (segments[0] === "corso" && segments[1] === "bearer" && segments.length >= 3) {
       return trimmed;
     }
   }
@@ -140,7 +140,7 @@ export function extractWsBearerToken(protocol: string | null): string | null {
     return null;
   }
   const segments = protocol.split(".");
-  if (segments[0] !== "paseo" || segments[1] !== "bearer" || segments.length < 3) {
+  if (segments[0] !== "corso" || segments[1] !== "bearer" || segments.length < 3) {
     return null;
   }
   return segments.slice(2).join(".");

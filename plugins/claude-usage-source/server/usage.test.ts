@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fetchUsage, discover } from "./usage.js";
 import { inputSchema, type UsageInput } from "../shared/input.js";
-import { hashAccountKey, type UsageReport } from "@getpaseo/plugin/server/usage";
+import { hashAccountKey, type UsageReport } from "@corso/plugin/server/usage";
 
 function credentialInput(directory: string): UsageInput {
   return { route: { store: "claude", path: join(directory, ".credentials.json") } };
@@ -499,7 +499,7 @@ describe("usage bars escalate as they fill", () => {
   let claudeHome: string;
 
   beforeEach(() => {
-    claudeHome = mkdtempSync(join(tmpdir(), "paseo-tone-claude-"));
+    claudeHome = mkdtempSync(join(tmpdir(), "corso-tone-claude-"));
   });
 
   afterEach(() => {
@@ -542,7 +542,7 @@ describe("Claude usage source scoped weekly limits", () => {
   let claudeHome: string;
 
   beforeEach(() => {
-    claudeHome = mkdtempSync(join(tmpdir(), "paseo-claude-limits-"));
+    claudeHome = mkdtempSync(join(tmpdir(), "corso-claude-limits-"));
   });
 
   afterEach(() => {
@@ -721,7 +721,7 @@ describe("Claude usage source scoped limit reconciliation", () => {
   let claudeHome: string;
 
   beforeEach(() => {
-    claudeHome = mkdtempSync(join(tmpdir(), "paseo-claude-matrix-"));
+    claudeHome = mkdtempSync(join(tmpdir(), "corso-claude-matrix-"));
   });
 
   afterEach(() => {
@@ -1086,8 +1086,8 @@ it("reads the Keychain item named after the composed form of the config director
     { kind: "global" },
     {
       platform: "darwin",
-      env: { USER: "fixture", CLAUDE_CONFIG_DIR: "/Users/Jose\u0301/.paseo/providers/claude-work" },
-      home: "/nonexistent-paseo-test-home",
+      env: { USER: "fixture", CLAUDE_CONFIG_DIR: "/Users/Jose\u0301/.corso/providers/claude-work" },
+      home: "/nonexistent-corso-test-home",
       readKeychainCredentials: async () => ({ claudeAiOauth: { accessToken: "composed-path" } }),
     },
     async () => jsonResponse({ account: { uuid: "a" }, organization: { uuid: "o" } }),

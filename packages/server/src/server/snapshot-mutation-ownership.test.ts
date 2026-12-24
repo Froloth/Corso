@@ -15,7 +15,7 @@ import { Session } from "./session.js";
 import type { SessionOptions } from "./session.js";
 import { ProjectIconStore } from "../utils/project-custom-icon.js";
 import { OWNER_PERMISSIONS } from "./authorization/index.js";
-import { createTestPaseoDaemon } from "./test-utils/paseo-daemon.js";
+import { createTestCorsoDaemon } from "./test-utils/corso-daemon.js";
 import { countRecordWrites } from "./test-utils/record-writes.js";
 import { toStoredAgentRecord } from "./agent/agent-projections.js";
 import { asInternals, createStub } from "./test-utils/class-mocks.js";
@@ -37,7 +37,7 @@ describe("snapshot mutation ownership boundary", () => {
   });
 
   test("each live agent change writes its stored record once", async () => {
-    const daemonHandle = await createTestPaseoDaemon();
+    const daemonHandle = await createTestCorsoDaemon();
     const cwd = mkdtempSync(path.join(os.tmpdir(), "snapshot-owner-live-"));
     const { agentManager, agentStorage } = daemonHandle.daemon;
     const writesDuring = countRecordWrites(agentManager, agentStorage);
@@ -200,8 +200,8 @@ describe("snapshot mutation ownership boundary", () => {
         logger: createStub<SessionOptions["logger"]>(logger),
         downloadTokenStore: createStub<SessionOptions["downloadTokenStore"]>({}),
         pushNotifications: createStub<SessionOptions["pushNotifications"]>({}),
-        paseoHome: "/tmp/paseo-test",
-        projectIconStore: new ProjectIconStore({ paseoHome: "/tmp/paseo-test" }),
+        corsoHome: "/tmp/corso-test",
+        projectIconStore: new ProjectIconStore({ corsoHome: "/tmp/corso-test" }),
         agentManager: createStub<SessionOptions["agentManager"]>({
           subscribe: () => () => {},
           listAgents: () => [],

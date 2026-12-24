@@ -1,5 +1,5 @@
-import type { PluginTheme } from "@getpaseo/plugin";
-import { useActionHandler, useActionScope } from "@getpaseo/plugin/client";
+import type { PluginTheme } from "@corso/plugin";
+import { useActionHandler, useActionScope } from "@corso/plugin/client";
 import { useCallback, useMemo, useState } from "react";
 import {
   Pressable,

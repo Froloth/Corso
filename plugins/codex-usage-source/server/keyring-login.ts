@@ -3,8 +3,8 @@
  * account and limits come from a short-lived `codex app-server`.
  */
 import { createInterface } from "node:readline";
-import { spawnProcess, terminateProcess } from "@getpaseo/plugin/server";
-import { hashAccountKey } from "@getpaseo/plugin/server/usage";
+import { spawnProcess, terminateProcess } from "@corso/plugin/server";
+import { hashAccountKey } from "@corso/plugin/server/usage";
 import { z } from "zod";
 import type { CodexUsageResponse } from "./usage.js";
 

@@ -30,17 +30,17 @@ function githubNightly(
   const assets: { name: string }[] = [];
   if (desktop) {
     assets.push(
-      { name: `Paseo-${version}-arm64.dmg` },
-      { name: `Paseo-${version}-x64.dmg` },
-      { name: `Paseo-Setup-${version}-x64.exe` },
-      { name: `Paseo-Setup-${version}-arm64.exe` },
-      { name: "Paseo-x86_64.AppImage" },
-      { name: `Paseo-${version}-amd64.deb` },
-      { name: `Paseo-${version}-x86_64.rpm` },
+      { name: `Corso-${version}-arm64.dmg` },
+      { name: `Corso-${version}-x64.dmg` },
+      { name: `Corso-Setup-${version}-x64.exe` },
+      { name: `Corso-Setup-${version}-arm64.exe` },
+      { name: "Corso-x86_64.AppImage" },
+      { name: `Corso-${version}-amd64.deb` },
+      { name: `Corso-${version}-x86_64.rpm` },
     );
   }
   if (android) {
-    assets.push({ name: `Paseo-${version}-android.apk` });
+    assets.push({ name: `Corso-${version}-android.apk` });
   }
   return { tag_name: `v${version}`, assets, prerelease, draft };
 }
@@ -72,30 +72,30 @@ describe("selectNightlyRelease", () => {
       npm: "0.21.5-nightly.20261215.1",
       android: "0.21.4-nightly.20261214.1",
       ios: "0.21.5-nightly.20261215.1",
-      windowsX64Asset: "Paseo-Setup-0.21.5-nightly.20261215.1-x64.exe",
-      windowsArm64Asset: "Paseo-Setup-0.21.5-nightly.20261215.1-arm64.exe",
+      windowsX64Asset: "Corso-Setup-0.21.5-nightly.20261215.1-x64.exe",
+      windowsArm64Asset: "Corso-Setup-0.21.5-nightly.20261215.1-arm64.exe",
     });
     expect(isNightlyRelease(release)).toBe(true);
     expect(nightlyChangesUrl(release!.newest)).toBe(
-      "https://github.com/getpaseo/paseo/releases/tag/v0.21.5-nightly.20261215.1",
+      "https://github.com/bbdyno/Corso/releases/tag/v0.21.5-nightly.20261215.1",
     );
     expect(nightlyDownloadUrls(release!)).toEqual({
       macAppleSilicon:
-        "https://github.com/getpaseo/paseo/releases/download/v0.21.5-nightly.20261215.1/Paseo-0.21.5-nightly.20261215.1-arm64.dmg",
+        "https://github.com/bbdyno/Corso/releases/download/v0.21.5-nightly.20261215.1/Corso-0.21.5-nightly.20261215.1-arm64.dmg",
       macIntel:
-        "https://github.com/getpaseo/paseo/releases/download/v0.21.5-nightly.20261215.1/Paseo-0.21.5-nightly.20261215.1-x64.dmg",
+        "https://github.com/bbdyno/Corso/releases/download/v0.21.5-nightly.20261215.1/Corso-0.21.5-nightly.20261215.1-x64.dmg",
       windowsExeX64:
-        "https://github.com/getpaseo/paseo/releases/download/v0.21.5-nightly.20261215.1/Paseo-Setup-0.21.5-nightly.20261215.1-x64.exe",
+        "https://github.com/bbdyno/Corso/releases/download/v0.21.5-nightly.20261215.1/Corso-Setup-0.21.5-nightly.20261215.1-x64.exe",
       windowsExeArm64:
-        "https://github.com/getpaseo/paseo/releases/download/v0.21.5-nightly.20261215.1/Paseo-Setup-0.21.5-nightly.20261215.1-arm64.exe",
+        "https://github.com/bbdyno/Corso/releases/download/v0.21.5-nightly.20261215.1/Corso-Setup-0.21.5-nightly.20261215.1-arm64.exe",
       linuxAppImage:
-        "https://github.com/getpaseo/paseo/releases/download/v0.21.5-nightly.20261215.1/Paseo-x86_64.AppImage",
+        "https://github.com/bbdyno/Corso/releases/download/v0.21.5-nightly.20261215.1/Corso-x86_64.AppImage",
       linuxDeb:
-        "https://github.com/getpaseo/paseo/releases/download/v0.21.5-nightly.20261215.1/Paseo-0.21.5-nightly.20261215.1-amd64.deb",
+        "https://github.com/bbdyno/Corso/releases/download/v0.21.5-nightly.20261215.1/Corso-0.21.5-nightly.20261215.1-amd64.deb",
       linuxRpm:
-        "https://github.com/getpaseo/paseo/releases/download/v0.21.5-nightly.20261215.1/Paseo-0.21.5-nightly.20261215.1-x86_64.rpm",
+        "https://github.com/bbdyno/Corso/releases/download/v0.21.5-nightly.20261215.1/Corso-0.21.5-nightly.20261215.1-x86_64.rpm",
       androidApk:
-        "https://github.com/getpaseo/paseo/releases/download/v0.21.4-nightly.20261214.1/Paseo-0.21.4-nightly.20261214.1-android.apk",
+        "https://github.com/bbdyno/Corso/releases/download/v0.21.4-nightly.20261214.1/Corso-0.21.4-nightly.20261214.1-android.apk",
     });
   });
 
@@ -110,8 +110,8 @@ describe("selectNightlyRelease", () => {
       npm: null,
       android: "0.21.5-nightly.20261215.1",
       ios: null,
-      windowsX64Asset: "Paseo-Setup-0.21.5-nightly.20261215.1-x64.exe",
-      windowsArm64Asset: "Paseo-Setup-0.21.5-nightly.20261215.1-arm64.exe",
+      windowsX64Asset: "Corso-Setup-0.21.5-nightly.20261215.1-x64.exe",
+      windowsArm64Asset: "Corso-Setup-0.21.5-nightly.20261215.1-arm64.exe",
     });
   });
 
@@ -124,12 +124,12 @@ describe("selectNightlyRelease", () => {
           prerelease: true,
           draft: false,
           assets: [
-            { name: `Paseo-${version}-arm64.dmg` },
-            { name: `Paseo-${version}-x64.dmg` },
-            { name: `Paseo-Setup-${version}.exe` },
-            { name: "Paseo-x86_64.AppImage" },
-            { name: `Paseo-${version}-amd64.deb` },
-            { name: `Paseo-${version}-x86_64.rpm` },
+            { name: `Corso-${version}-arm64.dmg` },
+            { name: `Corso-${version}-x64.dmg` },
+            { name: `Corso-Setup-${version}.exe` },
+            { name: "Corso-x86_64.AppImage" },
+            { name: `Corso-${version}-amd64.deb` },
+            { name: `Corso-${version}-x86_64.rpm` },
           ],
         },
       ],
@@ -137,15 +137,15 @@ describe("selectNightlyRelease", () => {
     );
 
     expect(release?.windows).toBe(version);
-    expect(release?.windowsX64Asset).toBe(`Paseo-Setup-${version}.exe`);
-    expect(release?.windowsArm64Asset).toBe(`Paseo-Setup-${version}.exe`);
+    expect(release?.windowsX64Asset).toBe(`Corso-Setup-${version}.exe`);
+    expect(release?.windowsArm64Asset).toBe(`Corso-Setup-${version}.exe`);
     expect(isNightlyRelease(release)).toBe(true);
     const urls = nightlyDownloadUrls(release!);
     expect(urls.windowsExeX64).toBe(
-      `https://github.com/getpaseo/paseo/releases/download/v${version}/Paseo-Setup-${version}.exe`,
+      `https://github.com/bbdyno/Corso/releases/download/v${version}/Corso-Setup-${version}.exe`,
     );
     expect(urls.windowsExeArm64).toBe(
-      `https://github.com/getpaseo/paseo/releases/download/v${version}/Paseo-Setup-${version}.exe`,
+      `https://github.com/bbdyno/Corso/releases/download/v${version}/Corso-Setup-${version}.exe`,
     );
   });
 
@@ -188,7 +188,7 @@ describe("parseNightlyRecord", () => {
       ios: null,
     });
     expect(nightlyDownloadUrls(release!).androidApk).toBe(
-      "https://github.com/getpaseo/paseo/releases/download/v0.21.5-nightly.20261215.1/Paseo-0.21.5-nightly.20261215.1-android.apk",
+      "https://github.com/bbdyno/Corso/releases/download/v0.21.5-nightly.20261215.1/Corso-0.21.5-nightly.20261215.1-android.apk",
     );
   });
 

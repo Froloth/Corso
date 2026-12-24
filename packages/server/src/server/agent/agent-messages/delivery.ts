@@ -7,7 +7,7 @@ import {
   type PromptDispatchDisposition,
   type PromptDispatchResult,
 } from "../agent-prompt.js";
-import type { PluginAccount } from "@getpaseo/plugin/server";
+import type { PluginAccount } from "@corso/plugin/server";
 import {
   EMPTY_PLUGIN_ORIGIN,
   intersectDaemonCallers,
@@ -16,12 +16,12 @@ import {
   type DaemonCaller,
 } from "../../authorization/index.js";
 import { randomUUID } from "node:crypto";
-import type { UploadedImage, UserMessageAuthor } from "@getpaseo/protocol/agent-types";
+import type { UploadedImage, UserMessageAuthor } from "@corso/protocol/agent-types";
 import type {
   AgentAttachment,
   QueuedProviderSwitch,
   UploadedFileAttachment,
-} from "@getpaseo/protocol/messages";
+} from "@corso/protocol/messages";
 import type {
   AgentPromptContentBlock,
   AgentPromptInput,
@@ -273,7 +273,7 @@ interface Dependencies {
   /** Holds every admitted message until the provider takes it. */
   store: AgentMessageQueueStore;
   /** Where uploaded image attachments are read from at dispatch. */
-  paseoHome?: string;
+  corsoHome?: string;
   /** What startup recovery may do with a recipient's saved messages. Absent: active. */
   recipientStatus?: (recipientId: string) => Promise<RecipientStartupStatus>;
   /** Called after startup recovery confirms durable removal of `clearedMessageIds` rows. */
@@ -1035,7 +1035,7 @@ export function createAgentMessageDelivery(dependencies: Dependencies): AgentMes
     for (const message of batch.filter(isQueued)) {
       try {
         const resolved = await resolveAgentPrompt({
-          paseoHome: dependencies.paseoHome,
+          corsoHome: dependencies.corsoHome,
           text: message.text,
           attachments: message.attachments,
         });

@@ -28,16 +28,16 @@ import {
   assertPullRequestAutoMergeDisableReady,
   assertPullRequestAutoMergeEnableReady,
 } from "../services/github-service.js";
-import { PARENT_AGENT_ID_LABEL } from "@getpaseo/protocol/agent-labels";
-import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
+import { PARENT_AGENT_ID_LABEL } from "@corso/protocol/agent-labels";
+import { CLIENT_CAPS } from "@corso/protocol/client-capabilities";
 import { ProjectIconStore } from "../utils/project-custom-icon.js";
-import type { UsageReportEntry, WorkspaceDescriptorPayload } from "@getpaseo/protocol/messages";
+import type { UsageReportEntry, WorkspaceDescriptorPayload } from "@corso/protocol/messages";
 import {
   decodeFileTransferFrame,
   encodeFileTransferFrame,
   FileTransferOpcode,
   type FileTransferFrame,
-} from "@getpaseo/protocol/binary-frames/index";
+} from "@corso/protocol/binary-frames/index";
 import { Session } from "./session.js";
 import { createAgentQueueBackend, type AgentQueueBackend } from "./session/agent-queue-source.js";
 import {
@@ -63,7 +63,7 @@ import {
 } from "./workspace-registry.js";
 import { deriveProjectKey } from "./project-key.js";
 import type { SessionOptions } from "./session.js";
-import { SessionOutboundMessageSchema } from "@getpaseo/protocol/messages";
+import { SessionOutboundMessageSchema } from "@corso/protocol/messages";
 import type { SessionInboundMessage, SessionOutboundMessage } from "./messages.js";
 import {
   asSessionInternals as asSessionInternalsHelper,
@@ -119,7 +119,7 @@ interface SessionHandlerInternals {
   handleStashListRequest(params: unknown): Promise<unknown>;
   handleStashSaveRequest(params: unknown): Promise<unknown>;
   handleStashPopRequest(params: unknown): Promise<unknown>;
-  createPaseoWorktree(params: unknown): Promise<unknown>;
+  createCorsoWorktree(params: unknown): Promise<unknown>;
   handleStartWorkspaceScriptRequest(params: unknown): Promise<unknown>;
 }
 
@@ -245,8 +245,8 @@ const gitCommandMocks = vi.hoisted(() => ({
   runGitCommand: vi.fn(),
 }));
 
-const paseoWorktreeServiceMocks = vi.hoisted(() => ({
-  createPaseoWorktree: vi.fn(),
+const corsoWorktreeServiceMocks = vi.hoisted(() => ({
+  createCorsoWorktree: vi.fn(),
 }));
 
 interface Deferred<T> {
@@ -285,11 +285,11 @@ vi.mock("../utils/checkout-git.js", async (importOriginal) => {
   };
 });
 
-vi.mock("./paseo-worktree-service.js", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("./paseo-worktree-service.js")>();
+vi.mock("./corso-worktree-service.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("./corso-worktree-service.js")>();
   return {
     ...actual,
-    createPaseoWorktree: paseoWorktreeServiceMocks.createPaseoWorktree,
+    createCorsoWorktree: corsoWorktreeServiceMocks.createCorsoWorktree,
   };
 });
 
@@ -370,7 +370,7 @@ interface SessionForTestBaseOptions {
   hubExecutionAgents?: SessionOptions["hubExecutionAgents"];
   stt?: SessionOptions["stt"];
   voice?: SessionOptions["voice"];
-  paseoHome?: string;
+  corsoHome?: string;
   serverId?: SessionOptions["serverId"];
   daemonVersion?: SessionOptions["daemonVersion"];
   daemonRuntimeConfig?: SessionOptions["daemonRuntimeConfig"];
@@ -478,9 +478,9 @@ function createSessionForTest(options: SessionForTestOptions = {}): Session {
     logger,
     downloadTokenStore: options.downloadTokenStore ?? asDownloadTokenStore(),
     pushNotifications: options.pushNotifications ?? asPushNotifications(),
-    paseoHome: options.paseoHome ?? "/tmp/paseo-home",
+    corsoHome: options.corsoHome ?? "/tmp/corso-home",
     projectIconStore: new ProjectIconStore({
-      paseoHome: options.paseoHome ?? "/tmp/paseo-home",
+      corsoHome: options.corsoHome ?? "/tmp/corso-home",
     }),
     ...resolveSessionAgentDeps(options),
     projectRegistry: {
@@ -555,8 +555,8 @@ test("routes host-scoped agent skills requests through the daemon owner", async 
   const status = {
     state: "up-to-date" as const,
     ops: [],
-    available: ["paseo"],
-    installed: ["paseo"],
+    available: ["corso"],
+    installed: ["corso"],
     selection: { mode: "all" as const },
   };
   const orchestrationSkills: NonNullable<SessionOptions["orchestrationSkills"]> = {
@@ -575,13 +575,13 @@ test("routes host-scoped agent skills requests through the daemon owner", async 
   await session.handleMessage({
     type: "agent.skills.save_selection.request",
     requestId: "save-skills",
-    selection: { mode: "custom", skills: ["paseo"] },
-    confirmedRemovals: ["paseo-loop"],
+    selection: { mode: "custom", skills: ["corso"] },
+    confirmedRemovals: ["corso-loop"],
   });
 
   expect(orchestrationSkills.saveSelection).toHaveBeenCalledWith(
-    { mode: "custom", skills: ["paseo"] },
-    ["paseo-loop"],
+    { mode: "custom", skills: ["corso"] },
+    ["corso-loop"],
   );
   expect(messages).toContainEqual({
     type: "agent.skills.save_selection.response",
@@ -1222,27 +1222,27 @@ describe("project command-center RPCs", () => {
     const messages: SessionOutboundMessage[] = [];
     const searchRepositories = vi.fn().mockResolvedValue([
       {
-        id: "R_paseo",
-        name: "paseo",
-        nameWithOwner: "getpaseo/paseo",
+        id: "R_corso",
+        name: "corso",
+        nameWithOwner: "bbdyno/Corso",
         description: "Development environment in your pocket",
         visibility: "public",
         updatedAt: "2026-07-15T10:00:00Z",
-        cloneUrl: "git@github.com:getpaseo/paseo.git",
+        cloneUrl: "git@github.com:bbdyno/Corso.git",
       },
     ]);
     const session = createSessionForTest({ messages, github: { searchRepositories } });
 
     await session.handleMessage({
       type: "workspace.github.search_repositories.request",
-      query: "paseo",
+      query: "corso",
       limit: 10,
       requestId: "req-repositories",
     });
 
     expect(searchRepositories).toHaveBeenCalledWith({
       cwd: expect.any(String),
-      query: "paseo",
+      query: "corso",
       limit: 10,
     });
     expect(messages).toEqual([
@@ -1253,13 +1253,13 @@ describe("project command-center RPCs", () => {
           requestId: "req-repositories",
           repositories: [
             {
-              id: "R_paseo",
-              name: "paseo",
-              nameWithOwner: "getpaseo/paseo",
+              id: "R_corso",
+              name: "corso",
+              nameWithOwner: "bbdyno/Corso",
               description: "Development environment in your pocket",
               visibility: "public",
               updatedAt: "2026-07-15T10:00:00Z",
-              cloneUrl: "git@github.com:getpaseo/paseo.git",
+              cloneUrl: "git@github.com:bbdyno/Corso.git",
             },
           ],
           available: true,
@@ -1293,7 +1293,7 @@ describe("project command-center RPCs", () => {
     },
     {
       error: new GitHubCommandError({
-        args: ["search", "repos", "paseo"],
+        args: ["search", "repos", "corso"],
         cwd: "/tmp",
         exitCode: 1,
         stderr: "GitHub API unavailable",
@@ -1315,7 +1315,7 @@ describe("project command-center RPCs", () => {
 
     await session.handleMessage({
       type: "workspace.github.search_repositories.request",
-      query: "paseo",
+      query: "corso",
       requestId: "req-repositories-error",
     });
 
@@ -1328,7 +1328,7 @@ describe("project command-center RPCs", () => {
   });
 
   test("creates a directory and returns its normalized Project descriptor", async () => {
-    const parentDirectory = realpathSync(mkdtempSync(join(tmpdir(), "paseo-project-session-")));
+    const parentDirectory = realpathSync(mkdtempSync(join(tmpdir(), "corso-project-session-")));
     const directoryPath = join(parentDirectory, "new-project");
     const messages: SessionOutboundMessage[] = [];
     const projectAllocation = vi.fn(async (input) =>
@@ -1353,7 +1353,7 @@ describe("project command-center RPCs", () => {
           currentBranch: null,
           remoteUrl: null,
           worktreeRoot: null,
-          isPaseoOwnedWorktree: false as const,
+          isCorsoOwnedWorktree: false as const,
           mainRepoRoot: null,
         })),
       },
@@ -1406,7 +1406,7 @@ describe("project command-center RPCs", () => {
   });
 
   test("rolls back the directory when Project registration fails", async () => {
-    const parentDirectory = realpathSync(mkdtempSync(join(tmpdir(), "paseo-project-session-")));
+    const parentDirectory = realpathSync(mkdtempSync(join(tmpdir(), "corso-project-session-")));
     const directoryPath = join(parentDirectory, "unregistered");
     const messages: SessionOutboundMessage[] = [];
     const session = createSessionForTest({
@@ -1421,7 +1421,7 @@ describe("project command-center RPCs", () => {
           currentBranch: null,
           remoteUrl: null,
           worktreeRoot: null,
-          isPaseoOwnedWorktree: false as const,
+          isCorsoOwnedWorktree: false as const,
           mainRepoRoot: null,
         })),
       },
@@ -1694,9 +1694,9 @@ describe("workspace file access (behavior preservation)", () => {
   });
 
   test("file upload round-trips bytes through binary frames", async () => {
-    const paseoHome = makeDir("file-access-upload-");
+    const corsoHome = makeDir("file-access-upload-");
     const messages: SessionOutboundMessage[] = [];
-    const session = createSessionForTest({ messages, paseoHome });
+    const session = createSessionForTest({ messages, corsoHome });
 
     const source = {};
     await session.handleMessage(
@@ -2060,7 +2060,7 @@ describe("project config RPC authorization", () => {
 
   test("read_project_config_request accepts the same root with a trailing slash", async () => {
     const repoRoot = makeRoot();
-    writeFileSync(join(repoRoot, "paseo.json"), JSON.stringify({ worktree: { setup: "npm ci" } }));
+    writeFileSync(join(repoRoot, "corso.json"), JSON.stringify({ worktree: { setup: "npm ci" } }));
     const messages: unknown[] = [];
     const session = createSessionForTest({
       messages,
@@ -2096,7 +2096,7 @@ describe("project config RPC authorization", () => {
     async () => {
       const repoRoot = makeRoot();
       writeFileSync(
-        join(repoRoot, "paseo.json"),
+        join(repoRoot, "corso.json"),
         JSON.stringify({ worktree: { setup: "npm ci" } }),
       );
       const linkRoot = join(makeRoot(), "link");
@@ -2180,7 +2180,7 @@ describe("project config RPC authorization", () => {
   test("read_project_config_request emits raw lifecycle forms for a known project root", async () => {
     const repoRoot = makeRoot();
     writeFileSync(
-      join(repoRoot, "paseo.json"),
+      join(repoRoot, "corso.json"),
       JSON.stringify({ worktree: { setup: "npm install", teardown: ["npm run clean"] } }),
     );
     const messages: unknown[] = [];
@@ -2214,7 +2214,7 @@ describe("project config RPC authorization", () => {
 
   test("write_project_config_request emits stale and write-failed inline domain failures", async () => {
     const staleRoot = makeRoot();
-    writeFileSync(join(staleRoot, "paseo.json"), JSON.stringify({ worktree: { setup: "old" } }));
+    writeFileSync(join(staleRoot, "corso.json"), JSON.stringify({ worktree: { setup: "old" } }));
     const writeFailedRoot = join(makeRoot(), "not-a-directory");
     writeFileSync(writeFailedRoot, "file");
     const messages: unknown[] = [];
@@ -2412,10 +2412,10 @@ describe("daemon status + pairing RPC", () => {
     const messages: unknown[] = [];
     const session = createSessionForTest({
       messages,
-      paseoHome: makeHome(),
+      corsoHome: makeHome(),
       serverId: "srv-test",
       daemonVersion: "9.9.9",
-      daemonRuntimeConfig: { listen: "127.0.0.1:6767", getRelayConfig: () => null },
+      daemonRuntimeConfig: { listen: "127.0.0.1:7373", getRelayConfig: () => null },
       agentManager: {
         listProviderAvailability: vi.fn().mockResolvedValue([
           { provider: "claude", available: true },
@@ -2436,7 +2436,7 @@ describe("daemon status + pairing RPC", () => {
           pid: process.pid,
           nodePath: process.execPath,
           startedAt: null,
-          listen: "127.0.0.1:6767",
+          listen: "127.0.0.1:7373",
           relay: null,
           providers: [
             { provider: "claude", available: true, error: null },
@@ -2450,32 +2450,32 @@ describe("daemon status + pairing RPC", () => {
 
   test("daemon.get_status.request reports what a terminal cleanup could not confirm gone", async () => {
     const messages: unknown[] = [];
-    const paseoHome = makeHome();
+    const corsoHome = makeHome();
     const unresolved = {
       pid: 4242,
       role: "terminal program" as const,
       reason: "still alive" as const,
       detail: "survived SIGKILL",
     };
-    await writeTerminalCleanupRecord(paseoHome, {
+    await writeTerminalCleanupRecord(corsoHome, {
       recordId: "closing-record",
       pid: 4241,
       bootId: null,
       createdAt: new Date().toISOString(),
       identity: { startedAt: "Thu Jan  1 00:00:00 1970", commandLine: "worker" },
       protocolVersion: 1,
-      paseoVersion: "0.0.0-test",
-      socketPath: join(paseoHome, "closing.sock"),
+      corsoVersion: "0.0.0-test",
+      socketPath: join(corsoHome, "closing.sock"),
       secret: "closing-secret",
       terminals: [{ id: "t1", pid: 4242, startedAt: "Thu Jan  1 00:00:00 1970" }],
       closing: { unresolved: [unresolved] },
     });
     const session = createSessionForTest({
       messages,
-      paseoHome,
+      corsoHome,
       serverId: "srv-test",
       daemonVersion: "9.9.9",
-      daemonRuntimeConfig: { listen: "127.0.0.1:6767", getRelayConfig: () => null },
+      daemonRuntimeConfig: { listen: "127.0.0.1:7373", getRelayConfig: () => null },
       agentManager: { listProviderAvailability: vi.fn().mockResolvedValue([]) },
     });
 
@@ -2491,16 +2491,16 @@ describe("daemon status + pairing RPC", () => {
 
   test("daemon.get_status.request fails when a terminal cleanup record cannot be read", async () => {
     const messages: unknown[] = [];
-    const paseoHome = makeHome();
-    mkdirSync(terminalWorkerDirectory(paseoHome), { recursive: true });
-    const cleanupPath = terminalCleanupRecordPath(paseoHome, "closing-record");
+    const corsoHome = makeHome();
+    mkdirSync(terminalWorkerDirectory(corsoHome), { recursive: true });
+    const cleanupPath = terminalCleanupRecordPath(corsoHome, "closing-record");
     writeFileSync(cleanupPath, "{ not json");
     const session = createSessionForTest({
       messages,
-      paseoHome,
+      corsoHome,
       serverId: "srv-test",
       daemonVersion: "9.9.9",
-      daemonRuntimeConfig: { listen: "127.0.0.1:6767", getRelayConfig: () => null },
+      daemonRuntimeConfig: { listen: "127.0.0.1:7373", getRelayConfig: () => null },
       agentManager: { listProviderAvailability: vi.fn().mockResolvedValue([]) },
     });
 
@@ -2524,10 +2524,10 @@ describe("daemon status + pairing RPC", () => {
     const messages: unknown[] = [];
     const session = createSessionForTest({
       messages,
-      paseoHome: makeHome(),
+      corsoHome: makeHome(),
       serverId: "srv-test",
       daemonVersion: "9.9.9",
-      daemonRuntimeConfig: { listen: "127.0.0.1:6767", getRelayConfig: () => null },
+      daemonRuntimeConfig: { listen: "127.0.0.1:7373", getRelayConfig: () => null },
       agentManager: {
         listProviderAvailability: vi.fn().mockRejectedValue(new Error("provider listing failed")),
       },
@@ -2561,13 +2561,13 @@ describe("daemon status + pairing RPC", () => {
     const messages: unknown[] = [];
     const session = createSessionForTest({
       messages,
-      paseoHome: makeHome(),
+      corsoHome: makeHome(),
       daemonRuntimeConfig: {
-        listen: "127.0.0.1:6767",
+        listen: "127.0.0.1:7373",
         getRelayConfig: () => ({
           enabled: false,
-          endpoint: "relay.paseo.sh:443",
-          publicEndpoint: "relay.paseo.sh:443",
+          endpoint: "relay.corso.invalid:443",
+          publicEndpoint: "relay.corso.invalid:443",
           useTls: true,
           publicUseTls: true,
         }),
@@ -2607,8 +2607,8 @@ function createWorkspaceGitSnapshot(
       repoRoot: cwd,
       mainRepoRoot: null,
       currentBranch: "feature/service",
-      remoteUrl: "https://github.com/getpaseo/paseo.git",
-      isPaseoOwnedWorktree: false,
+      remoteUrl: "https://github.com/bbdyno/Corso.git",
+      isCorsoOwnedWorktree: false,
       isDirty: true,
       baseRef: "main",
       aheadBehind: { ahead: 2, behind: 1 },
@@ -2908,7 +2908,7 @@ describe("session checkout merge handling", () => {
         baseRef: "main",
         mode: "merge",
       },
-      { paseoHome: "/tmp/paseo-home" },
+      { corsoHome: "/tmp/corso-home" },
     );
     expect(workspaceGitService.getSnapshot).toHaveBeenCalledWith("/tmp/base-worktree", {
       force: true,
@@ -2999,7 +2999,7 @@ describe("session checkout merge handling", () => {
         baseRef: "main",
         requireCleanTarget: true,
       },
-      { paseoHome: "/tmp/paseo-home", worktreesRoot: undefined },
+      { corsoHome: "/tmp/corso-home", worktreesRoot: undefined },
     );
     expect(workspaceGitService.getSnapshot).toHaveBeenCalledWith("/tmp/request-worktree", {
       force: true,
@@ -3047,13 +3047,13 @@ diff --git a/file.txt b/file.txt
   }
 
   function writeConfig(repoRoot: string, config: unknown): void {
-    writeFileSync(join(repoRoot, "paseo.json"), `${JSON.stringify(config)}\n`);
+    writeFileSync(join(repoRoot, "corso.json"), `${JSON.stringify(config)}\n`);
   }
 
   async function generateCommitPromptWithConfig(config: unknown): Promise<string> {
     const repoRoot = makeRoot();
     if (typeof config === "string") {
-      writeFileSync(join(repoRoot, "paseo.json"), config);
+      writeFileSync(join(repoRoot, "corso.json"), config);
     } else if (config !== undefined) {
       writeConfig(repoRoot, config);
     }
@@ -3199,9 +3199,9 @@ diff --git a/file.txt b/file.txt
   });
 
   test.each([
-    ["paseo.json missing", undefined],
-    ["paseo.json exists but invalid JSON", "{ nope"],
-    ["paseo.json valid but missing metadataGeneration", {}],
+    ["corso.json missing", undefined],
+    ["corso.json exists but invalid JSON", "{ nope"],
+    ["corso.json valid but missing metadataGeneration", {}],
     ["metadataGeneration is schema-invalid", { metadataGeneration: "not an object" }],
     [
       "metadataGeneration exists but missing commitMessage",
@@ -3347,13 +3347,13 @@ diff --git a/file.txt b/file.txt
   }
 
   function writeConfig(repoRoot: string, config: unknown): void {
-    writeFileSync(join(repoRoot, "paseo.json"), `${JSON.stringify(config)}\n`);
+    writeFileSync(join(repoRoot, "corso.json"), `${JSON.stringify(config)}\n`);
   }
 
   async function generatePullRequestCallWithConfig(config: unknown): Promise<unknown> {
     const repoRoot = makeRoot();
     if (typeof config === "string") {
-      writeFileSync(join(repoRoot, "paseo.json"), config);
+      writeFileSync(join(repoRoot, "corso.json"), config);
     } else if (config !== undefined) {
       writeConfig(repoRoot, config);
     }
@@ -3380,7 +3380,7 @@ diff --git a/file.txt b/file.txt
       body: "Updates file.",
     });
     checkoutGitMocks.createPullRequest.mockResolvedValue({
-      url: "https://github.com/getpaseo/paseo/pull/1",
+      url: "https://github.com/bbdyno/Corso/pull/1",
       number: 1,
     });
     const session = createSessionForTest({ workspaceGitService });
@@ -3425,7 +3425,7 @@ diff --git a/file.txt b/file.txt
       body: "Updates file.",
     });
     checkoutGitMocks.createPullRequest.mockResolvedValue({
-      url: "https://github.com/getpaseo/paseo/pull/1",
+      url: "https://github.com/bbdyno/Corso/pull/1",
       number: 1,
     });
     const session = createSessionForTest({ workspaceGitService, messages });
@@ -3462,13 +3462,13 @@ diff --git a/file.txt b/file.txt
         base: "main",
       },
       expect.anything(),
-      { paseoHome: "/tmp/paseo-home", worktreesRoot: undefined },
+      { corsoHome: "/tmp/corso-home", worktreesRoot: undefined },
     );
     expect(messages).toContainEqual({
       type: "checkout_pr_create_response",
       payload: {
         cwd: "/tmp/request-worktree",
-        url: "https://github.com/getpaseo/paseo/pull/1",
+        url: "https://github.com/bbdyno/Corso/pull/1",
         number: 1,
         error: null,
         requestId: "request-generated-pr",
@@ -3477,9 +3477,9 @@ diff --git a/file.txt b/file.txt
   });
 
   test.each([
-    ["paseo.json missing", undefined],
-    ["paseo.json exists but invalid JSON", "{ nope"],
-    ["paseo.json valid but missing metadataGeneration", {}],
+    ["corso.json missing", undefined],
+    ["corso.json exists but invalid JSON", "{ nope"],
+    ["corso.json valid but missing metadataGeneration", {}],
     ["metadataGeneration is schema-invalid", { metadataGeneration: "not an object" }],
     [
       "metadataGeneration exists but missing pullRequest",
@@ -3565,7 +3565,7 @@ diff --git a/file.txt b/file.txt
       new StructuredAgentFallbackError([]),
     );
     checkoutGitMocks.createPullRequest.mockResolvedValue({
-      url: "https://github.com/getpaseo/paseo/pull/9",
+      url: "https://github.com/bbdyno/Corso/pull/9",
       number: 9,
     });
     const session = createSessionForTest({ workspaceGitService, messages });
@@ -3583,17 +3583,17 @@ diff --git a/file.txt b/file.txt
       "/tmp/request-worktree",
       {
         title: "Update changes",
-        body: "Automated PR generated by Paseo.",
+        body: "Automated PR generated by Corso.",
         base: "main",
       },
       expect.anything(),
-      { paseoHome: "/tmp/paseo-home", worktreesRoot: undefined },
+      { corsoHome: "/tmp/corso-home", worktreesRoot: undefined },
     );
     expect(messages).toContainEqual({
       type: "checkout_pr_create_response",
       payload: {
         cwd: "/tmp/request-worktree",
-        url: "https://github.com/getpaseo/paseo/pull/9",
+        url: "https://github.com/bbdyno/Corso/pull/9",
         number: 9,
         error: null,
         requestId: "request-generated-pr-fallback",
@@ -3608,7 +3608,7 @@ diff --git a/file.txt b/file.txt
       getSnapshot: vi.fn().mockResolvedValue({}),
     };
     checkoutGitMocks.createPullRequest.mockResolvedValue({
-      url: "https://github.com/getpaseo/paseo/pull/2",
+      url: "https://github.com/bbdyno/Corso/pull/2",
       number: 2,
     });
     const session = createSessionForTest({ github, workspaceGitService, messages });
@@ -3632,7 +3632,7 @@ diff --git a/file.txt b/file.txt
       type: "checkout_pr_create_response",
       payload: {
         cwd: "/tmp/request-worktree",
-        url: "https://github.com/getpaseo/paseo/pull/2",
+        url: "https://github.com/bbdyno/Corso/pull/2",
         number: 2,
         error: null,
         requestId: "request-pr-create",
@@ -4351,7 +4351,7 @@ describe("session checkout pull and push handling", () => {
     expect(checkoutGitMocks.pushCurrentBranch).toHaveBeenCalledWith(
       "/tmp/request-worktree",
       undefined,
-      { paseoHome: "/tmp/paseo-home", worktreesRoot: undefined },
+      { corsoHome: "/tmp/corso-home", worktreesRoot: undefined },
     );
     expect(workspaceGitService.getSnapshot).toHaveBeenCalledWith("/tmp/request-worktree", {
       force: true,
@@ -4480,8 +4480,8 @@ describe("session checkout status handling", () => {
         behindOfOrigin: 1,
         upstreamRef: null,
         hasRemote: true,
-        remoteUrl: "https://github.com/getpaseo/paseo.git",
-        isPaseoOwnedWorktree: false,
+        remoteUrl: "https://github.com/bbdyno/Corso.git",
+        isCorsoOwnedWorktree: false,
         error: null,
         requestId: "request-status",
       },
@@ -4561,7 +4561,7 @@ describe("session workspace descriptors", () => {
             git: {
               remoteUrl: "https://github.com/acme/app.git",
               currentBranch: "main",
-              isPaseoOwnedWorktree: false,
+              isCorsoOwnedWorktree: false,
               mainRepoRoot: null,
             },
           }),
@@ -4603,7 +4603,7 @@ describe("session workspace descriptors", () => {
                 currentBranch: "app",
                 remoteUrl: null,
                 worktreeRoot: "/repo/app",
-                isPaseoOwnedWorktree: false,
+                isCorsoOwnedWorktree: false,
                 mainRepoRoot: null,
               }),
             }),
@@ -4641,7 +4641,7 @@ describe("session workspace descriptors", () => {
             git: {
               remoteUrl: null,
               currentBranch: "main",
-              isPaseoOwnedWorktree: false,
+              isCorsoOwnedWorktree: false,
               mainRepoRoot: null,
             },
           }),
@@ -4679,7 +4679,7 @@ describe("session workspace descriptors", () => {
                 currentBranch: "local",
                 remoteUrl: null,
                 worktreeRoot: "/repo/local",
-                isPaseoOwnedWorktree: false,
+                isCorsoOwnedWorktree: false,
                 mainRepoRoot: null,
               }),
             }),
@@ -4796,7 +4796,7 @@ describe("session branch validation", () => {
   });
 
   test("does not validate tags as branches", async () => {
-    const tempDir = mkdtempSync(join(tmpdir(), "paseo-session-branch-validation-"));
+    const tempDir = mkdtempSync(join(tmpdir(), "corso-session-branch-validation-"));
     const repoDir = join(tempDir, "repo");
 
     try {
@@ -5232,9 +5232,9 @@ describe("session stash list handling", () => {
     const entries = [
       {
         index: 0,
-        message: "paseo-auto-stash: feature",
+        message: "corso-auto-stash: feature",
         branch: "feature",
-        isPaseo: true,
+        isCorso: true,
       },
     ];
     const workspaceRuntimeStore = { ...createWorkspaceRuntimeStore(), get: vi.fn() };
@@ -5247,13 +5247,13 @@ describe("session stash list handling", () => {
     await session.handleMessage({
       type: "stash_list_request",
       cwd: "/tmp/repo",
-      paseoOnly: true,
+      corsoOnly: true,
       requestId: "request-stashes",
     });
 
     expect(workspaceGitService.listStashes).toHaveBeenCalledTimes(1);
     expect(workspaceGitService.listStashes).toHaveBeenCalledWith("/tmp/repo", {
-      paseoOnly: true,
+      corsoOnly: true,
     });
     expect(messages).toContainEqual({
       type: "stash_list_response",
@@ -5286,7 +5286,7 @@ describe("session stash mutation handling", () => {
     });
 
     expect(gitCommandMocks.runGitCommand).toHaveBeenCalledWith(
-      ["stash", "push", "--include-untracked", "-m", "paseo-auto-stash: feature"],
+      ["stash", "push", "--include-untracked", "-m", "corso-auto-stash: feature"],
       { cwd: "/tmp/repo", timeout: 120_000 },
     );
     expect(workspaceGitService.getGitSnapshot).toHaveBeenCalledWith("/tmp/repo", {
@@ -5348,30 +5348,30 @@ describe("session stash mutation handling", () => {
   });
 });
 
-describe("session paseo worktree creation handling", () => {
+describe("session corso worktree creation handling", () => {
   test("forces workspace git refreshes for the source repo and created worktree", async () => {
     const workspaceGitService = {
       getGitSnapshot: vi.fn().mockResolvedValue({}),
       getSnapshot: vi.fn().mockResolvedValue({}),
     };
     const session = createSessionForTest({ workspaceGitService });
-    paseoWorktreeServiceMocks.createPaseoWorktree.mockResolvedValue({
+    corsoWorktreeServiceMocks.createCorsoWorktree.mockResolvedValue({
       repoRoot: "/tmp/repo",
       worktree: {
         branchName: "feature/new-worktree",
-        worktreePath: "/tmp/paseo/worktrees/new-worktree",
+        worktreePath: "/tmp/corso/worktrees/new-worktree",
       },
       workspace: {
         workspaceId: "workspace-new-worktree",
         projectId: "project-repo",
-        cwd: "/tmp/paseo/worktrees/new-worktree",
+        cwd: "/tmp/corso/worktrees/new-worktree",
         kind: "worktree",
         displayName: "feature/new-worktree",
       },
       created: true,
     });
 
-    await asSessionInternals(session).createPaseoWorktree({
+    await asSessionInternals(session).createCorsoWorktree({
       cwd: "/tmp/repo",
       worktreeSlug: "new-worktree",
     });
@@ -5381,7 +5381,7 @@ describe("session paseo worktree creation handling", () => {
       reason: "create-worktree",
     });
     expect(workspaceGitService.getGitSnapshot).toHaveBeenCalledWith(
-      "/tmp/paseo/worktrees/new-worktree",
+      "/tmp/corso/worktrees/new-worktree",
       {
         force: true,
         reason: "create-worktree",
@@ -5397,12 +5397,12 @@ describe("session workspace script handling", () => {
     const snapshot = createWorkspaceGitSnapshot("/tmp/repo", {
       git: {
         currentBranch: "feature/service-scripts",
-        remoteUrl: "https://github.com/getpaseo/paseo.git",
+        remoteUrl: "https://github.com/bbdyno/Corso.git",
       },
     });
     const workspaceRuntimeStore = { ...createWorkspaceRuntimeStore(), get: vi.fn(() => snapshot) };
     const workspaceGitService = {
-      getProjectSlug: vi.fn().mockResolvedValue("paseo"),
+      getProjectSlug: vi.fn().mockResolvedValue("corso"),
     };
     const workspaceRegistry = {
       get: vi.fn().mockResolvedValue({
@@ -5423,7 +5423,7 @@ describe("session workspace script handling", () => {
         subscribeTerminalWorkspaceContributionChanged: vi.fn(() => () => {}),
       },
       scriptRuntimeStore: { listForWorkspace: vi.fn(() => []) },
-      getDaemonTcpPort: () => 6767,
+      getDaemonTcpPort: () => 7373,
       getDaemonTcpHost: () => "127.0.0.1",
       messages,
     });
@@ -5470,7 +5470,7 @@ describe("session pull request timeline handling", () => {
             forge: "github",
             number: 42,
             title: "Ship search",
-            url: "https://github.com/getpaseo/paseo/pull/42",
+            url: "https://github.com/bbdyno/Corso/pull/42",
             state: "OPEN",
             body: null,
             labels: [],
@@ -5518,7 +5518,7 @@ describe("session pull request timeline handling", () => {
             forge: "github",
             number: 42,
             title: "Ship search",
-            url: "https://github.com/getpaseo/paseo/pull/42",
+            url: "https://github.com/bbdyno/Corso/pull/42",
             state: "OPEN",
             body: null,
             labels: [],
@@ -5575,8 +5575,8 @@ describe("session pull request timeline handling", () => {
       isAuthenticated: vi.fn().mockResolvedValue(true),
       getPullRequestTimeline: vi.fn().mockResolvedValue({
         prNumber: 42,
-        repoOwner: "getpaseo",
-        repoName: "paseo",
+        repoOwner: "bbdyno",
+        repoName: "corso",
         items: [
           {
             id: "review-1",
@@ -5586,7 +5586,7 @@ describe("session pull request timeline handling", () => {
             avatarUrl: "https://avatars.githubusercontent.com/u/1?v=4",
             body: "Looks good",
             createdAt: 1710000000000,
-            url: "https://github.com/getpaseo/paseo/pull/42#pullrequestreview-1",
+            url: "https://github.com/bbdyno/Corso/pull/42#pullrequestreview-1",
             reviewState: "approved",
           },
         ],
@@ -5600,16 +5600,16 @@ describe("session pull request timeline handling", () => {
       type: "pull_request_timeline_request",
       cwd: "/tmp/repo",
       prNumber: 42,
-      repoOwner: "getpaseo",
-      repoName: "paseo",
+      repoOwner: "bbdyno",
+      repoName: "corso",
       requestId: "request-1",
     });
 
     expect(github.getPullRequestTimeline).toHaveBeenCalledWith({
       cwd: "/tmp/repo",
       prNumber: 42,
-      repoOwner: "getpaseo",
-      repoName: "paseo",
+      repoOwner: "bbdyno",
+      repoName: "corso",
     });
     expect(messages).toContainEqual({
       type: "pull_request_timeline_response",
@@ -5625,7 +5625,7 @@ describe("session pull request timeline handling", () => {
             avatarUrl: "https://avatars.githubusercontent.com/u/1?v=4",
             body: "Looks good",
             createdAt: 1710000000000,
-            url: "https://github.com/getpaseo/paseo/pull/42#pullrequestreview-1",
+            url: "https://github.com/bbdyno/Corso/pull/42#pullrequestreview-1",
             reviewState: "approved",
           },
         ],
@@ -5638,14 +5638,14 @@ describe("session pull request timeline handling", () => {
   });
 
   test.each([
-    { prNumber: 0, repoOwner: "getpaseo", repoName: "paseo" },
-    { prNumber: -1, repoOwner: "getpaseo", repoName: "paseo" },
-    { prNumber: 42, repoOwner: "get paseo", repoName: "paseo" },
-    { prNumber: 42, repoOwner: "getpaseo/cli", repoName: "paseo" },
-    { prNumber: 42, repoOwner: "get$paseo", repoName: "paseo" },
-    { prNumber: 42, repoOwner: "getpaseo", repoName: "pa seo" },
-    { prNumber: 42, repoOwner: "getpaseo", repoName: "paseo/app" },
-    { prNumber: 42, repoOwner: "getpaseo", repoName: "paseo!" },
+    { prNumber: 0, repoOwner: "bbdyno", repoName: "corso" },
+    { prNumber: -1, repoOwner: "bbdyno", repoName: "corso" },
+    { prNumber: 42, repoOwner: "get corso", repoName: "corso" },
+    { prNumber: 42, repoOwner: "bbdyno/cli", repoName: "corso" },
+    { prNumber: 42, repoOwner: "get$corso", repoName: "corso" },
+    { prNumber: 42, repoOwner: "bbdyno", repoName: "pa seo" },
+    { prNumber: 42, repoOwner: "bbdyno", repoName: "corso/app" },
+    { prNumber: 42, repoOwner: "bbdyno", repoName: "corso!" },
   ])("returns an unknown error when request identity is invalid: %j", async (identity) => {
     const messages: unknown[] = [];
     const github = {
@@ -5694,8 +5694,8 @@ describe("session pull request timeline handling", () => {
       type: "pull_request_timeline_request",
       cwd: "/tmp/repo",
       prNumber: 42,
-      repoOwner: "getpaseo",
-      repoName: "paseo",
+      repoOwner: "bbdyno",
+      repoName: "corso",
       requestId: "request-3",
     });
 
@@ -5732,8 +5732,8 @@ describe("session pull request timeline handling", () => {
       name: "server-tests",
       status: "completed",
       conclusion: "failure",
-      url: "https://github.com/getpaseo/paseo/actions/runs/456/job/789",
-      detailsUrl: "https://github.com/getpaseo/paseo/actions/runs/456/job/789",
+      url: "https://github.com/bbdyno/Corso/actions/runs/456/job/789",
+      detailsUrl: "https://github.com/bbdyno/Corso/actions/runs/456/job/789",
       output: { title: "Tests failed", summary: "1 failure", text: "Assertion failed" },
       annotations: [],
       failedJobs: [],
@@ -5760,8 +5760,8 @@ describe("session pull request timeline handling", () => {
     await session.handleMessage({
       type: "checkout.forge.get_check_details.request",
       cwd: "/tmp/repo",
-      repoOwner: "getpaseo",
-      repoName: "paseo",
+      repoOwner: "bbdyno",
+      repoName: "corso",
       checkRunId: 12345,
       workflowRunId: 456,
       requestId: "request-check-details",
@@ -5770,8 +5770,8 @@ describe("session pull request timeline handling", () => {
     expect(checkDetailRequests).toEqual([
       {
         cwd: "/tmp/repo",
-        repoOwner: "getpaseo",
-        repoName: "paseo",
+        repoOwner: "bbdyno",
+        repoName: "corso",
         checkRunId: 12345,
         workflowRunId: 456,
       },
@@ -5788,8 +5788,8 @@ describe("session pull request timeline handling", () => {
           name: "server-tests",
           status: "completed",
           conclusion: "failure",
-          url: "https://github.com/getpaseo/paseo/actions/runs/456/job/789",
-          detailsUrl: "https://github.com/getpaseo/paseo/actions/runs/456/job/789",
+          url: "https://github.com/bbdyno/Corso/actions/runs/456/job/789",
+          detailsUrl: "https://github.com/bbdyno/Corso/actions/runs/456/job/789",
           output: { title: "Tests failed", summary: "1 failure", text: "Assertion failed" },
           annotations: [],
           failedJobs: [],
@@ -7528,7 +7528,7 @@ test("archived agent returns empty commands with zero wake even with lastCommand
 
 describe("non-agent activeTurnBehavior queue in Session", () => {
   test("queues behind a running turn, preserves title/mode/attachments/dedup, and dispatches unwrapped", async () => {
-    const receiptDir = mkdtempSync(join(tmpdir(), "paseo-session-queue-"));
+    const receiptDir = mkdtempSync(join(tmpdir(), "corso-session-queue-"));
     let running = true;
     const listeners = new Set<(id: string) => void>();
     const dispatched: Array<{
@@ -7540,7 +7540,7 @@ describe("non-agent activeTurnBehavior queue in Session", () => {
     const setTitles: Array<[string, string]> = [];
     const agentMessages = createAgentMessageDelivery({
       store: createMemoryAgentMessageQueueStore(),
-      paseoHome: receiptDir,
+      corsoHome: receiptDir,
       isRunning: () => running,
       canSteer: () => true,
       subscribe: (listener) => {
@@ -7565,7 +7565,7 @@ describe("non-agent activeTurnBehavior queue in Session", () => {
       messages,
       agentMessages,
       messageReceipts: createTestMessageReceipts(receiptDir),
-      paseoHome: receiptDir,
+      corsoHome: receiptDir,
       agentManager: {
         waitForAgentClose: async () => undefined,
         getAgent: (id: string) =>
@@ -7659,11 +7659,11 @@ describe("non-agent activeTurnBehavior queue in Session", () => {
 
 describe("agent.queue RPCs and live updates in Session", () => {
   test("lists queued items with mapped senders and attachments, and rejects unknown or archived agents", async () => {
-    const receiptDir = mkdtempSync(join(tmpdir(), "paseo-queue-list-"));
+    const receiptDir = mkdtempSync(join(tmpdir(), "corso-queue-list-"));
     const listeners = new Set<(id: string) => void>();
     const agentMessages = createAgentMessageDelivery({
       store: createMemoryAgentMessageQueueStore(),
-      paseoHome: receiptDir,
+      corsoHome: receiptDir,
       isRunning: () => true,
       subscribe: (listener) => {
         listeners.add(listener);
@@ -7679,7 +7679,7 @@ describe("agent.queue RPCs and live updates in Session", () => {
       messages,
       agentMessages,
       messageReceipts: createTestMessageReceipts(receiptDir),
-      paseoHome: receiptDir,
+      corsoHome: receiptDir,
       agentManager: {
         getAgent: (id: string) => {
           if (id === "agent-1") {
@@ -7841,12 +7841,12 @@ describe("agent.queue RPCs and live updates in Session", () => {
   });
 
   test("withdraws queued messages cleanly, distinguishes not_found and already_dispatching, and suppresses AbortError logs", async () => {
-    const receiptDir = mkdtempSync(join(tmpdir(), "paseo-queue-withdraw-"));
+    const receiptDir = mkdtempSync(join(tmpdir(), "corso-queue-withdraw-"));
     let running = true;
     const inFlight = deferred<"turn_started">();
     const agentMessages = createAgentMessageDelivery({
       store: createMemoryAgentMessageQueueStore(),
-      paseoHome: receiptDir,
+      corsoHome: receiptDir,
       isRunning: () => running,
       canSteer: () => true,
       dispatch: () => inFlight.promise,
@@ -7859,7 +7859,7 @@ describe("agent.queue RPCs and live updates in Session", () => {
       messages,
       agentMessages,
       messageReceipts: createTestMessageReceipts(receiptDir),
-      paseoHome: receiptDir,
+      corsoHome: receiptDir,
       agentManager: {
         waitForAgentClose: async () => undefined,
         setTitle: async () => {},
@@ -7965,12 +7965,12 @@ describe("agent.queue RPCs and live updates in Session", () => {
   });
 
   test("promotes queued messages and distinguishes not_found and already_dispatching", async () => {
-    const receiptDir = mkdtempSync(join(tmpdir(), "paseo-queue-promote-"));
+    const receiptDir = mkdtempSync(join(tmpdir(), "corso-queue-promote-"));
     const inFlight = deferred<"turn_started">();
     const dispatchedBehaviors: string[] = [];
     const agentMessages = createAgentMessageDelivery({
       store: createMemoryAgentMessageQueueStore(),
-      paseoHome: receiptDir,
+      corsoHome: receiptDir,
       isRunning: () => true,
       canSteer: () => true,
       dispatch: async (request) => {
@@ -7986,7 +7986,7 @@ describe("agent.queue RPCs and live updates in Session", () => {
       messages,
       agentMessages,
       messageReceipts: createTestMessageReceipts(receiptDir),
-      paseoHome: receiptDir,
+      corsoHome: receiptDir,
       agentManager: {
         getAgent: (id: string) =>
           id === "agent-1"
@@ -8072,10 +8072,10 @@ describe("agent.queue RPCs and live updates in Session", () => {
   });
 
   test("pushes agent.queue.update only to owned subscribers, never for internal agents, and catches reconnects up with changes", async () => {
-    const receiptDir = mkdtempSync(join(tmpdir(), "paseo-queue-push-"));
+    const receiptDir = mkdtempSync(join(tmpdir(), "corso-queue-push-"));
     const agentMessages = createAgentMessageDelivery({
       store: createMemoryAgentMessageQueueStore(),
-      paseoHome: receiptDir,
+      corsoHome: receiptDir,
       isRunning: () => true,
       dispatch: async () => "turn_started",
       onError: (error) => {
@@ -8470,7 +8470,7 @@ describe("session agent_update and agent_stream ordering", () => {
     ]);
     const agentMessages = createAgentMessageDelivery({
       store: createMemoryAgentMessageQueueStore(),
-      paseoHome: receiptDir,
+      corsoHome: receiptDir,
       isRunning: () => true,
       canSteer: () => true,
       ...(options.onDelivered
@@ -8488,7 +8488,7 @@ describe("session agent_update and agent_stream ordering", () => {
       messages,
       agentMessages,
       messageReceipts,
-      paseoHome: receiptDir,
+      corsoHome: receiptDir,
       agentManager: {
         getAgent: (id: string) => {
           const record = records.get(id);
@@ -8520,7 +8520,7 @@ describe("session agent_update and agent_stream ordering", () => {
   test("agent-originated send_agent_message defaults omitted activeTurnBehavior to steer for modern clients and keeps explicit queue", async () => {
     const dispatched: Array<{ activeTurnBehavior: string; idleOnly: boolean }> = [];
     const fixture = createModernAgentSteerFixture({
-      prefix: "paseo-agent-default-steer-",
+      prefix: "corso-agent-default-steer-",
       dispatch: async (request) => {
         dispatched.push({
           activeTurnBehavior: request.activeTurnBehavior,
@@ -8580,7 +8580,7 @@ describe("session agent_update and agent_stream ordering", () => {
     const deliveredGate = deferred<void>();
     let dispatchCount = 0;
     const fixture = createModernAgentSteerFixture({
-      prefix: "paseo-steer-retry-",
+      prefix: "corso-steer-retry-",
       onDelivered: async ({ recipientId, id, fingerprint, messageReceipts }) => {
         await deliveredGate.promise;
         if (fingerprint) {
@@ -8643,7 +8643,7 @@ describe("session agent_update and agent_stream ordering", () => {
 
   test("handleRefreshAgentRequest does not overwrite an intervening archive with a stale pre-archive snapshot", async () => {
     const messages: SessionOutboundMessage[] = [];
-    const cwd = "/tmp/paseo-refresh-archive-race";
+    const cwd = "/tmp/corso-refresh-archive-race";
     const workspaceId = "ws-refresh-race";
     const project = createPersistedProjectRecord({
       projectId: cwd,
@@ -8848,7 +8848,7 @@ describe("session agent_update and agent_stream ordering", () => {
 
   test("archive_agent_request does not emit a stale remove when unarchive overtakes archiveAgentCommand before emitStoredRecord", async () => {
     const messages: SessionOutboundMessage[] = [];
-    const cwd = "/tmp/paseo-archive-unarchive-race";
+    const cwd = "/tmp/corso-archive-unarchive-race";
     const workspaceId = cwd;
     const project = createPersistedProjectRecord({
       projectId: cwd,
@@ -9001,7 +9001,7 @@ describe("session agent_update and agent_stream ordering", () => {
 
   test("handleRefreshAgentRequest fallback forwardStoredAgent does not emit stale unarchived upsert after intervening archive", async () => {
     const messages: SessionOutboundMessage[] = [];
-    const cwd = "/tmp/paseo-refresh-stored-race";
+    const cwd = "/tmp/corso-refresh-stored-race";
     const workspaceId = cwd;
     const project = createPersistedProjectRecord({
       projectId: cwd,
@@ -9151,7 +9151,7 @@ describe("session agent_update and agent_stream ordering", () => {
 
   test("concurrent agent.unarchive.request waits for an in-flight unarchive agent_update flush before responding", async () => {
     const messages: SessionOutboundMessage[] = [];
-    const cwd = "/tmp/paseo-concurrent-unarchive";
+    const cwd = "/tmp/corso-concurrent-unarchive";
     const workspaceId = cwd;
     const project = createPersistedProjectRecord({
       projectId: cwd,
@@ -9348,7 +9348,7 @@ describe("session agent_update and agent_stream ordering", () => {
 
   test("stored_agent_updated updates workspace observation and preserves projected modes and Rewind capabilities", async () => {
     const messages: SessionOutboundMessage[] = [];
-    const cwd = "/tmp/paseo-stored-agent-updated";
+    const cwd = "/tmp/corso-stored-agent-updated";
     const workspaceId = cwd;
     const project = createPersistedProjectRecord({
       projectId: cwd,

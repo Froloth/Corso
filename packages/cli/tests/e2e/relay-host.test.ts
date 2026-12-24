@@ -4,10 +4,10 @@ import { createRequire } from "node:module";
 import net from "node:net";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { buildRelayWebSocketUrl } from "@getpaseo/protocol/daemon-endpoints";
-import { parseConnectionOfferFromUrl } from "@getpaseo/protocol/connection-offer";
-import { generateLocalPairingOffer } from "@getpaseo/server/pairing";
-import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import { buildRelayWebSocketUrl } from "@corso/protocol/daemon-endpoints";
+import { parseConnectionOfferFromUrl } from "@corso/protocol/connection-offer";
+import { generateLocalPairingOffer } from "@corso/server/pairing";
+import { DaemonClient } from "@corso/client/internal/daemon-client";
 import { WebSocket } from "ws";
 import { getAvailablePort } from "../helpers/network.ts";
 import { createE2ETestContext } from "../helpers/test-daemon.ts";
@@ -57,7 +57,7 @@ function spawnRelayDevServer(port: number): ChildProcess {
       "--live-reload=false",
       "--show-interactive-dev-session=false",
       "--var",
-      "PASEO_RELAY_UPSTREAM:",
+      "CORSO_RELAY_UPSTREAM:",
     ],
     {
       cwd: relayDir,
@@ -217,14 +217,14 @@ async function waitForDaemonRelayRegistered(offerUrl: string, timeoutMs = 30_000
     ctx = await createE2ETestContext({
       timeout: 60_000,
       env: {
-        PASEO_RELAY_ENABLED: "true",
-        PASEO_RELAY_ENDPOINT: relayEndpoint,
-        PASEO_RELAY_PUBLIC_ENDPOINT: relayEndpoint,
+        CORSO_RELAY_ENABLED: "true",
+        CORSO_RELAY_ENDPOINT: relayEndpoint,
+        CORSO_RELAY_PUBLIC_ENDPOINT: relayEndpoint,
       },
     });
 
     const offer = await generateLocalPairingOffer({
-      paseoHome: ctx.paseoHome,
+      corsoHome: ctx.corsoHome,
       relayEnabled: true,
       relayEndpoint,
       relayPublicEndpoint: relayEndpoint,
@@ -247,17 +247,17 @@ async function waitForDaemonRelayRegistered(offerUrl: string, timeoutMs = 30_000
     }
   }, SHUTDOWN_TIMEOUT_MS);
 
-  it("runs `paseo --host <offer-url> ls` over the relay and matches direct ls output", async () => {
+  it("runs `corso --host <offer-url> ls` over the relay and matches direct ls output", async () => {
     if (!ctx) throw new Error("test context not initialized");
 
-    const direct = await ctx.paseo(["ls", "--json"]);
+    const direct = await ctx.corso(["ls", "--json"]);
     expect(direct.exitCode, `direct ls failed: ${direct.stderr}`).toBe(0);
     const directAgents = JSON.parse(direct.stdout.trim() || "[]");
     expect(Array.isArray(directAgents)).toBe(true);
 
-    const relay = await ctx.paseo(["ls", "--json", "--host", offerUrl], {
+    const relay = await ctx.corso(["ls", "--json", "--host", offerUrl], {
       timeout: 30_000,
-      env: { PASEO_HOST: offerUrl },
+      env: { CORSO_HOST: offerUrl },
     });
     expect(relay.exitCode, `relay ls failed: ${relay.stderr}\nstdout: ${relay.stdout}`).toBe(0);
     const relayAgents = JSON.parse(relay.stdout.trim() || "[]");
@@ -269,11 +269,11 @@ async function waitForDaemonRelayRegistered(offerUrl: string, timeoutMs = 30_000
     const context = ctx;
     if (!context) throw new Error("test context not initialized");
 
-    const direct = await context.paseo(["ls", "--json"]);
+    const direct = await context.corso(["ls", "--json"]);
     expect(direct.exitCode, direct.stderr).toBe(0);
     await withSlowRelay(relayPort, async (endpoint) => {
       const offer = await generateLocalPairingOffer({
-        paseoHome: context.paseoHome,
+        corsoHome: context.corsoHome,
         relayEnabled: true,
         relayEndpoint: `127.0.0.1:${relayPort}`,
         relayPublicEndpoint: endpoint,
@@ -281,8 +281,8 @@ async function waitForDaemonRelayRegistered(offerUrl: string, timeoutMs = 30_000
       });
       if (!offer.url) throw new Error("generateLocalPairingOffer returned no URL");
       const [status, agents] = await Promise.all([
-        context.paseo(["--host", offer.url, "daemon", "status", "--json"], { timeout: 35_000 }),
-        context.paseo(["--host", offer.url, "ls", "--json"], { timeout: 35_000 }),
+        context.corso(["--host", offer.url, "daemon", "status", "--json"], { timeout: 35_000 }),
+        context.corso(["--host", offer.url, "ls", "--json"], { timeout: 35_000 }),
       ]);
       expect(status.exitCode, status.stdout || status.stderr).toBe(0);
       expect(JSON.parse(status.stdout).connectedDaemon).toBe("reachable");

@@ -40,7 +40,7 @@ export interface ConnectDaemonClientOptions {
 
 /**
  * Connects an in-test daemon client over the isolated E2E daemon's WebSocket.
- * The port-6767 guard keeps tests off the developer daemon. Each helper passes
+ * The port-7373 guard keeps tests off the developer daemon. Each helper passes
  * its own typed client interface as the generic.
  */
 export async function connectDaemonClient<ClientInstance extends { connect(): Promise<void> }>(
@@ -68,7 +68,7 @@ function loadAppVersion(): string {
   return packageJson.version;
 }
 
-export async function loadProtocolSchemas(): Promise<typeof import("@getpaseo/protocol/messages")> {
+export async function loadProtocolSchemas(): Promise<typeof import("@corso/protocol/messages")> {
   const moduleUrl = pathToFileURL(
     path.resolve(__dirname, "../../../../../packages/protocol/dist/messages.js"),
   ).href;

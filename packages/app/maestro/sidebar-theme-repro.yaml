@@ -1,4 +1,4 @@
-appId: sh.paseo
+appId: dev.bbdyno.corso
 ---
 # Ensure sidebar is closed: if sidebar-schedules is visible, close it via swipe left
 - runFlow:

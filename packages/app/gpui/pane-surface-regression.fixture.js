@@ -73,7 +73,7 @@ const styles = StyleSheet.create((theme) => ({
 }));
 
 AppRegistry.registerComponent(
-  "Paseo",
+  "Corso",
   () => () =>
     React.createElement(UnistylesProvider, null, React.createElement(PaneSurfaceRegression)),
 );

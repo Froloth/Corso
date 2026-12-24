@@ -6,23 +6,23 @@ import { parseOpenProjectPathFromArgv } from "./open-project-routing";
 
 describe("open-project-routing", () => {
   it("returns a bare absolute path argument", () => {
-    const projectPath = mkdtempSync(path.join(tmpdir(), "paseo-open-project-"));
+    const projectPath = mkdtempSync(path.join(tmpdir(), "corso-open-project-"));
 
     expect(
       parseOpenProjectPathFromArgv({
-        argv: ["/Applications/Paseo.app/Contents/MacOS/Paseo", projectPath],
+        argv: ["/Applications/Corso.app/Contents/MacOS/Corso", projectPath],
         isDefaultApp: false,
       }),
     ).toBe(projectPath);
   });
 
   it("finds a bare absolute path even when Chromium noise args appear first", () => {
-    const projectPath = mkdtempSync(path.join(tmpdir(), "paseo-open-project-"));
+    const projectPath = mkdtempSync(path.join(tmpdir(), "corso-open-project-"));
 
     expect(
       parseOpenProjectPathFromArgv({
         argv: [
-          "/Applications/Paseo.app/Contents/MacOS/Paseo",
+          "/Applications/Corso.app/Contents/MacOS/Corso",
           "--disable-gpu",
           "--ozone-platform=x11",
           "--allow-file-access-from-files",
@@ -35,11 +35,11 @@ describe("open-project-routing", () => {
   });
 
   it("leaves an existing daemon home directory in the CLI arguments", () => {
-    const home = mkdtempSync(path.join(tmpdir(), "paseo-daemon-home-"));
+    const home = mkdtempSync(path.join(tmpdir(), "corso-daemon-home-"));
     try {
       expect(
         parseOpenProjectPathFromArgv({
-          argv: ["/usr/bin/Paseo", "--no-sandbox", "daemon", "start", "--home", home],
+          argv: ["/usr/bin/Corso", "--no-sandbox", "daemon", "start", "--home", home],
           isDefaultApp: false,
         }),
       ).toBeNull();
@@ -49,12 +49,12 @@ describe("open-project-routing", () => {
   });
 
   it("opens a project after a switch the launcher does not know about", () => {
-    const projectPath = mkdtempSync(path.join(tmpdir(), "paseo-open-project-"));
+    const projectPath = mkdtempSync(path.join(tmpdir(), "corso-open-project-"));
     try {
       for (const selector of [[], ["--open-project"]]) {
         expect(
           parseOpenProjectPathFromArgv({
-            argv: ["/usr/bin/Paseo", "--disable-dev-shm-usage", ...selector, projectPath],
+            argv: ["/usr/bin/Corso", "--disable-dev-shm-usage", ...selector, projectPath],
             isDefaultApp: false,
           }),
         ).toBe(projectPath);
@@ -65,17 +65,17 @@ describe("open-project-routing", () => {
   });
 
   it("leaves a directory followed by more arguments or placed after a command in the CLI", () => {
-    const home = mkdtempSync(path.join(tmpdir(), "paseo-daemon-home-"));
+    const home = mkdtempSync(path.join(tmpdir(), "corso-daemon-home-"));
     try {
       expect(
         parseOpenProjectPathFromArgv({
-          argv: ["/usr/bin/Paseo", "--home", home, "daemon", "start"],
+          argv: ["/usr/bin/Corso", "--home", home, "daemon", "start"],
           isDefaultApp: false,
         }),
       ).toBeNull();
       expect(
         parseOpenProjectPathFromArgv({
-          argv: ["/usr/bin/Paseo", home, "daemon"],
+          argv: ["/usr/bin/Corso", home, "daemon"],
           isDefaultApp: false,
         }),
       ).toBeNull();
@@ -85,7 +85,7 @@ describe("open-project-routing", () => {
   });
 
   it("opens a project from the development app after switches around its entrypoint", () => {
-    const projectPath = mkdtempSync(path.join(tmpdir(), "paseo-open-project-"));
+    const projectPath = mkdtempSync(path.join(tmpdir(), "corso-open-project-"));
     try {
       expect(
         parseOpenProjectPathFromArgv({
@@ -107,11 +107,11 @@ describe("open-project-routing", () => {
   it.each([{ selector: [] }, { selector: ["--open-project"] }])(
     "opens a project after the Electron display scale switch with selector $selector",
     ({ selector }) => {
-      const projectPath = mkdtempSync(path.join(tmpdir(), "paseo-open-project-"));
+      const projectPath = mkdtempSync(path.join(tmpdir(), "corso-open-project-"));
       try {
         expect(
           parseOpenProjectPathFromArgv({
-            argv: ["/usr/bin/Paseo", "--force-device-scale-factor=1.5", ...selector, projectPath],
+            argv: ["/usr/bin/Corso", "--force-device-scale-factor=1.5", ...selector, projectPath],
             isDefaultApp: false,
           }),
         ).toBe(projectPath);
@@ -122,12 +122,12 @@ describe("open-project-routing", () => {
   );
 
   it("returns the path from an explicit --open-project flag for backward compatibility", () => {
-    const projectPath = mkdtempSync(path.join(tmpdir(), "paseo-open-project-"));
+    const projectPath = mkdtempSync(path.join(tmpdir(), "corso-open-project-"));
 
     expect(
       parseOpenProjectPathFromArgv({
         argv: [
-          "/Applications/Paseo.app/Contents/MacOS/Paseo",
+          "/Applications/Corso.app/Contents/MacOS/Corso",
           "--disable-gpu",
           "--open-project",
           projectPath,
@@ -138,12 +138,12 @@ describe("open-project-routing", () => {
   });
 
   it("opens a project when launch-only switches follow the selector", () => {
-    const projectPath = mkdtempSync(path.join(tmpdir(), "paseo-open-project-"));
+    const projectPath = mkdtempSync(path.join(tmpdir(), "corso-open-project-"));
     try {
       for (const selector of [[], ["--open-project"]]) {
         expect(
           parseOpenProjectPathFromArgv({
-            argv: ["/usr/bin/Paseo", ...selector, projectPath, "--no-sandbox"],
+            argv: ["/usr/bin/Corso", ...selector, projectPath, "--no-sandbox"],
             isDefaultApp: false,
           }),
         ).toBe(projectPath);

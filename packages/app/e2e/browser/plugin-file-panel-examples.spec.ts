@@ -21,7 +21,7 @@ const WIDE = { width: 1280, height: 900 };
 const COMPACT = { width: 390, height: 844 };
 
 function samplePdf() {
-  const stream = "BT /F1 24 Tf 72 720 Td (Paseo PDF panel example) Tj ET";
+  const stream = "BT /F1 24 Tf 72 720 Td (Corso PDF panel example) Tj ET";
   const objects = [
     "<< /Type /Catalog /Pages 2 0 R >>",
     "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
@@ -62,7 +62,7 @@ async function checkWideAndCompact(page: Page, ready: () => Promise<void>) {
 /** Turns on vim keybindings without discarding settings the test writes later. */
 async function enableVimKeybindings(page: Page) {
   await page.addInitScript(() => {
-    const key = "@paseo:app-settings";
+    const key = "@corso:app-settings";
     const settings = JSON.parse(localStorage.getItem(key) ?? "{}");
     localStorage.setItem(key, JSON.stringify({ ...settings, vimKeybindings: true }));
   });
@@ -150,7 +150,7 @@ async function expectRichMarkdownPickerAndSave(
   repoPath: string,
 ) {
   await openFile(page, "notes.md");
-  await expect(page.getByRole("radio", { name: "Markdown — Paseo", exact: true })).toBeChecked();
+  await expect(page.getByRole("radio", { name: "Markdown — Corso", exact: true })).toBeChecked();
   await expect(
     page.getByRole("radio", { name: "Rich Markdown — markdown-panel", exact: true }),
   ).toBeVisible();
@@ -199,7 +199,7 @@ async function runDirectoryExamplesJourney(page: Page) {
       files: [
         {
           path: "notes.md",
-          content: "# Markdown panel example\n\nEdit **Markdown** through Paseo.\n",
+          content: "# Markdown panel example\n\nEdit **Markdown** through Corso.\n",
         },
         { path: "second.md", content: "# Remembered panel\n" },
         { path: "report.pdf", content: samplePdf() },
@@ -224,9 +224,9 @@ async function runDirectoryExamplesJourney(page: Page) {
     });
 
     await test.step("switches between built-in Source and Rich Markdown, handles conflicts, and remembers association", async () => {
-      // "Open with…" switches to Paseo's Markdown panel; its Source view is the editor, with the
+      // "Open with…" switches to Corso's Markdown panel; its Source view is the editor, with the
       // cursor and vim mode in the panel's toolbar.
-      await openWithFromTabMenu(page, "notes.md", "Markdown — Paseo");
+      await openWithFromTabMenu(page, "notes.md", "Markdown — Corso");
       await expect(page.getByRole("heading", { name: "Edited by Rich Markdown" })).toBeVisible();
       await selectFileView(page, "Source");
       const source = page.getByTestId("file-source-editor").filter({ visible: true });

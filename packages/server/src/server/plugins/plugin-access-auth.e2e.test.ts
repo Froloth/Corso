@@ -1,8 +1,8 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
-import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import { createMemoryDeviceKeyStore, generateDeviceKeypair } from "@getpaseo/client";
-import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
+import { DaemonClient } from "@corso/client/internal/daemon-client";
+import { createMemoryDeviceKeyStore, generateDeviceKeypair } from "@corso/client";
+import { CLIENT_CAPS } from "@corso/protocol/client-capabilities";
 import { expect, test } from "vitest";
 import { authenticateAndResolve, finalizeAdmissionWithRefresh } from "./access-policy.js";
 import { createTempDir } from "../../test-utils/temp-dir.js";
@@ -15,7 +15,7 @@ import {
 import { hashDaemonPassword } from "../auth.js";
 import { resolveDaemonVersion } from "../daemon-version.js";
 import { createTestAgentClient } from "../test-utils/fake-agent-client.js";
-import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestCorsoDaemon } from "../test-utils/corso-daemon.js";
 
 const VERSION = resolveDaemonVersion(import.meta.url);
 const writePlugin = (id: string, source: string) => writeTestPlugin(id, VERSION, source);
@@ -28,8 +28,8 @@ const makeOwnerClient = (ownerEndpoint: string) =>
 test("registerAccessAuthenticator, access.admit.before narrowing, expiry eviction, break-glass IPC, and HTTP auth", async () => {
   const authDir = await writePlugin(
     "sso-auth",
-    `import { defineRpc } from "@getpaseo/plugin";
-import type { PluginServerContext } from "@getpaseo/plugin/server";
+    `import { defineRpc } from "@corso/plugin";
+import type { PluginServerContext } from "@corso/plugin/server";
 import { z } from "zod";
 
 const events: unknown[] = [];
@@ -86,7 +86,7 @@ export default function contribute(server: PluginServerContext) {
   );
   const narrowDir = await writePlugin(
     "z-narrow",
-    `import type { PluginServerContext } from "@getpaseo/plugin/server";
+    `import type { PluginServerContext } from "@corso/plugin/server";
 export default function contribute(server: PluginServerContext) {
   server.addHook("access.admit.before", async ({ request }) => {
     if (request.sessionMetadata?.hookOne === true) {
@@ -97,7 +97,7 @@ export default function contribute(server: PluginServerContext) {
 }`,
   );
 
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestCorsoDaemon({
     daemonVersion: VERSION,
     pluginsEnabled: true,
     auth: { password: hashDaemonPassword("secret-password") },
@@ -254,11 +254,11 @@ export default function contribute(server: PluginServerContext) {
 }, 60_000);
 
 test("required vs optional plugin errors and coarse blocking policy hooks", async () => {
-  const workspaceDir = await createTempDir("paseo-policy-ws-");
+  const workspaceDir = await createTempDir("corso-policy-ws-");
   const gateDir = await writePlugin(
     "gates",
-    `import { defineRpc } from "@getpaseo/plugin";
-import type { PluginServerContext } from "@getpaseo/plugin/server";
+    `import { defineRpc } from "@corso/plugin";
+import type { PluginServerContext } from "@corso/plugin/server";
 import { z } from "zod";
 
 const state = { blockPolicy: true, blockInvite: true, blockMessage: true, permMode: "deny" as "deny" | "allow" | "pass" };
@@ -282,8 +282,8 @@ export default function contribute(server: PluginServerContext) {
   );
   const optErrDir = await writePlugin(
     "opt-err",
-    `import { defineRpc } from "@getpaseo/plugin";
-import type { PluginServerContext } from "@getpaseo/plugin/server";
+    `import { defineRpc } from "@corso/plugin";
+import type { PluginServerContext } from "@corso/plugin/server";
 import { z } from "zod";
 const attempts = { auth: 0, admit: 0 };
 const getAttempts = defineRpc({ name: "attempts", permissions: ["daemon.manage"], input: z.object({}), output: z.object({ auth: z.number(), admit: z.number() }) });
@@ -295,7 +295,7 @@ export default function contribute(server: PluginServerContext) {
 }`,
   );
 
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestCorsoDaemon({
     daemonVersion: VERSION,
     pluginsEnabled: true,
     agentClients: { claude: createTestAgentClient("claude") },
@@ -445,13 +445,13 @@ export default function contribute(server: PluginServerContext) {
 test("required plugin errors fail closed without leaking exception details while owner IPC stays break-glass", async () => {
   const reqErrDir = await writePlugin(
     "req-err",
-    `import type { PluginServerContext } from "@getpaseo/plugin/server";
+    `import type { PluginServerContext } from "@corso/plugin/server";
 export default function contribute(server: PluginServerContext) {
   server.addHook("access.admit.before", async () => { throw new Error("internal-secret-url"); });
   return () => {};
 }`,
   );
-  const reqDaemon = await createTestPaseoDaemon({
+  const reqDaemon = await createTestCorsoDaemon({
     daemonVersion: VERSION,
     pluginsEnabled: true,
     plugins: { "req-err": { source: "directory", path: reqErrDir, enabled: true, required: true } },
@@ -472,8 +472,8 @@ export default function contribute(server: PluginServerContext) {
 test("open daemon with unenrolled device client runs registerAccessAuthenticator and preserves custom refusal message", async () => {
   const openAuthDir = await writePlugin(
     "open-sso",
-    `import { defineRpc } from "@getpaseo/plugin";
-import type { PluginServerContext } from "@getpaseo/plugin/server";
+    `import { defineRpc } from "@corso/plugin";
+import type { PluginServerContext } from "@corso/plugin/server";
 import { z } from "zod";
 let mode: "challenge" | "auth" = "challenge";
 class OpenSsoAuthenticator {
@@ -497,7 +497,7 @@ export default function contribute(server: PluginServerContext) {
   return () => {};
 }`,
   );
-  const openDaemon = await createTestPaseoDaemon({
+  const openDaemon = await createTestCorsoDaemon({
     daemonVersion: VERSION,
     pluginsEnabled: true,
     plugins: { "open-sso": { source: "directory", path: openAuthDir, enabled: true } },

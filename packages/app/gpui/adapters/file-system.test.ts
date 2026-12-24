@@ -15,7 +15,7 @@ afterEach(() => {
 });
 
 test("File.write and writeAsStringAsync create missing cache parent directories on first write", async () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "paseo-gpui-fs-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "corso-gpui-fs-"));
   tempDirs.push(root);
   const { Directory, File, Paths, writeAsStringAsync } = createFileSystem({
     fs,
@@ -35,7 +35,7 @@ test("File.write and writeAsStringAsync create missing cache parent directories 
 });
 
 test("overlapping createDownloadResumable transfers keep distinct targets and clean up failures", async () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "paseo-gpui-dl-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "corso-gpui-dl-"));
   tempDirs.push(root);
   const { createDownloadResumable, Directory, File, Paths } = createFileSystem({
     fs,
@@ -165,7 +165,7 @@ test.each([
 });
 
 test("files with URI-reserved characters in their names keep those names", async () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "paseo-gpui-names-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "corso-gpui-names-"));
   tempDirs.push(root);
   const { Directory, File } = createFileSystem({
     fs,
@@ -187,7 +187,7 @@ test("files with URI-reserved characters in their names keep those names", async
 });
 
 test("opens the named file when its encoded-looking name has a decoded neighbor", async () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "paseo-gpui-neighbor-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "corso-gpui-neighbor-"));
   tempDirs.push(root);
   const { File, getInfoAsync } = createFileSystem({
     fs,

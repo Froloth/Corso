@@ -24,7 +24,7 @@ import {
   type SyncRemotes,
 } from "@/git/policy";
 import { deriveMergeCapability } from "@/git/merge-capability";
-import type { CheckoutPrMergeMethod } from "@getpaseo/protocol/messages";
+import type { CheckoutPrMergeMethod } from "@corso/protocol/messages";
 import { openForgeUrl } from "@/git/open-forge-url";
 import { useToast } from "@/contexts/toast-context";
 import { useSessionStore, type WorkspaceDescriptor } from "@/stores/session-store";
@@ -135,7 +135,7 @@ interface DerivedGitActionsState extends SyncRemotes {
   behindOfOrigin: number | null;
   hasPullRequest: boolean;
   upstream: GitUpstreamState;
-  isPaseoOwnedWorktree: boolean;
+  isCorsoOwnedWorktree: boolean;
   isOnBaseBranch: boolean;
   canMergeLocally: boolean;
   shouldPromoteArchive: boolean;
@@ -178,7 +178,7 @@ function deriveGitActionsState(args: DeriveGitActionsStateArgs): DerivedGitActio
     isStatusLoading,
   } = args;
   const actionsDisabled = !isGit || Boolean(status?.error) || isStatusLoading;
-  const isPaseoOwnedWorktree = gitStatus?.isPaseoOwnedWorktree ?? false;
+  const isCorsoOwnedWorktree = gitStatus?.isCorsoOwnedWorktree ?? false;
   const isMergedPullRequest = Boolean(prStatus?.isMerged);
   return {
     actionsDisabled,
@@ -186,7 +186,7 @@ function deriveGitActionsState(args: DeriveGitActionsStateArgs): DerivedGitActio
     hasPullRequest: Boolean(prStatus?.url),
     ...(gitStatus ? readSyncRemotes(gitStatus) : NO_SYNC_REMOTES),
     upstream: gitStatus ? readUpstreamState(gitStatus) : "unknown",
-    isPaseoOwnedWorktree,
+    isCorsoOwnedWorktree,
     ...(gitStatus ? readBaseBranchRelation(gitStatus) : NOT_ON_A_BASE),
     shouldPromoteArchive: computeShouldPromoteArchive({
       hasUncommittedChanges,
@@ -343,7 +343,7 @@ export function useGitActions({
     if (!gitStatus?.repoRoot) {
       return null;
     }
-    return `@paseo:changes-ship-default:${gitStatus.repoRoot}`;
+    return `@corso:changes-ship-default:${gitStatus.repoRoot}`;
   }, [gitStatus?.repoRoot]);
 
   useEffect(() => {
@@ -654,7 +654,7 @@ export function useGitActions({
     hasPullRemote,
     hasPushRemote,
     upstream,
-    isPaseoOwnedWorktree,
+    isCorsoOwnedWorktree,
     isOnBaseBranch,
     canMergeLocally,
     shouldPromoteArchive,
@@ -687,7 +687,7 @@ export function useGitActions({
       hasPullRemote,
       hasPushRemote,
       upstream,
-      isPaseoOwnedWorktree,
+      isCorsoOwnedWorktree,
       isOnBaseBranch,
       canMergeLocally,
       hasUncommittedChanges,
@@ -807,7 +807,7 @@ export function useGitActions({
     prStatus?.github,
     aheadCount,
     behindBaseCount,
-    isPaseoOwnedWorktree,
+    isCorsoOwnedWorktree,
     isOnBaseBranch,
     canMergeLocally,
     githubFeaturesEnabled,
@@ -1071,7 +1071,7 @@ function translateGitActionUnavailableMessage(
       "workspace.git.actions.unavailable.updateDirty",
     "Merge PR isn't available right now because GitHub isn't connected":
       "workspace.git.actions.unavailable.mergePrNoGithub",
-    "Archive isn't available here because this workspace was not created as a Paseo worktree":
+    "Archive isn't available here because this workspace was not created as a Corso worktree":
       "workspace.git.actions.unavailable.archiveNotWorktree",
     "Merge PR isn't available because there isn't a pull request yet":
       "workspace.git.actions.unavailable.mergePrMissing",

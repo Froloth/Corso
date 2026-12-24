@@ -14,7 +14,7 @@ import {
   serializeNightlyState,
 } from "./nightly-release.mjs";
 
-const REPO = "getpaseo/paseo";
+const REPO = "bbdyno/Corso";
 const VERSION = "0.21.5-nightly.20261215.1";
 const TAG = nightlyReleaseTag(VERSION);
 const COMMIT = "1".repeat(40);
@@ -48,22 +48,22 @@ function writeManifest(filePath, version, extra = "") {
 function writeDesktopArtifact(dir, name, version = VERSION) {
   mkdirSync(dir, { recursive: true });
   if (name === "desktop-macos-arm64") {
-    writeFileSync(path.join(dir, `Paseo-${version}-arm64.dmg`), "mac-arm64-dmg");
+    writeFileSync(path.join(dir, `Corso-${version}-arm64.dmg`), "mac-arm64-dmg");
     writeManifest(path.join(dir, "nightly-mac.yml"), version, "minimumSystemVersion: 22.0.0\n");
   } else if (name === "desktop-macos-x64") {
-    writeFileSync(path.join(dir, `Paseo-${version}-x64.dmg`), "mac-x64-dmg");
+    writeFileSync(path.join(dir, `Corso-${version}-x64.dmg`), "mac-x64-dmg");
     writeManifest(path.join(dir, "nightly-mac.yml"), version, "minimumSystemVersion: 22.0.0\n");
   } else if (name === "desktop-windows") {
-    writeFileSync(path.join(dir, `Paseo-Setup-${version}-x64.exe`), "win-x64-exe");
-    writeFileSync(path.join(dir, `Paseo-Setup-${version}-arm64.exe`), "win-arm64-exe");
+    writeFileSync(path.join(dir, `Corso-Setup-${version}-x64.exe`), "win-x64-exe");
+    writeFileSync(path.join(dir, `Corso-Setup-${version}-arm64.exe`), "win-arm64-exe");
     writeManifest(path.join(dir, "nightly.yml"), version);
   } else if (name === "desktop-linux") {
-    writeFileSync(path.join(dir, "Paseo-x86_64.AppImage"), "linux-appimage");
-    writeFileSync(path.join(dir, `Paseo-${version}-amd64.deb`), "linux-deb");
-    writeFileSync(path.join(dir, `Paseo-${version}-x86_64.rpm`), "linux-rpm");
+    writeFileSync(path.join(dir, "Corso-x86_64.AppImage"), "linux-appimage");
+    writeFileSync(path.join(dir, `Corso-${version}-amd64.deb`), "linux-deb");
+    writeFileSync(path.join(dir, `Corso-${version}-x86_64.rpm`), "linux-rpm");
     writeManifest(path.join(dir, "nightly-linux.yml"), version);
   } else if (name === "android-nightly-apk") {
-    writeFileSync(path.join(dir, `Paseo-${version}-android.apk`), "android-apk");
+    writeFileSync(path.join(dir, `Corso-${version}-android.apk`), "android-apk");
   }
 }
 
@@ -73,16 +73,16 @@ function writeGpuiFixtures(rootDir, { macContent = "gpui-mac", linuxContent = "g
   mkdirSync(macosDir, { recursive: true });
   mkdirSync(linuxDir, { recursive: true });
 
-  writeFileSync(path.join(macosDir, "Paseo-GPUI-experimental-macos-arm64.dmg"), macContent);
+  writeFileSync(path.join(macosDir, "Corso-GPUI-experimental-macos-arm64.dmg"), macContent);
   writeFileSync(
     path.join(macosDir, "SHA256SUMS-gpui-experimental-macos-arm64.txt"),
-    `${sha256(macContent)}  Paseo-GPUI-experimental-macos-arm64.dmg\n`,
+    `${sha256(macContent)}  Corso-GPUI-experimental-macos-arm64.dmg\n`,
   );
 
-  writeFileSync(path.join(linuxDir, "paseo-gpui-experimental-linux-x64.tar.gz"), linuxContent);
+  writeFileSync(path.join(linuxDir, "corso-gpui-experimental-linux-x64.tar.gz"), linuxContent);
   writeFileSync(
     path.join(linuxDir, "SHA256SUMS-gpui-experimental-linux-x64.txt"),
-    `${sha256(linuxContent)}  paseo-gpui-experimental-linux-x64.tar.gz\n`,
+    `${sha256(linuxContent)}  corso-gpui-experimental-linux-x64.tar.gz\n`,
   );
 
   return { macosDir, linuxDir };
@@ -357,7 +357,7 @@ function createFakeGitHub({
 }
 
 test("publishes Electron + GPUI + Android atomically to v<version>, prunes beyond 5 with --cleanup-tag, and cleans stale drafts", async () => {
-  const workDir = mkdtempSync(path.join(tmpdir(), "paseo-nightly-publish-"));
+  const workDir = mkdtempSync(path.join(tmpdir(), "corso-nightly-publish-"));
   try {
     const { macosDir, linuxDir } = writeGpuiFixtures(workDir);
     const extraReleases = [
@@ -407,13 +407,13 @@ test("publishes Electron + GPUI + Android atomically to v<version>, prunes beyon
     assert.equal(fake.targetRelease.target_commitish, COMMIT);
     assert.equal(fake.targetRelease.make_latest, "false");
 
-    // Uses unversioned Paseo-x86_64.AppImage (no Paseo-nightly-x86_64.AppImage duplication).
-    assert.ok(fake.targetAssets.has("Paseo-x86_64.AppImage"));
-    assert.ok(!fake.targetAssets.has("Paseo-nightly-x86_64.AppImage"));
+    // Uses unversioned Corso-x86_64.AppImage (no Corso-nightly-x86_64.AppImage duplication).
+    assert.ok(fake.targetAssets.has("Corso-x86_64.AppImage"));
+    assert.ok(!fake.targetAssets.has("Corso-nightly-x86_64.AppImage"));
     assert.ok(fake.targetAssets.has("nightly-mac.yml"));
     assert.ok(fake.targetAssets.has("nightly.yml"));
     assert.ok(fake.targetAssets.has("nightly-linux.yml"));
-    assert.ok(fake.targetAssets.has(`Paseo-${VERSION}-android.apk`));
+    assert.ok(fake.targetAssets.has(`Corso-${VERSION}-android.apk`));
 
     const gpuiNames = gpuiNightlyAssetNames(VERSION);
     assert.ok(fake.targetAssets.has(gpuiNames.macos));
@@ -442,7 +442,7 @@ test("publishes Electron + GPUI + Android atomically to v<version>, prunes beyon
 });
 
 test("keeps release as a draft and never prunes when a required Electron desktop platform fails", async () => {
-  const workDir = mkdtempSync(path.join(tmpdir(), "paseo-nightly-publish-draft-"));
+  const workDir = mkdtempSync(path.join(tmpdir(), "corso-nightly-publish-draft-"));
   try {
     const { macosDir, linuxDir } = writeGpuiFixtures(workDir);
     const fake = createFakeGitHub({
@@ -492,7 +492,7 @@ test("keeps release as a draft and never prunes when a required Electron desktop
 });
 
 test("unsigned macOS GPUI and failed Linux GPUI never block Electron Nightly promotion", async () => {
-  const workDir = mkdtempSync(path.join(tmpdir(), "paseo-nightly-publish-nogpui-"));
+  const workDir = mkdtempSync(path.join(tmpdir(), "corso-nightly-publish-nogpui-"));
   try {
     const { macosDir } = writeGpuiFixtures(workDir);
     const fake = createFakeGitHub({
@@ -536,7 +536,7 @@ test("unsigned macOS GPUI and failed Linux GPUI never block Electron Nightly pro
 });
 
 test("retrying GPUI Linux on an already-published Nightly merges checksums with existing GPUI macOS", async () => {
-  const workDir = mkdtempSync(path.join(tmpdir(), "paseo-nightly-publish-retry-gpui-"));
+  const workDir = mkdtempSync(path.join(tmpdir(), "corso-nightly-publish-retry-gpui-"));
   try {
     const { linuxDir } = writeGpuiFixtures(workDir, { linuxContent: "linux-retry-bytes" });
     const gpuiNames = gpuiNightlyAssetNames(VERSION);
@@ -583,7 +583,7 @@ test("retrying GPUI Linux on an already-published Nightly merges checksums with 
 });
 
 test("quiet-day iOS backfill updates nightly.json and notes on the target published Nightly release", async () => {
-  const workDir = mkdtempSync(path.join(tmpdir(), "paseo-nightly-publish-backfill-"));
+  const workDir = mkdtempSync(path.join(tmpdir(), "corso-nightly-publish-backfill-"));
   try {
     const entry = plannedEntry(VERSION, {
       publishedAt: "2026-12-14T23:30:00.000Z",
@@ -632,7 +632,7 @@ test("quiet-day iOS backfill updates nightly.json and notes on the target publis
 });
 
 test("failed promotion PATCH keeps the release a draft and reconciles back to unpublished on read", async () => {
-  const workDir = mkdtempSync(path.join(tmpdir(), "paseo-nightly-publish-fail-patch-"));
+  const workDir = mkdtempSync(path.join(tmpdir(), "corso-nightly-publish-fail-patch-"));
   try {
     const fake = createFakeGitHub({
       state: { schemaVersion: 1, nightlies: [plannedEntry()] },
@@ -665,7 +665,7 @@ test("failed promotion PATCH keeps the release a draft and reconciles back to un
 });
 
 test("transient GPUI checksum read failure skips upload instead of clobbering sibling checksums", async () => {
-  const workDir = mkdtempSync(path.join(tmpdir(), "paseo-nightly-publish-gpui-503-"));
+  const workDir = mkdtempSync(path.join(tmpdir(), "corso-nightly-publish-gpui-503-"));
   try {
     const { linuxDir } = writeGpuiFixtures(workDir, { linuxContent: "linux-retry" });
     const gpuiNames = gpuiNightlyAssetNames(VERSION);
@@ -710,7 +710,7 @@ test("transient GPUI checksum read failure skips upload instead of clobbering si
 });
 
 test("missing GPUI or Android checksums prevent those optional platforms from being marked published", async () => {
-  const workDir = mkdtempSync(path.join(tmpdir(), "paseo-nightly-publish-missing-sums-"));
+  const workDir = mkdtempSync(path.join(tmpdir(), "corso-nightly-publish-missing-sums-"));
   try {
     const { macosDir, linuxDir } = writeGpuiFixtures(workDir);
     const gpuiNames = gpuiNightlyAssetNames(VERSION);
@@ -745,7 +745,7 @@ test("missing GPUI or Android checksums prevent those optional platforms from be
 });
 
 test("retrying an older published Nightly syncs nightly.json back to the authoritative newest Nightly", async () => {
-  const workDir = mkdtempSync(path.join(tmpdir(), "paseo-nightly-publish-sync-auth-"));
+  const workDir = mkdtempSync(path.join(tmpdir(), "corso-nightly-publish-sync-auth-"));
   try {
     const olderVersion = "0.21.5-nightly.20261214.1";
     const newerVersion = "0.21.5-nightly.20261215.1";
@@ -810,7 +810,7 @@ test("retrying an older published Nightly syncs nightly.json back to the authori
 });
 
 test("pruning cleans up orphaned Nightly git tags while sparing retained tags beyond page one even when notes mention 404", async () => {
-  const workDir = mkdtempSync(path.join(tmpdir(), "paseo-nightly-publish-orphan-tags-"));
+  const workDir = mkdtempSync(path.join(tmpdir(), "corso-nightly-publish-orphan-tags-"));
   try {
     const retainedBeyondPageOne = "v0.21.5-nightly.20261203.1";
     const fake = createFakeGitHub({
@@ -855,7 +855,7 @@ test("pruning cleans up orphaned Nightly git tags while sparing retained tags be
 });
 
 test("starter desktop manifest placeholders keep the Nightly release as a private draft", async () => {
-  const workDir = mkdtempSync(path.join(tmpdir(), "paseo-nightly-publish-starter-manifest-"));
+  const workDir = mkdtempSync(path.join(tmpdir(), "corso-nightly-publish-starter-manifest-"));
   try {
     const fake = createFakeGitHub({
       state: { schemaVersion: 1, nightlies: [plannedEntry()] },
@@ -885,7 +885,7 @@ test("starter desktop manifest placeholders keep the Nightly release as a privat
 });
 
 test("retrying GPUI Linux skips upload when an existing macOS binary has only a starter checksum placeholder", async () => {
-  const workDir = mkdtempSync(path.join(tmpdir(), "paseo-nightly-publish-gpui-starter-sums-"));
+  const workDir = mkdtempSync(path.join(tmpdir(), "corso-nightly-publish-gpui-starter-sums-"));
   try {
     const { linuxDir } = writeGpuiFixtures(workDir, { linuxContent: "linux-retry" });
     const gpuiNames = gpuiNightlyAssetNames(VERSION);

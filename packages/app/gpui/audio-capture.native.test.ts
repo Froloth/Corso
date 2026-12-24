@@ -1,9 +1,9 @@
 import { expect, test } from "vitest";
 import { runNativeFixture } from "./native-fixture";
 
-const binary = process.env.PASEO_GPUI_TEST_BINARY;
+const binary = process.env.CORSO_GPUI_TEST_BINARY;
 // The headless test host has no microphone. A host with one sets this to "started".
-const expectedCapture = process.env.PASEO_GPUI_TEST_AUDIO_CAPTURE ?? "refused noMicrophone";
+const expectedCapture = process.env.CORSO_GPUI_TEST_AUDIO_CAPTURE ?? "refused noMicrophone";
 
 test.skipIf(!binary)(
   "the packaged binary registers audio capture and dictation drives it",

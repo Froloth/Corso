@@ -10,13 +10,13 @@ import { join } from "node:path";
 import { CreationService } from "../creation/index.js";
 import { closeAfterTest, openTestReceiptDatabase } from "./receipt-stores.js";
 import { FileObserver } from "../file-explorer/observer.js";
-import { ProjectConfigStore } from "../../utils/paseo-config-file.js";
+import { ProjectConfigStore } from "../../utils/corso-config-file.js";
 
 import {
   AGENT_PROVIDER_DEFINITIONS,
   DEV_AGENT_PROVIDER_DEFINITIONS,
   getAgentProviderDefinition,
-} from "@getpaseo/protocol/provider-manifest";
+} from "@corso/protocol/provider-manifest";
 import {
   classifyModePrivilege,
   isDefaultAgentCreateConfigUnattended,
@@ -31,7 +31,7 @@ import {
   ProviderSnapshotManager,
 } from "../agent/provider-snapshot-manager.js";
 import type { SessionOptions } from "../session.js";
-import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
+import type { SessionOutboundMessage } from "@corso/protocol/messages";
 import { asInternals, createStub } from "./class-mocks.js";
 
 // ---------------------------------------------------------------------------

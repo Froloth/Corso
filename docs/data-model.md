@@ -26,7 +26,7 @@ checkout root. They intentionally differ for an exact subproject inside a worktr
 restore, branch auto-name, and descriptor flows consume those persisted facts rather than
 rediscovering ownership from a directory that may already be gone. Reconciliation may refresh
 mutable placement facts, but never changes `projectId`, `cwd`, `displayName`, or `baseBranch`.
-An explicit base selection is stored in the checkout's Git-directory Paseo metadata and
+An explicit base selection is stored in the checkout's Git-directory Corso metadata and
 mirrored to `baseBranch` in every workspace record sharing that checkout. The record keeps
 recovery possible after the checkout metadata is deleted. A newly opened workspace inherits
 the checkout's selected base; separate worktrees keep separate bases.
@@ -34,9 +34,9 @@ Workspace archive runs lifecycle teardown from the exact `cwd` but removes only 
 `worktreeRoot` after its last active reference disappears. Worktree recovery recreates that backing
 checkout from `mainRepoRoot`, then restores the relative path from `worktreeRoot` to `cwd`.
 
-Paseo persists most stores as JSON files. Agent records, workspaces, agent timelines, agent message queues, and creation and message receipts live in the [daemon database](#daemon-database). JSON data is validated at runtime with Zod schemas. Most JSON stores write atomically (write to temp file, then rename); a few still use plain `writeFile` — see each section. JSON stores have no schema-versioning/migration framework — schemas rely on optional fields with defaults for forward compatibility, with a small amount of inline normalization in `persisted-config.ts` for legacy provider/speech entries.
+Corso persists most stores as JSON files. Agent records, workspaces, agent timelines, agent message queues, and creation and message receipts live in the [daemon database](#daemon-database). JSON data is validated at runtime with Zod schemas. Most JSON stores write atomically (write to temp file, then rename); a few still use plain `writeFile` — see each section. JSON stores have no schema-versioning/migration framework — schemas rely on optional fields with defaults for forward compatibility, with a small amount of inline normalization in `persisted-config.ts` for legacy provider/speech entries.
 
-All server-side stores live under `$PASEO_HOME` (defaults to `~/.paseo`).
+All server-side stores live under `$CORSO_HOME` (defaults to `~/.corso`).
 
 ## Store Surface Rules
 
@@ -47,7 +47,7 @@ Store APIs own persistence atomicity and should not make services coordinate raw
 ## Directory layout
 
 ```
-$PASEO_HOME/
+$CORSO_HOME/
 ├── config.json                          # Daemon configuration
 ├── server-id                            # Stable daemon identifier (plain text, "srv_<base64url>")
 ├── daemon-keypair.json                  # E2EE keypair for relay (mode 0600)
@@ -56,25 +56,25 @@ $PASEO_HOME/
 ├── client-keypair.json                  # The one shared device key of older builds; read, never written
 ├── accounts/
 │   └── avatars/{sha256(accountId)}.bin  # Uploaded account avatar images
-├── paseo.pid                            # Daemon PID lock file (publishes listen + ownerEndpoint)
-├── worker-owner-endpoint.json           # Worker's ownerEndpoint for supervisors up to v0.21.6, which drop it from paseo.pid (mode 0600)
-├── paseo.db                             # Daemon database (SQLite, with -wal and -shm files)
-├── creations.migrated/                  # Creation receipt JSON as it was when it moved into paseo.db
-├── agent-requests.migrated/             # Message receipt JSON as it was when it moved into paseo.db
+├── corso.pid                            # Daemon PID lock file (publishes listen + ownerEndpoint)
+├── worker-owner-endpoint.json           # Worker's ownerEndpoint for supervisors up to v0.21.6, which drop it from corso.pid (mode 0600)
+├── corso.db                             # Daemon database (SQLite, with -wal and -shm files)
+├── creations.migrated/                  # Creation receipt JSON as it was when it moved into corso.db
+├── agent-requests.migrated/             # Message receipt JSON as it was when it moved into corso.db
 ├── daemon.log                           # Default log file (path configurable)
-├── agents.migrated/                     # Agent record JSON as it was when it moved into paseo.db
+├── agents.migrated/                     # Agent record JSON as it was when it moved into corso.db
 ├── schedules/
 │   └── {scheduleId}.json                # One file per schedule
 ├── projects/
 │   ├── projects.json                    # Project registry
-│   ├── workspaces.v2.json.sqlite-migrated # Workspaces live in paseo.db
-│   ├── workspaces*.json.migrated        # Workspace JSON as it was when it moved into paseo.db
+│   ├── workspaces.v2.json.sqlite-migrated # Workspaces live in corso.db
+│   ├── workspaces*.json.migrated        # Workspace JSON as it was when it moved into corso.db
 │   ├── workspace-labels.json            # Shared host-local label catalog
 │   ├── workspace-labels.transaction.json # Recoverable catalog/assignment compound commit
 │   └── icons/                           # Host-local custom project icon images
 ├── runtime/
 │   └── managed-processes/
-│       └── {recordId}.json              # Helper processes owned by Paseo; reconciled on daemon bootstrap
+│       └── {recordId}.json              # Helper processes owned by Corso; reconciled on daemon bootstrap
 ├── plugins/
 │   ├── sources.json                      # Managed kind and Git acquisition remote
 │   └── {pluginId}/{uuid}/                # Git checkout or npm package/lockfile/dependency tree
@@ -87,7 +87,7 @@ Persistent server stores write atomically by writing a temp file in the target d
 
 ## 1. Agent Record
 
-**Path:** the `agents` table in [`paseo.db`](#daemon-database), owned by `AgentStorage`
+**Path:** the `agents` table in [`corso.db`](#daemon-database), owned by `AgentStorage`
 
 | Field                | Type                                     | Description                                                                                                                                                                                                                                                                                                                                                                         |
 | -------------------- | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -100,8 +100,8 @@ Persistent server stores write atomically by writing a temp file in the target d
 | `lastActivityAt`     | `string?` (ISO 8601)                     | Last activity timestamp                                                                                                                                                                                                                                                                                                                                                             |
 | `lastUserMessageAt`  | `string?` (ISO 8601)                     | Last user message timestamp                                                                                                                                                                                                                                                                                                                                                         |
 | `title`              | `string?`                                | User-visible title                                                                                                                                                                                                                                                                                                                                                                  |
-| `labels`             | `Record<string, string>`                 | Key-value labels (default `{}`). Paseo uses `paseo.parent-agent-id` for parentage and client-scoped `paseo.open-agent-tab.*` labels while managed subagent tabs are open — see [agent-lifecycle.md](./agent-lifecycle.md)                                                                                                                                                           |
-| `metadata`           | `Record<string, JsonValue>`              | Plugin-owned data (default `{}`). Paseo stores and forwards it and never reads a key. Set at creation or through `agent.metadata.update.request`; `null` in a patch removes a key                                                                                                                                                                                                   |
+| `labels`             | `Record<string, string>`                 | Key-value labels (default `{}`). Corso uses `corso.parent-agent-id` for parentage and client-scoped `corso.open-agent-tab.*` labels while managed subagent tabs are open — see [agent-lifecycle.md](./agent-lifecycle.md)                                                                                                                                                           |
+| `metadata`           | `Record<string, JsonValue>`              | Plugin-owned data (default `{}`). Corso stores and forwards it and never reads a key. Set at creation or through `agent.metadata.update.request`; `null` in a patch removes a key                                                                                                                                                                                                   |
 | `lastStatus`         | `AgentStatus`                            | One of: `"initializing"`, `"idle"`, `"running"`, `"error"`, `"closed"`. `closed` means the record is resumable but has no live provider runtime; archive remains represented separately by `archivedAt`.                                                                                                                                                                            |
 | `lastModeId`         | `string?`                                | Last active mode ID                                                                                                                                                                                                                                                                                                                                                                 |
 | `config`             | `SerializableConfig?`                    | Agent session configuration (see below)                                                                                                                                                                                                                                                                                                                                             |
@@ -192,17 +192,17 @@ MCP `list_agents` with archived agents included, still read every record.
 
 ### Import from JSON
 
-The first start with this table imports `$PASEO_HOME/agents/**/*.json` in batches, then renames the
+The first start with this table imports `$CORSO_HOME/agents/**/*.json` in batches, then renames the
 directory to `agents.migrated` (`agents.migrated-2` and up when that name is taken). The last batch
 and an import marker in `agent_storage_meta` commit together. A start that is interrupted before the
 marker imports again, and one interrupted after it only finishes the rename. A file the daemon cannot
 parse is logged, skipped, and kept in the renamed directory.
 
-A daemon from before the move does not see agents stored in `paseo.db`. To go back to one, rename the
+A daemon from before the move does not see agents stored in `corso.db`. To go back to one, rename the
 backup to `agents`; that restores the agents as they were at the move. Updating again returns to
-`paseo.db` and ignores what the older daemon changed.
+`corso.db` and ignores what the older daemon changed.
 
-Anything that copies a home's metadata has to take the agents from `paseo.db`
+Anything that copies a home's metadata has to take the agents from `corso.db`
 (`scripts/copy-stored-agents.mjs`).
 
 ---
@@ -217,7 +217,7 @@ Terminal activity contributes to the workspace status bucket **per `workspaceId`
 
 ## Daemon database
 
-`$PASEO_HOME/paseo.db` is one SQLite file that the daemon opens at startup with `node:sqlite`
+`$CORSO_HOME/corso.db` is one SQLite file that the daemon opens at startup with `node:sqlite`
 (`packages/server/src/server/database/`). Agent records, workspaces, agent timelines, agent message
 queues, creation and message receipts, and MCP Server tokens live here. Each store is a
 `SchemaModule`: its own table-name prefix and an append-only list of migrations.
@@ -228,7 +228,7 @@ queues, creation and message receipts, and MCP Server tokens live here. Each sto
   for example a dropped or renamed column. An older daemon then refuses to start with
   `DatabaseSchemaTooNewError`. Additive migrations leave older daemons working, and they ignore
   modules they do not know. This matters because the app and the daemon update separately, and a
-  user can run an older daemon on the same `$PASEO_HOME`.
+  user can run an older daemon on the same `$CORSO_HOME`.
 - **Failure.** A file that SQLite cannot open stops the daemon with `DatabaseOpenError`, which
   names the path. The daemon does not delete or recreate the file.
 - **Access.** The file holds every prompt and reply, so the daemon sets it and its `-wal` and `-shm`
@@ -270,7 +270,7 @@ are JSON strings.
 - **Retention.** A finished receipt is deleted 14 days after its last update, at startup and every six
   hours, and a later retry with its key is a new request. A creation that is still in flight and a
   `pending` message are never deleted: their outcome is unknown.
-- **Legacy JSON.** The first start moves `$PASEO_HOME/creations/` and `agent-requests/` into the
+- **Legacy JSON.** The first start moves `$CORSO_HOME/creations/` and `agent-requests/` into the
   database, leaves out finished receipts past retention, and renames each directory to `.migrated`.
   The import runs once. A daemon downgraded past this change starts with no receipts.
 
@@ -279,7 +279,7 @@ are JSON strings.
 `agent_subscriptions` stores durable subscriber-to-target notification edges (`subscriber_agent_id`,
 `target_agent_id`, `target_server_id`, `bound_to_parent`, `last_notified_turn_id`). Each edge is
 unique per `(subscriber_agent_id, target_agent_id, COALESCE(target_server_id, ''))`. Legacy
-`$PASEO_HOME/finish-subscriptions.json` files are migrated once on startup and renamed to
+`$CORSO_HOME/finish-subscriptions.json` files are migrated once on startup and renamed to
 `.migrated`. See [agent-lifecycle.md](agent-lifecycle.md#relationships).
 
 ### Access
@@ -310,7 +310,7 @@ are additive, so an older daemon still reads the file. See
 
 ## 2. Daemon Configuration
 
-**Path:** `$PASEO_HOME/config.json`
+**Path:** `$CORSO_HOME/config.json`
 
 Single file, validated with `PersistedConfigSchema`.
 
@@ -319,10 +319,10 @@ missing value defaults to `{ mode: "all" }`. The daemon does not persist install
 derives installed state from `~/.agents/skills`, `~/.claude/skills`, and `~/.gemini/config/skills`,
 and serializes configuration and filesystem convergence through one owner. Codex and Gemini CLI
 discover `~/.agents/skills`, while Antigravity discovers `~/.gemini/config/skills`. Updates retire
-unchanged files from Paseo-managed copies in `~/.codex/skills` and preserve user edits and
+unchanged files from Corso-managed copies in `~/.codex/skills` and preserve user edits and
 untracked files.
 
-`paseo reload` reads and validates this file once inside the daemon. That snapshot drives resolution,
+`corso reload` reads and validates this file once inside the daemon. That snapshot drives resolution,
 classification, application, and reload bookkeeping. `DaemonConfigStore` owns applying runtime-safe
 fields and their removal/default semantics; session handlers and the CLI only relay the structured
 result. Normal config patches persist only the requested fields, so launch overrides and resolved
@@ -333,7 +333,7 @@ snapshot so a mixed edit can apply its live subset and still name the paths that
 {
   version: 1,
   daemon: {
-    listen: "127.0.0.1:6767",
+    listen: "127.0.0.1:7373",
     hostnames: true | string[],   // legacy alias `allowedHosts` is migrated on load
     trustedProxies: true | string[], // defaults to ["loopback"]; Express proxy names/CIDRs
     tools: { enabled: boolean, groups: { orchestration, schedules, changeRequests, browser: boolean } },
@@ -345,13 +345,13 @@ snapshot so a mixed edit can apply its live subset and still name the paths that
     cors: { allowedOrigins: string[] },
     relay: { enabled: boolean, endpoint: string, publicEndpoint: string, useTls: boolean, publicUseTls: boolean }, // new homes materialize enabled: false
     auth: { password: string },    // bcrypt hash, optional
-    mcpServer: { enabled: boolean, tunnelProviderId: string | null, publicUrl: string | null, auth: { bearerTokens: boolean, oauth: boolean, defaultPermissions: string[] } } // tokens live in paseo.db
+    mcpServer: { enabled: boolean, tunnelProviderId: string | null, publicUrl: string | null, auth: { bearerTokens: boolean, oauth: boolean, defaultPermissions: string[] } } // tokens live in corso.db
   },
   app: {
     baseUrl: string
   },
   worktrees?: {
-    root?: string            // optional root for new worktrees; defaults to $PASEO_HOME/worktrees
+    root?: string            // optional root for new worktrees; defaults to $CORSO_HOME/worktrees
     servicePorts?: {         // optional dynamic service port allocation policy
       range?: string         // inclusive range, e.g. "3000-4000"
       portScript?: string    // executable that receives service/workspace context and prints one TCP port
@@ -412,13 +412,13 @@ rather than storing something it cannot describe. That is why the client gates t
 UI on `server_info.features.agentProfiles` instead of letting a save appear to succeed against an
 older daemon.
 
-### Agent provider Paseo tools
+### Agent provider Corso tools
 
 `agents.providers` is keyed by the exact provider ID used to launch the agent. The built-in IDs are
 `claude`, `codex`, `copilot`, `opencode`, `pi`, and `omp`. Custom provider IDs are their literal
 configuration keys, such as `my-claude` or `zai`, not the provider named by `extends`.
 
-Each entry may include a Paseo-tool policy:
+Each entry may include a Corso-tool policy:
 
 ```json
 {
@@ -427,7 +427,7 @@ Each entry may include a Paseo-tool policy:
       "my-claude": {
         "extends": "claude",
         "label": "My Claude",
-        "paseoTools": {
+        "corsoTools": {
           "enabled": true,
           "disabledTools": ["browser_evaluate"]
         }
@@ -437,14 +437,14 @@ Each entry may include a Paseo-tool policy:
 }
 ```
 
-Absent `paseoTools`, or absent fields within it, means Paseo tools are enabled and all tools are
-allowed. `enabled: false` disables the provider's Paseo catalog; `disabledTools` lists exact tool
+Absent `corsoTools`, or absent fields within it, means Corso tools are enabled and all tools are
+allowed. `enabled: false` disables the provider's Corso catalog; `disabledTools` lists exact tool
 IDs to omit. The policy covers the core and browser catalog, not the voice-only `speak` tool.
 Browser tools also require `daemon.tools.groups.browser` and a connected browser host.
 This policy controls the catalog presented to an agent. It is not an authorization boundary for
 agents that can access the host through a shell.
 
-`daemon.tools` is the global override. When `enabled` is `false`, no provider receives Paseo or
+`daemon.tools` is the global override. When `enabled` is `false`, no provider receives Corso or
 plugin tools; otherwise each group in `daemon.tools.groups` and then the provider policy applies.
 When `daemon.tools` is absent, the daemon reads the legacy `daemon.mcp.injectIntoAgents` and
 `daemon.browserTools.enabled` fields. Provider and global policy are resolved when a
@@ -487,11 +487,11 @@ Environment variables override `config.json`:
 
 | Environment variable                 | Setting                  |
 | ------------------------------------ | ------------------------ |
-| `PASEO_GIT_MAX_PROCESSES_PER_SECOND` | `maxProcessesPerSecond`  |
-| `PASEO_GIT_MAX_PROCESS_CONCURRENCY`  | `maxProcessConcurrency`  |
-| `PASEO_GIT_CONCURRENCY`              | Legacy concurrency alias |
+| `CORSO_GIT_MAX_PROCESSES_PER_SECOND` | `maxProcessesPerSecond`  |
+| `CORSO_GIT_MAX_PROCESS_CONCURRENCY`  | `maxProcessConcurrency`  |
+| `CORSO_GIT_CONCURRENCY`              | Legacy concurrency alias |
 
-`PASEO_GIT_MAX_PROCESS_CONCURRENCY` wins when it and the legacy alias are both set. Run `paseo reload`
+`CORSO_GIT_MAX_PROCESS_CONCURRENCY` wins when it and the legacy alias are both set. Run `corso reload`
 after changing `config.json`. Environment changes require a daemon restart; the launch environment
 remains authoritative during reload.
 
@@ -521,7 +521,7 @@ options from the previous variant.
 
 ## 3. Schedule
 
-**Path:** `$PASEO_HOME/schedules/{id}.json`
+**Path:** `$CORSO_HOME/schedules/{id}.json`
 
 One file per schedule. ID is 8 hex characters. `ScheduleStore` loads this directory once on first access and serves reads from memory, so manual edits to files on disk take effect after a daemon restart.
 
@@ -569,7 +569,7 @@ One file per schedule. ID is 8 hex characters. `ScheduleStore` loads this direct
 
 ## 4. Project Registry
 
-**Path:** `$PASEO_HOME/projects/projects.json`
+**Path:** `$CORSO_HOME/projects/projects.json`
 
 Array of project records.
 
@@ -604,9 +604,9 @@ workspace together with its owning project.
 
 ## 5. Workspace Registry
 
-**Path:** the `workspaces` table in [`paseo.db`](#daemon-database), owned by `WorkspaceRegistry`
+**Path:** the `workspaces` table in [`corso.db`](#daemon-database), owned by `WorkspaceRegistry`
 
-A workspace is a specific working directory within a project, or a standalone Paseo-managed directory when `projectId` is `null`.
+A workspace is a specific working directory within a project, or a standalone Corso-managed directory when `projectId` is `null`.
 
 | Field                          | Type                                                         | Description                                                                                                                                                                                   |
 | ------------------------------ | ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -619,15 +619,15 @@ A workspace is a specific working directory within a project, or a standalone Pa
 | `branch`                       | `string \| null`                                             | The current Git branch for git-backed workspaces. Separate from `displayName`/`title`; a background branch refresh never rewrites the name.                                                   |
 | `worktreeRoot`                 | `string \| null`                                             | Backing checkout/worktree root. May differ from `cwd` for exact subprojects and remains persisted after the worktree is deleted so restore can reproduce the placement.                       |
 | `baseBranch`                   | `string \| null`                                             | Current base retained across archive and restore. Explicit selections and branch-off creation store exact refs; older records may store branch names. Null means no recorded base.            |
-| `isPaseoOwnedWorktree`         | `boolean`                                                    | Whether Paseo owns and may remove/recreate the backing `worktreeRoot`                                                                                                                         |
-| `isPaseoOwnedDirectory`        | `boolean`                                                    | Whether Paseo allocated `$PASEO_HOME/workspaces/<workspaceId>` for a projectless workspace. Archiving deletes that folder and Restore recreates it empty                                      |
+| `isCorsoOwnedWorktree`         | `boolean`                                                    | Whether Corso owns and may remove/recreate the backing `worktreeRoot`                                                                                                                         |
+| `isCorsoOwnedDirectory`        | `boolean`                                                    | Whether Corso allocated `$CORSO_HOME/workspaces/<workspaceId>` for a projectless workspace. Archiving deletes that folder and Restore recreates it empty                                      |
 | `mainRepoRoot`                 | `string \| null`                                             | Main repository root for worktree checkouts, independent of both exact `cwd` and backing `worktreeRoot`                                                                                       |
 | `createdAt`                    | `string` (ISO 8601)                                          |                                                                                                                                                                                               |
 | `updatedAt`                    | `string` (ISO 8601)                                          |                                                                                                                                                                                               |
 | `archivedAt`                   | `string \| null` (ISO 8601)                                  | Soft-delete; required nullable                                                                                                                                                                |
 | `autoArchivedChangeRequestUrl` | `string \| null`                                             | Change request whose merged state triggered auto-archive. Restore replaces it with the current merged change request, when present, so repeated snapshots cannot archive the workspace again. |
 | `labels`                       | `string[]?`                                                  | Normalized display names assigned from this host's shared label catalog. Missing means unlabelled.                                                                                            |
-| `metadata`                     | `Record<string, JsonValue>`                                  | Plugin-owned data (default `{}`). Paseo stores and forwards it and never reads a key. Set at creation or through `workspace.metadata.update.request`.                                         |
+| `metadata`                     | `Record<string, JsonValue>`                                  | Plugin-owned data (default `{}`). Corso stores and forwards it and never reads a key. Set at creation or through `workspace.metadata.update.request`.                                         |
 | `pinnedAt`                     | `string \| null` (ISO 8601)                                  | Pinned-to-top-of-sidebar timestamp; null means "not pinned"                                                                                                                                   |
 | `untrustedSource`              | `{ kind: "change_request", forge, number, headRepository }?` | Provenance captured when a cross-repository change request creates the workspace. Missing means repository automation is allowed; explicit setup removes the field.                           |
 
@@ -652,21 +652,21 @@ interrupted rename on the next start. It also moves markers left in `workspaces.
 Nightlies to the separate path.
 
 A file the daemon cannot parse stops the import with an error that names the file. If the marker
-exists but the database has no import record, restore the matching `paseo.db`. To recover only the
+exists but the database has no import record, restore the matching `corso.db`. To recover only the
 pre-migration snapshot, copy the backup named in the marker to `workspaces.v2.json` and remove the
 separate marker before restarting.
 
 Older daemons expect arrays at both legacy paths. With both files absent they start with an empty
-workspace list. Updating again returns to `paseo.db` and ignores changes made during the downgrade.
+workspace list. Updating again returns to `corso.db` and ignores changes made during the downgrade.
 
-Anything that copies a home's metadata has to take the workspaces from `paseo.db`
+Anything that copies a home's metadata has to take the workspaces from `corso.db`
 (`scripts/copy-stored-workspaces.mjs`) and leave the migration marker behind.
 
 > **Opaque-ID invariant:** `workspaceId` is opaque identity, never a filesystem path. Filesystem and git operations take `cwd`/`workspaceDirectory` only — never the id. A compatibility-only first-materialization bootstrap still groups pre-registry agent records by path and Git remote so existing installs retain their legacy records. That grouping never runs against a live registry, and its keys are not runtime project or workspace identity.
 
 ### Workspace label catalog
 
-**Path:** `$PASEO_HOME/projects/workspace-labels.json`
+**Path:** `$CORSO_HOME/projects/workspace-labels.json`
 
 The catalog is shared by every workspace on one host. A definition contains a display name and one
 of the ten identity colour names (`WORKSPACE_LABEL_COLORS` in
@@ -697,7 +697,7 @@ than treating it as valid.
 
 ## 6. Push Token Store
 
-**Path:** `$PASEO_HOME/push-tokens.json`
+**Path:** `$CORSO_HOME/push-tokens.json`
 
 ```json
 {
@@ -711,13 +711,13 @@ Simple set of Expo push notification tokens. Loaded with permissive parsing (fil
 
 ## 7. Daemon meta files
 
-These small files are not validated as full Zod schemas but are persisted under `$PASEO_HOME` for daemon identity and runtime coordination.
+These small files are not validated as full Zod schemas but are persisted under `$CORSO_HOME` for daemon identity and runtime coordination.
 
 | Path                  | Format                                                         | Notes                                                                             |
 | --------------------- | -------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| `server-id`           | Plain text, e.g. `srv_<base64url>`                             | Stable per-`$PASEO_HOME` daemon ID. Overridable via `PASEO_SERVER_ID` env.        |
+| `server-id`           | Plain text, e.g. `srv_<base64url>`                             | Stable per-`$CORSO_HOME` daemon ID. Overridable via `CORSO_SERVER_ID` env.        |
 | `daemon-keypair.json` | `{ v: 2, publicKeyB64, secretKeyB64 }` (libsodium box keypair) | E2EE relay identity. Written with mode `0600`. Regenerated if file is unreadable. |
-| `paseo.pid`           | JSON `{ pid, startedAt, ... }`                                 | PID lock; prevents two daemons sharing one `$PASEO_HOME`.                         |
+| `corso.pid`           | JSON `{ pid, startedAt, ... }`                                 | PID lock; prevents two daemons sharing one `$CORSO_HOME`.                         |
 | `daemon.log`          | Pino log output                                                | Default location; path/rotation configurable via `log.file` in `config.json`.     |
 
 ---
@@ -731,7 +731,7 @@ These live in React Native `AsyncStorage` or browser `IndexedDB`, not on the dae
 Right-sidebar client state splits on whether it is determined by the directory or owned by the workspace (two workspaces can share one `cwd`). The split is enforced by the cache key, so changing a key changes the sharing semantics — see [architecture.md](architecture.md#right-sidebar-boundary-directory-backed-vs-workspace-owned) for the full table.
 
 - **Directory-backed** (shared by same-`cwd` workspaces): keyed by `(serverId, cwd)`. Git status/diff, GitHub PR status, PR timeline, file preview content. These are TanStack Query caches, not persisted stores.
-- **Workspace-owned** (independent per workspace): keyed by `workspaceId`, with `cwd` used only as a fallback when no `workspaceId` is present. Review draft comments (`@paseo:review-draft-store`), diff-mode overrides (in-memory), workspace composer attachments, and file-explorer nav/expand state. The `workspaceId` part of these keys is **opaque** — never parse it back into a path.
+- **Workspace-owned** (independent per workspace): keyed by `workspaceId`, with `cwd` used only as a fallback when no `workspaceId` is present. Review draft comments (`@corso:review-draft-store`), diff-mode overrides (in-memory), workspace composer attachments, and file-explorer nav/expand state. The `workspaceId` part of these keys is **opaque** — never parse it back into a path.
 
 ### Replica row store
 
@@ -773,17 +773,17 @@ source code, prompts, and tool output; encrypted-at-rest storage is a separate s
 
 ### Saved hosts
 
-**AsyncStorage key:** `@paseo:daemon-registry`, an array of host profiles.
+**AsyncStorage key:** `@corso:daemon-registry`, an array of host profiles.
 
 Every app build on a device shares this key, including an older build after a downgrade and a newer
 one that saves a connection kind this build doesn't know. The key holds every saved host and its
 password, so never remove it. Read each host and connection on its own, skip the ones this build
 can't read, and write them back on every save. A value that isn't a JSON array is copied to
-`@paseo:daemon-registry:unreadable` before the next save overwrites it.
+`@corso:daemon-registry:unreadable` before the next save overwrites it.
 
 ### Draft Store
 
-**AsyncStorage key:** `paseo-drafts` (version 2)
+**AsyncStorage key:** `corso-drafts` (version 2)
 
 ```typescript
 {
@@ -799,7 +799,7 @@ can't read, and write them back on every save. A value that isn't a JSON array i
 
 ### Attachment Store (Web)
 
-**IndexedDB database:** `paseo-attachment-bytes`, object store: `attachments`
+**IndexedDB database:** `corso-attachment-bytes`, object store: `attachments`
 
 Stores binary attachment blobs keyed by attachment ID.
 

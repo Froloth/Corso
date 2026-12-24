@@ -15,7 +15,7 @@ import type { ClaudeQueryFactory, ClaudeQueryInput } from "./query.js";
  * Claude Code journals what it does into `<sessionId>.jsonl`. A model switch through the SDK
  * (`query.setModel`) is recorded as a `/model` slash command, exactly as Claude Code 2.1.337
  * wrote it, even though no one sent that command as a prompt. Reload agent replays the
- * transcript and must still recognise the turns Paseo already shows.
+ * transcript and must still recognise the turns Corso already shows.
  */
 
 const SESSION_ID = "model-switch-session";
@@ -136,7 +136,7 @@ afterEach(() => {
   rmSync(tempRoot, { recursive: true, force: true });
 });
 
-test("Reload agent still matches Paseo's turns after the model was switched in between", async () => {
+test("Reload agent still matches Corso's turns after the model was switched in between", async () => {
   mkdirSync(path.dirname(transcriptPath()), { recursive: true });
   writeFileSync(
     transcriptPath(),
@@ -174,7 +174,7 @@ test("Reload agent still matches Paseo's turns after the model was switched in b
     await manager.applyAgentConfig(agentId, { modelId: "claude-sonnet-5-5" });
     await manager.runAgent(agentId, "third");
 
-    // Reload agent: reopen the session from disk, then compare its history with Paseo's.
+    // Reload agent: reopen the session from disk, then compare its history with Corso's.
     await manager.reloadAgentSession(agentId, undefined, {
       rehydrateFromDisk: true,
     });

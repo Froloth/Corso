@@ -261,9 +261,9 @@ class FakeClient implements AgentClient {
 }
 
 function createHarness() {
-  const dir = mkdtempSync(join(tmpdir(), "paseo-switch-test-"));
+  const dir = mkdtempSync(join(tmpdir(), "corso-switch-test-"));
   onTestFinished(() => rmSync(dir, { recursive: true, force: true }));
-  const cwd = mkdtempSync(join(tmpdir(), "paseo-switch-cwd-"));
+  const cwd = mkdtempSync(join(tmpdir(), "corso-switch-cwd-"));
   onTestFinished(() => rmSync(cwd, { recursive: true, force: true }));
   const logger = createTestLogger();
   const db = openTestTimelineDatabase();

@@ -43,7 +43,7 @@ type WorktreeClient = Awaited<ReturnType<typeof connectNewWorkspaceDaemonClient>
 const UNCOMMITTED_FILE_WARNING = "1 uncommitted file will be permanently deleted";
 
 function gitActionsArchiveButton(page: Page) {
-  // A clean Paseo worktree's primary git action in the workspace header is Archive.
+  // A clean Corso worktree's primary git action in the workspace header is Archive.
   return page.getByTestId("changes-primary-cta").and(page.getByLabel("Archive workspace"));
 }
 
@@ -509,7 +509,7 @@ test.describe("Worktree archive and risk warnings", () => {
     page,
   }) => {
     const teardownRepo = await createTempGitRepo("wt-archive-left-", {
-      paseoConfig: {
+      corsoConfig: {
         worktree: { teardown: ["node -e \"console.error('teardown failed'); process.exit(1)\""] },
       },
     });

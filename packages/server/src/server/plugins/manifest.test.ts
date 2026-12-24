@@ -25,7 +25,7 @@ describe("plugin manifest", () => {
   });
 
   it("reads display metadata and ignores future top-level fields", async () => {
-    const directory = await mkdtemp(path.join(tmpdir(), "paseo-plugin-manifest-"));
+    const directory = await mkdtemp(path.join(tmpdir(), "corso-plugin-manifest-"));
     directories.push(directory);
     const manifest = {
       id: "review",
@@ -34,7 +34,7 @@ describe("plugin manifest", () => {
       media: ["assets/screenshot.webp", "demo.mp4", "https://example.com/media?id=1"],
     };
     await writeFile(
-      path.join(directory, "paseo-plugin.json"),
+      path.join(directory, "corso-plugin.json"),
       JSON.stringify({ ...manifest, futureField: { enabled: true } }),
     );
     await expect(readPluginManifest(directory)).resolves.toEqual(manifest);
@@ -68,47 +68,47 @@ describe("plugin manifest", () => {
     { id: "INVALID" },
     { description: 42 },
   ])("rejects invalid known fields: %j", async (fields) => {
-    const directory = await mkdtemp(path.join(tmpdir(), "paseo-plugin-manifest-"));
+    const directory = await mkdtemp(path.join(tmpdir(), "corso-plugin-manifest-"));
     directories.push(directory);
     await writeFile(
-      path.join(directory, "paseo-plugin.json"),
+      path.join(directory, "corso-plugin.json"),
       JSON.stringify({ id: "example", futureField: true, ...fields }),
     );
     await expect(readPluginManifest(directory)).rejects.toThrow();
   });
 
   it("accepts omitted metadata and empty media", async () => {
-    const directory = await mkdtemp(path.join(tmpdir(), "paseo-plugin-manifest-"));
+    const directory = await mkdtemp(path.join(tmpdir(), "corso-plugin-manifest-"));
     directories.push(directory);
     for (const manifest of [{ id: "example" }, { id: "example", media: [] }]) {
-      await writeFile(path.join(directory, "paseo-plugin.json"), JSON.stringify(manifest));
+      await writeFile(path.join(directory, "corso-plugin.json"), JSON.stringify(manifest));
       await expect(readPluginManifest(directory)).resolves.toEqual(manifest);
     }
   });
 
   it("reads and validates requirements before any plugin code runs, stripping unknown requirement keys with a warning", async () => {
-    const directory = await mkdtemp(path.join(tmpdir(), "paseo-plugin-manifest-"));
+    const directory = await mkdtemp(path.join(tmpdir(), "corso-plugin-manifest-"));
     directories.push(directory);
-    const manifest = path.join(directory, "paseo-plugin.json");
-    await writeFile(manifest, JSON.stringify({ id: "example", requirements: { paseo: "^0.8.0" } }));
+    const manifest = path.join(directory, "corso-plugin.json");
+    await writeFile(manifest, JSON.stringify({ id: "example", requirements: { corso: "^0.8.0" } }));
     await expect(readPluginManifest(directory)).resolves.toEqual({
       id: "example",
-      requirements: { paseo: "^0.8.0" },
+      requirements: { corso: "^0.8.0" },
     });
 
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     try {
       await writeFile(
         manifest,
-        JSON.stringify({ id: "example", requirements: { paseo: "^0.8.0", node: ">=20" } }),
+        JSON.stringify({ id: "example", requirements: { corso: "^0.8.0", node: ">=20" } }),
       );
       await expect(readPluginManifest(directory)).resolves.toEqual({
         id: "example",
-        requirements: { paseo: "^0.8.0" },
+        requirements: { corso: "^0.8.0" },
       });
       await writeFile(
         manifest,
-        JSON.stringify({ id: "example", requirements: { paseoo: ">=0.11.0" } }),
+        JSON.stringify({ id: "example", requirements: { corsoo: ">=0.11.0" } }),
       );
       await expect(readPluginManifest(directory)).resolves.toEqual({
         id: "example",
@@ -119,17 +119,17 @@ describe("plugin manifest", () => {
       warn.mockRestore();
     }
 
-    for (const requirements of [{ paseo: "latest" }, { paseo: "" }, { paseo: 8 }, "0.8.0"]) {
+    for (const requirements of [{ corso: "latest" }, { corso: "" }, { corso: 8 }, "0.8.0"]) {
       await writeFile(manifest, JSON.stringify({ id: "example", requirements }));
       await expect(readPluginManifest(directory)).rejects.toThrow();
     }
   });
 
   it("reads an optional description", async () => {
-    const directory = await mkdtemp(path.join(tmpdir(), "paseo-plugin-manifest-"));
+    const directory = await mkdtemp(path.join(tmpdir(), "corso-plugin-manifest-"));
     directories.push(directory);
     await writeFile(
-      path.join(directory, "paseo-plugin.json"),
+      path.join(directory, "corso-plugin.json"),
       JSON.stringify({ id: "described", description: "Reviews changes before merge" }),
     );
 
@@ -139,7 +139,7 @@ describe("plugin manifest", () => {
     });
 
     await writeFile(
-      path.join(directory, "paseo-plugin.json"),
+      path.join(directory, "corso-plugin.json"),
       JSON.stringify({ id: "described", description: "   " }),
     );
     await expect(readPluginManifest(directory)).rejects.toThrow();
@@ -153,19 +153,19 @@ describe("plugin manifest", () => {
     { "zh-CN": { media: ["assets/zh-CN.png", "../outside.png"] } },
     "zh-CN",
   ])("ignores listing translations: %j", async (translations) => {
-    const directory = await mkdtemp(path.join(tmpdir(), "paseo-plugin-manifest-"));
+    const directory = await mkdtemp(path.join(tmpdir(), "corso-plugin-manifest-"));
     directories.push(directory);
     await writeFile(
-      path.join(directory, "paseo-plugin.json"),
+      path.join(directory, "corso-plugin.json"),
       JSON.stringify({ id: "described", translations }),
     );
     await expect(readPluginManifest(directory)).resolves.toEqual({ id: "described" });
   });
 
   it("accepts only non-empty argv arrays for build commands", async () => {
-    const directory = await mkdtemp(path.join(tmpdir(), "paseo-plugin-manifest-"));
+    const directory = await mkdtemp(path.join(tmpdir(), "corso-plugin-manifest-"));
     directories.push(directory);
-    const manifest = path.join(directory, "paseo-plugin.json");
+    const manifest = path.join(directory, "corso-plugin.json");
 
     await writeFile(
       manifest,

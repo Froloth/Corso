@@ -50,7 +50,7 @@ export const Route = createFileRoute("/{-$locale}/download")({
 const ALL_RELEASES_COMPONENTS = {
   github: (
     <a
-      href="https://github.com/getpaseo/paseo/releases"
+      href="https://github.com/bbdyno/Corso/releases"
       target="_blank"
       rel="noopener noreferrer"
       className="underline hover:text-foreground transition-colors"
@@ -122,7 +122,7 @@ function Download() {
           </PlatformRow>
 
           <PlatformRow icon={TerminalIcon} label="Homebrew">
-            <CodeBlock size="sm">brew install --cask paseo</CodeBlock>
+            <CodeBlock size="sm">brew install --cask corso</CodeBlock>
           </PlatformRow>
 
           <PlatformRow icon={WindowsIcon} label="Windows">
@@ -201,11 +201,11 @@ function Download() {
 
         <div className="divide-y divide-border">
           <PlatformRow icon={TerminalIcon} label="npm">
-            <CodeBlock size="sm">npm install -g @getpaseo/cli && paseo</CodeBlock>
+            <CodeBlock size="sm">npm install -g @corso/cli && corso</CodeBlock>
           </PlatformRow>
 
           <PlatformRow icon={TerminalIcon} label="Nix">
-            <CodeBlock size="sm">nix run github:getpaseo/paseo</CodeBlock>
+            <CodeBlock size="sm">nix run github:bbdyno/Corso</CodeBlock>
           </PlatformRow>
         </div>
       </section>

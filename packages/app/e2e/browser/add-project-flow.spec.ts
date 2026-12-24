@@ -117,20 +117,20 @@ test.describe("Add project sheet", () => {
     await gotoAppShell(page);
     await openAddProjectFlow(page);
 
-    await page.keyboard.type("paseo");
+    await page.keyboard.type("corso");
     await page.keyboard.press(`${MOD}+2`);
     await expectAddProjectTab(page, "clone");
     await expect(addProjectFlowInput(page)).toBeFocused();
-    await page.keyboard.type("getpaseo/");
+    await page.keyboard.type("bbdyno/");
     await page.keyboard.press(`${MOD}+3`);
     await expectAddProjectTab(page, "new-folder");
     await expect(addProjectFlowSubmit(page)).toBeDisabled();
 
     await page.keyboard.press(`${MOD}+1`);
     await expectAddProjectTab(page, "existing");
-    await expect(addProjectFlowInput(page)).toHaveValue("paseo");
+    await expect(addProjectFlowInput(page)).toHaveValue("corso");
     await chooseAddProjectTab(page, "clone");
-    await expect(addProjectFlowInput(page)).toHaveValue("getpaseo/");
+    await expect(addProjectFlowInput(page)).toHaveValue("bbdyno/");
 
     await navigateAndDismissAddProject(page);
     await expect(addProjectFlow(page)).not.toBeVisible();
@@ -163,7 +163,7 @@ test.describe("Add project sheet", () => {
     });
 
     test("New folder creates a Project on the host chosen in the sheet", async ({ page }) => {
-      const parentDirectory = await mkdtemp(path.join(tmpdir(), "paseo-e2e-remote-project-"));
+      const parentDirectory = await mkdtemp(path.join(tmpdir(), "corso-e2e-remote-project-"));
       const directoryName = `remote-${randomUUID().slice(0, 8)}`;
       const directoryPath = path.join(parentDirectory, directoryName);
 
@@ -263,7 +263,7 @@ test.describe("Add project sheet", () => {
   test("keyboard navigation keeps the selected row inside the visible results", async ({
     page,
   }) => {
-    const parentDirectory = await mkdtemp(path.join(homedir(), "paseo-e2e-scroll-"));
+    const parentDirectory = await mkdtemp(path.join(homedir(), "corso-e2e-scroll-"));
     const rowPath = (index: number) =>
       path.join(parentDirectory, `scroll-probe-${String(index).padStart(2, "0")}`);
     const rowName = (index: number) => path.basename(rowPath(index));
@@ -303,7 +303,7 @@ test.describe("Add project sheet", () => {
   test("Enter on a focused result adds that folder, not the one picked before", async ({
     page,
   }) => {
-    const parentDirectory = await mkdtemp(path.join(homedir(), "paseo-e2e-focus-"));
+    const parentDirectory = await mkdtemp(path.join(homedir(), "corso-e2e-focus-"));
     const firstPath = path.join(parentDirectory, "focus-probe-a");
     const secondPath = path.join(parentDirectory, "focus-probe-b");
     let projectId: string | null = null;
@@ -335,7 +335,7 @@ test.describe("Add project sheet", () => {
   test("Enter while a new search runs does not open a row from the previous search", async ({
     page,
   }) => {
-    const parentDirectory = await mkdtemp(path.join(homedir(), "paseo-e2e-stale-"));
+    const parentDirectory = await mkdtemp(path.join(homedir(), "corso-e2e-stale-"));
     try {
       await mkdir(path.join(parentDirectory, "stale-probe-a"));
       await gotoAppShell(page);
@@ -388,7 +388,7 @@ test.describe("Add project sheet", () => {
   test("a row picked during a search is not replaced by the answer's first row", async ({
     page,
   }) => {
-    const parentDirectory = await mkdtemp(path.join(homedir(), "paseo-e2e-dropped-pick-"));
+    const parentDirectory = await mkdtemp(path.join(homedir(), "corso-e2e-dropped-pick-"));
     try {
       await Promise.all([
         mkdir(path.join(parentDirectory, "previous-probe")),
@@ -415,7 +415,7 @@ test.describe("Add project sheet", () => {
   });
 
   test("Enter in Location while a new search runs keeps the current location", async ({ page }) => {
-    const parentDirectory = await mkdtemp(path.join(homedir(), "paseo-e2e-stale-location-"));
+    const parentDirectory = await mkdtemp(path.join(homedir(), "corso-e2e-stale-location-"));
     try {
       await mkdir(path.join(parentDirectory, "stale-probe-a"));
       await gotoAppShell(page);
@@ -442,7 +442,7 @@ test.describe("Add project sheet", () => {
   test("New folder validates the name, then creates a Project in the chosen location", async ({
     page,
   }) => {
-    const parentDirectory = await mkdtemp(path.join(tmpdir(), "paseo-e2e-new-project-"));
+    const parentDirectory = await mkdtemp(path.join(tmpdir(), "corso-e2e-new-project-"));
     const directoryName = `created-${randomUUID().slice(0, 8)}`;
     const directoryPath = path.join(parentDirectory, directoryName);
     let projectId: string | null = null;

@@ -28,8 +28,8 @@ const dependencySections = [
 ];
 
 // Packages with independent semver lifecycles stay on their own version until
-// folded into the main Paseo release train.
-const INDEPENDENT_VERSION_WORKSPACES = new Set(["@getpaseo/workflows"]);
+// folded into the main Corso release train.
+const INDEPENDENT_VERSION_WORKSPACES = new Set(["@corso/workflows"]);
 
 const touched = [];
 
@@ -50,7 +50,7 @@ for (const workspacePath of workspacePaths) {
     changed = true;
   }
 
-  if (pkg.name === "@getpaseo/desktop") {
+  if (pkg.name === "@corso/desktop") {
     for (const [field, value] of Object.entries(sharedMetadata)) {
       const currentValue = JSON.stringify(pkg[field]);
       const nextValue = JSON.stringify(value);
@@ -73,7 +73,7 @@ for (const workspacePath of workspacePaths) {
     }
 
     for (const name of Object.keys(deps)) {
-      if (!name.startsWith("@getpaseo/")) {
+      if (!name.startsWith("@corso/")) {
         continue;
       }
       if (name === pkg.name) {

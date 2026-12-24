@@ -6,9 +6,9 @@ import { OpenCodeV2AgentClient } from "./agent.js";
 import { V2Harness } from "../test-utils/v2-harness.js";
 import { createTestLogger } from "../../../../../test-utils/test-logger.js";
 import type { AgentStreamEvent } from "../../../agent-sdk-types.js";
-import { isolatePaseoHome } from "../../../../../test-utils/isolated-paseo-home.js";
+import { isolateCorsoHome } from "../../../../../test-utils/isolated-corso-home.js";
 
-isolatePaseoHome();
+isolateCorsoHome();
 
 function collectAssistantText(session: {
   subscribe: (cb: (e: AgentStreamEvent) => void) => () => void;
@@ -228,7 +228,7 @@ test.each(["text", "reasoning"] as const)(
             {
               type: "tool",
               id: "screenshot",
-              name: "paseo_browser_screenshot",
+              name: "corso_browser_screenshot",
               executed: false,
               state: {
                 status: "completed",

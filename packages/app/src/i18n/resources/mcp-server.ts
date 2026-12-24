@@ -7,7 +7,7 @@ const en = {
   server: {
     section: "Server",
     enable: "Enable MCP Server",
-    enableHint: "Serve Paseo tools over HTTP at /mcp on this host",
+    enableHint: "Serve Corso tools over HTTP at /mcp on this host",
     statusListening: "Listening",
     statusStopped: "Stopped",
     saveFailed: "Could not save: {{message}}",
@@ -91,12 +91,12 @@ const en = {
     name: "Name",
     namePlaceholder: "My app",
     create: "Create token",
-    copyNow: "Copy this token now. Paseo keeps only a fingerprint and cannot show it again.",
+    copyNow: "Copy this token now. Corso keeps only a fingerprint and cannot show it again.",
     failed: "Could not create the token: {{message}}",
   },
   approval: {
     title: "Approve a sign-in",
-    description: "{{app}} wants to use Paseo tools on {{host}}.",
+    description: "{{app}} wants to use Corso tools on {{host}}.",
     returnsTo: "Returns to",
     codeHint: "Approve only if the sign-in page shows the same code.",
     approve: "Approve",
@@ -125,37 +125,37 @@ const en = {
     tokenSteps: {
       hermes:
         "Create a token below.\nAdd the setup below to ~/.hermes/config.yaml.\nIn Hermes, run /reload mcp or start a new session.",
-      openclaw: "Create a token below.\nRun the command below to save Paseo with the token.",
+      openclaw: "Create a token below.\nRun the command below to save Corso with the token.",
       "claude-code": "Create a token below.\nRun the command below in a terminal.",
       codex:
-        "Create a token below.\nRun the commands below in a terminal.\nCodex reads the token from PASEO_MCP_TOKEN when it starts, so set that variable in your shell profile too.",
+        "Create a token below.\nRun the commands below in a terminal.\nCodex reads the token from CORSO_MCP_TOKEN when it starts, so set that variable in your shell profile too.",
       cursor: "Create a token below.\nAdd the setup below to ~/.cursor/mcp.json.",
       other:
         "Create a token below.\nAdd a remote MCP server with the MCP URL, and send the token in the Authorization header as Bearer <token>.",
     },
     signInSteps: {
       hermes:
-        "Add the setup below to ~/.hermes/config.yaml.\nRun hermes mcp login paseo in a terminal, then approve the sign-in in Paseo.\nIn Hermes, run /reload mcp or start a new session.",
-      claude: "Choose Open Claude, then Add.\nChoose Connect, then approve the sign-in in Paseo.",
+        "Add the setup below to ~/.hermes/config.yaml.\nRun hermes mcp login corso in a terminal, then approve the sign-in in Corso.\nIn Hermes, run /reload mcp or start a new session.",
+      claude: "Choose Open Claude, then Add.\nChoose Connect, then approve the sign-in in Corso.",
       chatgpt:
-        "Copy the MCP URL, then choose Open ChatGPT.\nChoose +, then Add custom MCP server. Paste the URL and choose OAuth.\nCreate it as a plugin, install it, then approve the sign-in in Paseo.",
-      poke: "Choose Open Poke, then add the integration.\nApprove the sign-in in Paseo.",
-      grok: "Copy the message, then choose Open Grok Bot.\nSend the message to any of your Grok Bots, then approve the sign-in in Paseo.\nAll your Grok Bots share the connection.",
+        "Copy the MCP URL, then choose Open ChatGPT.\nChoose +, then Add custom MCP server. Paste the URL and choose OAuth.\nCreate it as a plugin, install it, then approve the sign-in in Corso.",
+      poke: "Choose Open Poke, then add the integration.\nApprove the sign-in in Corso.",
+      grok: "Copy the message, then choose Open Grok Bot.\nSend the message to any of your Grok Bots, then approve the sign-in in Corso.\nAll your Grok Bots share the connection.",
       "claude-code":
-        "Run the command below in a terminal.\nIn Claude Code, run /mcp, choose paseo, and sign in.\nApprove the sign-in in Paseo.",
+        "Run the command below in a terminal.\nIn Claude Code, run /mcp, choose corso, and sign in.\nApprove the sign-in in Corso.",
       cursor:
-        "Add the setup below to ~/.cursor/mcp.json.\nIn Cursor's MCP settings, sign in to paseo.\nApprove the sign-in in Paseo.",
+        "Add the setup below to ~/.cursor/mcp.json.\nIn Cursor's MCP settings, sign in to corso.\nApprove the sign-in in Corso.",
       openclaw:
-        "Run the commands where OpenClaw runs.\nApprove the sign-in in Paseo when the login opens.",
+        "Run the commands where OpenClaw runs.\nApprove the sign-in in Corso when the login opens.",
       codex:
-        "Run the commands below in a terminal.\nThe login command opens a browser. Sign in there, then approve the sign-in in Paseo.",
+        "Run the commands below in a terminal.\nThe login command opens a browser. Sign in there, then approve the sign-in in Corso.",
       other:
-        "Add a remote MCP server with the MCP URL.\nSign in when the app asks, then approve the sign-in in Paseo.",
+        "Add a remote MCP server with the MCP URL.\nSign in when the app asks, then approve the sign-in in Corso.",
     },
     noAuthSteps: {
       hermes:
         "Add the setup below to ~/.hermes/config.yaml.\nIn Hermes, run /reload mcp or start a new session.",
-      openclaw: "Run the command below to save Paseo.",
+      openclaw: "Run the command below to save Corso.",
       "claude-code": "Run the command below in a terminal.",
       codex: "Run the command below in a terminal.",
       cursor: "Add the setup below to ~/.cursor/mcp.json.",
@@ -174,7 +174,7 @@ const ar: McpServerStrings = {
   server: {
     section: "الخادم",
     enable: "تفعيل خادم MCP",
-    enableHint: "إتاحة أدوات Paseo عبر HTTP على المسار /mcp في هذا المضيف",
+    enableHint: "إتاحة أدوات Corso عبر HTTP على المسار /mcp في هذا المضيف",
     statusListening: "يستمع",
     statusStopped: "متوقف",
     saveFailed: "تعذّر الحفظ: {{message}}",
@@ -257,12 +257,12 @@ const ar: McpServerStrings = {
     name: "الاسم",
     namePlaceholder: "تطبيقي",
     create: "إنشاء رمز الوصول",
-    copyNow: "انسخ رمز الوصول هذا الآن. يحتفظ Paseo ببصمته فقط ولا يمكنه عرضه مرة أخرى.",
+    copyNow: "انسخ رمز الوصول هذا الآن. يحتفظ Corso ببصمته فقط ولا يمكنه عرضه مرة أخرى.",
     failed: "تعذّر إنشاء رمز الوصول: {{message}}",
   },
   approval: {
     title: "الموافقة على تسجيل الدخول",
-    description: "يريد {{app}} استخدام أدوات Paseo على {{host}}.",
+    description: "يريد {{app}} استخدام أدوات Corso على {{host}}.",
     returnsTo: "يعود إلى",
     codeHint: "وافق فقط إذا كانت صفحة تسجيل الدخول تعرض الرمز نفسه.",
     approve: "موافقة",
@@ -291,37 +291,37 @@ const ar: McpServerStrings = {
     tokenSteps: {
       hermes:
         "أنشئ رمز وصول أدناه.\nأضف الإعداد أدناه إلى ~/.hermes/config.yaml.\nفي Hermes، شغّل /reload mcp أو ابدأ جلسة جديدة.",
-      openclaw: "أنشئ رمز وصول أدناه.\nشغّل الأمر أدناه لحفظ Paseo مع الرمز.",
+      openclaw: "أنشئ رمز وصول أدناه.\nشغّل الأمر أدناه لحفظ Corso مع الرمز.",
       "claude-code": "أنشئ رمز وصول أدناه.\nشغّل الأمر أدناه في الطرفية.",
       codex:
-        "أنشئ رمز وصول أدناه.\nشغّل الأوامر أدناه في الطرفية.\nيقرأ Codex الرمز من PASEO_MCP_TOKEN عند بدء تشغيله، لذا اضبط هذا المتغير في ملف إعدادات الصدفة أيضًا.",
+        "أنشئ رمز وصول أدناه.\nشغّل الأوامر أدناه في الطرفية.\nيقرأ Codex الرمز من CORSO_MCP_TOKEN عند بدء تشغيله، لذا اضبط هذا المتغير في ملف إعدادات الصدفة أيضًا.",
       cursor: "أنشئ رمز وصول أدناه.\nأضف الإعداد أدناه إلى ~/.cursor/mcp.json.",
       other:
         "أنشئ رمز وصول أدناه.\nأضف خادم MCP بعيدًا باستخدام عنوان MCP، وأرسل الرمز في ترويسة Authorization بالشكل Bearer <token>.",
     },
     signInSteps: {
       hermes:
-        "أضف الإعداد أدناه إلى ~/.hermes/config.yaml.\nشغّل hermes mcp login paseo في الطرفية، ثم وافق على تسجيل الدخول في Paseo.\nفي Hermes، شغّل /reload mcp أو ابدأ جلسة جديدة.",
-      claude: "اختر «افتح Claude»، ثم Add.\nاختر Connect، ثم وافق على تسجيل الدخول في Paseo.",
+        "أضف الإعداد أدناه إلى ~/.hermes/config.yaml.\nشغّل hermes mcp login corso في الطرفية، ثم وافق على تسجيل الدخول في Corso.\nفي Hermes، شغّل /reload mcp أو ابدأ جلسة جديدة.",
+      claude: "اختر «افتح Claude»، ثم Add.\nاختر Connect، ثم وافق على تسجيل الدخول في Corso.",
       chatgpt:
-        "انسخ عنوان URL لـ MCP، ثم اختر «افتح ChatGPT».\nاختر +، ثم Add custom MCP server. الصق عنوان URL واختر OAuth.\nأنشئه كإضافة وثبّته، ثم وافق على تسجيل الدخول في Paseo.",
-      poke: "اختر «افتح Poke»، ثم أضف التكامل.\nوافق على تسجيل الدخول في Paseo.",
-      grok: "انسخ الرسالة، ثم اختر «افتح Grok Bot».\nأرسل الرسالة إلى أي من Grok Bots لديك، ثم وافق على تسجيل الدخول في Paseo.\nتتشارك كل Grok Bots لديك هذا الاتصال.",
+        "انسخ عنوان URL لـ MCP، ثم اختر «افتح ChatGPT».\nاختر +، ثم Add custom MCP server. الصق عنوان URL واختر OAuth.\nأنشئه كإضافة وثبّته، ثم وافق على تسجيل الدخول في Corso.",
+      poke: "اختر «افتح Poke»، ثم أضف التكامل.\nوافق على تسجيل الدخول في Corso.",
+      grok: "انسخ الرسالة، ثم اختر «افتح Grok Bot».\nأرسل الرسالة إلى أي من Grok Bots لديك، ثم وافق على تسجيل الدخول في Corso.\nتتشارك كل Grok Bots لديك هذا الاتصال.",
       "claude-code":
-        "شغّل الأمر أدناه في الطرفية.\nفي Claude Code، شغّل /mcp، واختر paseo، وسجّل الدخول.\nوافق على تسجيل الدخول في Paseo.",
+        "شغّل الأمر أدناه في الطرفية.\nفي Claude Code، شغّل /mcp، واختر corso، وسجّل الدخول.\nوافق على تسجيل الدخول في Corso.",
       cursor:
-        "أضف الإعداد أدناه إلى ~/.cursor/mcp.json.\nفي إعدادات MCP في Cursor، سجّل الدخول إلى paseo.\nوافق على تسجيل الدخول في Paseo.",
+        "أضف الإعداد أدناه إلى ~/.cursor/mcp.json.\nفي إعدادات MCP في Cursor، سجّل الدخول إلى corso.\nوافق على تسجيل الدخول في Corso.",
       openclaw:
-        "شغّل الأوامر حيث يعمل OpenClaw.\nوافق على تسجيل الدخول في Paseo عندما تُفتح صفحة الدخول.",
+        "شغّل الأوامر حيث يعمل OpenClaw.\nوافق على تسجيل الدخول في Corso عندما تُفتح صفحة الدخول.",
       codex:
-        "شغّل الأوامر أدناه في الطرفية.\nيفتح أمر login متصفحًا. سجّل الدخول هناك، ثم وافق على تسجيل الدخول في Paseo.",
+        "شغّل الأوامر أدناه في الطرفية.\nيفتح أمر login متصفحًا. سجّل الدخول هناك، ثم وافق على تسجيل الدخول في Corso.",
       other:
-        "أضف خادم MCP بعيدًا باستخدام عنوان URL لـ MCP.\nسجّل الدخول عندما يطلب التطبيق ذلك، ثم وافق على تسجيل الدخول في Paseo.",
+        "أضف خادم MCP بعيدًا باستخدام عنوان URL لـ MCP.\nسجّل الدخول عندما يطلب التطبيق ذلك، ثم وافق على تسجيل الدخول في Corso.",
     },
     noAuthSteps: {
       hermes:
         "أضف الإعداد أدناه إلى ~/.hermes/config.yaml.\nفي Hermes، شغّل /reload mcp أو ابدأ جلسة جديدة.",
-      openclaw: "شغّل الأمر أدناه لحفظ Paseo.",
+      openclaw: "شغّل الأمر أدناه لحفظ Corso.",
       "claude-code": "شغّل الأمر أدناه في الطرفية.",
       codex: "شغّل الأمر أدناه في الطرفية.",
       cursor: "أضف الإعداد أدناه إلى ~/.cursor/mcp.json.",
@@ -338,7 +338,7 @@ const es: McpServerStrings = {
   server: {
     section: "Servidor",
     enable: "Activar Servidor MCP",
-    enableHint: "Sirve las herramientas de Paseo por HTTP en /mcp en este host",
+    enableHint: "Sirve las herramientas de Corso por HTTP en /mcp en este host",
     statusListening: "Escuchando",
     statusStopped: "Detenido",
     saveFailed: "No se pudo guardar: {{message}}",
@@ -422,12 +422,12 @@ const es: McpServerStrings = {
     name: "Nombre",
     namePlaceholder: "Mi app",
     create: "Crear token",
-    copyNow: "Copia este token ahora. Paseo solo guarda una huella y no puede volver a mostrarlo.",
+    copyNow: "Copia este token ahora. Corso solo guarda una huella y no puede volver a mostrarlo.",
     failed: "No se pudo crear el token: {{message}}",
   },
   approval: {
     title: "Aprobar un inicio de sesión",
-    description: "{{app}} quiere usar las herramientas de Paseo en {{host}}.",
+    description: "{{app}} quiere usar las herramientas de Corso en {{host}}.",
     returnsTo: "Vuelve a",
     codeHint: "Aprueba solo si la página de inicio de sesión muestra el mismo código.",
     approve: "Aprobar",
@@ -458,38 +458,38 @@ const es: McpServerStrings = {
       hermes:
         "Crea un token abajo.\nAñade la configuración de abajo a ~/.hermes/config.yaml.\nEn Hermes, ejecuta /reload mcp o inicia una sesión nueva.",
       openclaw:
-        "Crea un token abajo.\nEjecuta el comando de abajo para guardar Paseo con el token.",
+        "Crea un token abajo.\nEjecuta el comando de abajo para guardar Corso con el token.",
       "claude-code": "Crea un token abajo.\nEjecuta el comando de abajo en una terminal.",
       codex:
-        "Crea un token abajo.\nEjecuta los comandos de abajo en una terminal.\nCodex lee el token de PASEO_MCP_TOKEN al iniciarse, así que define esa variable también en el perfil de tu shell.",
+        "Crea un token abajo.\nEjecuta los comandos de abajo en una terminal.\nCodex lee el token de CORSO_MCP_TOKEN al iniciarse, así que define esa variable también en el perfil de tu shell.",
       cursor: "Crea un token abajo.\nAñade la configuración de abajo a ~/.cursor/mcp.json.",
       other:
         "Crea un token abajo.\nAñade un servidor MCP remoto con la URL de MCP y envía el token en el encabezado Authorization como Bearer <token>.",
     },
     signInSteps: {
       hermes:
-        "Añade la configuración de abajo a ~/.hermes/config.yaml.\nEjecuta hermes mcp login paseo en una terminal y aprueba el inicio de sesión en Paseo.\nEn Hermes, ejecuta /reload mcp o inicia una sesión nueva.",
+        "Añade la configuración de abajo a ~/.hermes/config.yaml.\nEjecuta hermes mcp login corso en una terminal y aprueba el inicio de sesión en Corso.\nEn Hermes, ejecuta /reload mcp o inicia una sesión nueva.",
       claude:
-        "Elige Abrir Claude y luego Add.\nElige Connect y aprueba el inicio de sesión en Paseo.",
+        "Elige Abrir Claude y luego Add.\nElige Connect y aprueba el inicio de sesión en Corso.",
       chatgpt:
-        "Copia la URL de MCP y elige Abrir ChatGPT.\nElige + y luego Add custom MCP server. Pega la URL y elige OAuth.\nCréalo como plugin, instálalo y aprueba el inicio de sesión en Paseo.",
-      poke: "Elige Abrir Poke y añade la integración.\nAprueba el inicio de sesión en Paseo.",
-      grok: "Copia el mensaje y elige Abrir Grok Bot.\nEnvía el mensaje a cualquiera de tus Grok Bots y aprueba el inicio de sesión en Paseo.\nTodos tus Grok Bots comparten la conexión.",
+        "Copia la URL de MCP y elige Abrir ChatGPT.\nElige + y luego Add custom MCP server. Pega la URL y elige OAuth.\nCréalo como plugin, instálalo y aprueba el inicio de sesión en Corso.",
+      poke: "Elige Abrir Poke y añade la integración.\nAprueba el inicio de sesión en Corso.",
+      grok: "Copia el mensaje y elige Abrir Grok Bot.\nEnvía el mensaje a cualquiera de tus Grok Bots y aprueba el inicio de sesión en Corso.\nTodos tus Grok Bots comparten la conexión.",
       "claude-code":
-        "Ejecuta el comando de abajo en una terminal.\nEn Claude Code, ejecuta /mcp, elige paseo e inicia sesión.\nAprueba el inicio de sesión en Paseo.",
+        "Ejecuta el comando de abajo en una terminal.\nEn Claude Code, ejecuta /mcp, elige corso e inicia sesión.\nAprueba el inicio de sesión en Corso.",
       cursor:
-        "Añade la configuración de abajo a ~/.cursor/mcp.json.\nEn los ajustes de MCP de Cursor, inicia sesión en paseo.\nAprueba el inicio de sesión en Paseo.",
+        "Añade la configuración de abajo a ~/.cursor/mcp.json.\nEn los ajustes de MCP de Cursor, inicia sesión en corso.\nAprueba el inicio de sesión en Corso.",
       openclaw:
-        "Ejecuta los comandos donde se ejecuta OpenClaw.\nAprueba el inicio de sesión en Paseo cuando se abra el login.",
+        "Ejecuta los comandos donde se ejecuta OpenClaw.\nAprueba el inicio de sesión en Corso cuando se abra el login.",
       codex:
-        "Ejecuta los comandos de abajo en una terminal.\nEl comando login abre un navegador. Inicia sesión allí y aprueba el inicio de sesión en Paseo.",
+        "Ejecuta los comandos de abajo en una terminal.\nEl comando login abre un navegador. Inicia sesión allí y aprueba el inicio de sesión en Corso.",
       other:
-        "Añade un servidor MCP remoto con la URL de MCP.\nInicia sesión cuando la app lo pida y aprueba el inicio de sesión en Paseo.",
+        "Añade un servidor MCP remoto con la URL de MCP.\nInicia sesión cuando la app lo pida y aprueba el inicio de sesión en Corso.",
     },
     noAuthSteps: {
       hermes:
         "Añade la configuración de abajo a ~/.hermes/config.yaml.\nEn Hermes, ejecuta /reload mcp o inicia una sesión nueva.",
-      openclaw: "Ejecuta el comando de abajo para guardar Paseo.",
+      openclaw: "Ejecuta el comando de abajo para guardar Corso.",
       "claude-code": "Ejecuta el comando de abajo en una terminal.",
       codex: "Ejecuta el comando de abajo en una terminal.",
       cursor: "Añade la configuración de abajo a ~/.cursor/mcp.json.",
@@ -506,7 +506,7 @@ const fr: McpServerStrings = {
   server: {
     section: "Serveur",
     enable: "Activer le Serveur MCP",
-    enableHint: "Expose les outils Paseo en HTTP sur /mcp sur cet hôte",
+    enableHint: "Expose les outils Corso en HTTP sur /mcp sur cet hôte",
     statusListening: "À l’écoute",
     statusStopped: "Arrêté",
     saveFailed: "Impossible d’enregistrer : {{message}}",
@@ -593,12 +593,12 @@ const fr: McpServerStrings = {
     namePlaceholder: "Mon app",
     create: "Créer le jeton",
     copyNow:
-      "Copiez ce jeton maintenant. Paseo n’en garde qu’une empreinte et ne pourra plus l’afficher.",
+      "Copiez ce jeton maintenant. Corso n’en garde qu’une empreinte et ne pourra plus l’afficher.",
     failed: "Impossible de créer le jeton : {{message}}",
   },
   approval: {
     title: "Approuver une connexion",
-    description: "{{app}} veut utiliser les outils Paseo sur {{host}}.",
+    description: "{{app}} veut utiliser les outils Corso sur {{host}}.",
     returnsTo: "Redirige vers",
     codeHint: "N’approuvez que si la page de connexion affiche le même code.",
     approve: "Approuver",
@@ -629,11 +629,11 @@ const fr: McpServerStrings = {
       hermes:
         "Créez un jeton ci-dessous.\nAjoutez la configuration ci-dessous à ~/.hermes/config.yaml.\nDans Hermes, exécutez /reload mcp ou démarrez une nouvelle session.",
       openclaw:
-        "Créez un jeton ci-dessous.\nExécutez la commande ci-dessous pour enregistrer Paseo avec le jeton.",
+        "Créez un jeton ci-dessous.\nExécutez la commande ci-dessous pour enregistrer Corso avec le jeton.",
       "claude-code":
         "Créez un jeton ci-dessous.\nExécutez la commande ci-dessous dans un terminal.",
       codex:
-        "Créez un jeton ci-dessous.\nExécutez les commandes ci-dessous dans un terminal.\nCodex lit le jeton dans PASEO_MCP_TOKEN au démarrage : définissez aussi cette variable dans le profil de votre shell.",
+        "Créez un jeton ci-dessous.\nExécutez les commandes ci-dessous dans un terminal.\nCodex lit le jeton dans CORSO_MCP_TOKEN au démarrage : définissez aussi cette variable dans le profil de votre shell.",
       cursor:
         "Créez un jeton ci-dessous.\nAjoutez la configuration ci-dessous à ~/.cursor/mcp.json.",
       other:
@@ -641,28 +641,28 @@ const fr: McpServerStrings = {
     },
     signInSteps: {
       hermes:
-        "Ajoutez la configuration ci-dessous à ~/.hermes/config.yaml.\nExécutez hermes mcp login paseo dans un terminal, puis approuvez la connexion dans Paseo.\nDans Hermes, exécutez /reload mcp ou démarrez une nouvelle session.",
+        "Ajoutez la configuration ci-dessous à ~/.hermes/config.yaml.\nExécutez hermes mcp login corso dans un terminal, puis approuvez la connexion dans Corso.\nDans Hermes, exécutez /reload mcp ou démarrez une nouvelle session.",
       claude:
-        "Choisissez Ouvrir Claude, puis Add.\nChoisissez Connect, puis approuvez la connexion dans Paseo.",
+        "Choisissez Ouvrir Claude, puis Add.\nChoisissez Connect, puis approuvez la connexion dans Corso.",
       chatgpt:
-        "Copiez l’URL MCP, puis choisissez Ouvrir ChatGPT.\nChoisissez +, puis Add custom MCP server. Collez l’URL et choisissez OAuth.\nCréez-le comme plugin, installez-le, puis approuvez la connexion dans Paseo.",
-      poke: "Choisissez Ouvrir Poke, puis ajoutez l’intégration.\nApprouvez la connexion dans Paseo.",
-      grok: "Copiez le message, puis choisissez Ouvrir Grok Bot.\nEnvoyez le message à l’un de vos Grok Bots, puis approuvez la connexion dans Paseo.\nTous vos Grok Bots partagent la connexion.",
+        "Copiez l’URL MCP, puis choisissez Ouvrir ChatGPT.\nChoisissez +, puis Add custom MCP server. Collez l’URL et choisissez OAuth.\nCréez-le comme plugin, installez-le, puis approuvez la connexion dans Corso.",
+      poke: "Choisissez Ouvrir Poke, puis ajoutez l’intégration.\nApprouvez la connexion dans Corso.",
+      grok: "Copiez le message, puis choisissez Ouvrir Grok Bot.\nEnvoyez le message à l’un de vos Grok Bots, puis approuvez la connexion dans Corso.\nTous vos Grok Bots partagent la connexion.",
       "claude-code":
-        "Exécutez la commande ci-dessous dans un terminal.\nDans Claude Code, lancez /mcp, choisissez paseo et connectez-vous.\nApprouvez la connexion dans Paseo.",
+        "Exécutez la commande ci-dessous dans un terminal.\nDans Claude Code, lancez /mcp, choisissez corso et connectez-vous.\nApprouvez la connexion dans Corso.",
       cursor:
-        "Ajoutez la configuration ci-dessous à ~/.cursor/mcp.json.\nDans les réglages MCP de Cursor, connectez-vous à paseo.\nApprouvez la connexion dans Paseo.",
+        "Ajoutez la configuration ci-dessous à ~/.cursor/mcp.json.\nDans les réglages MCP de Cursor, connectez-vous à corso.\nApprouvez la connexion dans Corso.",
       openclaw:
-        "Exécutez les commandes là où OpenClaw tourne.\nApprouvez la connexion dans Paseo quand la page de connexion s’ouvre.",
+        "Exécutez les commandes là où OpenClaw tourne.\nApprouvez la connexion dans Corso quand la page de connexion s’ouvre.",
       codex:
-        "Exécutez les commandes ci-dessous dans un terminal.\nLa commande login ouvre un navigateur. Connectez-vous, puis approuvez la connexion dans Paseo.",
+        "Exécutez les commandes ci-dessous dans un terminal.\nLa commande login ouvre un navigateur. Connectez-vous, puis approuvez la connexion dans Corso.",
       other:
-        "Ajoutez un serveur MCP distant avec l’URL MCP.\nConnectez-vous quand l’app le demande, puis approuvez la connexion dans Paseo.",
+        "Ajoutez un serveur MCP distant avec l’URL MCP.\nConnectez-vous quand l’app le demande, puis approuvez la connexion dans Corso.",
     },
     noAuthSteps: {
       hermes:
         "Ajoutez la configuration ci-dessous à ~/.hermes/config.yaml.\nDans Hermes, exécutez /reload mcp ou démarrez une nouvelle session.",
-      openclaw: "Exécutez la commande ci-dessous pour enregistrer Paseo.",
+      openclaw: "Exécutez la commande ci-dessous pour enregistrer Corso.",
       "claude-code": "Exécutez la commande ci-dessous dans un terminal.",
       codex: "Exécutez la commande ci-dessous dans un terminal.",
       cursor: "Ajoutez la configuration ci-dessous à ~/.cursor/mcp.json.",
@@ -679,7 +679,7 @@ const ja: McpServerStrings = {
   server: {
     section: "サーバー",
     enable: "MCP サーバーを有効にする",
-    enableHint: "このホストの /mcp で Paseo のツールを HTTP 公開します",
+    enableHint: "このホストの /mcp で Corso のツールを HTTP 公開します",
     statusListening: "待ち受け中",
     statusStopped: "停止",
     saveFailed: "保存できませんでした: {{message}}",
@@ -764,12 +764,12 @@ const ja: McpServerStrings = {
     namePlaceholder: "マイアプリ",
     create: "トークンを作成",
     copyNow:
-      "今すぐこのトークンをコピーしてください。Paseo はフィンガープリントのみを保存するため、再表示できません。",
+      "今すぐこのトークンをコピーしてください。Corso はフィンガープリントのみを保存するため、再表示できません。",
     failed: "トークンを作成できませんでした: {{message}}",
   },
   approval: {
     title: "サインインを承認",
-    description: "{{app}} が {{host}} で Paseo のツールを使おうとしています。",
+    description: "{{app}} が {{host}} で Corso のツールを使おうとしています。",
     returnsTo: "戻り先",
     codeHint: "サインインページに同じコードが表示されている場合のみ承認してください。",
     approve: "承認",
@@ -800,38 +800,38 @@ const ja: McpServerStrings = {
       hermes:
         "下でトークンを作成します。\n下のセットアップを ~/.hermes/config.yaml に追加します。\nHermes で /reload mcp を実行するか、新しいセッションを開始します。",
       openclaw:
-        "下でトークンを作成します。\n下のコマンドを実行して、トークン付きで Paseo を保存します。",
+        "下でトークンを作成します。\n下のコマンドを実行して、トークン付きで Corso を保存します。",
       "claude-code": "下でトークンを作成します。\n下のコマンドをターミナルで実行します。",
       codex:
-        "下でトークンを作成します。\n下のコマンドをターミナルで実行します。\nCodex は起動時に PASEO_MCP_TOKEN からトークンを読み込むため、この変数をシェルのプロファイルにも設定してください。",
+        "下でトークンを作成します。\n下のコマンドをターミナルで実行します。\nCodex は起動時に CORSO_MCP_TOKEN からトークンを読み込むため、この変数をシェルのプロファイルにも設定してください。",
       cursor: "下でトークンを作成します。\n下のセットアップを ~/.cursor/mcp.json に追加します。",
       other:
         "下でトークンを作成します。\nMCP URL でリモート MCP サーバーを追加し、Authorization ヘッダーで Bearer <token> としてトークンを送信します。",
     },
     signInSteps: {
       hermes:
-        "下のセットアップを ~/.hermes/config.yaml に追加します。\nターミナルで hermes mcp login paseo を実行し、Paseo でサインインを承認します。\nHermes で /reload mcp を実行するか、新しいセッションを開始します。",
+        "下のセットアップを ~/.hermes/config.yaml に追加します。\nターミナルで hermes mcp login corso を実行し、Corso でサインインを承認します。\nHermes で /reload mcp を実行するか、新しいセッションを開始します。",
       claude:
-        "「Claude を開く」を選び、Add を選びます。\nConnect を選び、Paseo でサインインを承認します。",
+        "「Claude を開く」を選び、Add を選びます。\nConnect を選び、Corso でサインインを承認します。",
       chatgpt:
-        "MCP URL をコピーし、「ChatGPT を開く」を選びます。\n+ を選び、Add custom MCP server を選びます。URL を貼り付けて OAuth を選びます。\nプラグインとして作成してインストールし、Paseo でサインインを承認します。",
-      poke: "「Poke を開く」を選び、連携を追加します。\nPaseo でサインインを承認します。",
-      grok: "メッセージをコピーし、「Grok Bot を開く」を選びます。\nいずれかの Grok Bot にメッセージを送り、Paseo でサインインを承認します。\nすべての Grok Bot がこの接続を共有します。",
+        "MCP URL をコピーし、「ChatGPT を開く」を選びます。\n+ を選び、Add custom MCP server を選びます。URL を貼り付けて OAuth を選びます。\nプラグインとして作成してインストールし、Corso でサインインを承認します。",
+      poke: "「Poke を開く」を選び、連携を追加します。\nCorso でサインインを承認します。",
+      grok: "メッセージをコピーし、「Grok Bot を開く」を選びます。\nいずれかの Grok Bot にメッセージを送り、Corso でサインインを承認します。\nすべての Grok Bot がこの接続を共有します。",
       "claude-code":
-        "下のコマンドをターミナルで実行します。\nClaude Code で /mcp を実行し、paseo を選んでサインインします。\nPaseo でサインインを承認します。",
+        "下のコマンドをターミナルで実行します。\nClaude Code で /mcp を実行し、corso を選んでサインインします。\nCorso でサインインを承認します。",
       cursor:
-        "下のセットアップを ~/.cursor/mcp.json に追加します。\nCursor の MCP 設定で paseo にサインインします。\nPaseo でサインインを承認します。",
+        "下のセットアップを ~/.cursor/mcp.json に追加します。\nCursor の MCP 設定で corso にサインインします。\nCorso でサインインを承認します。",
       openclaw:
-        "OpenClaw が動いている環境でコマンドを実行します。\nログインが開いたら、Paseo でサインインを承認します。",
+        "OpenClaw が動いている環境でコマンドを実行します。\nログインが開いたら、Corso でサインインを承認します。",
       codex:
-        "下のコマンドをターミナルで実行します。\nlogin コマンドでブラウザーが開きます。そこでサインインし、Paseo でサインインを承認します。",
+        "下のコマンドをターミナルで実行します。\nlogin コマンドでブラウザーが開きます。そこでサインインし、Corso でサインインを承認します。",
       other:
-        "MCP URL でリモート MCP サーバーを追加します。\nアプリに求められたらサインインし、Paseo でサインインを承認します。",
+        "MCP URL でリモート MCP サーバーを追加します。\nアプリに求められたらサインインし、Corso でサインインを承認します。",
     },
     noAuthSteps: {
       hermes:
         "下のセットアップを ~/.hermes/config.yaml に追加します。\nHermes で /reload mcp を実行するか、新しいセッションを開始します。",
-      openclaw: "下のコマンドを実行して Paseo を保存します。",
+      openclaw: "下のコマンドを実行して Corso を保存します。",
       "claude-code": "下のコマンドをターミナルで実行します。",
       codex: "下のコマンドをターミナルで実行します。",
       cursor: "下のセットアップを ~/.cursor/mcp.json に追加します。",
@@ -848,7 +848,7 @@ const ko: McpServerStrings = {
   server: {
     section: "서버",
     enable: "MCP 서버 활성화",
-    enableHint: "이 호스트의 /mcp에서 HTTP로 Paseo 도구를 제공합니다",
+    enableHint: "이 호스트의 /mcp에서 HTTP로 Corso 도구를 제공합니다",
     statusListening: "수신 중",
     statusStopped: "중지됨",
     saveFailed: "저장하지 못했습니다: {{message}}",
@@ -931,12 +931,12 @@ const ko: McpServerStrings = {
     name: "이름",
     namePlaceholder: "내 앱",
     create: "토큰 만들기",
-    copyNow: "지금 이 토큰을 복사하세요. Paseo는 지문만 보관하므로 다시 표시할 수 없습니다.",
+    copyNow: "지금 이 토큰을 복사하세요. Corso는 지문만 보관하므로 다시 표시할 수 없습니다.",
     failed: "토큰을 만들지 못했습니다: {{message}}",
   },
   approval: {
     title: "로그인 승인",
-    description: "{{app}}에서 {{host}}의 Paseo 도구를 사용하려고 합니다.",
+    description: "{{app}}에서 {{host}}의 Corso 도구를 사용하려고 합니다.",
     returnsTo: "돌아갈 주소",
     codeHint: "로그인 페이지에 같은 코드가 표시될 때만 승인하세요.",
     approve: "승인",
@@ -965,38 +965,38 @@ const ko: McpServerStrings = {
     tokenSteps: {
       hermes:
         "아래에서 토큰을 만드세요.\n아래 설정을 ~/.hermes/config.yaml에 추가하세요.\nHermes에서 /reload mcp를 실행하거나 새 세션을 시작하세요.",
-      openclaw: "아래에서 토큰을 만듭니다.\n아래 명령을 실행해 토큰과 함께 Paseo를 저장합니다.",
+      openclaw: "아래에서 토큰을 만듭니다.\n아래 명령을 실행해 토큰과 함께 Corso를 저장합니다.",
       "claude-code": "아래에서 토큰을 만드세요.\n아래 명령을 터미널에서 실행하세요.",
       codex:
-        "아래에서 토큰을 만듭니다.\n아래 명령을 터미널에서 실행합니다.\nCodex는 시작할 때 PASEO_MCP_TOKEN에서 토큰을 읽으므로 셸 프로필에도 이 변수를 설정하세요.",
+        "아래에서 토큰을 만듭니다.\n아래 명령을 터미널에서 실행합니다.\nCodex는 시작할 때 CORSO_MCP_TOKEN에서 토큰을 읽으므로 셸 프로필에도 이 변수를 설정하세요.",
       cursor: "아래에서 토큰을 만드세요.\n아래 설정을 ~/.cursor/mcp.json에 추가하세요.",
       other:
         "아래에서 토큰을 만듭니다.\nMCP URL로 원격 MCP 서버를 추가하고 Authorization 헤더에 Bearer <token> 형식으로 토큰을 보냅니다.",
     },
     signInSteps: {
       hermes:
-        "아래 설정을 ~/.hermes/config.yaml에 추가하세요.\n터미널에서 hermes mcp login paseo를 실행한 다음 Paseo에서 로그인을 승인하세요.\nHermes에서 /reload mcp를 실행하거나 새 세션을 시작하세요.",
+        "아래 설정을 ~/.hermes/config.yaml에 추가하세요.\n터미널에서 hermes mcp login corso를 실행한 다음 Corso에서 로그인을 승인하세요.\nHermes에서 /reload mcp를 실행하거나 새 세션을 시작하세요.",
       claude:
-        "Claude 열기를 선택한 다음 Add를 선택하세요.\nConnect를 선택한 다음 Paseo에서 로그인을 승인하세요.",
+        "Claude 열기를 선택한 다음 Add를 선택하세요.\nConnect를 선택한 다음 Corso에서 로그인을 승인하세요.",
       chatgpt:
-        "MCP URL을 복사한 다음 ChatGPT 열기를 선택하세요.\n+를 선택한 다음 Add custom MCP server를 선택하세요. URL을 붙여넣고 OAuth를 선택하세요.\n플러그인으로 만들어 설치한 다음 Paseo에서 로그인을 승인하세요.",
-      poke: "Poke 열기를 선택한 다음 통합을 추가하세요.\nPaseo에서 로그인을 승인하세요.",
-      grok: "메시지를 복사한 다음 Grok Bot 열기를 선택하세요.\nGrok Bot 중 하나에 메시지를 보낸 다음 Paseo에서 로그인을 승인하세요.\n모든 Grok Bot이 이 연결을 공유합니다.",
+        "MCP URL을 복사한 다음 ChatGPT 열기를 선택하세요.\n+를 선택한 다음 Add custom MCP server를 선택하세요. URL을 붙여넣고 OAuth를 선택하세요.\n플러그인으로 만들어 설치한 다음 Corso에서 로그인을 승인하세요.",
+      poke: "Poke 열기를 선택한 다음 통합을 추가하세요.\nCorso에서 로그인을 승인하세요.",
+      grok: "메시지를 복사한 다음 Grok Bot 열기를 선택하세요.\nGrok Bot 중 하나에 메시지를 보낸 다음 Corso에서 로그인을 승인하세요.\n모든 Grok Bot이 이 연결을 공유합니다.",
       "claude-code":
-        "아래 명령을 터미널에서 실행하세요.\nClaude Code에서 /mcp를 실행하고 paseo를 선택한 다음 로그인하세요.\nPaseo에서 로그인을 승인하세요.",
+        "아래 명령을 터미널에서 실행하세요.\nClaude Code에서 /mcp를 실행하고 corso를 선택한 다음 로그인하세요.\nCorso에서 로그인을 승인하세요.",
       cursor:
-        "아래 설정을 ~/.cursor/mcp.json에 추가하세요.\nCursor의 MCP 설정에서 paseo에 로그인하세요.\nPaseo에서 로그인을 승인하세요.",
+        "아래 설정을 ~/.cursor/mcp.json에 추가하세요.\nCursor의 MCP 설정에서 corso에 로그인하세요.\nCorso에서 로그인을 승인하세요.",
       openclaw:
-        "OpenClaw가 실행되는 곳에서 명령어를 실행하세요.\n로그인이 열리면 Paseo에서 로그인을 승인하세요.",
+        "OpenClaw가 실행되는 곳에서 명령어를 실행하세요.\n로그인이 열리면 Corso에서 로그인을 승인하세요.",
       codex:
-        "아래 명령을 터미널에서 실행하세요.\nlogin 명령이 브라우저를 엽니다. 거기서 로그인한 다음 Paseo에서 로그인을 승인하세요.",
+        "아래 명령을 터미널에서 실행하세요.\nlogin 명령이 브라우저를 엽니다. 거기서 로그인한 다음 Corso에서 로그인을 승인하세요.",
       other:
-        "MCP URL로 원격 MCP 서버를 추가하세요.\n앱이 요청하면 로그인한 다음 Paseo에서 로그인을 승인하세요.",
+        "MCP URL로 원격 MCP 서버를 추가하세요.\n앱이 요청하면 로그인한 다음 Corso에서 로그인을 승인하세요.",
     },
     noAuthSteps: {
       hermes:
         "아래 설정을 ~/.hermes/config.yaml에 추가하세요.\nHermes에서 /reload mcp를 실행하거나 새 세션을 시작하세요.",
-      openclaw: "아래 명령을 실행해 Paseo를 저장합니다.",
+      openclaw: "아래 명령을 실행해 Corso를 저장합니다.",
       "claude-code": "아래 명령을 터미널에서 실행하세요.",
       codex: "아래 명령을 터미널에서 실행합니다.",
       cursor: "아래 설정을 ~/.cursor/mcp.json에 추가하세요.",
@@ -1013,7 +1013,7 @@ const ptBR: McpServerStrings = {
   server: {
     section: "Servidor",
     enable: "Ativar Servidor MCP",
-    enableHint: "Serve as ferramentas do Paseo via HTTP em /mcp neste host",
+    enableHint: "Serve as ferramentas do Corso via HTTP em /mcp neste host",
     statusListening: "Escutando",
     statusStopped: "Parado",
     saveFailed: "Não foi possível salvar: {{message}}",
@@ -1098,12 +1098,12 @@ const ptBR: McpServerStrings = {
     namePlaceholder: "Meu app",
     create: "Criar token",
     copyNow:
-      "Copie este token agora. O Paseo guarda só uma impressão digital e não consegue mostrá-lo de novo.",
+      "Copie este token agora. O Corso guarda só uma impressão digital e não consegue mostrá-lo de novo.",
     failed: "Não foi possível criar o token: {{message}}",
   },
   approval: {
     title: "Aprovar um login",
-    description: "{{app}} quer usar as ferramentas do Paseo em {{host}}.",
+    description: "{{app}} quer usar as ferramentas do Corso em {{host}}.",
     returnsTo: "Retorna para",
     codeHint: "Aprove apenas se a página de login mostrar o mesmo código.",
     approve: "Aprovar",
@@ -1133,37 +1133,37 @@ const ptBR: McpServerStrings = {
     tokenSteps: {
       hermes:
         "Crie um token abaixo.\nAdicione a configuração abaixo em ~/.hermes/config.yaml.\nNo Hermes, execute /reload mcp ou inicie uma nova sessão.",
-      openclaw: "Crie um token abaixo.\nExecute o comando abaixo para salvar o Paseo com o token.",
+      openclaw: "Crie um token abaixo.\nExecute o comando abaixo para salvar o Corso com o token.",
       "claude-code": "Crie um token abaixo.\nExecute o comando abaixo em um terminal.",
       codex:
-        "Crie um token abaixo.\nExecute os comandos abaixo em um terminal.\nO Codex lê o token de PASEO_MCP_TOKEN ao iniciar, então defina essa variável também no perfil do seu shell.",
+        "Crie um token abaixo.\nExecute os comandos abaixo em um terminal.\nO Codex lê o token de CORSO_MCP_TOKEN ao iniciar, então defina essa variável também no perfil do seu shell.",
       cursor: "Crie um token abaixo.\nAdicione a configuração abaixo em ~/.cursor/mcp.json.",
       other:
         "Crie um token abaixo.\nAdicione um servidor MCP remoto com a URL de MCP e envie o token no cabeçalho Authorization como Bearer <token>.",
     },
     signInSteps: {
       hermes:
-        "Adicione a configuração abaixo em ~/.hermes/config.yaml.\nExecute hermes mcp login paseo em um terminal e aprove o login no Paseo.\nNo Hermes, execute /reload mcp ou inicie uma nova sessão.",
-      claude: "Escolha Abrir Claude e depois Add.\nEscolha Connect e aprove o login no Paseo.",
+        "Adicione a configuração abaixo em ~/.hermes/config.yaml.\nExecute hermes mcp login corso em um terminal e aprove o login no Corso.\nNo Hermes, execute /reload mcp ou inicie uma nova sessão.",
+      claude: "Escolha Abrir Claude e depois Add.\nEscolha Connect e aprove o login no Corso.",
       chatgpt:
-        "Copie a URL do MCP e escolha Abrir ChatGPT.\nEscolha + e depois Add custom MCP server. Cole a URL e escolha OAuth.\nCrie-o como plugin, instale-o e aprove o login no Paseo.",
-      poke: "Escolha Abrir Poke e adicione a integração.\nAprove o login no Paseo.",
-      grok: "Copie a mensagem e escolha Abrir Grok Bot.\nEnvie a mensagem para qualquer um dos seus Grok Bots e aprove o login no Paseo.\nTodos os seus Grok Bots compartilham a conexão.",
+        "Copie a URL do MCP e escolha Abrir ChatGPT.\nEscolha + e depois Add custom MCP server. Cole a URL e escolha OAuth.\nCrie-o como plugin, instale-o e aprove o login no Corso.",
+      poke: "Escolha Abrir Poke e adicione a integração.\nAprove o login no Corso.",
+      grok: "Copie a mensagem e escolha Abrir Grok Bot.\nEnvie a mensagem para qualquer um dos seus Grok Bots e aprove o login no Corso.\nTodos os seus Grok Bots compartilham a conexão.",
       "claude-code":
-        "Execute o comando abaixo em um terminal.\nNo Claude Code, execute /mcp, escolha paseo e faça login.\nAprove o login no Paseo.",
+        "Execute o comando abaixo em um terminal.\nNo Claude Code, execute /mcp, escolha corso e faça login.\nAprove o login no Corso.",
       cursor:
-        "Adicione a configuração abaixo em ~/.cursor/mcp.json.\nNas configurações de MCP do Cursor, faça login em paseo.\nAprove o login no Paseo.",
+        "Adicione a configuração abaixo em ~/.cursor/mcp.json.\nNas configurações de MCP do Cursor, faça login em corso.\nAprove o login no Corso.",
       openclaw:
-        "Execute os comandos onde o OpenClaw roda.\nAprove o login no Paseo quando ele abrir.",
+        "Execute os comandos onde o OpenClaw roda.\nAprove o login no Corso quando ele abrir.",
       codex:
-        "Execute os comandos abaixo em um terminal.\nO comando login abre um navegador. Faça login nele e aprove o login no Paseo.",
+        "Execute os comandos abaixo em um terminal.\nO comando login abre um navegador. Faça login nele e aprove o login no Corso.",
       other:
-        "Adicione um servidor MCP remoto com a URL do MCP.\nFaça login quando o app pedir e aprove o login no Paseo.",
+        "Adicione um servidor MCP remoto com a URL do MCP.\nFaça login quando o app pedir e aprove o login no Corso.",
     },
     noAuthSteps: {
       hermes:
         "Adicione a configuração abaixo em ~/.hermes/config.yaml.\nNo Hermes, execute /reload mcp ou inicie uma nova sessão.",
-      openclaw: "Execute o comando abaixo para salvar o Paseo.",
+      openclaw: "Execute o comando abaixo para salvar o Corso.",
       "claude-code": "Execute o comando abaixo em um terminal.",
       codex: "Execute o comando abaixo em um terminal.",
       cursor: "Adicione a configuração abaixo em ~/.cursor/mcp.json.",
@@ -1180,7 +1180,7 @@ const ru: McpServerStrings = {
   server: {
     section: "Сервер",
     enable: "Включить MCP-сервер",
-    enableHint: "Предоставляет инструменты Paseo по HTTP по пути /mcp на этом хосте",
+    enableHint: "Предоставляет инструменты Corso по HTTP по пути /mcp на этом хосте",
     statusListening: "Слушает",
     statusStopped: "Остановлен",
     saveFailed: "Не удалось сохранить: {{message}}",
@@ -1267,12 +1267,12 @@ const ru: McpServerStrings = {
     namePlaceholder: "Моё приложение",
     create: "Создать токен",
     copyNow:
-      "Скопируйте токен сейчас. Paseo хранит только его отпечаток и не сможет показать его снова.",
+      "Скопируйте токен сейчас. Corso хранит только его отпечаток и не сможет показать его снова.",
     failed: "Не удалось создать токен: {{message}}",
   },
   approval: {
     title: "Подтвердить вход",
-    description: "{{app}} хочет использовать инструменты Paseo на {{host}}.",
+    description: "{{app}} хочет использовать инструменты Corso на {{host}}.",
     returnsTo: "Возврат на",
     codeHint: "Подтверждайте, только если на странице входа показан тот же код.",
     approve: "Подтвердить",
@@ -1301,38 +1301,38 @@ const ru: McpServerStrings = {
     tokenSteps: {
       hermes:
         "Создайте токен ниже.\nДобавьте настройку ниже в ~/.hermes/config.yaml.\nВ Hermes выполните /reload mcp или начните новый сеанс.",
-      openclaw: "Создайте токен ниже.\nВыполните команду ниже, чтобы сохранить Paseo с токеном.",
+      openclaw: "Создайте токен ниже.\nВыполните команду ниже, чтобы сохранить Corso с токеном.",
       "claude-code": "Создайте токен ниже.\nВыполните команду ниже в терминале.",
       codex:
-        "Создайте токен ниже.\nВыполните команды ниже в терминале.\nCodex читает токен из PASEO_MCP_TOKEN при запуске, поэтому задайте эту переменную и в профиле оболочки.",
+        "Создайте токен ниже.\nВыполните команды ниже в терминале.\nCodex читает токен из CORSO_MCP_TOKEN при запуске, поэтому задайте эту переменную и в профиле оболочки.",
       cursor: "Создайте токен ниже.\nДобавьте настройку ниже в ~/.cursor/mcp.json.",
       other:
         "Создайте токен ниже.\nДобавьте удалённый MCP-сервер с URL MCP и отправляйте токен в заголовке Authorization в виде Bearer <token>.",
     },
     signInSteps: {
       hermes:
-        "Добавьте настройку ниже в ~/.hermes/config.yaml.\nВыполните hermes mcp login paseo в терминале, затем подтвердите вход в Paseo.\nВ Hermes выполните /reload mcp или начните новый сеанс.",
+        "Добавьте настройку ниже в ~/.hermes/config.yaml.\nВыполните hermes mcp login corso в терминале, затем подтвердите вход в Corso.\nВ Hermes выполните /reload mcp или начните новый сеанс.",
       claude:
-        "Выберите «Открыть Claude», затем «Add».\nВыберите «Connect», затем подтвердите вход в Paseo.",
+        "Выберите «Открыть Claude», затем «Add».\nВыберите «Connect», затем подтвердите вход в Corso.",
       chatgpt:
-        "Скопируйте URL MCP, затем выберите «Открыть ChatGPT».\nВыберите «+», затем «Add custom MCP server». Вставьте URL и выберите OAuth.\nСоздайте его как плагин, установите, затем подтвердите вход в Paseo.",
-      poke: "Выберите «Открыть Poke», затем добавьте интеграцию.\nПодтвердите вход в Paseo.",
-      grok: "Скопируйте сообщение, затем выберите «Открыть Grok Bot».\nОтправьте сообщение любому из ваших Grok Bots, затем подтвердите вход в Paseo.\nВсе ваши Grok Bots используют одно подключение.",
+        "Скопируйте URL MCP, затем выберите «Открыть ChatGPT».\nВыберите «+», затем «Add custom MCP server». Вставьте URL и выберите OAuth.\nСоздайте его как плагин, установите, затем подтвердите вход в Corso.",
+      poke: "Выберите «Открыть Poke», затем добавьте интеграцию.\nПодтвердите вход в Corso.",
+      grok: "Скопируйте сообщение, затем выберите «Открыть Grok Bot».\nОтправьте сообщение любому из ваших Grok Bots, затем подтвердите вход в Corso.\nВсе ваши Grok Bots используют одно подключение.",
       "claude-code":
-        "Выполните команду ниже в терминале.\nВ Claude Code выполните /mcp, выберите paseo и войдите.\nПодтвердите вход в Paseo.",
+        "Выполните команду ниже в терминале.\nВ Claude Code выполните /mcp, выберите corso и войдите.\nПодтвердите вход в Corso.",
       cursor:
-        "Добавьте настройку ниже в ~/.cursor/mcp.json.\nВ настройках MCP в Cursor войдите в paseo.\nПодтвердите вход в Paseo.",
+        "Добавьте настройку ниже в ~/.cursor/mcp.json.\nВ настройках MCP в Cursor войдите в corso.\nПодтвердите вход в Corso.",
       openclaw:
-        "Выполните команды там, где работает OpenClaw.\nКогда откроется вход, подтвердите его в Paseo.",
+        "Выполните команды там, где работает OpenClaw.\nКогда откроется вход, подтвердите его в Corso.",
       codex:
-        "Выполните команды ниже в терминале.\nКоманда login откроет браузер. Войдите там, затем подтвердите вход в Paseo.",
+        "Выполните команды ниже в терминале.\nКоманда login откроет браузер. Войдите там, затем подтвердите вход в Corso.",
       other:
-        "Добавьте удалённый MCP-сервер с URL MCP.\nВойдите, когда приложение попросит, затем подтвердите вход в Paseo.",
+        "Добавьте удалённый MCP-сервер с URL MCP.\nВойдите, когда приложение попросит, затем подтвердите вход в Corso.",
     },
     noAuthSteps: {
       hermes:
         "Добавьте настройку ниже в ~/.hermes/config.yaml.\nВ Hermes выполните /reload mcp или начните новый сеанс.",
-      openclaw: "Выполните команду ниже, чтобы сохранить Paseo.",
+      openclaw: "Выполните команду ниже, чтобы сохранить Corso.",
       "claude-code": "Выполните команду ниже в терминале.",
       codex: "Выполните команду ниже в терминале.",
       cursor: "Добавьте настройку ниже в ~/.cursor/mcp.json.",
@@ -1349,7 +1349,7 @@ const zhCN: McpServerStrings = {
   server: {
     section: "服务器",
     enable: "启用 MCP 服务器",
-    enableHint: "在此主机的 /mcp 路径通过 HTTP 提供 Paseo 工具",
+    enableHint: "在此主机的 /mcp 路径通过 HTTP 提供 Corso 工具",
     statusListening: "监听中",
     statusStopped: "已停止",
     saveFailed: "无法保存：{{message}}",
@@ -1432,12 +1432,12 @@ const zhCN: McpServerStrings = {
     name: "名称",
     namePlaceholder: "我的应用",
     create: "创建令牌",
-    copyNow: "请立即复制此令牌。Paseo 只保留其指纹，无法再次显示。",
+    copyNow: "请立即复制此令牌。Corso 只保留其指纹，无法再次显示。",
     failed: "无法创建令牌：{{message}}",
   },
   approval: {
     title: "批准登录",
-    description: "{{app}} 想在 {{host}} 上使用 Paseo 工具。",
+    description: "{{app}} 想在 {{host}} 上使用 Corso 工具。",
     returnsTo: "返回至",
     codeHint: "仅在登录页面显示相同代码时批准。",
     approve: "批准",
@@ -1465,35 +1465,35 @@ const zhCN: McpServerStrings = {
     tokenSteps: {
       hermes:
         "在下方创建令牌。\n将下方配置添加到 ~/.hermes/config.yaml。\n在 Hermes 中运行 /reload mcp，或开始新会话。",
-      openclaw: "在下方创建令牌。\n运行下方命令，带令牌保存 Paseo。",
+      openclaw: "在下方创建令牌。\n运行下方命令，带令牌保存 Corso。",
       "claude-code": "在下方创建令牌。\n在终端中运行下方命令。",
       codex:
-        "在下方创建令牌。\n在终端中运行下方命令。\nCodex 启动时从 PASEO_MCP_TOKEN 读取令牌，因此也请在 shell 配置文件中设置该变量。",
+        "在下方创建令牌。\n在终端中运行下方命令。\nCodex 启动时从 CORSO_MCP_TOKEN 读取令牌，因此也请在 shell 配置文件中设置该变量。",
       cursor: "在下方创建令牌。\n将下方配置添加到 ~/.cursor/mcp.json。",
       other:
         "在下方创建令牌。\n使用 MCP URL 添加远程 MCP 服务器，并在 Authorization 请求头中以 Bearer <token> 发送令牌。",
     },
     signInSteps: {
       hermes:
-        "将下方配置添加到 ~/.hermes/config.yaml。\n在终端运行 hermes mcp login paseo，然后在 Paseo 中批准登录。\n在 Hermes 中运行 /reload mcp，或开始新会话。",
-      claude: "选择“打开 Claude”，然后选择 Add。\n选择 Connect，然后在 Paseo 中批准登录。",
+        "将下方配置添加到 ~/.hermes/config.yaml。\n在终端运行 hermes mcp login corso，然后在 Corso 中批准登录。\n在 Hermes 中运行 /reload mcp，或开始新会话。",
+      claude: "选择“打开 Claude”，然后选择 Add。\n选择 Connect，然后在 Corso 中批准登录。",
       chatgpt:
-        "复制 MCP URL，然后选择“打开 ChatGPT”。\n选择 +，然后选择 Add custom MCP server。粘贴 URL 并选择 OAuth。\n将其创建为插件并安装，然后在 Paseo 中批准登录。",
-      poke: "选择“打开 Poke”，然后添加集成。\n在 Paseo 中批准登录。",
-      grok: "复制消息，然后选择“打开 Grok Bot”。\n将消息发送给任意一个 Grok Bot，然后在 Paseo 中批准登录。\n你的所有 Grok Bot 共享此连接。",
+        "复制 MCP URL，然后选择“打开 ChatGPT”。\n选择 +，然后选择 Add custom MCP server。粘贴 URL 并选择 OAuth。\n将其创建为插件并安装，然后在 Corso 中批准登录。",
+      poke: "选择“打开 Poke”，然后添加集成。\n在 Corso 中批准登录。",
+      grok: "复制消息，然后选择“打开 Grok Bot”。\n将消息发送给任意一个 Grok Bot，然后在 Corso 中批准登录。\n你的所有 Grok Bot 共享此连接。",
       "claude-code":
-        "在终端中运行下方命令。\n在 Claude Code 中运行 /mcp，选择 paseo 并登录。\n在 Paseo 中批准登录。",
+        "在终端中运行下方命令。\n在 Claude Code 中运行 /mcp，选择 corso 并登录。\n在 Corso 中批准登录。",
       cursor:
-        "将下方配置添加到 ~/.cursor/mcp.json。\n在 Cursor 的 MCP 设置中登录 paseo。\n在 Paseo 中批准登录。",
-      openclaw: "在运行 OpenClaw 的地方运行这些命令。\n登录打开后，在 Paseo 中批准登录。",
+        "将下方配置添加到 ~/.cursor/mcp.json。\n在 Cursor 的 MCP 设置中登录 corso。\n在 Corso 中批准登录。",
+      openclaw: "在运行 OpenClaw 的地方运行这些命令。\n登录打开后，在 Corso 中批准登录。",
       codex:
-        "在终端中运行下方命令。\nlogin 命令会打开浏览器。在那里登录，然后在 Paseo 中批准登录。",
-      other: "使用 MCP URL 添加远程 MCP 服务器。\n在应用提示时登录，然后在 Paseo 中批准登录。",
+        "在终端中运行下方命令。\nlogin 命令会打开浏览器。在那里登录，然后在 Corso 中批准登录。",
+      other: "使用 MCP URL 添加远程 MCP 服务器。\n在应用提示时登录，然后在 Corso 中批准登录。",
     },
     noAuthSteps: {
       hermes:
         "将下方配置添加到 ~/.hermes/config.yaml。\n在 Hermes 中运行 /reload mcp，或开始新会话。",
-      openclaw: "运行下方命令保存 Paseo。",
+      openclaw: "运行下方命令保存 Corso。",
       "claude-code": "在终端中运行下方命令。",
       codex: "在终端中运行下方命令。",
       cursor: "将下方配置添加到 ~/.cursor/mcp.json。",

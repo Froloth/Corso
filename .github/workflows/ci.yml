@@ -99,7 +99,7 @@ jobs:
 
       - name: Test lint rules
         if: ${{ !cancelled() && steps.install.outcome == 'success' && (needs.changes.outputs.full != 'false' || needs.changes.outputs.quality != 'false') }}
-        run: node --test scripts/oxlint/paseo-plugin.test.mjs
+        run: node --test scripts/oxlint/corso-plugin.test.mjs
 
       - name: Build relay
         if: ${{ !cancelled() && steps.install.outcome == 'success' && (needs.changes.outputs.full != 'false' || needs.changes.outputs.relay != 'false') }}
@@ -107,7 +107,7 @@ jobs:
 
       - name: Run relay tests
         if: ${{ !cancelled() && steps.install.outcome == 'success' && (needs.changes.outputs.full != 'false' || needs.changes.outputs.relay != 'false') }}
-        run: npm run test --workspace=@getpaseo/relay
+        run: npm run test --workspace=@corso/relay
 
       - name: Build client dependencies
         if: ${{ !cancelled() && steps.install.outcome == 'success' && (needs.changes.outputs.full != 'false' || needs.changes.outputs.sdk != 'false') }}
@@ -119,19 +119,19 @@ jobs:
 
       - name: Run plugin SDK tests
         if: ${{ !cancelled() && steps.install.outcome == 'success' && (needs.changes.outputs.full != 'false' || needs.changes.outputs.sdk != 'false') }}
-        run: npm run test --workspace=@getpaseo/plugin
+        run: npm run test --workspace=@corso/plugin
 
       - name: Run protocol tests
         if: ${{ !cancelled() && steps.install.outcome == 'success' && (needs.changes.outputs.full != 'false' || needs.changes.outputs.sdk != 'false') }}
-        run: npm run test --workspace=@getpaseo/protocol
+        run: npm run test --workspace=@corso/protocol
 
       - name: Run client tests
         if: ${{ !cancelled() && steps.install.outcome == 'success' && (needs.changes.outputs.full != 'false' || needs.changes.outputs.sdk != 'false') }}
-        run: npm run test --workspace=@getpaseo/client
+        run: npm run test --workspace=@corso/client
 
       - name: Run highlight tests
         if: ${{ !cancelled() && steps.install.outcome == 'success' && (needs.changes.outputs.full != 'false' || needs.changes.outputs.sdk != 'false') }}
-        run: npm run test --workspace=@getpaseo/highlight
+        run: npm run test --workspace=@corso/highlight
 
       - name: Build workflows package
         if: ${{ !cancelled() && steps.install.outcome == 'success' && (needs.changes.outputs.full != 'false' || needs.changes.outputs.sdk != 'false') }}
@@ -139,11 +139,11 @@ jobs:
 
       - name: Run workflows tests
         if: ${{ !cancelled() && steps.install.outcome == 'success' && (needs.changes.outputs.full != 'false' || needs.changes.outputs.sdk != 'false') }}
-        run: npm run test --workspace=@getpaseo/workflows
+        run: npm run test --workspace=@corso/workflows
 
       - name: Typecheck client examples
         if: ${{ !cancelled() && steps.install.outcome == 'success' && (needs.changes.outputs.full != 'false' || needs.changes.outputs.sdk != 'false') }}
-        run: npm run typecheck:examples --workspace=@getpaseo/client
+        run: npm run typecheck:examples --workspace=@corso/client
 
       - name: Install Nix
         if: ${{ !cancelled() && steps.install.outcome == 'success' && (needs.changes.outputs.full != 'false' || needs.changes.outputs.nix_hash != 'false') }}
@@ -211,13 +211,13 @@ jobs:
           cache: "npm"
 
       - name: Install dependencies
-        run: node scripts/npm-retry.mjs ci --include-workspace-root --workspace=@getpaseo/plugin
+        run: node scripts/npm-retry.mjs ci --include-workspace-root --workspace=@corso/plugin
 
       - name: Build plugin SDK
         run: npm run build:client && npm run build:plugin
 
       - name: Run plugin SDK tests
-        run: npm run test --workspace=@getpaseo/plugin
+        run: npm run test --workspace=@corso/plugin
 
   typecheck:
     name: typecheck
@@ -252,9 +252,9 @@ jobs:
 
       - name: Verify public package contents
         run: |
-          npm pack --dry-run --ignore-scripts --workspace=@getpaseo/protocol
-          npm pack --dry-run --ignore-scripts --workspace=@getpaseo/client
-          npm pack --dry-run --ignore-scripts --workspace=@getpaseo/server
+          npm pack --dry-run --ignore-scripts --workspace=@corso/protocol
+          npm pack --dry-run --ignore-scripts --workspace=@corso/client
+          npm pack --dry-run --ignore-scripts --workspace=@corso/server
 
   # The locked Playwright installers do not support ubuntu-latest's Ubuntu 26.04.
   website-tests:
@@ -304,7 +304,7 @@ jobs:
           fi
 
       - name: Run website E2E tests
-        run: npm run test:e2e --workspace=@getpaseo/website
+        run: npm run test:e2e --workspace=@corso/website
 
       - name: Upload website test artifacts
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -350,7 +350,7 @@ jobs:
         name: Install dependencies
         run: >-
           node scripts/npm-retry.mjs ci --include-workspace-root
-          --workspace=@getpaseo/server --workspace=@getpaseo/cli --workspace=@getpaseo/builtin-plugins
+          --workspace=@corso/server --workspace=@corso/cli --workspace=@corso/builtin-plugins
 
       - &server_agent_clis
         name: Install agent CLIs for provider tests
@@ -363,19 +363,19 @@ jobs:
 
       - name: Run server tests
         if: ${{ needs.changes.outputs.full != 'false' || needs.changes.outputs.server != 'false' }}
-        run: npm run test --workspace=@getpaseo/server
+        run: npm run test --workspace=@corso/server
         env: &server_test_env
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
 
       - &server_plugin_tests
         name: Run built-in plugin tests
         if: ${{ needs.changes.outputs.full != 'false' || needs.changes.outputs.server != 'false' }}
-        run: npm run test --workspace=@getpaseo/builtin-plugins
+        run: npm run test --workspace=@corso/builtin-plugins
 
       - &server_hub_contract
         name: Run Hub CLI/daemon contract
         if: ${{ needs.changes.outputs.full == 'false' && needs.changes.outputs.server == 'false' && needs.changes.outputs.hub != 'false' }}
-        run: npm run test:hub-cli-contract --workspace=@getpaseo/server
+        run: npm run test:hub-cli-contract --workspace=@corso/server
 
   server-tests-windows:
     name: server-tests (windows-latest)
@@ -394,7 +394,7 @@ jobs:
 
       - name: Run server unit tests (shard 2/2)
         if: ${{ needs.changes.outputs.full != 'false' || needs.changes.outputs.server != 'false' }}
-        run: npm run test:unit --workspace=@getpaseo/server -- --shard=2/2
+        run: npm run test:unit --workspace=@corso/server -- --shard=2/2
         env: *server_test_env
 
       - *server_plugin_tests
@@ -418,11 +418,11 @@ jobs:
       - *server_build
 
       - name: Run server unit tests (shard 1/2)
-        run: npm run test:unit --workspace=@getpaseo/server -- --shard=1/2
+        run: npm run test:unit --workspace=@corso/server -- --shard=1/2
         env: *server_test_env
 
       - name: Run server integration tests
-        run: npm run test:integration --workspace=@getpaseo/server
+        run: npm run test:integration --workspace=@corso/server
         env: *server_test_env
 
   # Keep this job scoped to regressions reported on macOS.
@@ -446,7 +446,7 @@ jobs:
 
       - name: Run macOS regression tests
         run: |
-          npm run test:unit --workspace=@getpaseo/server -- \
+          npm run test:unit --workspace=@corso/server -- \
             src/server/file-observer \
             src/server/workspace-reconciliation-observation.test.ts \
             src/utils/checkout-git-identity.test.ts \
@@ -464,7 +464,7 @@ jobs:
 
       - name: Verify plugin compiler children are reaped
         run: |
-          npm run test:unit --workspace=@getpaseo/server -- \
+          npm run test:unit --workspace=@corso/server -- \
             src/server/plugins/index.posix.test.ts \
             -t "reaps compiler children" --bail=1
 
@@ -492,7 +492,7 @@ jobs:
         run: npm run build:server
 
       - name: Run desktop tests
-        run: npm run test --workspace=@getpaseo/desktop
+        run: npm run test --workspace=@corso/desktop
 
       - name: Install virtual display
         if: ${{ runner.os == 'Linux' }}
@@ -515,8 +515,8 @@ jobs:
       - name: Export Electron web app
         if: ${{ runner.os == 'Linux' }}
         run: |
-          npm run build --workspace=@getpaseo/expo-two-way-audio
-          cd packages/app && PASEO_WEB_PLATFORM=electron npx expo export --platform web
+          npm run build --workspace=@corso/expo-two-way-audio
+          cd packages/app && CORSO_WEB_PLATFORM=electron npx expo export --platform web
 
       - name: Verify Windows daemon process control
         if: ${{ runner.os == 'Windows' }}
@@ -524,9 +524,9 @@ jobs:
 
       - name: Run desktop lifecycle E2E (Linux)
         if: ${{ runner.os == 'Linux' }}
-        run: xvfb-run -a --server-args="-screen 0 1280x800x24" npm run test:e2e:lifecycle --workspace=@getpaseo/desktop
+        run: xvfb-run -a --server-args="-screen 0 1280x800x24" npm run test:e2e:lifecycle --workspace=@corso/desktop
         env:
-          PASEO_DESKTOP_LIFECYCLE_ARTIFACT_DIR: ${{ runner.temp }}/desktop-lifecycle
+          CORSO_DESKTOP_LIFECYCLE_ARTIFACT_DIR: ${{ runner.temp }}/desktop-lifecycle
 
       - name: Upload desktop lifecycle screenshots
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -539,21 +539,21 @@ jobs:
 
       - name: Run desktop lifecycle E2E (Windows)
         if: ${{ runner.os == 'Windows' }}
-        run: npm run test:e2e:lifecycle --workspace=@getpaseo/desktop
+        run: npm run test:e2e:lifecycle --workspace=@corso/desktop
 
       - name: Run desktop renderer E2E
         if: ${{ runner.os == 'Linux' }}
-        run: npm run test:e2e:renderer --workspace=@getpaseo/desktop
+        run: npm run test:e2e:renderer --workspace=@corso/desktop
         env:
           E2E_WORKERS: "3"
           E2E_WEB_DIST_DIR: packages/app/dist
 
       - name: Run desktop browser E2E
         if: ${{ runner.os == 'Linux' }}
-        run: npm run test:e2e:browser-tabs --workspace=@getpaseo/desktop
+        run: npm run test:e2e:browser-tabs --workspace=@corso/desktop
         env:
           E2E_WEB_DIST_DIR: packages/app/dist
-          PASEO_DESKTOP_BROWSER_E2E_ARTIFACT_DIR: ${{ runner.temp }}/desktop-browser-e2e
+          CORSO_DESKTOP_BROWSER_E2E_ARTIFACT_DIR: ${{ runner.temp }}/desktop-browser-e2e
 
       - name: Upload desktop browser diagnostics
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -598,7 +598,7 @@ jobs:
         run: npm run build:app-deps
 
       - name: Run app unit tests
-        run: npm run test --workspace=@getpaseo/app
+        run: npm run test --workspace=@corso/app
 
       # The highlighter needs the tree-sitter grammars that `npm ci` downloads.
       - name: Test the native markdown C++
@@ -656,8 +656,8 @@ jobs:
       - name: Build server and static web export
         run: |
           npx concurrently --kill-others-on-fail --names server,web \
-            "npm run build --workspace=@getpaseo/server && npm run build --workspace=@getpaseo/cli" \
-            "cd packages/app && PASEO_WEB_PROFILING=1 npx expo export --platform web"
+            "npm run build --workspace=@corso/server && npm run build --workspace=@corso/cli" \
+            "cd packages/app && CORSO_WEB_PROFILING=1 npx expo export --platform web"
 
       - name: Package E2E build outputs
         run: |
@@ -739,7 +739,7 @@ jobs:
         run: node scripts/npm-retry.mjs install -g @anthropic-ai/claude-code @openai/codex@0.105.0 opencode-ai
 
       - name: Run Playwright E2E tests
-        run: npm run test:e2e --workspace=@getpaseo/app -- --shard=${{ env.PLAYWRIGHT_SHARD }}
+        run: npm run test:e2e --workspace=@corso/app -- --shard=${{ env.PLAYWRIGHT_SHARD }}
         env:
           NODE_COMPILE_CACHE: ${{ runner.temp }}/node-compile-cache
           E2E_WORKERS: "3"
@@ -833,11 +833,11 @@ jobs:
     if: ${{ !cancelled() && (needs.changes.outputs.full != 'false' || needs.changes.outputs.cli != 'false') }}
     runs-on: ubuntu-latest
     env:
-      PASEO_LOCAL_SPEECH_AUTO_DOWNLOAD: "0"
-      PASEO_DICTATION_ENABLED: "0"
-      PASEO_VOICE_MODE_ENABLED: "0"
-      PASEO_CLI_TEST_SHARD: "1"
-      PASEO_CLI_TEST_SHARD_TOTAL: "3"
+      CORSO_LOCAL_SPEECH_AUTO_DOWNLOAD: "0"
+      CORSO_DICTATION_ENABLED: "0"
+      CORSO_VOICE_MODE_ENABLED: "0"
+      CORSO_CLI_TEST_SHARD: "1"
+      CORSO_CLI_TEST_SHARD_TOTAL: "3"
     steps: &cli_test_steps
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
@@ -853,19 +853,19 @@ jobs:
 
       # The local runner builds its dependencies and shards its own E2E files.
       - name: Run CLI E2E tests
-        run: npm run test:local --workspace=@getpaseo/cli
+        run: npm run test:local --workspace=@corso/cli
         env:
           NODE_COMPILE_CACHE: ${{ runner.temp }}/node-compile-cache
 
-      # Source tests do not read PASEO_CLI_TEST_SHARD. Run them once, on shard 1/3
+      # Source tests do not read CORSO_CLI_TEST_SHARD. Run them once, on shard 1/3
       # (shorter than shard 2/3's E2E load), after its runner has built the server stack.
       - name: Run CLI source tests
-        if: ${{ env.PASEO_CLI_TEST_SHARD == '1' }}
-        run: npm run test:unit --workspace=@getpaseo/cli
+        if: ${{ env.CORSO_CLI_TEST_SHARD == '1' }}
+        run: npm run test:unit --workspace=@corso/cli
 
       # The dependency watchers write build outputs, so run them after the parallel CLI tests.
       - name: Run dev watch shutdown regression
-        if: ${{ env.PASEO_CLI_TEST_SHARD == '3' }}
+        if: ${{ env.CORSO_CLI_TEST_SHARD == '3' }}
         run: node --import tsx packages/cli/tests/23-daemon-sigint-supervisor.test.ts --dev-watch
 
   cli-tests-2:
@@ -874,11 +874,11 @@ jobs:
     if: ${{ !cancelled() && (needs.changes.outputs.full != 'false' || needs.changes.outputs.cli != 'false') }}
     runs-on: ubuntu-latest
     env:
-      PASEO_LOCAL_SPEECH_AUTO_DOWNLOAD: "0"
-      PASEO_DICTATION_ENABLED: "0"
-      PASEO_VOICE_MODE_ENABLED: "0"
-      PASEO_CLI_TEST_SHARD: "2"
-      PASEO_CLI_TEST_SHARD_TOTAL: "3"
+      CORSO_LOCAL_SPEECH_AUTO_DOWNLOAD: "0"
+      CORSO_DICTATION_ENABLED: "0"
+      CORSO_VOICE_MODE_ENABLED: "0"
+      CORSO_CLI_TEST_SHARD: "2"
+      CORSO_CLI_TEST_SHARD_TOTAL: "3"
     steps: *cli_test_steps
 
   cli-tests-3:
@@ -887,9 +887,9 @@ jobs:
     if: ${{ !cancelled() && (needs.changes.outputs.full != 'false' || needs.changes.outputs.cli != 'false') }}
     runs-on: ubuntu-latest
     env:
-      PASEO_LOCAL_SPEECH_AUTO_DOWNLOAD: "0"
-      PASEO_DICTATION_ENABLED: "0"
-      PASEO_VOICE_MODE_ENABLED: "0"
-      PASEO_CLI_TEST_SHARD: "3"
-      PASEO_CLI_TEST_SHARD_TOTAL: "3"
+      CORSO_LOCAL_SPEECH_AUTO_DOWNLOAD: "0"
+      CORSO_DICTATION_ENABLED: "0"
+      CORSO_VOICE_MODE_ENABLED: "0"
+      CORSO_CLI_TEST_SHARD: "3"
+      CORSO_CLI_TEST_SHARD_TOTAL: "3"
     steps: *cli_test_steps

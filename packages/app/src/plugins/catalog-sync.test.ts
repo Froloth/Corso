@@ -1,6 +1,6 @@
 import appPackage from "../../package.json";
 import { afterEach, expect, it } from "vitest";
-import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import { DaemonClient } from "@corso/client/internal/daemon-client";
 import type { HostRuntimeSnapshot } from "@/runtime/host-runtime";
 import type { DaemonServerInfo } from "@/stores/session-store";
 import { createPluginAudioOutput } from "./audio-output";
@@ -18,7 +18,7 @@ type Observer = Parameters<Observation["subscribe"]>[0];
 function memoryStorage(initial?: Record<string, Record<string, "approved" | "declined">>) {
   const values = new Map<string, string>();
   if (initial) {
-    values.set("@paseo:plugin-execution-approvals", JSON.stringify(initial));
+    values.set("@corso:plugin-execution-approvals", JSON.stringify(initial));
   }
   return {
     async getItem(key: string) {
@@ -218,7 +218,7 @@ function probeCatalog(id: string): Catalog {
   return [
     {
       id,
-      requirements: { paseo: `>=${appPackage.version}` },
+      requirements: { corso: `>=${appPackage.version}` },
       clientBundle: `(function() { return { default: function(plugin) {
         plugin.addTimelineTransformer({
           id: "probe",
@@ -255,7 +255,7 @@ function createHarness(initialApprovals?: Record<string, Record<string, "approve
       evaluations += 1;
       return {
         hosts: createPluginHosts(hosts, installation.lifetime.signal),
-        paseo: getPluginClientApi(installation).paseo,
+        corso: getPluginClientApi(installation).corso,
         i18n: installation.i18n,
         rpc: async () => {
           throw new Error("Unexpected runtime RPC");
@@ -417,9 +417,9 @@ it("preserves unchanged installations across C1 -> C2 make-before-break client s
   expect(h.registry.getCatalogStatus("host-a")).toBe("ready");
   expect(statusChanges).not.toContain("loading");
 
-  // RPCs and Paseo calls route transparently to C2.
+  // RPCs and Corso calls route transparently to C2.
   await expect(firstInstallation.invoke("ping", { ok: true })).resolves.toEqual({ from: "second" });
-  await expect(firstInstallation.paseo.config.get()).resolves.toMatchObject({
+  await expect(firstInstallation.corso.config.get()).resolves.toMatchObject({
     requestId: "cfg-second",
   });
 });
@@ -456,7 +456,7 @@ it("preserves installations, catalogStatus, and pending approvals across C1 -> n
 
   // Calls while disconnected reject cleanly without tearing down the plugin.
   await expect(installation.invoke("ping", {})).rejects.toThrow("disconnected");
-  expect(() => installation.paseo.config.get()).toThrow("disconnected");
+  expect(() => installation.corso.config.get()).toThrow("disconnected");
 
   // Failover step 2: C2 connects.
   h.hosts.setHost("host-a", { client: secondClient, connected: true });
@@ -472,7 +472,7 @@ it("preserves installations, catalogStatus, and pending approvals across C1 -> n
 
   // Calls now hit C2 and new catalog updates on C2 are observed.
   await expect(installation.invoke("ping", {})).resolves.toEqual({ from: "second" });
-  await expect(installation.paseo.config.get()).resolves.toMatchObject({
+  await expect(installation.corso.config.get()).resolves.toMatchObject({
     requestId: "cfg-second",
   });
   secondClient.catalog = [];

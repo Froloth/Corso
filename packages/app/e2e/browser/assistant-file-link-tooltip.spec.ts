@@ -157,10 +157,10 @@ test("chat Markdown links show destination and title tooltips on hover and keybo
     title: "Markdown link tooltips",
     featureValues: {
       mockStreamingAssistantResponse: [
-        "Visit [Paseo Docs](https://paseo.sh/docs),",
-        '[API](https://paseo.sh/api "API Reference"),',
+        "Visit [Corso Docs](https://corso.invalid/docs),",
+        '[API](https://corso.invalid/api "API Reference"),',
         "[editor](vscode://file/tmp/a.ts),",
-        "[worker](paseo://h/srv-1/agent/agent-2),",
+        "[worker](corso://h/srv-1/agent/agent-2),",
         "[the guide](./guide.md),",
         "and https://example.com.",
       ].join(" "),
@@ -174,17 +174,17 @@ test("chat Markdown links show destination and title tooltips on hover and keybo
     await agent.client.waitForFinish(agent.agentId, 30_000);
     await expect(page.getByRole("textbox", { name: "Message agent..." }).first()).toBeEnabled();
 
-    await test.step("aliased external, titled, custom-scheme, paseo://, and file links show tooltips on hover", async () => {
-      await expectLinkTooltipOnHover(page, "Paseo Docs", ["https://paseo.sh/docs"]);
+    await test.step("aliased external, titled, custom-scheme, corso://, and file links show tooltips on hover", async () => {
+      await expectLinkTooltipOnHover(page, "Corso Docs", ["https://corso.invalid/docs"]);
       await leaveFileLink(page);
 
-      await expectLinkTooltipOnHover(page, "API", ["API Reference", "https://paseo.sh/api"]);
+      await expectLinkTooltipOnHover(page, "API", ["API Reference", "https://corso.invalid/api"]);
       await leaveFileLink(page);
 
       await expectLinkTooltipOnHover(page, "editor", ["vscode://file/tmp/a.ts"]);
       await leaveFileLink(page);
 
-      await expectLinkTooltipOnHover(page, "worker", ["paseo://h/srv-1/agent/agent-2"]);
+      await expectLinkTooltipOnHover(page, "worker", ["corso://h/srv-1/agent/agent-2"]);
       await leaveFileLink(page);
 
       await expectLinkTooltipOnHover(page, "the guide", ["guide.md"]);
@@ -201,13 +201,13 @@ test("chat Markdown links show destination and title tooltips on hover and keybo
     });
 
     await test.step("keyboard Tab focus opens and closes destination tooltips", async () => {
-      await tabToLink(page, "Paseo Docs");
-      await expectOnlyTooltip(page, "https://paseo.sh/docs");
+      await tabToLink(page, "Corso Docs");
+      await expectOnlyTooltip(page, "https://corso.invalid/docs");
 
       await page.keyboard.press("Tab");
       await expect(page.getByRole("link", { name: "API", exact: true })).toBeFocused();
       await expectOnlyTooltip(page, "API Reference");
-      await expect(page.getByRole("tooltip")).toContainText("https://paseo.sh/api");
+      await expect(page.getByRole("tooltip")).toContainText("https://corso.invalid/api");
 
       await page.getByRole("textbox", { name: "Message agent..." }).first().click();
       await expect(page.getByRole("tooltip")).toHaveCount(0);

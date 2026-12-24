@@ -6,8 +6,8 @@ import { FORMER_ACP_PROVIDER_IDS } from "./former-acp-providers.js";
 import { PluginSessionHistory } from "./plugin-session-history.js";
 import { join, resolve as resolvePath } from "node:path";
 import type { Logger } from "pino";
-import type { JsonValue, ProviderOptions } from "@getpaseo/protocol/agent-types";
-import type { ProviderInstallationInspection } from "@getpaseo/protocol/messages";
+import type { JsonValue, ProviderOptions } from "@corso/protocol/agent-types";
+import type { ProviderInstallationInspection } from "@corso/protocol/messages";
 import { z } from "zod";
 import {
   PROVIDER_CAPABILITIES,
@@ -38,7 +38,7 @@ import {
   type ProviderSessionConfig,
   type ProviderContent,
   type ProviderTimelineItem,
-} from "@getpaseo/plugin/server/provider";
+} from "@corso/plugin/server/provider";
 import type {
   AgentCapabilityFlags,
   AgentClient,
@@ -108,8 +108,8 @@ let cachedPluginClientInfo: ProviderClientInfo | null = null;
 function resolvePluginClientInfo(): ProviderClientInfo {
   if (!cachedPluginClientInfo) {
     cachedPluginClientInfo = {
-      name: "paseo",
-      title: "Paseo",
+      name: "corso",
+      title: "Corso",
       version: resolveDaemonVersion(import.meta.url),
     };
   }
@@ -2440,7 +2440,7 @@ function agentCapabilities(capabilities: readonly string[]): AgentCapabilityFlag
     supportsSessionListing: supports("session.list"),
     supportsDynamicModes: supports("session.configure"),
     supportsMcpServers: true,
-    supportsNativePaseoTools: false,
+    supportsNativeCorsoTools: false,
     supportsAppendSystemPrompt: true,
     supportsReasoningStream: true,
     supportsToolInvocations: true,

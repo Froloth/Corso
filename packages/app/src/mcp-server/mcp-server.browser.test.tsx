@@ -3,8 +3,8 @@ import { createRoot, type Root } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { I18nextProvider } from "react-i18next";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { DaemonPermission, McpServerStatus } from "@getpaseo/protocol/messages";
-import type { TunnelProviderInfo } from "@getpaseo/protocol/tunnels";
+import type { DaemonPermission, McpServerStatus } from "@corso/protocol/messages";
+import type { TunnelProviderInfo } from "@corso/protocol/tunnels";
 import { ActionRegistryProvider, createActionRegistry, createActionScopeStore } from "@/actions";
 import { ToastProvider } from "@/contexts/toast-context";
 import { i18n } from "@/i18n/i18next";
@@ -466,7 +466,7 @@ describe("server settings", () => {
     );
 
     expect(byTestId("mcp-server-status").textContent).toContain("Listening");
-    expect(byTestId("mcp-server-url").textContent).toContain("http://127.0.0.1:6767/mcp");
+    expect(byTestId("mcp-server-url").textContent).toContain("http://127.0.0.1:7373/mcp");
     expect(byTestId("mcp-server-url").textContent).toContain("This computer");
     expect(tunnelRowText()).toContain("A public HTTPS URL for clients in the cloud");
     expect(byTestId("mcp-server-tunnel-add").textContent).toContain("Add tunnel");
@@ -514,7 +514,7 @@ describe("server settings", () => {
 
   it("never shows a saved tunnel as stopped while the server is on", async () => {
     const { model } = recordingModel();
-    const local = "http://127.0.0.1:6767/mcp";
+    const local = "http://127.0.0.1:7373/mcp";
     const tunnelUrl = "https://abc.tunnel.example";
 
     mount(<UrlsSection serverId="srv-1" model={model} status={tunnelStatus({})} />);
@@ -604,7 +604,7 @@ describe("server settings", () => {
         model={model}
         status={tunnelStatus(
           { state: "ready", url: shared, stability: "stable" },
-          { publicUrl: shared, mcpUrls: [`${shared}/mcp`, "http://127.0.0.1:6767/mcp"] },
+          { publicUrl: shared, mcpUrls: [`${shared}/mcp`, "http://127.0.0.1:7373/mcp"] },
         )}
       />,
     );
@@ -639,7 +639,7 @@ describe("server settings", () => {
         model={model}
         status={fakeStatus({
           publicUrl: custom,
-          mcpUrls: [`${custom}/mcp`, "http://127.0.0.1:6767/mcp"],
+          mcpUrls: [`${custom}/mcp`, "http://127.0.0.1:7373/mcp"],
         })}
       />,
     );
@@ -672,7 +672,7 @@ describe("setup guides", () => {
 
     await press("mcp-server-token-create");
     expect(byTestId("mcp-server-connect-snippet").textContent).toBe(
-      "claude mcp add --transport http paseo http://127.0.0.1:6767/mcp --header 'Authorization: Bearer pmcp_0123456789abcdef_secret'",
+      "claude mcp add --transport http corso http://127.0.0.1:7373/mcp --header 'Authorization: Bearer pmcp_0123456789abcdef_secret'",
     );
   });
 
@@ -684,7 +684,7 @@ describe("setup guides", () => {
     expect(byTestId("mcp-server-connect-no-auth")).toBeTruthy();
     expect(document.querySelector('[data-testid="mcp-server-token-create"]')).toBeNull();
     expect(byTestId("mcp-server-connect-snippet").textContent).toBe(
-      "codex mcp add paseo --url http://127.0.0.1:6767/mcp",
+      "codex mcp add corso --url http://127.0.0.1:7373/mcp",
     );
   });
 
@@ -701,7 +701,7 @@ describe("setup guides", () => {
     expect(document.querySelector('[data-testid="mcp-server-token-create"]')).toBeNull();
     expect(document.querySelector('[data-testid="mcp-server-connect-no-auth"]')).toBeNull();
     expect(byTestId("mcp-server-connect-snippet").textContent).toBe(
-      "codex mcp add paseo --url http://127.0.0.1:6767/mcp\ncodex mcp login paseo",
+      "codex mcp add corso --url http://127.0.0.1:7373/mcp\ncodex mcp login corso",
     );
   });
 
@@ -737,8 +737,8 @@ describe("setup guides", () => {
     expect(byTestId("mcp-server-connect-snippet").textContent).toBe(
       [
         "mcp_servers:",
-        "  paseo:",
-        '    url: "http://127.0.0.1:6767/mcp"',
+        "  corso:",
+        '    url: "http://127.0.0.1:7373/mcp"',
         "    headers:",
         '      Authorization: "Bearer pmcp_0123456789abcdef_secret"',
       ].join("\n"),

@@ -123,11 +123,11 @@ describe("Remote SSH desktop transport", () => {
   });
 
   it("strips AppImage runtime variables from the SSH child environment on Linux", () => {
-    const appDir = "/tmp/.mount_Paseo-ssh";
+    const appDir = "/tmp/.mount_Corso-ssh";
     const callerEnv: NodeJS.ProcessEnv = {
-      APPIMAGE: "/home/user/app/Paseo-x86_64.AppImage",
+      APPIMAGE: "/home/user/app/Corso-x86_64.AppImage",
       APPDIR: appDir,
-      ARGV0: "/home/user/app/Paseo-x86_64.AppImage",
+      ARGV0: "/home/user/app/Corso-x86_64.AppImage",
       OWD: "/home/user",
       APPIMAGE_LIBRARY_PATH: `${appDir}/usr/lib`,
       PATH: `${appDir}:/usr/bin`,
@@ -145,7 +145,7 @@ describe("Remote SSH desktop transport", () => {
     expect(sshEnv.PATH).toBe("/usr/bin");
     expect(sshEnv.LD_LIBRARY_PATH).toBe("/opt/lib");
     expect(sshEnv.HOME).toBe("/home/user");
-    expect(callerEnv.APPIMAGE).toBe("/home/user/app/Paseo-x86_64.AppImage");
+    expect(callerEnv.APPIMAGE).toBe("/home/user/app/Corso-x86_64.AppImage");
   });
 });
 
@@ -230,9 +230,9 @@ describe("local transport session lifecycle", () => {
     expect(events).toEqual([]);
   });
 
-  it("refreshes a rotated Windows owner pipe from paseo.pid on reconnect without falling back to TCP", async () => {
-    const oldPipe = "\\\\.\\pipe\\paseo-owner-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
-    const newPipe = "\\\\.\\pipe\\paseo-owner-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
+  it("refreshes a rotated Windows owner pipe from corso.pid on reconnect without falling back to TCP", async () => {
+    const oldPipe = "\\\\.\\pipe\\corso-owner-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+    const newPipe = "\\\\.\\pipe\\corso-owner-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
 
     expect(
       parseTransportTarget({
@@ -263,7 +263,7 @@ describe("local transport session lifecycle", () => {
     ).resolves.toBe(oldPipe);
 
     // Non-owner custom pipes are dialed verbatim.
-    const customPipe = "\\\\.\\pipe\\custom-paseo";
+    const customPipe = "\\\\.\\pipe\\custom-corso";
     await expect(
       resolveLocalTransportSocketPath(
         { transportType: "pipe", transportPath: customPipe, serverId: "srv_local" },

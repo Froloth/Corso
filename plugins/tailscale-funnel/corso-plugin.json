@@ -1,0 +1,1 @@
+{ "id": "tailscale-funnel", "requirements": { "corso": ">=0.17.6" } }

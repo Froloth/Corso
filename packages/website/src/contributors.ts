@@ -1,6 +1,6 @@
 import { getBlockingColdCache, type WebsiteCacheContext } from "./github-cache";
 
-export const CONTRIBUTORS_URL = "https://github.com/getpaseo/paseo/graphs/contributors";
+export const CONTRIBUTORS_URL = "https://github.com/bbdyno/Corso/graphs/contributors";
 
 /** The maintainer is thanked elsewhere; the wall is for everyone else. */
 const MAINTAINER_LOGIN = "boudra";
@@ -12,7 +12,7 @@ const PAGE_SIZE = 100;
 const MAX_PAGES = 5;
 const FETCH_TIMEOUT_MS = 5000;
 
-const GITHUB_CONTRIBUTORS_URL = "https://api.github.com/repos/getpaseo/paseo/contributors";
+const GITHUB_CONTRIBUTORS_URL = "https://api.github.com/repos/bbdyno/Corso/contributors";
 const CONTRIBUTORS_CACHE_KEY = "github-contributors:v1";
 
 export interface GitHubContributor {
@@ -62,7 +62,7 @@ async function fetchContributorPage(page: number): Promise<GitHubContributor[]> 
   const res = await fetch(`${GITHUB_CONTRIBUTORS_URL}?per_page=${PAGE_SIZE}&page=${page}`, {
     headers: {
       Accept: "application/vnd.github+json",
-      "User-Agent": "paseo-website",
+      "User-Agent": "corso-website",
     },
     // Pages render after this on a cold cache; a slow GitHub must not hold them.
     signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),

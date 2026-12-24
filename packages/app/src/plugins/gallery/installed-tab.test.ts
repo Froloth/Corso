@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { PluginListItem } from "@getpaseo/protocol/messages";
-import type { PluginListing } from "@getpaseo/protocol/plugin-registry";
+import type { PluginListItem } from "@corso/protocol/messages";
+import type { PluginListing } from "@corso/protocol/plugin-registry";
 import { installedPluginDescription, matchesInstalledQuery } from "./installed-tab";
 
 const plugin: PluginListItem = {

@@ -9,13 +9,13 @@ import { captureNode, connectGpuiDriver, type GpuiDriver } from "./driver-client
 //
 // The driver's `getProps` does not report a node's cursor yet, so the cursor test reads the
 // renderer's own debug log instead: launch the app with RUST_LOG=react_native_gpui::style=debug,
-// send its output to a file, and name the file in PASEO_GPUI_TEST_APP_LOG. It is the exact proof
+// send its output to a file, and name the file in CORSO_GPUI_TEST_APP_LOG. It is the exact proof
 // the renderer exposes today. Replace it with a driver query once `getProps` returns `cursor`.
-const endpoint = process.env.PASEO_GPUI_TEST_URL;
-const token = process.env.PASEO_GPUI_TEST_TOKEN;
-const appLog = process.env.PASEO_GPUI_TEST_APP_LOG;
-const paneSurfaceScene = process.env.PASEO_GPUI_TEST_SCENE === "pane-surface";
-const screenshotName = process.env.PASEO_GPUI_TEST_SHOT_NAME ?? "after";
+const endpoint = process.env.CORSO_GPUI_TEST_URL;
+const token = process.env.CORSO_GPUI_TEST_TOKEN;
+const appLog = process.env.CORSO_GPUI_TEST_APP_LOG;
+const paneSurfaceScene = process.env.CORSO_GPUI_TEST_SCENE === "pane-surface";
+const screenshotName = process.env.CORSO_GPUI_TEST_SHOT_NAME ?? "after";
 const screenshotDirectory = path.resolve(
   import.meta.dirname,
   "../../../.artifacts/gpui/pane-surface",
@@ -25,7 +25,7 @@ let driver: GpuiDriver;
 
 beforeAll(async () => {
   if (!endpoint || !paneSurfaceScene) return;
-  if (!token) throw new Error("PASEO_GPUI_TEST_TOKEN is required");
+  if (!token) throw new Error("CORSO_GPUI_TEST_TOKEN is required");
   driver = await connectGpuiDriver({ endpoint, token });
 });
 

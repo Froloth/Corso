@@ -115,7 +115,7 @@ function tower(): Mark[] {
   ];
 }
 
-/** The laptop shows Paseo's own window: workspaces, a conversation, changes. */
+/** The laptop shows Corso's own window: workspaces, a conversation, changes. */
 function laptop(): Mark[] {
   const raised = (width: number, depth: number, y: number): Mark => ({
     kind: "detail",

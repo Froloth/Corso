@@ -3,7 +3,7 @@
 Three features that read and arrange a workspace's panes and tabs.
 
 ```bash
-paseo plugin add /absolute/path/to/paseo/plugin-examples/workspace-layout
+corso plugin add /absolute/path/to/corso/plugin-examples/workspace-layout
 ```
 
 - `/aside <message>` in an agent's composer starts a child agent and opens its chat as a tab in

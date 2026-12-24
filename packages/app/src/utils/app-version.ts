@@ -1,6 +1,6 @@
 import { Platform } from "react-native";
 import Constants from "expo-constants";
-import { isNightlyVersion } from "@getpaseo/protocol/release-track";
+import { isNightlyVersion } from "@corso/protocol/release-track";
 import appPackage from "../../package.json";
 
 export interface AppVersionSource {

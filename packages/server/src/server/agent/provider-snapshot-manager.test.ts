@@ -8,7 +8,7 @@ import type {
   ProviderEvent,
   ProviderRegistration,
   ProviderLaunch,
-} from "@getpaseo/plugin/server/provider";
+} from "@corso/plugin/server/provider";
 
 import { isPlatform } from "../../test-utils/platform.js";
 import { createTempDir } from "../../test-utils/temp-dir.js";
@@ -84,7 +84,7 @@ afterAll(() => {
 
 /** Background refreshes skip workspace targets whose directory is gone, so targets need a real one. */
 function createWorkspaceDirectories(count: number, name: string): string[] {
-  const root = mkdtempSync(join(tmpdir(), `paseo-${name}-`));
+  const root = mkdtempSync(join(tmpdir(), `corso-${name}-`));
   workspaceRoots.push(root);
   return Array.from({ length: count }, (_, index) => {
     const cwd = join(root, `workspace-${index}`);
@@ -249,7 +249,7 @@ describe("ProviderSnapshotManager public surface", () => {
       {
         id: "uninstalled-plugin",
         label: "Uninstalled plugin",
-        command: ["paseo-test-command-that-is-not-installed"],
+        command: ["corso-test-command-that-is-not-installed"],
         async getCatalogCacheKey({ launch }) {
           if (!launch) throw new Error("requires a daemon-resolved executable");
           return launch.command;
@@ -278,7 +278,7 @@ describe("ProviderSnapshotManager public surface", () => {
   test.skipIf(isPlatform("win32"))(
     "reports a workspace-cached plugin provider as unavailable after its executable is removed",
     async () => {
-      const directory = mkdtempSync(join(tmpdir(), "paseo-removed-plugin-"));
+      const directory = mkdtempSync(join(tmpdir(), "corso-removed-plugin-"));
       const executable = join(directory, "removed-plugin");
       writeFileSync(executable, "#!/bin/sh\necho 1.0.0\n");
       chmodSync(executable, 0o755);
@@ -357,7 +357,7 @@ describe("ProviderSnapshotManager public surface", () => {
       expect(manager.getSnapshot("/tmp/project").records.map(({ entry }) => entry)).toContainEqual(
         expect.objectContaining({
           provider: "claude",
-          docsUrl: "https://paseo.sh/docs/supported-providers/claude-code",
+          docsUrl: "https://corso.invalid/docs/supported-providers/claude-code",
         }),
       );
     } finally {
@@ -1065,8 +1065,8 @@ describe("ProviderSnapshotManager public surface", () => {
     }
   });
 
-  test("PASEO_PROVIDER_REFRESH_TIMEOUT_MS env var is honored when no option is given", async () => {
-    vi.stubEnv("PASEO_PROVIDER_REFRESH_TIMEOUT_MS", "1");
+  test("CORSO_PROVIDER_REFRESH_TIMEOUT_MS env var is honored when no option is given", async () => {
+    vi.stubEnv("CORSO_PROVIDER_REFRESH_TIMEOUT_MS", "1");
     const isAvailable = vi.fn(waitUntilAborted);
     const manager = new ProviderSnapshotManager({
       logger: createTestLogger(),
@@ -1092,8 +1092,8 @@ describe("ProviderSnapshotManager public surface", () => {
     }
   });
 
-  test("PASEO_PROVIDER_REFRESH_TIMEOUT_MS env var is ignored when option is provided", async () => {
-    vi.stubEnv("PASEO_PROVIDER_REFRESH_TIMEOUT_MS", "1");
+  test("CORSO_PROVIDER_REFRESH_TIMEOUT_MS env var is ignored when option is provided", async () => {
+    vi.stubEnv("CORSO_PROVIDER_REFRESH_TIMEOUT_MS", "1");
     const isAvailable = vi.fn(waitUntilAborted);
     const manager = new ProviderSnapshotManager({
       logger: createTestLogger(),
@@ -1513,7 +1513,7 @@ describe("ProviderSnapshotManager public surface", () => {
   });
 
   test("getProviderDiagnostic reports a stuck catalog refresh inside the diagnostic", async () => {
-    await withEnv("PASEO_ENABLE_MOCK_SLOW", "true", async () => {
+    await withEnv("CORSO_ENABLE_MOCK_SLOW", "true", async () => {
       vi.useFakeTimers();
       const manager = new ProviderSnapshotManager({
         logger: createTestLogger(),
@@ -4479,7 +4479,7 @@ test("listUsageProviders returns enabled env-configured providers with base ID a
   }
 });
 test("listUsageProviders resolves registration.command asynchronously for plugin providers without override.command", async () => {
-  const probeDir = mkdtempSync(join(tmpdir(), "paseo-usage-no-probe-"));
+  const probeDir = mkdtempSync(join(tmpdir(), "corso-usage-no-probe-"));
   const probeMarker = join(probeDir, "probed.marker");
   const unprobedCli = join(probeDir, isPlatform("win32") ? "plugin-cli.cmd" : "plugin-cli");
   writeFileSync(
@@ -4514,7 +4514,7 @@ test("listUsageProviders resolves registration.command asynchronously for plugin
       {
         id: "missing-plugin",
         label: "Missing Plugin",
-        command: ["paseo-nonexistent-plugin-cli-binary", "acp"],
+        command: ["corso-nonexistent-plugin-cli-binary", "acp"],
         async connect() {
           throw new Error("must not connect");
         },
@@ -4830,7 +4830,7 @@ async function runCachingDaemon(
 }
 
 test("a plugin registered after a restart hydrates its saved catalog instead of fetching again", async () => {
-  const cacheDir = mkdtempSync(join(tmpdir(), "paseo-plugin-restart-catalog-"));
+  const cacheDir = mkdtempSync(join(tmpdir(), "corso-plugin-restart-catalog-"));
   let catalogRequests = 0;
   const registration = createOnDemandCatalogPlugin({
     id: "restart-plugin",
@@ -4860,7 +4860,7 @@ test("a plugin registered after a restart hydrates its saved catalog instead of 
 test.skipIf(isPlatform("win32"))(
   "an upgrade that leaves an on-demand catalog unchanged is saved, so a restart does not fetch again",
   async () => {
-    const dir = await createTempDir("paseo-plugin-upgrade-catalog-");
+    const dir = await createTempDir("corso-plugin-upgrade-catalog-");
     const executable = join(dir, "harness");
     writeFileSync(executable, "#!/bin/sh\n", { mode: 0o755 });
     let catalogRequests = 0;
@@ -4891,7 +4891,7 @@ test.skipIf(isPlatform("win32"))(
 );
 
 test("a saved catalog with no fingerprint is fetched again once one can be read", async () => {
-  const cacheDir = await createTempDir("paseo-unstamped-catalog-");
+  const cacheDir = await createTempDir("corso-unstamped-catalog-");
   let fingerprint: string | undefined;
   let catalogRequests = 0;
   const client = createExtraClient("codex", {
@@ -4919,7 +4919,7 @@ test("a saved catalog with no fingerprint is fetched again once one can be read"
 
 test("replacing a plugin registration replaces clients and refreshes catalogs for derived providers", async () => {
   const closed: string[] = [];
-  const cacheDir = mkdtempSync(join(tmpdir(), "paseo-derived-plugin-catalog-"));
+  const cacheDir = mkdtempSync(join(tmpdir(), "corso-derived-plugin-catalog-"));
   const createPluginRegistration = (generation: string): ProviderRegistration =>
     createOnDemandCatalogPlugin({
       id: "base-plugin",
@@ -4969,7 +4969,7 @@ test("replacing a plugin registration replaces clients and refreshes catalogs fo
 });
 
 test("authentication invalidation clears persisted on_demand catalog cache", async () => {
-  const cacheDir = mkdtempSync(join(tmpdir(), "paseo-auth-cache-"));
+  const cacheDir = mkdtempSync(join(tmpdir(), "corso-auth-cache-"));
   const cachePath = join(cacheDir, "provider-catalogs.json");
   let accountModel = "account-a-model";
   const createRegistration = (): ProviderRegistration => ({
@@ -5051,7 +5051,7 @@ test("authentication invalidation clears persisted on_demand catalog cache", asy
 });
 
 test("invalidated in-flight on_demand discovery does not overwrite persisted catalog cache", async () => {
-  const cacheDir = mkdtempSync(join(tmpdir(), "paseo-auth-cache-race-"));
+  const cacheDir = mkdtempSync(join(tmpdir(), "corso-auth-cache-race-"));
   const cachePath = join(cacheDir, "provider-catalogs.json");
   let accountModel = "account-a-model";
   const { promise: catalogStarted, resolve: enteredCatalog } = Promise.withResolvers<void>();

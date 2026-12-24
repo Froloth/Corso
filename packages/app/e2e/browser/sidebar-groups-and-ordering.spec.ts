@@ -1598,8 +1598,8 @@ async function runOldDaemonCompatibilityJourney(page: Page): Promise<void> {
         nowIso: new Date().toISOString(),
       });
       await page.addInitScript((seededHost) => {
-        localStorage.setItem("@paseo:e2e", "1");
-        localStorage.setItem("@paseo:daemon-registry", JSON.stringify([seededHost]));
+        localStorage.setItem("@corso:e2e", "1");
+        localStorage.setItem("@corso:daemon-registry", JSON.stringify([seededHost]));
         localStorage.setItem(
           "sidebar-view",
           JSON.stringify({

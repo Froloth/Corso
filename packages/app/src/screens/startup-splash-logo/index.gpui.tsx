@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { Animated, Easing, StyleSheet, View } from "react-native";
 import MaskedView from "@react-native-masked-view/masked-view";
-import { PaseoLogo } from "@/components/icons/paseo-logo";
+import { CorsoLogo } from "@/components/icons/corso-logo";
 import { useIndicatorMotion } from "@/components/indicator-motion";
 import {
   DESKTOP_SPLASH_LOGO_SIZE,
@@ -63,7 +63,7 @@ export function StartupSplashLogo({ color }: StartupSplashLogoProps) {
   const maskElement = useMemo(
     () => (
       <View style={styles.mask}>
-        <PaseoLogo size={DESKTOP_SPLASH_LOGO_SIZE} color="#000000" />
+        <CorsoLogo size={DESKTOP_SPLASH_LOGO_SIZE} color="#000000" />
       </View>
     ),
     [],
@@ -83,7 +83,7 @@ export function StartupSplashLogo({ color }: StartupSplashLogoProps) {
   if (motion === "resting") {
     return (
       <View testID="startup-splash-logo" style={styles.track}>
-        <PaseoLogo size={DESKTOP_SPLASH_LOGO_SIZE} color={color} />
+        <CorsoLogo size={DESKTOP_SPLASH_LOGO_SIZE} color={color} />
       </View>
     );
   }

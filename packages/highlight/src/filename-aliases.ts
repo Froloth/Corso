@@ -1,6 +1,6 @@
 import type { LanguageTable } from "./language-registry.js";
 
-// The files Paseo knows by a name that is not their language's own. Every registry shares these
+// The files Corso knows by a name that is not their language's own. Every registry shares these
 // rules.
 
 type AliasedLanguage = "cpp" | "ruby" | "ini" | "diff" | "latex" | "cmake" | "dockerfile";

@@ -1,5 +1,5 @@
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import type { AuthAttempt, AuthSource } from "@getpaseo/protocol/authentication";
+import type { DaemonClient } from "@corso/client/internal/daemon-client";
+import type { AuthAttempt, AuthSource } from "@corso/protocol/authentication";
 
 export interface AuthenticationPorts {
   client: Pick<DaemonClient, "subscribeConnectionStatus"> & {

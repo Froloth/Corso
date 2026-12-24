@@ -15,8 +15,8 @@ describe("loadSigningKey", () => {
   const now = () => new Date("2026-01-01T00:00:00.000Z");
 
   beforeEach(async () => {
-    home = await mkdtemp(path.join(os.tmpdir(), "paseo-signing-key-"));
-    file = path.join(home, "paseo.db");
+    home = await mkdtemp(path.join(os.tmpdir(), "corso-signing-key-"));
+    file = path.join(home, "corso.db");
     database = openDaemonDatabase({ path: file, modules: [mcpServerSchema], logger });
   });
 

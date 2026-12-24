@@ -13,9 +13,9 @@ import {
 } from "./driver-client";
 import { DARK, FIND_GRID, GRADIENT_CELLS, LIGHT, gradient } from "./terminal-regression-scene";
 
-const endpoint = process.env.PASEO_GPUI_TEST_URL;
-const token = process.env.PASEO_GPUI_TEST_TOKEN;
-const terminalFixture = process.env.PASEO_GPUI_TEST_SCENE === "terminal";
+const endpoint = process.env.CORSO_GPUI_TEST_URL;
+const token = process.env.CORSO_GPUI_TEST_TOKEN;
+const terminalFixture = process.env.CORSO_GPUI_TEST_SCENE === "terminal";
 const artifacts = path.resolve(import.meta.dirname, "../../../.artifacts/gpui/terminal");
 // The DECSCUSR cursor cell: the "b" of "abc".
 const CURSOR = { column: 1, row: 0 };
@@ -164,7 +164,7 @@ async function screenshot(name: string) {
 
 beforeAll(async () => {
   if (!endpoint || !terminalFixture) return;
-  if (!token) throw new Error("PASEO_GPUI_TEST_TOKEN is required");
+  if (!token) throw new Error("CORSO_GPUI_TEST_TOKEN is required");
   driver = await connectGpuiDriver({ endpoint, token });
 });
 
@@ -612,11 +612,11 @@ describe.skipIf(!endpoint || !terminalFixture)("the GPUI terminal links", () => 
 
     await leave();
     await clickCell(10, 0);
-    await expect.poll(opened).toBe("https://paseo.sh;");
+    await expect.poll(opened).toBe("https://corso.invalid;");
     await clickCell(2, 1);
-    await expect.poll(opened).toBe("https://paseo.sh;https://docs.example;");
+    await expect.poll(opened).toBe("https://corso.invalid;https://docs.example;");
     await clickCell(14, 1);
-    await expect.poll(opened).toBe("https://paseo.sh;https://docs.example;main src/app.ts:3;");
+    await expect.poll(opened).toBe("https://corso.invalid;https://docs.example;main src/app.ts:3;");
   });
 });
 

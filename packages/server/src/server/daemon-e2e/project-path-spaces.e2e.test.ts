@@ -3,7 +3,7 @@ import { beforeEach, expect, onTestFinished, test } from "vitest";
 import { createGitFixture } from "../../test-utils/git-fixture.js";
 import { createTempDirSync } from "../../test-utils/temp-dir.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
-import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestCorsoDaemon } from "../test-utils/corso-daemon.js";
 
 // Windows does not preserve trailing spaces in folder names.
 const testOnPosix = test.skipIf(process.platform === "win32");
@@ -13,10 +13,10 @@ let repoDir: string;
 let projectId: string;
 
 beforeEach(async () => {
-  const root = createTempDirSync("paseo-project-path-spaces-");
+  const root = createTempDirSync("corso-project-path-spaces-");
   repoDir = join(root, "repo ");
   await createGitFixture({ dir: repoDir });
-  const daemon = await createTestPaseoDaemon();
+  const daemon = await createTestCorsoDaemon();
   onTestFinished(() => daemon.close());
   client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
   const testClient = client;

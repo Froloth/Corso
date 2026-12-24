@@ -6,9 +6,9 @@ import { buildSeededHost } from "./daemon-registry";
 import { expectAppRoute } from "./route-assertions";
 import { clickSettingsBackToWorkspace, openClientHostSettings } from "./settings";
 
-const REGISTRY_KEY = "@paseo:daemon-registry";
-const SEED_NONCE_KEY = "@paseo:e2e-seed-nonce";
-const DISABLE_DEFAULT_SEED_ONCE_KEY = "@paseo:e2e-disable-default-seed-once";
+const REGISTRY_KEY = "@corso:daemon-registry";
+const SEED_NONCE_KEY = "@corso:e2e-seed-nonce";
+const DISABLE_DEFAULT_SEED_ONCE_KEY = "@corso:e2e-disable-default-seed-once";
 const UNREACHABLE_ENDPOINT = "127.0.0.1:59999";
 
 type SeededHost = ReturnType<typeof buildSeededHost>;

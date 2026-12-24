@@ -492,7 +492,7 @@ test.describe("Rewind sheet", () => {
         images: [{ data: COMPOSER_TEST_IMAGE_BASE64, mimeType: "image/png" }],
       });
       const image = await expectTimelineImage(session);
-      expect(resolve(image.path).startsWith(resolve(process.env.E2E_PASEO_HOME!) + sep)).toBe(true);
+      expect(resolve(image.path).startsWith(resolve(process.env.E2E_CORSO_HOME!) + sep)).toBe(true);
       await unlink(image.path);
       await openAgentRoute(page, session);
       await expectComposerVisible(page);

@@ -92,7 +92,7 @@ describe("listProjectSuggestions", () => {
     root = realpathSync.native(mkdtempSync(path.join(tmpdir(), "project-suggestions-")));
     gitService = new WorkspaceGitServiceImpl({
       logger: createTestLogger(),
-      paseoHome: path.join(root, ".paseo"),
+      corsoHome: path.join(root, ".corso"),
     });
   });
 
@@ -159,7 +159,7 @@ describe("listProjectSuggestions", () => {
 
   test("counts a pruned worktree toward its repository and leaves out leftovers in the worktrees root", async () => {
     const app = createRepo(root, "app");
-    const worktreesRoot = path.join(root, ".paseo", "worktrees");
+    const worktreesRoot = path.join(root, ".corso", "worktrees");
     const pruned = path.join(worktreesRoot, "a1b2", "hulking-robin");
     git(app, "worktree", "add", "-b", "robin", pruned);
     git(app, "worktree", "remove", "--force", pruned);
@@ -183,7 +183,7 @@ describe("listProjectSuggestions", () => {
       ]),
       projectRegistry: projects(),
       workspaceGitService: gitService,
-      paseoWorktreesRoot: worktreesRoot,
+      corsoWorktreesRoot: worktreesRoot,
       now: NOW,
     });
 

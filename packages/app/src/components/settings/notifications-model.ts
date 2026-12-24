@@ -1,7 +1,7 @@
 import {
   normalizeNotificationPreferences,
   type NotificationPreferences,
-} from "@getpaseo/protocol/notification-preferences";
+} from "@corso/protocol/notification-preferences";
 import type { HostFeatureName, HostFeatureSessionState } from "@/runtime/host-features";
 
 export type NotificationEventKey = keyof NotificationPreferences["events"];

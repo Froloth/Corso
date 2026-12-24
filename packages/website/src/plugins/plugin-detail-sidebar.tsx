@@ -242,13 +242,13 @@ function SidebarDetailsCard({
           <dt className="text-extra-muted-foreground">{t("plugins.detail.details.version")}</dt>
           <dd className="truncate font-mono text-foreground">{pluginVersion(plugin)}</dd>
         </div>
-        {plugin.requirements?.paseo ? (
+        {plugin.requirements?.corso ? (
           <div className="flex items-baseline justify-between gap-3">
             <dt className="text-extra-muted-foreground">
               {t("plugins.detail.details.compatibility")}
             </dt>
             <dd className="truncate font-mono text-foreground">
-              Paseo {plugin.requirements.paseo}
+              Corso {plugin.requirements.corso}
             </dd>
           </div>
         ) : null}

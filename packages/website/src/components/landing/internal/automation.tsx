@@ -91,13 +91,13 @@ function Aside({ children }: { children: ReactNode }) {
 function CliExample() {
   return (
     <Code>
-      <Aside>$</Aside> <Said>paseo run</Said> --no-wait <Aside>\</Aside>
+      <Aside>$</Aside> <Said>corso run</Said> --no-wait <Aside>\</Aside>
       {"\n    --provider codex/gpt-5.6-sol "}
       <Aside>\</Aside>
       {'\n    "Fix issue #412 and add tests."\n'}
       <Said>✓ Started agent a7f3c2</Said>
       {"\n\n"}
-      <Aside>$</Aside> <Said>paseo ls</Said>
+      <Aside>$</Aside> <Said>corso ls</Said>
       {"\n"}
       <Aside>{"AGENT   STATUS   TITLE"}</Aside>
       {"\na7f3c2  running  Fix issue #412 and…"}
@@ -113,7 +113,7 @@ function SdkExample() {
   config: {
     provider: "codex/gpt-5.6-sol",
   },
-  cwd: "/Users/me/dev/paseo",
+  cwd: "/Users/me/dev/corso",
   prompt: "Fix issue #412 and add tests.",
 });
 

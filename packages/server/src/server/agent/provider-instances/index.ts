@@ -3,17 +3,17 @@ import path from "node:path";
 import {
   DirectoryFieldValueSchema,
   publicProviderSettings,
-} from "@getpaseo/protocol/provider-config";
+} from "@corso/protocol/provider-config";
 import type {
   ProviderInstanceContext,
   ProviderInstanceHooks,
   ResolvedProviderInstance,
-} from "@getpaseo/plugin/server/provider";
-import type { JsonValue } from "@getpaseo/protocol/agent-types";
+} from "@corso/plugin/server/provider";
+import type { JsonValue } from "@corso/protocol/agent-types";
 import type {
   ProviderInstanceSettingsSnapshot,
   ProviderOverride,
-} from "@getpaseo/protocol/provider-config";
+} from "@corso/protocol/provider-config";
 import {
   ProviderInstanceConfigurationError,
   type InstanceHookAdapter,

@@ -1,4 +1,4 @@
-import { highlightCode, isLanguageSupported, type HighlightToken } from "@getpaseo/highlight";
+import { highlightCode, isLanguageSupported, type HighlightToken } from "@corso/highlight";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { HighlightEngine } from "@/utils/highlight-cache";
 import { buildSourceLines } from "./source-lines";

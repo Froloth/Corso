@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import type { AttachmentMetadata } from "@/attachments/types";
-import type { UploadedFileAttachment } from "@getpaseo/protocol/messages";
+import type { UploadedFileAttachment } from "@corso/protocol/messages";
 import { splitComposerAttachmentsForSubmit } from "@/composer/attachments/submit";
 import { composeRewoundAttachments } from "./composer-restore";
 import { shouldRestoreComposerForRewindMode } from "./rewind-mode";

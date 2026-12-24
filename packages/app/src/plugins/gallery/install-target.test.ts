@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { PluginListing, PluginListingDetail } from "@getpaseo/protocol/plugin-registry";
+import type { PluginListing, PluginListingDetail } from "@corso/protocol/plugin-registry";
 import {
   confirmChoice,
   installedPluginChoice,

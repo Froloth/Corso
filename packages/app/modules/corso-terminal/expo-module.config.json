@@ -1,0 +1,9 @@
+{
+  "platforms": ["android", "ios"],
+  "android": {
+    "modules": ["dev.bbdyno.corso.terminal.CorsoTerminalModule"]
+  },
+  "ios": {
+    "modules": ["CorsoTerminalModule"]
+  }
+}

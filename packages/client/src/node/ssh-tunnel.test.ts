@@ -32,7 +32,7 @@ test.skipIf(!hasSsh)(
         remote.listen(0, '127.0.0.1');
         await once(remote, 'listening');
         const tunnel = await createSshTunnel({
-          host: '127.0.0.1', sshPort: remote.address().port, daemonPort: 6767,
+          host: '127.0.0.1', sshPort: remote.address().port, daemonPort: 7373,
         });
         const [host, port] = tunnel.endpoint.split(':');
         const client = createConnection({ host, port: Number(port) });
@@ -65,14 +65,14 @@ test.skipIf(!hasSsh)(
  * so these tests prove which env reached the real child process.
  */
 async function fakeSshEnv(): Promise<{ env: NodeJS.ProcessEnv; spawnedEnvFile: string }> {
-  const dir = await mkdtemp(join(tmpdir(), "paseo-fake-ssh-"));
+  const dir = await mkdtemp(join(tmpdir(), "corso-fake-ssh-"));
   cleanupDirs.push(dir);
   const spawnedEnvFile = join(dir, "spawned-env");
   const script = join(dir, "ssh");
-  await writeFile(script, `#!/bin/sh\nprintf '%s' "$PASEO_SSH_ENV_MARKER" > "${spawnedEnvFile}"\n`);
+  await writeFile(script, `#!/bin/sh\nprintf '%s' "$CORSO_SSH_ENV_MARKER" > "${spawnedEnvFile}"\n`);
   await chmod(script, 0o755);
   return {
-    env: { ...process.env, PATH: `${dir}:${process.env.PATH ?? ""}`, PASEO_SSH_ENV_MARKER: "kept" },
+    env: { ...process.env, PATH: `${dir}:${process.env.PATH ?? ""}`, CORSO_SSH_ENV_MARKER: "kept" },
     spawnedEnvFile,
   };
 }
@@ -86,7 +86,7 @@ test.skipIf(process.platform === "win32")(
   "createSshTunnel spawns ssh with the caller's environment",
   async () => {
     const { env, spawnedEnvFile } = await fakeSshEnv();
-    const tunnel = await createSshTunnel({ host: "example.test", daemonPort: 6767 }, { env });
+    const tunnel = await createSshTunnel({ host: "example.test", daemonPort: 7373 }, { env });
     const [host, port] = tunnel.endpoint.split(":");
     const client = createConnection({ host, port: Number(port) });
     client.on("error", () => undefined);

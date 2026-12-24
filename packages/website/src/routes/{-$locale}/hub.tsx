@@ -16,7 +16,7 @@ import { FAQItem } from "~/components/faq-item";
 import { HubAutomationsShowcase } from "~/components/hub-automations";
 import { HUB_AGENT_HARNESSES, HubArchitectureDiagram } from "~/components/hub-flow";
 import { ChapterBand, HairlineGrid, PageHeaderBand, SectionOpener } from "~/components/page-frame";
-import { PaseoHubLockup } from "~/components/paseo-brand";
+import { CorsoHubLockup } from "~/components/corso-brand";
 import { SiteFooter } from "~/components/site-footer";
 import {
   billingUnitLabel,
@@ -57,7 +57,7 @@ export const Route = createFileRoute("/{-$locale}/hub")({
   component: Hub,
 });
 
-const HOSTED_HUB_URL = "https://hub.paseo.sh";
+const HOSTED_HUB_URL = "https://hub.corso.invalid";
 
 const LINK_CLASS = "underline hover:text-foreground";
 const PRIMARY_CTA_CLASS =
@@ -110,7 +110,7 @@ function HubHero() {
   return (
     <header className="space-y-6">
       <h1>
-        <PaseoHubLockup size="display" className="h-10 w-auto text-foreground md:h-12" />
+        <CorsoHubLockup size="display" className="h-10 w-auto text-foreground md:h-12" />
         <span className="sr-only">{t("hub.title")}</span>
       </h1>
       <p className="max-w-2xl text-lg leading-relaxed text-muted-foreground">{t("hub.intro")}</p>
@@ -209,7 +209,7 @@ function AuthoringYamlCard() {
     <div className="flex flex-col bg-surface-code">
       <div className="flex items-center justify-between border-b border-hairline bg-surface-code-header px-5 py-3">
         <span className="font-mono text-xs text-muted-foreground">
-          .paseo/triggers/slack-help.yml
+          .corso/triggers/slack-help.yml
         </span>
         <span className="rounded border border-hairline px-1.5 py-0.5 font-mono text-[10px] text-extra-muted-foreground">
           YAML
@@ -235,7 +235,7 @@ function AuthoringYamlCard() {
           {"    Answer with hub.reply, then call hub.finish_execution."}
         </span>
         <span className="block text-syn-tag">{"    <user-prompt>"}</span>
-        <span className="block text-syn-tag">{"    ${{ paseo.prompt }}"}</span>
+        <span className="block text-syn-tag">{"    ${{ corso.prompt }}"}</span>
         <span className="block text-syn-tag">{"    </user-prompt>"}</span>
         <YamlKey k="outputs" indent={2} />
         <YamlKey k="slack.reply" indent={4} />
@@ -245,12 +245,12 @@ function AuthoringYamlCard() {
       <div className="space-y-1 border-t border-hairline bg-surface-code-header px-5 py-3.5 font-mono text-xs text-muted-foreground">
         <div>
           <span className="select-none text-extra-muted-foreground">$ </span>
-          <span className="text-foreground">paseo hub deploy</span>{" "}
+          <span className="text-foreground">corso hub deploy</span>{" "}
           <span className="text-syn-property">--dry-run</span>
         </div>
         <div>
           <span className="select-none text-extra-muted-foreground">$ </span>
-          <span className="text-foreground">paseo hub deploy</span>
+          <span className="text-foreground">corso hub deploy</span>
         </div>
       </div>
     </div>

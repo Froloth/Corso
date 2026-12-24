@@ -1,4 +1,4 @@
-import type { ProviderOptions, ToolPolicy } from "@getpaseo/protocol/agent-types";
+import type { ProviderOptions, ToolPolicy } from "@corso/protocol/agent-types";
 import { z } from "zod";
 
 import { preapprovedMcpTools } from "../../tool-policy.js";
@@ -52,7 +52,7 @@ export interface OpenCodePermissionRule {
   action: "ask" | "allow" | "deny";
 }
 
-/** The session ruleset. OpenCode takes the last matching rule, so what Paseo adds goes last. */
+/** The session ruleset. OpenCode takes the last matching rule, so what Corso adds goes last. */
 export function buildOpenCodePermissionRules(
   options: OpenCodeProviderOptions | undefined,
   toolPolicy: ToolPolicy | undefined,

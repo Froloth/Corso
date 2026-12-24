@@ -24,7 +24,7 @@ async function fixture() {
 
 /** Receipts in a database file, which `shutDown` closes so the next call reads it from disk. */
 function startDaemon(directory: string) {
-  const database = openTestReceiptDatabase(path.join(directory, "paseo.db"));
+  const database = openTestReceiptDatabase(path.join(directory, "corso.db"));
   const requests = closeAfterTest(
     new MessageReceipts({
       database,

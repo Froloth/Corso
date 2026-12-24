@@ -1,14 +1,14 @@
 import { BuiltinPluginLoader } from "../../../../server/src/server/plugins/builtin/index.js";
-import { createTestPaseoDaemon } from "../../../../server/src/server/test-utils/paseo-daemon.js";
+import { createTestCorsoDaemon } from "../../../../server/src/server/test-utils/corso-daemon.js";
 import { DaemonClient } from "../../../../server/src/server/test-utils/daemon-client.js";
 import assert from "node:assert/strict";
 import pino from "pino";
 
-const [, , root, origin, paseoHomeRoot, daemonVersion] = process.argv;
+const [, , root, origin, corsoHomeRoot, daemonVersion] = process.argv;
 
-const daemon = await createTestPaseoDaemon({
+const daemon = await createTestCorsoDaemon({
   corsAllowedOrigins: [origin!],
-  paseoHomeRoot,
+  corsoHomeRoot,
   daemonVersion,
   logger: pino({ level: "error" }),
   builtinPlugins: new BuiltinPluginLoader(root, ["builtin-settings"]),

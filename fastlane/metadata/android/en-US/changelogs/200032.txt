@@ -5,4 +5,4 @@ Added
 Improved
 - Improved Android dictation transcripts by recording in speech-recognition mode instead of voice-call mode
 
-Full notes: https://paseo.sh/changelog
+Full notes: https://corso.invalid/changelog

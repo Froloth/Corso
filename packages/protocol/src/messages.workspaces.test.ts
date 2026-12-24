@@ -73,7 +73,7 @@ describe("workspace message schemas", () => {
             kind: "change_request",
             forge: "github",
             number: 42,
-            headRepository: "contributor/paseo",
+            headRepository: "contributor/corso",
           },
         },
       }),
@@ -604,9 +604,9 @@ describe("workspace message schemas", () => {
           scripts: [
             {
               scriptName: "web",
-              hostname: "web.paseo.localhost",
+              hostname: "web.corso.localhost",
               port: 3000,
-              proxyUrl: "http://web.paseo.localhost:6767",
+              proxyUrl: "http://web.corso.localhost:7373",
               lifecycle: "running",
               health: "healthy",
             },
@@ -623,9 +623,9 @@ describe("workspace message schemas", () => {
       {
         scriptName: "web",
         type: "service",
-        hostname: "web.paseo.localhost",
+        hostname: "web.corso.localhost",
         port: 3000,
-        proxyUrl: "http://web.paseo.localhost:6767",
+        proxyUrl: "http://web.corso.localhost:7373",
         lifecycle: "running",
         health: "healthy",
         exitCode: null,
@@ -682,13 +682,13 @@ describe("workspace message schemas", () => {
     expect(parsed.payload.workspace.worktreeSlug).toBeUndefined();
   });
 
-  test("preserves a Paseo-owned worktree slug", () => {
+  test("preserves a Corso-owned worktree slug", () => {
     const parsed = WorkspaceDescriptorPayloadSchema.parse({
       id: "owned-worktree",
       projectId: "project",
       projectDisplayName: "repo",
       projectRootPath: "/repo",
-      workspaceDirectory: "/paseo/worktrees/project/feature/packages/app",
+      workspaceDirectory: "/corso/worktrees/project/feature/packages/app",
       worktreeSlug: "feature",
       projectKind: "git",
       workspaceKind: "worktree",
@@ -844,7 +844,7 @@ describe("workspace message schemas", () => {
             type: "service",
             hostname: "web--repo.localhost",
             port: 3000,
-            proxyUrl: "http://web--repo.localhost:6767",
+            proxyUrl: "http://web--repo.localhost:7373",
             lifecycle: "running",
             health: "healthy",
             terminalId: "terminal-1",
@@ -866,7 +866,7 @@ describe("workspace message schemas", () => {
         scripts: [
           {
             scriptName: "web",
-            hostname: "web.paseo.localhost",
+            hostname: "web.corso.localhost",
             port: null,
             proxyUrl: null,
             lifecycle: "stopped",
@@ -890,14 +890,14 @@ describe("workspace message schemas", () => {
       type: "service",
       hostname: "web--repo.localhost",
       port: 3000,
-      proxyUrl: "http://web--repo.localhost:6767",
+      proxyUrl: "http://web--repo.localhost:7373",
       lifecycle: "running",
       health: "healthy",
     });
 
     expect(parsed.localProxyUrl).toBeUndefined();
     expect(parsed.publicProxyUrl).toBeUndefined();
-    expect(parsed.proxyUrl).toBe("http://web--repo.localhost:6767");
+    expect(parsed.proxyUrl).toBe("http://web--repo.localhost:7373");
   });
 
   test("parses workspace service payloads with split local and public proxy URLs", () => {
@@ -906,14 +906,14 @@ describe("workspace message schemas", () => {
       type: "service",
       hostname: "web--repo.localhost",
       port: 3000,
-      localProxyUrl: "http://web--repo.localhost:6767",
+      localProxyUrl: "http://web--repo.localhost:7373",
       publicProxyUrl: "https://web--repo.services.example.com",
       proxyUrl: "https://web--repo.services.example.com",
       lifecycle: "running",
       health: "healthy",
     });
 
-    expect(parsed.localProxyUrl).toBe("http://web--repo.localhost:6767");
+    expect(parsed.localProxyUrl).toBe("http://web--repo.localhost:7373");
     expect(parsed.publicProxyUrl).toBe("https://web--repo.services.example.com");
     expect(parsed.proxyUrl).toBe("https://web--repo.services.example.com");
   });
@@ -939,14 +939,14 @@ describe("workspace message schemas", () => {
         status: "completed",
         detail: {
           type: "worktree_setup",
-          worktreePath: "/repo/.paseo/worktrees/feature-a",
+          worktreePath: "/repo/.corso/worktrees/feature-a",
           branchName: "feature-a",
           log: "done",
           commands: [
             {
               index: 1,
               command: "npm install",
-              cwd: "/repo/.paseo/worktrees/feature-a",
+              cwd: "/repo/.corso/worktrees/feature-a",
               log: "done",
               status: "completed",
               exitCode: 0,
@@ -981,7 +981,7 @@ describe("workspace message schemas", () => {
           status: "completed",
           detail: {
             type: "worktree_setup",
-            worktreePath: "/repo/.paseo/worktrees/feature-a",
+            worktreePath: "/repo/.corso/worktrees/feature-a",
             branchName: "feature-a",
             log: "done",
             commands: [],
@@ -1027,7 +1027,7 @@ describe("workspace message schemas", () => {
             gitRuntime: {
               currentBranch: "main",
               remoteUrl: "https://github.com/acme/repo.git",
-              isPaseoOwnedWorktree: false,
+              isCorsoOwnedWorktree: false,
               isDirty: true,
               aheadBehind: {
                 ahead: 2,
@@ -1090,7 +1090,7 @@ describe("workspace message schemas", () => {
             gitRuntime: {
               currentBranch: "main",
               remoteUrl: "https://github.com/acme/repo.git",
-              isPaseoOwnedWorktree: false,
+              isCorsoOwnedWorktree: false,
               isDirty: false,
               aheadBehind: {
                 ahead: 0,
@@ -1206,7 +1206,7 @@ describe("workspace message schemas", () => {
                 isGit: true,
                 currentBranch: "main",
                 remoteUrl: "https://github.com/acme/repo.git",
-                isPaseoOwnedWorktree: false,
+                isCorsoOwnedWorktree: false,
                 mainRepoRoot: null,
               },
             },
@@ -1338,7 +1338,7 @@ describe("workspace message schemas", () => {
       projectCustomName: null,
       projectCustomIconRevision: null,
       projectRootPath: null,
-      workspaceDirectory: "/tmp/paseo/workspaces/wks_0123456789abcdef",
+      workspaceDirectory: "/tmp/corso/workspaces/wks_0123456789abcdef",
       projectKind: null,
       workspaceKind: "directory",
       name: "New workspace",
@@ -1352,7 +1352,7 @@ describe("workspace message schemas", () => {
     expect(parsed.projectDisplayName).toBeNull();
     expect(parsed.projectRootPath).toBeNull();
     expect(parsed.projectKind).toBeNull();
-    expect(parsed.workspaceDirectory).toBe("/tmp/paseo/workspaces/wks_0123456789abcdef");
+    expect(parsed.workspaceDirectory).toBe("/tmp/corso/workspaces/wks_0123456789abcdef");
   });
 
   test("parses discovery filters, pageInfo.totalCount, and single-workspace fetch RPCs", () => {
@@ -1362,14 +1362,14 @@ describe("workspace message schemas", () => {
       filter: {
         query: "payments",
         projectId: "prj_1",
-        cwd: "~/dev/paseo",
+        cwd: "~/dev/corso",
         includeBackground: true,
       },
       page: { limit: 20 },
     });
     expect(workspacesReq).toMatchObject({
       type: "fetch_workspaces_request",
-      filter: { cwd: "~/dev/paseo" },
+      filter: { cwd: "~/dev/corso" },
     });
 
     const agentsReq = SessionInboundMessageSchema.parse({
@@ -1378,7 +1378,7 @@ describe("workspace message schemas", () => {
       filter: {
         query: "Relay Lead",
         workspaceId: "wks_1",
-        cwd: "~/dev/paseo",
+        cwd: "~/dev/corso",
         statuses: ["running", "idle"],
         labels: { role: "lead" },
         includeArchived: false,
@@ -1391,7 +1391,7 @@ describe("workspace message schemas", () => {
       filter: {
         query: "Relay Lead",
         workspaceId: "wks_1",
-        cwd: "~/dev/paseo",
+        cwd: "~/dev/corso",
       },
     });
 
@@ -1449,7 +1449,7 @@ describe("workspace message schemas", () => {
         workspace: {
           id: "wks_1",
           projectId: "prj_1",
-          projectDisplayName: "paseo",
+          projectDisplayName: "corso",
           projectRootPath: "/repo",
           workspaceDirectory: "/repo",
           projectKind: "git",

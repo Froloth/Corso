@@ -237,7 +237,7 @@ describe("AgentStorage", () => {
           systemPrompt: "Be terse and explicit.",
           providerOptions: { allowedTools: ["Read"] },
           mcpServers: {
-            paseo: {
+            corso: {
               type: "stdio",
               command: "node",
               args: ["/tmp/mcp-stdio-socket-bridge-cli.mjs", "--socket", "/tmp/test.sock"],
@@ -255,7 +255,7 @@ describe("AgentStorage", () => {
     expect(record.config?.model).toBe("gpt-5.1");
     expect(record.config?.systemPrompt).toBe("Be terse and explicit.");
     expect(record.config?.mcpServers).toEqual({
-      paseo: {
+      corso: {
         type: "stdio",
         command: "node",
         args: ["/tmp/mcp-stdio-socket-bridge-cli.mjs", "--socket", "/tmp/test.sock"],
@@ -1251,7 +1251,7 @@ describe("AgentStorage", () => {
   });
 
   test("upgrades a database an older daemon made and leaves it readable by one", async () => {
-    const file = path.join(tmpDir, "paseo.db");
+    const file = path.join(tmpDir, "corso.db");
     const older = { name: "agents", migrations: agentStorageSchema.migrations.slice(0, 1) };
     async function idsIn(schema: typeof agentStorageSchema, write?: string) {
       const database = openDaemonDatabase({ path: file, modules: [schema], logger });

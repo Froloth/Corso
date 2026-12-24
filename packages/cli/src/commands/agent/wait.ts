@@ -6,7 +6,7 @@ import type {
   OutputSchema,
   CommandError,
 } from "../../output/index.js";
-import { curateAgentActivity } from "@getpaseo/server/agent-activity";
+import { curateAgentActivity } from "@corso/server/agent-activity";
 import { fetchAgentTimelineItems } from "./logs.js";
 import { parseDuration } from "../../utils/duration.js";
 
@@ -102,8 +102,8 @@ export function buildWaitResult(args: {
 
   if (state.status === "timeout") {
     const timeoutMessage = timeoutLabel
-      ? `Agent did not finish within ${timeoutLabel}. Run \`paseo wait ${resolvedAgentId}\` again to keep waiting.`
-      : `Agent wait timed out. Run \`paseo wait ${resolvedAgentId}\` again to keep waiting.`;
+      ? `Agent did not finish within ${timeoutLabel}. Run \`corso wait ${resolvedAgentId}\` again to keep waiting.`
+      : `Agent wait timed out. Run \`corso wait ${resolvedAgentId}\` again to keep waiting.`;
     return {
       agentId: resolvedAgentId,
       status: "timeout",
@@ -127,7 +127,7 @@ export function buildWaitResult(args: {
       throw {
         code: "AGENT_NOT_FOUND",
         message: state.error ?? `Agent not found: ${resolvedAgentId}`,
-        details: "Use `paseo ls` to list available agents",
+        details: "Use `corso ls` to list available agents",
       } satisfies CommandError;
     }
     return {
@@ -160,7 +160,7 @@ export async function runWaitCommand(
     throw {
       code: "MISSING_AGENT_ID",
       message: "Agent ID is required",
-      details: "Usage: paseo agent wait <id>",
+      details: "Usage: corso agent wait <id>",
     } satisfies CommandError;
   }
 

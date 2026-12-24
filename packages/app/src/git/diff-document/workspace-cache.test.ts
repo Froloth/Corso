@@ -1,4 +1,4 @@
-import type { ParsedDiffFile } from "@getpaseo/protocol/messages";
+import type { ParsedDiffFile } from "@corso/protocol/messages";
 import { describe, expect, it } from "vitest";
 import { createTestDiffFile, createTestDiffModelInput, testDiffPalette } from "./testing";
 import { createDiffDocumentWorkspaceCache } from "./workspace-cache";

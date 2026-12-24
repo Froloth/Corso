@@ -3,7 +3,7 @@ import { cleanup, render } from "@testing-library/react";
 import { userEvent } from "vitest/browser";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@corso/client/internal/daemon-client";
 import { RetainedPanelActivity } from "@/components/retained-panel";
 import { useComposerEditingSession } from "@/composer/editing-session";
 import { useComposerPromptLanguage } from "@/hooks/use-agent-autocomplete";
@@ -180,7 +180,7 @@ function installPlugin(client: DaemonClient) {
     [
       {
         id: PLUGIN_ID,
-        requirements: { paseo: ">=0.8.0" },
+        requirements: { corso: ">=0.8.0" },
         clientBundle: `(function() {
           return { default: function(client) { ${contributions} return function() {}; } };
         })`,
@@ -406,7 +406,7 @@ describe("the chat's prompt language", () => {
     expect(scene.host.requests).toEqual(["agent-1"]);
   });
 
-  it("keeps Paseo's and plugins' names while the host is offline", async () => {
+  it("keeps Corso's and plugins' names while the host is offline", async () => {
     const scene = await createScene();
     installPlugin(scene.host.client);
     scene.host.connection.disconnect();
@@ -492,7 +492,7 @@ describe("the chat's prompt language", () => {
     expect(languageOf("row")).not.toBe(loaded);
   });
 
-  it("gives a name to Paseo first, then a plugin at the start, and the skill after text", async () => {
+  it("gives a name to Corso first, then a plugin at the start, and the skill after text", async () => {
     const scene = await createScene();
     installPlugin(scene.host.client);
     scene.host.answer("agent-1", [skill("review")]);
@@ -589,7 +589,7 @@ describe("the chat's prompt language", () => {
       </App>
     );
     const view = render(draftChat);
-    // A draft has no agent for Paseo's own commands to run on.
+    // A draft has no agent for Corso's own commands to run on.
     await expectPills("row", ["skill:/deploy", "file:a.ts"]);
     expect(languageOf("row")).toBe(languageOf("composer"));
 

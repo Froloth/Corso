@@ -75,14 +75,14 @@ export interface PiExtensionSession {
 }
 
 export interface PiExtensionSessionContext {
-  /** MCP servers Paseo configured for this Pi session. */
+  /** MCP servers Corso configured for this Pi session. */
   mcpServerNames?: readonly string[];
 }
 
 export interface PiExtension {
   id: string;
   /**
-   * JavaScript statements run inside Paseo's Pi integration extension, with `pi` in scope. Reports
+   * JavaScript statements run inside Corso's Pi integration extension, with `pi` in scope. Reports
    * state that Pi's RPC stream omits through `ctx.ui.notify`, which reaches `mapRuntimeNotification`.
    */
   runtimeBridge?: string;

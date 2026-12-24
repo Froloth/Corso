@@ -334,7 +334,7 @@ describe("toAgentPayload", () => {
         nativeHandle: { id: "native" } as unknown,
         metadata: {
           restored: new Date("2025-03-01T00:00:00.000Z"),
-          paseoInstructionReceipt: { threadId: "persist-99", digest: "internal-digest" },
+          corsoInstructionReceipt: { threadId: "persist-99", digest: "internal-digest" },
           claudePromptSnapshot: { sessionId: "persist-99", detached: true },
           empty: {},
           mcpServers: {

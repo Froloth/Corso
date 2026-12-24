@@ -1,10 +1,10 @@
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import type { AgentAddress } from "@getpaseo/protocol/addresses";
+import type { DaemonClient } from "@corso/client/internal/daemon-client";
+import type { AgentAddress } from "@corso/protocol/addresses";
 import {
   PARENT_AGENT_ID_LABEL,
   PARENT_SERVER_ID_LABEL,
   getParentAddressFromLabels,
-} from "@getpaseo/protocol/agent-labels";
+} from "@corso/protocol/agent-labels";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { useSessionStore, type Agent } from "@/stores/session-store";
 import { selectSubagentsForParent } from "@/subagents/select";
@@ -352,7 +352,7 @@ describe("indexed selectors on a large account", () => {
       new Set(),
     );
     const scanned = [HOST, OTHER_HOST].flatMap(scanForSubagentsOfFirstAgent);
-    const selected = rows.map((row) => (row.kind === "paseo" ? row.address : null));
+    const selected = rows.map((row) => (row.kind === "corso" ? row.address : null));
     expect(selected.map((address) => `${address?.serverId}:${address?.agentId}`).sort()).toEqual(
       scanned.sort(),
     );

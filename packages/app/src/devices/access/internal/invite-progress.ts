@@ -1,5 +1,5 @@
-import type { AccessAccountsSnapshot } from "@getpaseo/client";
-import type { AccessAccountEntry, AccessInvitationSummary } from "@getpaseo/protocol/access";
+import type { AccessAccountsSnapshot } from "@corso/client";
+import type { AccessAccountEntry, AccessInvitationSummary } from "@corso/protocol/access";
 
 /**
  * What became of one shared invite, read from the accounts directory. The host only lists the

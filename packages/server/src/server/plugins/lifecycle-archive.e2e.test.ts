@@ -4,11 +4,11 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "vitest";
 import { DaemonClient } from "../test-utils/daemon-client.js";
-import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestCorsoDaemon } from "../test-utils/corso-daemon.js";
 
 test("closing and archiving agents publish their distinct lifecycle hooks once", async () => {
-  const directory = await mkdtemp(path.join(tmpdir(), "paseo-archive-hooks-"));
-  const daemon = await createTestPaseoDaemon({ daemonVersion: "0.14.0-beta.1" });
+  const directory = await mkdtemp(path.join(tmpdir(), "corso-archive-hooks-"));
+  const daemon = await createTestCorsoDaemon({ daemonVersion: "0.14.0-beta.1" });
   const client = new DaemonClient({
     url: `ws://127.0.0.1:${daemon.port}/ws`,
     appVersion: "0.14.0-beta.1",
@@ -77,8 +77,8 @@ test("closing and archiving agents publish their distinct lifecycle hooks once",
 }, 60_000);
 
 test("daemon shutdown lets agent close hooks finish before stopping plugins", async () => {
-  const directory = await mkdtemp(path.join(tmpdir(), "paseo-close-hook-shutdown-"));
-  const daemon = await createTestPaseoDaemon({ daemonVersion: "0.14.0-beta.1" });
+  const directory = await mkdtemp(path.join(tmpdir(), "corso-close-hook-shutdown-"));
+  const daemon = await createTestCorsoDaemon({ daemonVersion: "0.14.0-beta.1" });
   const client = new DaemonClient({
     url: `ws://127.0.0.1:${daemon.port}/ws`,
     appVersion: "0.14.0-beta.1",
@@ -86,8 +86,8 @@ test("daemon shutdown lets agent close hooks finish before stopping plugins", as
   const completedFile = path.join(directory, "closed.txt");
   try {
     await writeFile(
-      path.join(directory, "paseo-plugin.json"),
-      JSON.stringify({ id: "close-hook-shutdown", requirements: { paseo: ">=0.14.0-beta.1" } }),
+      path.join(directory, "corso-plugin.json"),
+      JSON.stringify({ id: "close-hook-shutdown", requirements: { corso: ">=0.14.0-beta.1" } }),
     );
     await writeFile(
       path.join(directory, "index.server.ts"),

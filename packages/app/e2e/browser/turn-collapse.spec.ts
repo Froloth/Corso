@@ -1,4 +1,4 @@
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@corso/client/internal/daemon-client";
 import path from "node:path";
 import {
   expectTimelinePromptVisible,
@@ -20,7 +20,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 
 test.use({
-  e2eInjectPaseoTools: true,
+  e2eInjectCorsoTools: true,
   e2eDaemonConfig: {
     version: 1,
     agents: {
@@ -38,7 +38,7 @@ type ChatDisplay = "full" | "collapseToolCalls" | "collapseTurns";
 
 async function useChatDisplay(page: Page, chatDisplay: ChatDisplay): Promise<void> {
   await page.addInitScript((value) => {
-    localStorage.setItem("@paseo:app-settings", JSON.stringify({ chatDisplay: value }));
+    localStorage.setItem("@corso:app-settings", JSON.stringify({ chatDisplay: value }));
   }, chatDisplay);
 }
 
@@ -213,7 +213,7 @@ export default function contribute(client) {
 
 test("received messages show their sender and open that agent", async ({ page }) => {
   await page.addInitScript(() =>
-    localStorage.setItem("@paseo:app-settings", JSON.stringify({ theme: "dark" })),
+    localStorage.setItem("@corso:app-settings", JSON.stringify({ theme: "dark" })),
   );
   const recipient = await seedMockAgentWorkspace({
     repoPrefix: "sender-attribution-",
@@ -247,8 +247,8 @@ test("received messages show their sender and open that agent", async ({ page })
   }
 });
 
-/** Calls a Paseo MCP tool as `callerAgentId`, the way that agent's provider would. */
-async function callPaseoToolAs(
+/** Calls a Corso MCP tool as `callerAgentId`, the way that agent's provider would. */
+async function callCorsoToolAs(
   callerAgentId: string,
   name: string,
   args: Record<string, unknown>,
@@ -287,7 +287,7 @@ test("a delegated child holds its compact finish notice until its own delegate s
   try {
     await openAgentRoute(page, parent);
     await expectComposerVisible(page);
-    const child = await callPaseoToolAs(parent.agentId, "create_agent", {
+    const child = await callCorsoToolAs(parent.agentId, "create_agent", {
       workspaceId: parent.workspaceId,
       title: "Child",
       provider: "mock/e2e-fast-stream",
@@ -296,7 +296,7 @@ test("a delegated child holds its compact finish notice until its own delegate s
     });
     const childId = String(child.agentId);
     // The child's own delegate outlives the child's first turn.
-    const grandchild = await callPaseoToolAs(childId, "create_agent", {
+    const grandchild = await callCorsoToolAs(childId, "create_agent", {
       workspaceId: parent.workspaceId,
       title: "Grandchild",
       provider: "mock/ten-second-stream",
@@ -527,7 +527,7 @@ test("reasoning follows Expand thinking when opening its turn", async ({ page })
   await page.addInitScript(() => {
     const initialSettings = { autoExpandReasoning: false, chatDisplay: "collapseToolCalls" };
     localStorage.setItem(
-      "@paseo:app-settings",
+      "@corso:app-settings",
       sessionStorage.getItem("e2e-thinking-display") ?? JSON.stringify(initialSettings),
     );
   });

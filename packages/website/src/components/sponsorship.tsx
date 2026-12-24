@@ -283,7 +283,7 @@ export function SponsorSpotSection() {
 }
 
 /** The /sponsor page's first section: the note and the ways to back the work. */
-export function SponsorPaseoSection({
+export function SponsorCorsoSection({
   contributors,
 }: {
   contributors: Promise<Contributors | null>;

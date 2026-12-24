@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import { CheckoutPrStatusSchema, CheckoutStatusResponseSchema } from "@getpaseo/protocol/messages";
+import { CheckoutPrStatusSchema, CheckoutStatusResponseSchema } from "@corso/protocol/messages";
 import type { WorkspaceGitRuntimeSnapshot } from "../workspace-git-service.js";
 import {
   buildCheckoutPrStatusPayloadFromSnapshot,
@@ -19,7 +19,7 @@ describe("checkout status projection", () => {
         worktreeRelativeCwd: "",
         currentBranch: "main",
         remoteUrl: "git@github.com-work:fork-owner/repo.git",
-        isPaseoOwnedWorktree: false,
+        isCorsoOwnedWorktree: false,
         isDirty: false,
         baseRef: "main",
         aheadBehind: null,
@@ -50,15 +50,15 @@ describe("checkout status projection", () => {
 
   test("publishes the repository default and the branch the worktree base stands for", () => {
     const snapshot: WorkspaceGitRuntimeSnapshot = {
-      cwd: "/repo/.paseo/worktrees/on-main",
+      cwd: "/repo/.corso/worktrees/on-main",
       git: {
         isGit: true,
-        repoRoot: "/repo/.paseo/worktrees/on-main",
+        repoRoot: "/repo/.corso/worktrees/on-main",
         mainRepoRoot: "/repo",
         worktreeRelativeCwd: "",
         currentBranch: "main",
         remoteUrl: "git@github.com:acme/repo.git",
-        isPaseoOwnedWorktree: true,
+        isCorsoOwnedWorktree: true,
         isDirty: false,
         baseRef: "main",
         baseRefExact: "refs/remotes/origin/main",
@@ -98,7 +98,7 @@ describe("checkout status projection", () => {
         worktreeRelativeCwd: "packages/foo",
         currentBranch: "main",
         remoteUrl: null,
-        isPaseoOwnedWorktree: false,
+        isCorsoOwnedWorktree: false,
         isDirty: false,
         baseRef: null,
         aheadBehind: null,
@@ -134,7 +134,7 @@ describe("checkout status projection", () => {
         number: 123,
         repoOwner: "internal-owner",
         repoName: "internal-repo",
-        url: "https://github.com/getpaseo/paseo/pull/123",
+        url: "https://github.com/bbdyno/Corso/pull/123",
         title: "Ship PR pane",
         state: "open",
         baseRefName: "main",
@@ -146,7 +146,7 @@ describe("checkout status projection", () => {
           {
             name: "typecheck",
             status: "success",
-            url: "https://github.com/getpaseo/paseo/actions/runs/1",
+            url: "https://github.com/bbdyno/Corso/actions/runs/1",
             workflow: "CI",
             duration: "1m 20s",
           },
@@ -169,9 +169,9 @@ describe("checkout status projection", () => {
     const payload = normalizeCheckoutPrStatusPayload(
       {
         number: 993,
-        repoOwner: "getpaseo",
-        repoName: "paseo",
-        url: "https://github.com/getpaseo/paseo/pull/993",
+        repoOwner: "bbdyno",
+        repoName: "corso",
+        url: "https://github.com/bbdyno/Corso/pull/993",
         title: "Auto-merge UX",
         state: "open",
         baseRefName: "main",
@@ -183,7 +183,7 @@ describe("checkout status projection", () => {
           {
             name: "server tests",
             status: "pending",
-            url: "https://github.com/getpaseo/paseo/actions/runs/993",
+            url: "https://github.com/bbdyno/Corso/actions/runs/993",
             workflow: "CI",
           },
         ],
@@ -213,7 +213,7 @@ describe("checkout status projection", () => {
 
     expect(payload).toMatchObject({
       forge: "github",
-      projectPath: "getpaseo/paseo",
+      projectPath: "bbdyno/Corso",
       number: 993,
       mergeable: "MERGEABLE",
       checksStatus: "pending",

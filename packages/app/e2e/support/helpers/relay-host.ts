@@ -15,7 +15,7 @@ export async function startRelayHost(serverId: string, options: { password?: str
   const port = relay.port;
   const daemon = await startIsolatedHostDaemon(serverId, {
     environment: options.password
-      ? { ...process.env, PASEO_PASSWORD: options.password }
+      ? { ...process.env, CORSO_PASSWORD: options.password }
       : undefined,
     mutableRelay: { enabled: true, endpoint: `127.0.0.1:${port}` },
   }).catch(async (error: unknown) => {
@@ -43,7 +43,7 @@ export async function startRelayHost(serverId: string, options: { password?: str
 
 /** The daemon's pairing link, which carries no invite or password, as the app receives it. */
 export async function pairingLinkFor(daemon: IsolatedHostDaemon): Promise<string> {
-  const stdout = await runBuiltCli(["daemon", "pair", "--home", daemon.paseoHome, "--json"]);
+  const stdout = await runBuiltCli(["daemon", "pair", "--home", daemon.corsoHome, "--json"]);
   return onAppUnderTest((JSON.parse(stdout) as { url: string }).url);
 }
 
@@ -55,7 +55,7 @@ export async function inviteLinkFor(daemon: IsolatedHostDaemon, account: string)
     "--account",
     account,
     "--home",
-    daemon.paseoHome,
+    daemon.corsoHome,
     "--json",
   ]);
   const { links } = JSON.parse(stdout) as { links: { app?: string } };

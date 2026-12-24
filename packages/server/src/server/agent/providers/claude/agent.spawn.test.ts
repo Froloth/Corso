@@ -111,7 +111,7 @@ describe("Claude spawn override", () => {
       await session.run("spawn shell regression");
       capturedOptions?.spawnClaudeCodeProcess?.({
         command: "node",
-        args: ["claude.js", "--mcp-config", '{"mcpServers":{"paseo":{"type":"http"}}}'],
+        args: ["claude.js", "--mcp-config", '{"mcpServers":{"corso":{"type":"http"}}}'],
         cwd: process.cwd(),
         env: {},
         signal: new AbortController().signal,
@@ -147,9 +147,9 @@ describe("Claude spawn override", () => {
         provider: "claude",
         cwd: process.cwd(),
         mcpServers: {
-          paseo: {
+          corso: {
             type: "http",
-            url: "http://127.0.0.1:6767/_internal/mcp/agents?callerAgentId=agent-1",
+            url: "http://127.0.0.1:7373/_internal/mcp/agents?callerAgentId=agent-1",
             headers: { Authorization: "Bearer secret-token" },
           },
         },
@@ -160,7 +160,7 @@ describe("Claude spawn override", () => {
         throw new Error("Claude query options were not captured");
       }
 
-      // Feed Paseo's options to the real SDK and record the argv it would launch with.
+      // Feed Corso's options to the real SDK and record the argv it would launch with.
       let launchArgs: string[] | undefined;
       let stdinText = "";
       const stdin = new PassThrough();
@@ -202,7 +202,7 @@ describe("Claude spawn override", () => {
     },
   );
 
-  test("omits --mcp-config and --await-initialize when only in-process Paseo SDK tools are attached", async () => {
+  test("omits --mcp-config and --await-initialize when only in-process Corso SDK tools are attached", async () => {
     let capturedOptions: Options | undefined;
     const queryFactory = vi.fn(({ options }: ClaudeQueryInput) => {
       capturedOptions = options;
@@ -217,7 +217,7 @@ describe("Claude spawn override", () => {
     const session = await client.createSession(
       { provider: "claude", cwd: process.cwd() },
       {
-        paseoTools: {
+        corsoTools: {
           tools: new Map(),
           getTool: () => undefined,
           executeTool: async () => ({ content: [] }),
@@ -262,7 +262,7 @@ describe("Claude spawn override", () => {
       expect(launchArgs?.includes("--mcp-config")).toBe(false);
       expect(launchArgs?.includes("--await-initialize")).toBe(false);
       await vi.waitFor(() => {
-        expect(stdinText).toContain('"sdkMcpServers":["paseo"]');
+        expect(stdinText).toContain('"sdkMcpServers":["corso"]');
       });
       expect(stdinText).not.toContain('"mcpServers"');
     } finally {
@@ -367,7 +367,7 @@ describe("Claude spawn override", () => {
         },
       },
       {
-        paseoTools: {
+        corsoTools: {
           tools: new Map(),
           getTool: () => undefined,
           executeTool: async () => ({ content: [] }),
@@ -389,11 +389,11 @@ describe("Claude spawn override", () => {
       expect(spawnCalls[0]?.args.includes("--mcp-config")).toBe(false);
       expect(spawnCalls[0]?.args.some((arg) => arg.includes("secret-token"))).toBe(false);
       expect(spawnCalls[0]?.initRequest?.mcpServers).toBeDefined();
-      // Second attempt: no --mcp-config, no --await-initialize, no external mcpServers, keeps sdkMcpServers: ["paseo"]
+      // Second attempt: no --mcp-config, no --await-initialize, no external mcpServers, keeps sdkMcpServers: ["corso"]
       expect(spawnCalls[1]?.args.includes("--mcp-config")).toBe(false);
       expect(spawnCalls[1]?.args.includes("--await-initialize")).toBe(false);
       expect(spawnCalls[1]?.initRequest?.mcpServers).toBeUndefined();
-      expect(spawnCalls[1]?.initRequest?.sdkMcpServers).toEqual(["paseo"]);
+      expect(spawnCalls[1]?.initRequest?.sdkMcpServers).toEqual(["corso"]);
       expect(events).toContainEqual({
         type: "timeline",
         provider: "claude",

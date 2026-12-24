@@ -1,6 +1,6 @@
 import type { DraftAgentControlsProps } from "@/composer/agent-controls";
-import type { AgentMode } from "@getpaseo/protocol/agent-types";
-import type { AgentProviderDefinition } from "@getpaseo/protocol/provider-manifest";
+import type { AgentMode } from "@corso/protocol/agent-types";
+import type { AgentProviderDefinition } from "@corso/protocol/provider-manifest";
 
 export function resolveNextAgentModeId({
   modeOptions,

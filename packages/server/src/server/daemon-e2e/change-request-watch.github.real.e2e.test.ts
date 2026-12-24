@@ -4,7 +4,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { expect, test } from "vitest";
 import type { AgentPromptInput } from "../agent/agent-sdk-types.js";
-import type { PaseoToolCatalog } from "../agent/tools/types.js";
+import type { CorsoToolCatalog } from "../agent/tools/types.js";
 import { parseAgentMessages } from "../agent/agent-messages/index.js";
 import { createTestAgentClient } from "../test-utils/fake-agent-client.js";
 import { createDaemonTestContext } from "../test-utils/index.js";
@@ -43,7 +43,7 @@ test("GitHub PR watches batch with child messages and survive restart", async ({
     path.join(root, name),
   );
   const turns: { cwd: string; text: string; at: number }[] = [];
-  const catalogs = new Map<string, PaseoToolCatalog>();
+  const catalogs = new Map<string, CorsoToolCatalog>();
   const holdForDelivery = holdTurn();
   const holdForUnsubscribe = holdTurn();
 
@@ -61,7 +61,7 @@ test("GitHub PR watches batch with child messages and survive restart", async ({
   // Use the real catalog that AgentManager passes to native-tool providers.
   const startDaemon = () =>
     createDaemonTestContext({
-      paseoHomeRoot: root,
+      corsoHomeRoot: root,
       workDir: path.join(root, "static"),
       cleanup: false,
       mcpEnabled: true,
@@ -69,9 +69,9 @@ test("GitHub PR watches batch with child messages and survive restart", async ({
       agentClients: {
         claude: {
           ...provider,
-          capabilities: { ...provider.capabilities, supportsNativePaseoTools: true },
+          capabilities: { ...provider.capabilities, supportsNativeCorsoTools: true },
           createSession(config, launchContext) {
-            if (launchContext?.paseoTools) catalogs.set(config.cwd, launchContext.paseoTools);
+            if (launchContext?.corsoTools) catalogs.set(config.cwd, launchContext.corsoTools);
             return provider.createSession(config, launchContext);
           },
           resumeSession: provider.resumeSession.bind(provider),
@@ -87,7 +87,7 @@ test("GitHub PR watches batch with child messages and survive restart", async ({
 
   const updates = (cwd: string) =>
     turns.filter(
-      (turn) => turn.cwd === cwd && turn.text.includes("Paseo change request update for"),
+      (turn) => turn.cwd === cwd && turn.text.includes("Corso change request update for"),
     );
   const busyTurns = (since = 0) =>
     turns
@@ -212,7 +212,7 @@ test("GitHub PR watches batch with child messages and survive restart", async ({
   expect(turns).toEqual([]);
   await verifyBackgroundWork(native);
 
-  async function verifyBackgroundWork(nativeTools: PaseoToolCatalog) {
+  async function verifyBackgroundWork(nativeTools: CorsoToolCatalog) {
     const idleWork = await client.listAgentBackgroundWork(idle.id);
     const busyWork = await client.listAgentBackgroundWork(busy.id);
     const descriptions = all.map(description).sort();

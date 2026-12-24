@@ -27,7 +27,7 @@ const OPEN = "plugin-inbox/open";
 
 describe("createPluginOwnerOrder", () => {
   it("leaves core actions to every owner", () => {
-    const core = action("paseo/theme.cycle", [null]);
+    const core = action("corso/theme.cycle", [null]);
     expect(order({ activeHost: "laptop" })(core)).toEqual([null]);
   });
 

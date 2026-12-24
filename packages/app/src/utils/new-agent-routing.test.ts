@@ -13,23 +13,23 @@ describe("resolveNewAgentWorkingDir", () => {
   });
 
   it("falls back to repo root when checkout metadata is unavailable", () => {
-    expect(resolveNewAgentWorkingDir("/repo/.paseo/worktrees/feature", null)).toBe("/repo");
+    expect(resolveNewAgentWorkingDir("/repo/.corso/worktrees/feature", null)).toBe("/repo");
   });
 
-  it("supports windows-style paseo worktree paths without checkout metadata", () => {
-    expect(resolveNewAgentWorkingDir("C:\\Users\\me\\repo\\.paseo\\worktrees\\feature", null)).toBe(
+  it("supports windows-style corso worktree paths without checkout metadata", () => {
+    expect(resolveNewAgentWorkingDir("C:\\Users\\me\\repo\\.corso\\worktrees\\feature", null)).toBe(
       "C:\\Users\\me\\repo",
     );
   });
 
-  it("returns the main repo root for paseo-owned worktrees", () => {
+  it("returns the main repo root for corso-owned worktrees", () => {
     const checkout = {
-      isPaseoOwnedWorktree: true,
-      worktreeRoot: "/repo/.paseo/worktrees/feature",
+      isCorsoOwnedWorktree: true,
+      worktreeRoot: "/repo/.corso/worktrees/feature",
       mainRepoRoot: "/repo/main",
     } as unknown as CheckoutStatusPayload;
 
-    expect(resolveNewAgentWorkingDir("/repo/.paseo/worktrees/feature", checkout)).toBe(
+    expect(resolveNewAgentWorkingDir("/repo/.corso/worktrees/feature", checkout)).toBe(
       "/repo/main",
     );
   });
@@ -44,8 +44,8 @@ describe("parseAgentKey", () => {
   });
 
   it("uses the last separator to preserve server ids with colons", () => {
-    expect(parseAgentKey("localhost:6767:agent-9")).toEqual({
-      serverId: "localhost:6767",
+    expect(parseAgentKey("localhost:7373:agent-9")).toEqual({
+      serverId: "localhost:7373",
       agentId: "agent-9",
     });
   });

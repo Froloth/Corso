@@ -15,8 +15,8 @@ import type {
   KnownHelloRejectedReason,
   WSHelloMessage,
   AccessAccountUpdateRequest,
-} from "@getpaseo/protocol/messages";
-import { WS_CLOSE_DAEMON_AUTH_FAILED } from "@getpaseo/protocol/websocket-close-codes";
+} from "@corso/protocol/messages";
+import { WS_CLOSE_DAEMON_AUTH_FAILED } from "@corso/protocol/websocket-close-codes";
 import type { DaemonPasswordStore } from "../auth/daemon-password-store.js";
 import {
   assertPermissionsWithinCeiling,
@@ -31,7 +31,7 @@ import {
   isValidEd25519PublicKeyB64,
   verifyEd25519DeviceSignature,
 } from "./internal/crypto.js";
-import type { JsonValue } from "@getpaseo/protocol/agent-types";
+import type { JsonValue } from "@corso/protocol/agent-types";
 import { AccessError, type AccessDenialRequirement } from "./internal/errors.js";
 import { accessSchema } from "./internal/schema.js";
 import {
@@ -188,7 +188,7 @@ export type AccessChangeEvent =
 
 export interface AccessServiceOptions {
   database: DaemonDatabase;
-  paseoHome: string;
+  corsoHome: string;
   serverId: string;
   daemonPublicKeyB64: string;
   passwordStore?: DaemonPasswordStore;
@@ -214,7 +214,7 @@ export class AccessService {
     const now = options.now ?? (() => new Date());
     this.randomBytes = options.randomBytes ?? ((size) => nodeCryptoRandomBytes(size));
     this.store = new AccessStore(options.database, now, this.randomBytes);
-    this.avatars = new AccountAvatarStore(options.paseoHome);
+    this.avatars = new AccountAvatarStore(options.corsoHome);
     this.serverId = options.serverId;
     this.daemonPublicKeyB64 = options.daemonPublicKeyB64;
     this.passwordStore = options.passwordStore;
@@ -873,7 +873,7 @@ export class AccessService {
    * Call after a daemon password is set. Writes down that access control is on, so removing the
    * password later leaves it on, and enrolls the caller's device in the same write.
    *
-   * A `PASEO_PASSWORD` is never written down: unsetting it brings back what was stored. Returns
+   * A `CORSO_PASSWORD` is never written down: unsetting it brings back what was stored. Returns
    * null when there was nothing to record. Announces no policy change: setting a password drops
    * sessions itself, and that one pass covers what the change would.
    */
@@ -1356,7 +1356,7 @@ export class AccessService {
       throw new AccessError(
         "invalid_input",
         password.managedByEnv
-          ? "Access control cannot be disabled while PASEO_PASSWORD is set"
+          ? "Access control cannot be disabled while CORSO_PASSWORD is set"
           : "Remove the daemon password before disabling access control",
       );
     }

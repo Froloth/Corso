@@ -583,7 +583,7 @@ test("a failure reported after an acknowledged save wins over success and announ
 });
 
 test("registerSource supports login-only in-process sources, isLocalClient, and unavailable acquire", async () => {
-  const { AuthenticationError } = await import("@getpaseo/plugin/server/authentication");
+  const { AuthenticationError } = await import("@corso/plugin/server/authentication");
   const host = new AuthenticationService();
   let signedIn = false;
   let seenLocal: boolean | undefined;

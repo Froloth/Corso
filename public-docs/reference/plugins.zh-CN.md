@@ -1,6 +1,6 @@
 ---
 title: 插件 API
-description: Paseo 插件完整参考：manifest、客户端与服务端运行时、UI 贡献、RPC、生命周期钩子与 CLI 命令。
+description: Corso 插件完整参考：manifest、客户端与服务端运行时、UI 贡献、RPC、生命周期钩子与 CLI 命令。
 nav: 插件 API
 ---
 
@@ -8,9 +8,9 @@ nav: 插件 API
 
 从[插件快速上手](/docs/plugins)开始创建你的第一个插件。
 
-本地插件是安装到某个 Paseo daemon 中的目录来源。插件可以贡献：
+本地插件是安装到某个 Corso daemon 中的目录来源。插件可以贡献：
 
-- 为 Paseo 客户端添加 React Native 界面，以及侧边栏顶部和底部项；
+- 为 Corso 客户端添加 React Native 界面，以及侧边栏顶部和底部项；
 - 替换侧边栏列表的[侧边栏视图](/docs/plugins/sidebar-views)，以及工作区行上的[徽标](#workspace-row-badge-items)；
 - 作为工作区标签页打开的工作区面板和 Agent 面板，以及这些标签页的[布局](#workspace-layout)；
 - 用于查看或编辑匹配文件的[文件面板](#file-panels)；
@@ -23,18 +23,18 @@ nav: 插件 API
 - 在 daemon 旁运行、经过 schema 校验的 RPC 处理函数和事件流；
 - 修改或观察工作区、worktree 和 Agent 操作的[钩子](#hooks)；
 - [Agent Provider](/docs/plugins/providers)、[用量来源](#usage-sources)和 [worktree 管理器](#worktree-managers)；
-- 通过 TypeScript SDK 执行的普通 Paseo 操作。
+- 通过 TypeScript SDK 执行的普通 Corso 操作。
 
-插件代码是受信任的，没有沙盒。客户端界面在 Paseo 应用中运行。后端贡献在一个子进程中运行，可以访问 daemon 所在的机器，包括它的文件、进程、凭据和网络。
+插件代码是受信任的，没有沙盒。客户端界面在 Corso 应用中运行。后端贡献在一个子进程中运行，可以访问 daemon 所在的机器，包括它的文件、进程、凭据和网络。
 
 ## 已连接的主机 {#connected-hosts}
 
-客户端界面中的 `usePaseo().hosts` 与服务端处理函数或生命周期钩子中的 `context.paseo.hosts`
+客户端界面中的 `useCorso().hosts` 与服务端处理函数或生命周期钩子中的 `context.corso.hosts`
 使用相同的 [SDK 主机 API](/docs/reference/sdk#clienthosts)。它们描述所选 daemon 保存的连接。
-现有的 `useHosts()` 和 `getPaseoClient(serverId)` 仍描述应用已知的主机。
+现有的 `useHosts()` 和 `getCorsoClient(serverId)` 仍描述应用已知的主机。
 
 ```ts
-const remote = await context.paseo.hosts.client("srv_build_box");
+const remote = await context.corso.hosts.client("srv_build_box");
 try {
   return await remote.workspaces.list();
 } finally {
@@ -48,11 +48,11 @@ try {
 
 ## 项目文件 {#project-files}
 
-`paseo plugin init /absolute/path/to/my-plugin` 会创建：
+`corso plugin init /absolute/path/to/my-plugin` 会创建：
 
 ```text
 my-plugin/
-  paseo-plugin.json
+  corso-plugin.json
   index.client.tsx
   index.server.ts
   client/greeting.tsx
@@ -65,13 +65,13 @@ my-plugin/
 
 当插件只在 daemon 上运行时，传入 `--server-only` 以省略 `index.client.tsx`、`client/`、`shared/` 和 React 依赖。
 
-必需的根 manifest 是 `paseo-plugin.json`：
+必需的根 manifest 是 `corso-plugin.json`：
 
 ```json
 {
   "id": "my-plugin",
   "description": "Reviews changes before merge",
-  "requirements": { "paseo": ">=0.8.0" }
+  "requirements": { "corso": ">=0.8.0" }
 }
 ```
 
@@ -82,17 +82,17 @@ my-plugin/
 | `icon`         | 否       | 插件包内 PNG 文件的相对路径。                                                                                                       |
 | `media`        | 否       | 默认（英文）包内图片或视频路径的数组，或 HTTPS URL。请在 **设置 → 语言 → English** 下截取截图。空数组是有效的。                     |
 | `description`  | 否       | 在 **设置 → 插件** 中显示在插件名称下方的非空摘要。                                                                                 |
-| `translations` | 否       | 其他语言的 `name`、`description` 和 `media`，由注册表读取，Paseo 会忽略它。见[其他语言](/docs/plugins/publishing#other-languages)。 |
-| `requirements` | 否       | 支持的 Paseo 版本，见下文。                                                                                                         |
+| `translations` | 否       | 其他语言的 `name`、`description` 和 `media`，由注册表读取，Corso 会忽略它。见[其他语言](/docs/plugins/publishing#other-languages)。 |
+| `requirements` | 否       | 支持的 Corso 版本，见下文。                                                                                                         |
 | `build`        | 否       | 准备命令，见 CLI 参考。                                                                                                             |
 
-路径相对于 `paseo-plugin.json`，使用正斜杠，并且不能包含 `..` 片段。即使 `media` 在运行时 manifest 中是可选的，可视化插件的注册表展示页仍然需要一张界面图片。请在 **设置 → 语言 → English** 下截取默认的英文 `media`，并将本地化截图放入 `translations.<locale>.media`。接受的格式、添加前后示例以及展示页规则见[图标和截图](/docs/plugins/publishing#icons-and-screenshots)和[其他语言](/docs/plugins/publishing#other-languages)。Paseo 会校验这些引用，但不会打开本地资源或获取 URL。
+路径相对于 `corso-plugin.json`，使用正斜杠，并且不能包含 `..` 片段。即使 `media` 在运行时 manifest 中是可选的，可视化插件的注册表展示页仍然需要一张界面图片。请在 **设置 → 语言 → English** 下截取默认的英文 `media`，并将本地化截图放入 `translations.<locale>.media`。接受的格式、添加前后示例以及展示页规则见[图标和截图](/docs/plugins/publishing#icons-and-screenshots)和[其他语言](/docs/plugins/publishing#other-languages)。Corso 会校验这些引用，但不会打开本地资源或获取 URL。
 
-未知的顶层字段会被忽略。已知字段仍然会被校验，`requirements` 中的未知键会被拒绝，以免拼写错误的约束悄悄跳过兼容性检查。使用 `name`、`icon` 或 `media` 的 manifest 需要 Paseo 0.11.0 或更高版本；较旧的 daemon 会在安装时拒绝这些字段。
+未知的顶层字段会被忽略。已知字段仍然会被校验，`requirements` 中的未知键会被拒绝，以免拼写错误的约束悄悄跳过兼容性检查。使用 `name`、`icon` 或 `media` 的 manifest 需要 Corso 0.11.0 或更高版本；较旧的 daemon 会在安装时拒绝这些字段。
 
 ### 版本要求 {#requirements}
 
-`requirements` 是一个可选对象。它目前支持的键 `paseo` 接受一个 npm semver 范围。省略 `requirements.paseo` 表示 `<0.8.0`：即该插件早于第一个破坏性的插件版本。Paseo 0.8 及更高版本会拒绝省略 `requirements.paseo` 的插件。空字符串、无效的范围以及未知的 manifest 要求键都会被拒绝。
+`requirements` 是一个可选对象。它目前支持的键 `corso` 接受一个 npm semver 范围。省略 `requirements.corso` 表示 `<0.8.0`：即该插件早于第一个破坏性的插件版本。Corso 0.8 及更高版本会拒绝省略 `requirements.corso` 的插件。空字符串、无效的范围以及未知的 manifest 要求键都会被拒绝。
 
 | 范围             | 兼容的版本                                           |
 | ---------------- | ---------------------------------------------------- |
@@ -100,28 +100,28 @@ my-plugin/
 | `^0.8.0`         | 0.8.x 版本，包括预发布版本                           |
 | `>=0.8.3 <0.9.0` | 0.8.3 到最后一个 0.8 补丁版本，包括预发布版本        |
 
-预发布的 Paseo 版本也满足其稳定核心版本（`major.minor.patch`）所满足的范围，因此 `0.8.0-beta.1` 满足 `>=0.8.0`，但不满足 `<0.8.0`。
+预发布的 Corso 版本也满足其稳定核心版本（`major.minor.patch`）所满足的范围，因此 `0.8.0-beta.1` 满足 `>=0.8.0`，但不满足 `<0.8.0`。
 
 `>=0.12.0-beta.4` 这样的预发布最低版本也会通过稳定核心 `0.12.0` 接受 `0.12.0-beta.3`。若要排除同一核心的较早构建，请使用不同的稳定核心版本。
 
-`paseo plugin init` 会写入 `>=` 加当前 CLI 版本，并为类型检查固定匹配的 SDK。采用更新的 API 时，请提高最低版本。当某个之后的版本不兼容时，请添加上限；只有下限并不能保证免受将来破坏性变更的影响。
+`corso plugin init` 会写入 `>=` 加当前 CLI 版本，并为类型检查固定匹配的 SDK。采用更新的 API 时，请提高最低版本。当某个之后的版本不兼容时，请添加上限；只有下限并不能保证免受将来破坏性变更的影响。
 
 daemon 会在安装、运行准备命令或加载插件之前检查自己的版本，并在启动、启用和重新加载时再次检查。被拒绝的更新会保留已安装的修订。每个已连接的应用在执行客户端代码之前会检查自己的版本，并在 **设置 → 插件** 中显示不兼容。兼容的 daemon 并不能让较旧的应用变得兼容。没有客户端入口的插件不要求已连接的应用匹配。
 
-例如：`Plugin "review" requires Paseo >=0.8.0. Your daemon is 0.7.2.` 请使用兼容的插件修订，或更新提示中的运行时。0.8 之前的版本不理解这个 manifest 字段，也无法显示这条新的诊断信息。
+例如：`Plugin "review" requires Corso >=0.8.0. Your daemon is 0.7.2.` 请使用兼容的插件修订，或更新提示中的运行时。0.8 之前的版本不理解这个 manifest 字段，也无法显示这条新的诊断信息。
 
 ### 运行时入口 {#runtime-entries}
 
 | 入口               | 运行时                 | 接收                  | 何时需要                                         |
 | ------------------ | ---------------------- | --------------------- | ------------------------------------------------ |
-| `index.client.tsx` | Paseo 应用，每个客户端 | `PluginClientContext` | 插件有任何 UI、回调、主题或附件来源时            |
+| `index.client.tsx` | Corso 应用，每个客户端 | `PluginClientContext` | 插件有任何 UI、回调、主题或附件来源时            |
 | `index.server.ts`  | daemon 子进程          | `PluginServerContext` | 插件贡献处理函数、钩子、设置持久化或 Provider 时 |
 
 至少需要一个入口；两者都接受 `.ts` 或 `.tsx`。仍然只有旧 `index.ts` 的目录会加载失败；请将其拆分为 `index.client.tsx` 和/或 `index.server.ts`。
 
 插件、界面、侧边栏项、工作区面板、Command Center 项、附件来源和斜杠命令的 ID 以小写字母开头，只包含小写字母、数字或连字符。
 
-生成的 `package.json` 把 `@getpaseo/plugin` 和其他宿主模块安装为开发依赖，用于本地类型检查和测试。它们的运行时实例由 Paseo 提供。使用者在添加插件时不会安装它们。
+生成的 `package.json` 把 `@corso/plugin` 和其他宿主模块安装为开发依赖，用于本地类型检查和测试。它们的运行时实例由 Corso 提供。使用者在添加插件时不会安装它们。
 
 其他每个模块都位于以下三个目录之一。在其中嵌套没有问题；位于插件根目录的模块会导致编译错误。
 
@@ -133,20 +133,20 @@ daemon 会在安装、运行准备命令或加载插件之前检查自己的版�
 
 ## 运行时翻译 {#runtime-translations}
 
-**尚未发布的 API。** 发布插件前，请将 `requirements.paseo` 设置为首次包含这些 API 的版本。[翻译示例](https://github.com/getpaseo/paseo/tree/main/plugin-examples/translations) 暂用 `>=0.12.1`，实际引入版本尚未确定。
+**尚未发布的 API。** 发布插件前，请将 `requirements.corso` 设置为首次包含这些 API 的版本。[翻译示例](https://github.com/bbdyno/Corso/tree/main/plugin-examples/translations) 暂用 `>=0.12.1`，实际引入版本尚未确定。
 
 将 JSON 资源随客户端代码一起打包。必须提供英语（`en`）；其他语言使用规范语言标签，例如 `zh-CN`。资源由嵌套对象和字符串叶节点组成。其他语言可省略键，缺失时回退到英语。定义翻译时会拒绝未知键、无效资源、非规范语言标签，以及与英语不一致的插值占位符。
 
 ```ts
 // client/messages.ts
-import { defineTranslations } from "@getpaseo/plugin/client";
+import { defineTranslations } from "@corso/plugin/client";
 import en from "./locales/en.json";
 import zhCN from "./locales/zh-CN.json";
 
 export const messages = defineTranslations({ resources: { en, "zh-CN": zhCN } });
 ```
 
-在插件的 `tsconfig.json` 中启用 `resolveJsonModule`。Paseo 在本地打包这些导入，不通过网络加载。资源对示例：
+在插件的 `tsconfig.json` 中启用 `resolveJsonModule`。Corso 在本地打包这些导入，不通过网络加载。资源对示例：
 
 `client/locales/en.json`:
 
@@ -172,7 +172,7 @@ export const messages = defineTranslations({ resources: { en, "zh-CN": zhCN } })
 在 React UI 中使用插件的 hook：
 
 ```tsx
-import { useTranslation } from "@getpaseo/plugin/client";
+import { useTranslation } from "@corso/plugin/client";
 import { Text } from "react-native";
 import { messages } from "./messages";
 
@@ -206,19 +206,19 @@ RPC 返回与语言无关的结构化数据，在客户端翻译呈现内容。�
 
 ## 运行时模块 {#runtime-modules}
 
-Paseo 从对应的入口构建每个包。把 `client/` 导入 daemon 的包、把 `server/` 导入应用的包，或在应用的包中任何位置导入 Node 模块，都会导致编译错误。服务端导入 React、React Native 或客户端 SDK 入口也会失败。共享代码只能导入共享代码：不能导入 Node、React、特定运行时的 SDK 入口或特定运行时的类型。
+Corso 从对应的入口构建每个包。把 `client/` 导入 daemon 的包、把 `server/` 导入应用的包，或在应用的包中任何位置导入 Node 模块，都会导致编译错误。服务端导入 React、React Native 或客户端 SDK 入口也会失败。共享代码只能导入共享代码：不能导入 Node、React、特定运行时的 SDK 入口或特定运行时的类型。
 
-SDK 根入口（`@getpaseo/plugin`）只包含共享数据、schema 和与运行时无关的辅助函数。从 `/client` 导入客户端 context 和 hook，从 `/server` 导入服务端 context 和生命周期契约，从 `/client/ui` 导入 UI。这些规则同样适用于类型导入和传递依赖。`/client/host` 是应用宿主的私有模块；插件不能导入它。
+SDK 根入口（`@corso/plugin`）只包含共享数据、schema 和与运行时无关的辅助函数。从 `/client` 导入客户端 context 和 hook，从 `/server` 导入服务端 context 和生命周期契约，从 `/client/ui` 导入 UI。这些规则同样适用于类型导入和传递依赖。`/client/host` 是应用宿主的私有模块；插件不能导入它。
 
 ### 客户端运行时 {#client-runtime}
 
-Paseo 为客户端代码提供以下模块：
+Corso 为客户端代码提供以下模块：
 
 | 模块                         | 用于                                                                                         |
 | ---------------------------- | -------------------------------------------------------------------------------------------- |
-| `@getpaseo/plugin`           | 共享数据、`defineRpc`、`defineSettings`、`defineAttachmentSource`、`RpcInput` 和 `RpcOutput` |
-| `@getpaseo/plugin/client/ui` | Paseo UI 组件和 UI hook                                                                      |
-| `@getpaseo/plugin/client`    | 客户端贡献 context、`usePaseo`、`useRpc`、`useSettings` 和数据 hook                          |
+| `@corso/plugin`           | 共享数据、`defineRpc`、`defineSettings`、`defineAttachmentSource`、`RpcInput` 和 `RpcOutput` |
+| `@corso/plugin/client/ui` | Corso UI 组件和 UI hook                                                                      |
+| `@corso/plugin/client`    | 客户端贡献 context、`useCorso`、`useRpc`、`useSettings` 和数据 hook                          |
 | `@tanstack/react-query`      | 请求状态和缓存                                                                               |
 | `react`                      | 组件和 hook                                                                                  |
 | `react/jsx-runtime`          | 编译后的 JSX                                                                                 |
@@ -229,7 +229,7 @@ Paseo 为客户端代码提供以下模块：
 
 这些确切的模块标识符使用宿主的运行时实例。请求其他宿主模块的客户端包会以 `Module "<name>" is not available in plugin client code` 失败。
 
-不要导入 `lucide-react-native`、`react-native-svg` 或 DOM 库。在插件 UI 中请使用宿主渲染的 `Icon` 和 `ProviderIcon` 组件。贡献的 `icon` 字段接受 [Lucide 图标名称](https://lucide.dev/icons/)、内联 SVG 或组件；Paseo 会校验图标并渲染它。参见[图标](#icons)。
+不要导入 `lucide-react-native`、`react-native-svg` 或 DOM 库。在插件 UI 中请使用宿主渲染的 `Icon` 和 `ProviderIcon` 组件。贡献的 `icon` 字段接受 [Lucide 图标名称](https://lucide.dev/icons/)、内联 SVG 或组件；Corso 会校验图标并渲染它。参见[图标](#icons)。
 
 ### 跨平台规则 {#cross-platform-rules}
 
@@ -237,7 +237,7 @@ Paseo 为客户端代码提供以下模块：
 
 | 应该                                                                                                                                 | 不应该                                                                     |
 | ------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------- |
-| 使用 `react-native` 中的 `View`、`Text`、`Pressable`、`TextInput`，以及 `@getpaseo/plugin/client/ui` 中的 `ScrollView` 和 `FlatList` | 使用 `<div>`、`<span>`、`<button>` 或任何 HTML 元素                        |
+| 使用 `react-native` 中的 `View`、`Text`、`Pressable`、`TextInput`，以及 `@corso/plugin/client/ui` 中的 `ScrollView` 和 `FlatList` | 使用 `<div>`、`<span>`、`<button>` 或任何 HTML 元素                        |
 | 使用由 `theme.colors` 和 `layout.compact` 构建的 `style` 对象                                                                        | 使用 `className`、CSS 字符串或写死的颜色                                   |
 | 使用 `onPress`                                                                                                                       | 使用 `onClick`、`onMouseEnter` 或其他 DOM 处理函数                         |
 | 使用 `Linking`、`Clipboard` 之类的 React Native API                                                                                  | 在组件中使用 `window`、`document`、`localStorage`、`navigator`、`location` |
@@ -246,9 +246,9 @@ Paseo 为客户端代码提供以下模块：
 
 ### 未捕获的错误 {#uncaught-errors}
 
-在 iOS 和 Android 上，React Native 把从按压处理函数、定时器、动画帧或微任务中抛出的错误视为致命错误：release 版应用会直接退出。当错误的调用栈中有插件代码的帧时，Paseo 会捕获这个错误。应用记录 `[Plugins] Uncaught error in <host>/<plugin>` 并继续运行。渲染和 effect 中的错误仍由插件的错误边界处理。
+在 iOS 和 Android 上，React Native 把从按压处理函数、定时器、动画帧或微任务中抛出的错误视为致命错误：release 版应用会直接退出。当错误的调用栈中有插件代码的帧时，Corso 会捕获这个错误。应用记录 `[Plugins] Uncaught error in <host>/<plugin>` 并继续运行。渲染和 effect 中的错误仍由插件的错误边界处理。
 
-Paseo 通过源 URL `paseo-plugin://<host>/<plugin>/index.client.js` 识别插件代码。客户端包用 `new Function` 编译的代码也会获得源 URL。其他编译出的代码在 Hermes 上没有源 URL，所以它的错误仍然是致命的。这包括 `eval`、`globalThis.Function`，以及在已编译代码内部调用 `new Function` 生成的代码。如果你用这些方式编译代码，请在源码末尾加上 `//# sourceURL=paseo-plugin://<plugin-id>/<file>.js`。
+Corso 通过源 URL `corso-plugin://<host>/<plugin>/index.client.js` 识别插件代码。客户端包用 `new Function` 编译的代码也会获得源 URL。其他编译出的代码在 Hermes 上没有源 URL，所以它的错误仍然是致命的。这包括 `eval`、`globalThis.Function`，以及在已编译代码内部调用 `new Function` 生成的代码。如果你用这些方式编译代码，请在源码末尾加上 `//# sourceURL=corso-plugin://<plugin-id>/<file>.js`。
 
 ### 播放音频 {#play-audio}
 
@@ -260,29 +260,29 @@ const audio = await client.rpc(renderSpeech, { text: "Your agent needs you" });
 await client.playAudio(audio);
 ```
 
-promise 在播放结束时 resolve，在文件无效、播放失败或插件卸载时 reject。调用共享 Paseo 的语音播放队列，并按顺序播放。卸载插件会取消它正在播放和排队中的音频。语音播放控件也可以中断这个共享队列。播放不会请求麦克风权限。
+promise 在播放结束时 resolve，在文件无效、播放失败或插件卸载时 reject。调用共享 Corso 的语音播放队列，并按顺序播放。卸载插件会取消它正在播放和排队中的音频。语音播放控件也可以中断这个共享队列。播放不会请求麦克风权限。
 
 为了可移植性，请使用 PCM WAV 或 MP3 文件。其他编解码格式取决于客户端的解码器。接受 MIME 参数。请传入完整的音频文件；不支持原始 PCM 采样。浏览器要求用户交互后才允许播放声音；请处理 reject 并提供一个播放按钮。该函数在运行插件客户端的设备上播放，而不是在 daemon 上，并且不保证应用被挂起或关闭时仍能播放。
 
 ### 外部链接和工作区浏览器 {#external-links-and-workspace-browsers}
 
-使用 `ExternalLink` 在 Paseo 之外打开文档：
+使用 `ExternalLink` 在 Corso 之外打开文档：
 
 ```tsx
-import { ExternalLink } from "@getpaseo/plugin/client/ui";
+import { ExternalLink } from "@corso/plugin/client/ui";
 
 export function DocumentationLink() {
-  return <ExternalLink href="https://paseo.sh/docs">Open documentation</ExternalLink>;
+  return <ExternalLink href="https://corso.invalid/docs">Open documentation</ExternalLink>;
 }
 ```
 
 该组件具有无障碍的链接语义，并使用与 `openExternalUrl(url: string): Promise<void>` 相同的打开方式：
 
 ```ts
-import { openExternalUrl } from "@getpaseo/plugin/client";
+import { openExternalUrl } from "@corso/plugin/client";
 
 export async function openDocumentation() {
-  await openExternalUrl("https://paseo.sh/docs");
+  await openExternalUrl("https://corso.invalid/docs");
 }
 ```
 
@@ -294,13 +294,13 @@ export async function openDocumentation() {
 | 浏览器 Web    | 带 `noopener,noreferrer` 的新标签页；浏览器处理自定义应用协议 | `undefined`                          |
 | iOS / Android | HTTP(S) 交给系统处理；自定义应用协议经过应用内确认弹窗        | `undefined`                          |
 
-可导航的 `paseo://` 链接（例如 `paseo://h/<serverId>/agent/<agentId>`）在所有平台上都在 Paseo 应用内直接导航，而不会跳转到操作系统。
+可导航的 `corso://` 链接（例如 `corso://h/<serverId>/agent/<agentId>`）在所有平台上都在 Corso 应用内直接导航，而不会跳转到操作系统。
 
 #### ExternalLink 属性 {#externallink-props}
 
 | 属性                            | 是否必填 | 行为 / 默认值                                                 |
 | ------------------------------- | -------- | ------------------------------------------------------------- |
-| `href: string`                  | 是       | 目标地址（HTTP(S)、自定义应用协议或可导航的 `paseo://` 链接） |
+| `href: string`                  | 是       | 目标地址（HTTP(S)、自定义应用协议或可导航的 `corso://` 链接） |
 | `children: ReactNode`           | 是       | 链接文本或内联的 React Native 内容                            |
 | `accessibilityLabel: string`    | 否       | 覆盖从内容推导出的无障碍名称                                  |
 | `testID: string`                | 否       | 测试标识符；默认不设置                                        |
@@ -311,13 +311,13 @@ export async function openDocumentation() {
 在界面或面板中使用 `navigation.openBrowser`。渲染该操作之前先检查它是否可用。下面这个工作区面板在其他平台上改用外部链接：
 
 ```tsx
-import type { PluginWorkspacePanelProps } from "@getpaseo/plugin/client";
-import { ExternalLink } from "@getpaseo/plugin/client/ui";
+import type { PluginWorkspacePanelProps } from "@corso/plugin/client";
+import { ExternalLink } from "@corso/plugin/client/ui";
 import { Pressable, Text } from "react-native";
 
 export function DocumentationPanel({ navigation, workspaceId, theme }: PluginWorkspacePanelProps) {
   const openBrowser = navigation?.openBrowser;
-  const url = "https://paseo.sh/docs";
+  const url = "https://corso.invalid/docs";
 
   if (!openBrowser) {
     return <ExternalLink href={url}>Open documentation</ExternalLink>;
@@ -362,45 +362,45 @@ openBrowser({ url, workspaceId: remoteWorkspaceId, serverId: remoteServerId });
 
 ### 服务端运行时 {#server-runtime}
 
-Paseo 为服务端代码提供 `@getpaseo/plugin`、`@getpaseo/plugin/server`、`@getpaseo/plugin/server/provider`、`@getpaseo/plugin/server/acp`、`@getpaseo/plugin/server/usage` 和 `zod`。后端贡献在 daemon 子进程中运行，可以通过 Node 访问宿主机器。请把文件系统、进程、凭据以及其他本机工作放在 `server/` 下。没有 `index.server.ts` 的插件不会启动子进程。
+Corso 为服务端代码提供 `@corso/plugin`、`@corso/plugin/server`、`@corso/plugin/server/provider`、`@corso/plugin/server/acp`、`@corso/plugin/server/usage` 和 `zod`。后端贡献在 daemon 子进程中运行，可以通过 Node 访问宿主机器。请把文件系统、进程、凭据以及其他本机工作放在 `server/` 下。没有 `index.server.ts` 的插件不会启动子进程。
 
 ### Provider {#providers}
 
 直接实现和 ACP 实现、会话生命周期、选项控件、时间线渲染器、测试和分发，见[构建 Provider 插件](/docs/plugins/providers)。
 
-使用来自 `@getpaseo/plugin/server/provider` 的 `ProviderRegistration` 调用 `server.registerProvider()`。它的连接通过 `send()` 接收输入，并通过 `onEvent()` 发出完整的状态快照。`send()` 只报告是否接受；提示词的处理结果、轮次、配置、持久化、权限和失败都是事件。
+使用来自 `@corso/plugin/server/provider` 的 `ProviderRegistration` 调用 `server.registerProvider()`。它的连接通过 `send()` 接收输入，并通过 `onEvent()` 发出完整的状态快照。`send()` 只报告是否接受；提示词的处理结果、轮次、配置、持久化、权限和失败都是事件。
 
 消息、结构化命令、引导和命令副作用都使用同一个 `session.prompt` 输入。在实时的用户时间线条目上重复 `clientMessageId`，并恰好发布一个与之匹配的 `session.prompt_result`。把 Provider 创建的子会话发布为带有 `parentSessionId` 的会话。通过已完成的 `session.turn` 上的 `metrics` 和 `session.metrics` 报告测量数据，见[报告指标](/docs/plugins/providers#report-metrics)。
 
 Provider 选项是一个记录，即 `session.open` 中的 `ProviderSessionConfig.providerOptions`。它包含配置的默认值和针对单个 Agent 的覆盖值；请在你的 Provider 中校验并应用它。在 `session.config` 中为需要在 Composer 里显示开关或选择器的顶层键报告 `controls`，并在 `providerOptions` 下报告会话正在使用的值。运行中会话的修改会以 `session.configure` 的形式到达，内容在 `changes.providerOptions` 中。配置和合并语义见 [Provider 选项](/docs/reference/sdk#provider-options)。宿主工具以 MCP 服务器的形式出现在完整的会话配置中。
 
-Paseo 刷新 Agent 的方式是关闭它当前的 Provider 会话，再用当前的配置和持久化值打开它。Provider 在 `session.open` 期间重新读取外部状态。
+Corso 刷新 Agent 的方式是关闭它当前的 Provider 会话，再用当前的配置和持久化值打开它。Provider 在 `session.open` 期间重新读取外部状态。
 
-使用 `@getpaseo/plugin/server/acp` 中的 `runAcpProvider()` 适配一个基于命令的 ACP。使用转换器钩子处理厂商特有的行为。参见[适配 ACP Agent](/docs/plugins/providers#adapt-an-acp-agent)。
+使用 `@corso/plugin/server/acp` 中的 `runAcpProvider()` 适配一个基于命令的 ACP。使用转换器钩子处理厂商特有的行为。参见[适配 ACP Agent](/docs/plugins/providers#adapt-an-acp-agent)。
 
 在 `discover` 和 `configure` 中，调用 `context.request(method, params)` 发送 ACP 扩展请求。
 Promise 返回 JSON 值，或以 Agent 的 JSON-RPC 错误拒绝。
 
-在 `toolCall` 中，通过 `context.mcpServerNames` 识别 Paseo 打开 ACP 会话时提供的服务器。
+在 `toolCall` 中，通过 `context.mcpServerNames` 识别 Corso 打开 ACP 会话时提供的服务器。
 兼容旧版 SDK 或处理直接在 agent 中配置的服务器时，可以回退到空列表。`toolCall.content` 包含调用的 ACP `content` 块，
-`context.previous` 是 Paseo 上一次展示的调用（经过所有转换器之后）。旧版 SDK 中两者都不存在；调用的第一次更新没有 `previous`。
+`context.previous` 是 Corso 上一次展示的调用（经过所有转换器之后）。旧版 SDK 中两者都不存在；调用的第一次更新没有 `previous`。
 标准工具卡片见[适配 ACP Agent](/docs/plugins/providers#adapt-an-acp-agent)。
 
-MCP 调用的 `toolCall.mcp` 为 `{ server, tool }`，Paseo 会把它复制到时间线条目和权限请求上。
+MCP 调用的 `toolCall.mcp` 为 `{ server, tool }`，Corso 会把它复制到时间线条目和权限请求上。
 当调用的 `name` 是 `mcp__server__tool`、`mcp_server_tool` 或 `server.tool`，且服务器在
-`context.mcpServerNames` 中时，Paseo 会自动填写。如果 Agent 使用其他写法，请在 `toolCall` 中设置 `mcp`；
-这三种写法可以用 `@getpaseo/plugin/server/acp` 的 `parseMcpToolName(name, serverNames)` 解析。
+`context.mcpServerNames` 中时，Corso 会自动填写。如果 Agent 使用其他写法，请在 `toolCall` 中设置 `mcp`；
+这三种写法可以用 `@corso/plugin/server/acp` 的 `parseMcpToolName(name, serverNames)` 解析。
 如果只能猜测服务器，就不要设置 `mcp`。不基于 ACP 的 Provider 需要在自己的 `tool_call` 条目和权限请求上设置 `mcp`。
 
-使用 `config(state, context)` 返回 Paseo 显示的配置快照。
-Paseo 在会话就绪、收到配置通知或提交配置更改时调用此同步钩子。
+使用 `config(state, context)` 返回 Corso 显示的配置快照。
+Corso 在会话就绪、收到配置通知或提交配置更改时调用此同步钩子。
 使用 `configure` 向 Agent 发送更改。
 
-`ProviderRegistration.icon` 是相对于插件目录的文件路径，例如 `icon.svg`。它必须解析到该目录内一个遵循 [SVG 图标规则](#svg-rules)的普通文件。Paseo 在插件启动时读取并校验该文件；这个字符串从不是内联 SVG 或 URL。
+`ProviderRegistration.icon` 是相对于插件目录的文件路径，例如 `icon.svg`。它必须解析到该目录内一个遵循 [SVG 图标规则](#svg-rules)的普通文件。Corso 在插件启动时读取并校验该文件；这个字符串从不是内联 SVG 或 URL。
 
 #### Provider 安装 {#provider-installation}
 
-**需要 Paseo 0.17**。较旧的版本会忽略 `installation`。`ProviderRegistration.installation` 填充 Provider 设置中的 **安装** 部分。每个成员都是可选的。`inspect` 和 `installUrl` 都没有声明时，Paseo 会隐藏这个部分。完整示例见[报告安装与更新](/docs/plugins/providers#report-installation-and-updates)。类型从 `@getpaseo/plugin/server/provider` 导入。
+**需要 Corso 0.17**。较旧的版本会忽略 `installation`。`ProviderRegistration.installation` 填充 Provider 设置中的 **安装** 部分。每个成员都是可选的。`inspect` 和 `installUrl` 都没有声明时，Corso 会隐藏这个部分。完整示例见[报告安装与更新](/docs/plugins/providers#report-installation-and-updates)。类型从 `@corso/plugin/server/provider` 导入。
 
 ```ts
 interface ProviderInstallation {
@@ -416,22 +416,22 @@ interface ProviderInstallation {
 | ----------------- | ------------------------------------------------- | ----- | ----------------------------------------------- |
 | `inspect`         | 打开 Provider 设置时                              | 20 秒 | 30 秒                                           |
 | `checkForUpdates` | `inspect` 回答 `installed` 之后，或没有 `inspect` | 25 秒 | `current` 或 `available` 为一小时，其他为 30 秒 |
-| `update`          | 用户选择 **更新** 时，每个 Provider 同一时间一个  | 无    | `succeeded` 之后 Paseo 重新读取两个结果         |
+| `update`          | 用户选择 **更新** 时，每个 Provider 同一时间一个  | 无    | `succeeded` 之后 Corso 重新读取两个结果         |
 
-Provider 设置中的 **刷新** 会跳过保留的结果，并清除失败的更新。Paseo 从不在会话开始前或按计划调用这些成员。超过期限或抛出异常会变成显示该消息的错误。
+Provider 设置中的 **刷新** 会跳过保留的结果，并清除失败的更新。Corso 从不在会话开始前或按计划调用这些成员。超过期限或抛出异常会变成显示该消息的错误。
 
-`installUrl` 和 `updateUrl` 是 Paseo 在浏览器中打开的 `http` 或 `https` 页面。其中任何一个是其他类型的 URL 时，插件无法启动。
+`installUrl` 和 `updateUrl` 是 Corso 在浏览器中打开的 `http` 或 `https` 页面。其中任何一个是其他类型的 URL 时，插件无法启动。
 
 上下文：
 
 | 字段               | 类型                                      | 含义                                                                                                                      |
 | ------------------ | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | `launch`           | `ProviderInstallationLaunch \| undefined` | 会话将使用的启动配置，带有 `resolved`。注册没有声明 `command` 时不存在。                                                  |
-| `signal`           | `AbortSignal`                             | 当 Paseo 停止等待或 daemon 停止时中止。                                                                                   |
+| `signal`           | `AbortSignal`                             | 当 Corso 停止等待或 daemon 停止时中止。                                                                                   |
 | `installedVersion` | `string \| undefined`                     | 仅用于 `checkForUpdates`。`inspect` 报告的 `version`，按原样传入。`inspect` 没有报告版本或你没有声明 `inspect` 时不存在。 |
 | `report`           | `(event: ProviderUpdateReport) => void`   | 仅用于 `update`。按顺序向用户显示 `{ type: "stdout" \| "stderr" \| "message", text }`。                                   |
 
-`ProviderInstallationLaunch` 是 `{ command, args, env, resolved }`。`resolved: true` 时，`command` 是可执行文件的路径。`resolved: false` 时，Paseo 没有找到可执行文件，`command` 是配置中写的名称。
+`ProviderInstallationLaunch` 是 `{ command, args, env, resolved }`。`resolved: true` 时，`command` 是可执行文件的路径。`resolved: false` 时，Corso 没有找到可执行文件，`command` 是配置中写的名称。
 
 结果：
 
@@ -441,21 +441,21 @@ Provider 设置中的 **刷新** 会跳过保留的结果，并清除失败的�
 | `ProviderUpdateCheck`  | `{ status: "current" }`、`{ status: "available", versions?: string[], message?: string }` 或 `{ status: "unknown", message?: string }` |
 | `ProviderUpdateResult` | `{ status: "succeeded", message?: string }` 或 `{ status: "failed", message: string }`                                                 |
 
-Paseo 按原样显示 `version`、`versions` 和 `message`，不解析或排序它们。只要 `inspect` 报告的 `version` 不变，Paseo 会在最长一小时内复用 `current` 或 `available` 的结果。它保留 `report` 输出的最后 65,536 个字符。不符合这些结构的结果是错误。只要 `inspect` 报告 CLI 已安装且你声明了 `update`，就会出现 **更新**，与 `checkForUpdates` 的回答以及是否声明它无关；没有 `update` 时，Paseo 在同样条件下提供 `updateUrl`。
+Corso 按原样显示 `version`、`versions` 和 `message`，不解析或排序它们。只要 `inspect` 报告的 `version` 不变，Corso 会在最长一小时内复用 `current` 或 `available` 的结果。它保留 `report` 输出的最后 65,536 个字符。不符合这些结构的结果是错误。只要 `inspect` 报告 CLI 已安装且你声明了 `update`，就会出现 **更新**，与 `checkForUpdates` 的回答以及是否声明它无关；没有 `update` 时，Corso 在同样条件下提供 `updateUrl`。
 
 #### Provider 故障排查 {#provider-troubleshooting}
 
-**需要 Paseo 0.18**。较旧的版本会忽略 `docsUrl`，并且只显示 `diagnostic` 文本。Provider 设置中有一个 **故障排查** 部分，其中包含 **诊断报告** 和 **文档**。用户会把报告复制到问题反馈中，所以请把能解释错误结果的事实写进报告。
+**需要 Corso 0.18**。较旧的版本会忽略 `docsUrl`，并且只显示 `diagnostic` 文本。Provider 设置中有一个 **故障排查** 部分，其中包含 **诊断报告** 和 **文档**。用户会把报告复制到问题反馈中，所以请把能解释错误结果的事实写进报告。
 
-`ProviderRegistration.docsUrl` 是 **文档** 打开的 `http` 或 `https` 页面。请让它指向说明如何设置该 Provider 以及如何解决常见问题的页面。它是其他类型的 URL 时，插件会启动失败。没有声明时，Paseo 会隐藏 **文档**。
+`ProviderRegistration.docsUrl` 是 **文档** 打开的 `http` 或 `https` 页面。请让它指向说明如何设置该 Provider 以及如何解决常见问题的页面。它是其他类型的 URL 时，插件会启动失败。没有声明时，Corso 会隐藏 **文档**。
 
-报告由 Provider 的 `label` 和若干行组成，每行是一个 `Label: value`。Paseo 会写入以下各行：
+报告由 Provider 的 `label` 和若干行组成，每行是一个 `Label: value`。Corso 会写入以下各行：
 
 | 行                                                             | 显示条件                                                  |
 | -------------------------------------------------------------- | --------------------------------------------------------- |
 | `Command source`、`Configured command`                         | 声明了 `command`                                          |
 | `Daemon PATH`、`Daemon shell`、`PATH matches`、`Resolved path` | 声明了 `command`                                          |
-| `Version`                                                      | Paseo 找到了可执行文件，且你声明了 `installation.inspect` |
+| `Version`                                                      | Corso 找到了可执行文件，且你声明了 `installation.inspect` |
 | `Models`、`Status`                                             | 始终显示                                                  |
 
 `status(request)` 会在这些行之后添加你的行。`request.launch` 是会话将使用的启动配置。
@@ -473,11 +473,11 @@ async status({ launch }) {
 | `{ available: true, diagnostic? }` | `diagnostic` 的每一行是报告中的一行。每行请写成 `Label: value`。 |
 | `{ available: false, diagnostic }` | Provider 不可用。报告在 `Error` 行中显示 `diagnostic`。          |
 
-Paseo 每次检查 Provider 是否可用时都会调用 `status`，不只是在生成报告时。报告不会自动换行，所以每一行请写得简短。
+Corso 每次检查 Provider 是否可用时都会调用 `status`，不只是在生成报告时。报告不会自动换行，所以每一行请写得简短。
 
 ### 用量来源 {#usage-sources}
 
-**需要 Paseo 0.11**。在服务端入口中用 `server.registerUsageSource()` 注册一个来源。从 `@getpaseo/plugin/server/usage` 导入它的契约和辅助函数。
+**需要 Corso 0.11**。在服务端入口中用 `server.registerUsageSource()` 注册一个来源。从 `@corso/plugin/server/usage` 导入它的契约和辅助函数。
 
 一个来源实现两个调用：
 
@@ -538,11 +538,11 @@ type UsageProblem =
 
 该范围还携带 `instance`：Provider 的 `id`、`label`，以及（当它保留自己的数据目录时）`dir`。每份报告会列出在其登录上运行的 Provider，Usage 用它们来命名卡片，所以你的来源不需要在标签中加入 Provider 名称。Agent 会话范围和较旧的主机不提供 `instance`。
 
-输入指定凭据存储的位置；不要把凭据放进输入或报告中。Paseo 在调用 `fetch()` 之前会按你的 schema 校验每个输入。在任何范围内，相同的键就是同一份报告；只有当有序的登录输入一致时，获取才会共享五分钟的缓存。每次登录获取有 20 秒的截止时间。
+输入指定凭据存储的位置；不要把凭据放进输入或报告中。Corso 在调用 `fetch()` 之前会按你的 schema 校验每个输入。在任何范围内，相同的键就是同一份报告；只有当有序的登录输入一致时，获取才会共享五分钟的缓存。每次登录获取有 20 秒的截止时间。
 
-如果每次获取都会让用户付出代价（例如厂商要求只在用户请求时才运行的配额检查），请设置 `refresh: "manual"`。**需要 Paseo 0.19.0**；更早的版本会忽略该字段并按自己的计划获取，所以请把 `requirements.paseo` 设为 `>=0.19.0`。设置后，Paseo 只在用户在 Usage 中选择 **Refresh** 或运行 `paseo usage ls --refresh` 时调用 `fetch()`。启动 daemon、打开 Usage、侧边栏摘要和 Agent 弹出框都不会调用它。在 daemon 启动后的第一次刷新之前，报告的状态是 `not_fetched`，卡片会提示用户刷新。之后，Paseo 会一直显示上一次的结果，直到下一次刷新，并且不会重试失败的获取。报告带有 `refresh: "manual"`，所以每个客户端都能知道它的值只在请求时才会变化。每次列出时仍会运行发现，所以不要在 `discover()` 中执行代价高的调用。
+如果每次获取都会让用户付出代价（例如厂商要求只在用户请求时才运行的配额检查），请设置 `refresh: "manual"`。**需要 Corso 0.19.0**；更早的版本会忽略该字段并按自己的计划获取，所以请把 `requirements.corso` 设为 `>=0.19.0`。设置后，Corso 只在用户在 Usage 中选择 **Refresh** 或运行 `corso usage ls --refresh` 时调用 `fetch()`。启动 daemon、打开 Usage、侧边栏摘要和 Agent 弹出框都不会调用它。在 daemon 启动后的第一次刷新之前，报告的状态是 `not_fetched`，卡片会提示用户刷新。之后，Corso 会一直显示上一次的结果，直到下一次刷新，并且不会重试失败的获取。报告带有 `refresh: "manual"`，所以每个客户端都能知道它的值只在请求时才会变化。每次列出时仍会运行发现，所以不要在 `discover()` 中执行代价高的调用。
 
-当厂商告知何时可以再次请求时（例如限流的 `Retry-After`），请返回 `{ status: "error", error, retryAt }`，其中 `retryAt` 是 ISO 时间。**需要 Paseo 0.19.0**；更早的版本会忽略该字段。之后在 `retryAt` 之前，Paseo 不会再为该账号调用 `fetch()`，除非用户选择 **Refresh**。如果即使是 Refresh 也不能提前调用厂商，请在来源中保存等待时间，并直接用它作答。请在 `error` 中只写原因，不要写时间：用量卡片会倒计时到 `retryAt`，`paseo usage` 会打印该时间。早于 0.19.0 的客户端只显示 `error`。
+当厂商告知何时可以再次请求时（例如限流的 `Retry-After`），请返回 `{ status: "error", error, retryAt }`，其中 `retryAt` 是 ISO 时间。**需要 Corso 0.19.0**；更早的版本会忽略该字段。之后在 `retryAt` 之前，Corso 不会再为该账号调用 `fetch()`，除非用户选择 **Refresh**。如果即使是 Refresh 也不能提前调用厂商，请在来源中保存等待时间，并直接用它作答。请在 `error` 中只写原因，不要写时间：用量卡片会倒计时到 `retryAt`，`corso usage` 会打印该时间。早于 0.19.0 的客户端只显示 `error`。
 
 内置的会话路由：
 
@@ -566,7 +566,7 @@ Claude 会排除 Bedrock、Vertex 以及使用其他 `ANTHROPIC_BASE_URL` 的会
 
 时间窗口的名称必须来自 Provider 的数据：显式的时长、具名的 API 字段（例如 `five_hour` 或 `weekly`），或 Provider 自己的周期名称。响应中的位置和重置倒计时并不能确定时长。当 Provider 省略时长时，请使用 “Rolling” 或 “Primary limit” 之类的中性名称，并在适配器旁说明缺失的元数据。
 
-对于数值形式的时长，请使用 `@getpaseo/plugin/server/usage` 中的 `windowFromReportedDuration()`（Paseo 0.11+）。传入报告的秒数或 `null`、一个中性的 `unknown` 标识和名称，以及可选的稳定配额 `scope`。该辅助函数会一并推导出 ID、标签和短标签；它不接受对时长标签的覆盖。对于具名的 API 周期，请使用 `windowFromUsedPct()`，并采用该字段所支持的名称。
+对于数值形式的时长，请使用 `@corso/plugin/server/usage` 中的 `windowFromReportedDuration()`（Corso 0.11+）。传入报告的秒数或 `null`、一个中性的 `unknown` 标识和名称，以及可选的稳定配额 `scope`。该辅助函数会一并推导出 ID、标签和短标签；它不接受对时长标签的覆盖。对于具名的 API 周期，请使用 `windowFromUsedPct()`，并采用该字段所支持的名称。
 
 窗口 ID 标识的是配额范围和周期，而不是它在响应中的位置、使用率或重置时刻。对于特定于模型的配额，请以 Provider 稳定的功能 ID 作为范围；没有 ID 时退回到报告的限额名称。在位置移动和显示名称变化时保持 ID 不变。不要把旧的、有歧义的 ID 映射到另一个周期：已保存的固定项会在所有账号中按来源和窗口 ID 匹配，因此用户必须重新选择修正后的窗口。
 
@@ -576,12 +576,12 @@ Claude 会排除 Bedrock、Vertex 以及使用其他 `ANTHROPIC_BASE_URL` 的会
 
 请在 `fetch()` 中重新读取所选的存储，让 CLI 的 token 轮换生效。不要兑换 refresh token，也不要写入凭据存储：在别处刷新可能会使 CLI 的副本失效，而重写解析过的文件可能会丢弃你没有建模的字段。如果存储在发现之后消失了，请抛出错误；卡片会显示该错误，直到下一次发现将其移除。
 
-使用 `unavailable(problem)` 说明为什么某个已有的登录无法提供配额。它需要一个 problem；没有不带参数的形式。`expiresAt` 是 ISO 时间戳。被拒绝的登录会携带上游的 HTTP 状态码。`refreshedBy` 是一个 CLI 名称，例如 `claude`、`codex`、`opencode`、`omp` 或 `pi`。解决方法的句子由 Paseo 负责。不要在该字段中放入说明或面向用户的句子。对于 `no_quota`，`detail` 会原样显示。
+使用 `unavailable(problem)` 说明为什么某个已有的登录无法提供配额。它需要一个 problem；没有不带参数的形式。`expiresAt` 是 ISO 时间戳。被拒绝的登录会携带上游的 HTTP 状态码。`refreshedBy` 是一个 CLI 名称，例如 `claude`、`codex`、`opencode`、`omp` 或 `pi`。解决方法的句子由 Corso 负责。不要在该字段中放入说明或面向用户的句子。对于 `no_quota`，`detail` 会原样显示。
 
 ```ts
 import { z } from "zod";
-import type { PluginServerContext } from "@getpaseo/plugin/server";
-import { hashAccountKey, unavailable } from "@getpaseo/plugin/server/usage";
+import type { PluginServerContext } from "@corso/plugin/server";
+import { hashAccountKey, unavailable } from "@corso/plugin/server/usage";
 import { findLoginStores, readLogin, readQuota } from "./server/logins";
 
 const input = z.object({ path: z.string() }).strict();
@@ -621,10 +621,10 @@ export default function contribute(server: PluginServerContext) {
 
 ## worktree 管理器 {#worktree-managers}
 
-**需要 Paseo 0.17**。在服务端入口 `index.server.ts` 中调用 `server.registerWorktreeManager()`，可将 Git worktree 的创建、移除和恢复委托给 Worktrunk 等外部工具，而无需由 Paseo 直接运行 `git worktree add` 和 `git worktree remove`。
+**需要 Corso 0.17**。在服务端入口 `index.server.ts` 中调用 `server.registerWorktreeManager()`，可将 Git worktree 的创建、移除和恢复委托给 Worktrunk 等外部工具，而无需由 Corso 直接运行 `git worktree add` 和 `git worktree remove`。
 
 ```ts
-import { execCommand, type PluginServerContext } from "@getpaseo/plugin/server";
+import { execCommand, type PluginServerContext } from "@corso/plugin/server";
 
 export default function contribute(server: PluginServerContext) {
   return server.registerWorktreeManager({
@@ -691,15 +691,15 @@ export default function contribute(server: PluginServerContext) {
 }
 ```
 
-- **Create**：在所有 `worktree.create.before` 钩子之后、`worktree.create.after` 之前运行，超时为 120 秒。返回 `{ type: "created", path }` 表示接管创建，返回 `undefined` 表示放弃并交由下一个管理器或 Paseo 内置 Git 检出处理。创建新分支时，Paseo 会在调用管理器前解析 `baseRef`，并刷新用作起点的远程跟踪引用。如果获取失败，则使用本地缓存的引用。当 `request.untrusted` 为 `true`（例如来自 fork 变更请求）时，请跳过仓库内定义的钩子。Paseo 会验证 `path` 是同一仓库下新建且安全的命名分支 Git worktree，并记录实际检出的 `HEAD` 分支（管理器可自行规范或生成唯一分支名，但在 `branch-off` 时应创建新分支），随后写入基准元数据并生成 `paseo.json`。如果采纳或后续创建步骤失败，Paseo 会根据返回的路径回滚。回调在返回前抛出错误或收到中止信号时，由管理器清理自己创建的 worktree。由管理器创建的 worktree 会跳过首个 Agent 的分支自动重命名。
-- **Remove**：可选。在工作区归档和创建回滚时运行，位于 Paseo 执行 `paseo.json` 清理并保存 `refs/paseo/kept-commits/<sha>` 之后。删除目录后返回 `{ type: "removed" }`，或返回 `undefined` 回退到 Git。当 `untrusted` 为 `true`（例如来自 fork 变更请求）或 `repoRoot` 为 `null` 时，请跳过仓库内定义的钩子，并在可用时从 `repoRoot` 运行。Paseo 会将移除路由到创建该 worktree 的插件；若该插件已停用或移除，则回退到内置 Git。
-- **Restore**：可选。在取消归档且 worktree 目录已被删除时运行，接收必须恢复到的原路径 `path`、目标 `target`（`branch`、`commit` 或 `from-base`）以及 `untrusted`。返回 `{ type: "restored", path }`，或返回 `undefined` 回退到 Git。Paseo 会验证检出结果是否为指定的分支、分离 HEAD 的提交，或位于指定基准提交的新分支。清理规则与 Create 相同。当 `restore` 回退到 Git 时，Paseo 会清除该工作区的管理器归属，后续归档也会使用 Git。
+- **Create**：在所有 `worktree.create.before` 钩子之后、`worktree.create.after` 之前运行，超时为 120 秒。返回 `{ type: "created", path }` 表示接管创建，返回 `undefined` 表示放弃并交由下一个管理器或 Corso 内置 Git 检出处理。创建新分支时，Corso 会在调用管理器前解析 `baseRef`，并刷新用作起点的远程跟踪引用。如果获取失败，则使用本地缓存的引用。当 `request.untrusted` 为 `true`（例如来自 fork 变更请求）时，请跳过仓库内定义的钩子。Corso 会验证 `path` 是同一仓库下新建且安全的命名分支 Git worktree，并记录实际检出的 `HEAD` 分支（管理器可自行规范或生成唯一分支名，但在 `branch-off` 时应创建新分支），随后写入基准元数据并生成 `corso.json`。如果采纳或后续创建步骤失败，Corso 会根据返回的路径回滚。回调在返回前抛出错误或收到中止信号时，由管理器清理自己创建的 worktree。由管理器创建的 worktree 会跳过首个 Agent 的分支自动重命名。
+- **Remove**：可选。在工作区归档和创建回滚时运行，位于 Corso 执行 `corso.json` 清理并保存 `refs/corso/kept-commits/<sha>` 之后。删除目录后返回 `{ type: "removed" }`，或返回 `undefined` 回退到 Git。当 `untrusted` 为 `true`（例如来自 fork 变更请求）或 `repoRoot` 为 `null` 时，请跳过仓库内定义的钩子，并在可用时从 `repoRoot` 运行。Corso 会将移除路由到创建该 worktree 的插件；若该插件已停用或移除，则回退到内置 Git。
+- **Restore**：可选。在取消归档且 worktree 目录已被删除时运行，接收必须恢复到的原路径 `path`、目标 `target`（`branch`、`commit` 或 `from-base`）以及 `untrusted`。返回 `{ type: "restored", path }`，或返回 `undefined` 回退到 Git。Corso 会验证检出结果是否为指定的分支、分离 HEAD 的提交，或位于指定基准提交的新分支。清理规则与 Create 相同。当 `restore` 回退到 Git 时，Corso 会清除该工作区的管理器归属，后续归档也会使用 Git。
 
-完整插件见 [worktrunk 示例](https://github.com/getpaseo/paseo/tree/main/plugin-examples/worktrunk)。
+完整插件见 [worktrunk 示例](https://github.com/bbdyno/Corso/tree/main/plugin-examples/worktrunk)。
 
 ## 隧道 Provider {#tunnel-providers}
 
-**需要 Paseo 0.18**。在服务端入口 `index.server.ts` 中调用 `server.registerTunnelProvider()` 注册隧道 Provider，可将本地 HTTP `host:port` 目标转为公网 HTTPS URL。注册返回一个清理函数，调用后会注销该 Provider 并关闭其所有活动的暴露。
+**需要 Corso 0.18**。在服务端入口 `index.server.ts` 中调用 `server.registerTunnelProvider()` 注册隧道 Provider，可将本地 HTTP `host:port` 目标转为公网 HTTPS URL。注册返回一个清理函数，调用后会注销该 Provider 并关闭其所有活动的暴露。
 
 ```ts
 import {
@@ -707,7 +707,7 @@ import {
   spawnProcess,
   terminateProcess,
   type PluginServerContext,
-} from "@getpaseo/plugin/server";
+} from "@corso/plugin/server";
 
 export default function contribute(server: PluginServerContext) {
   return server.registerTunnelProvider({
@@ -762,17 +762,17 @@ export default function contribute(server: PluginServerContext) {
 ```
 
 - `id` 必须匹配 `/^[a-z][a-z0-9._-]*$/`，且在已安装插件和内置插件之间唯一。
-- `status({ paseo, signal })` 检查该 Provider 能否在此主机上打开隧道。返回 `{ status: "available", detail? }` 或 `{ status: "unavailable", reason, installUrl?, fixHint? }`。
-- `open(target, { paseo, signal, report })` 负责一个暴露，直到 `signal` 中止或隧道关闭。`target` 包含 `{ id, host, port, label?, slug? }`。
+- `status({ corso, signal })` 检查该 Provider 能否在此主机上打开隧道。返回 `{ status: "available", detail? }` 或 `{ status: "unavailable", reason, installUrl?, fixHint? }`。
+- `open(target, { corso, signal, report })` 负责一个暴露，直到 `signal` 中止或隧道关闭。`target` 包含 `{ id, host, port, label?, slug? }`。
 - 暴露状态变化时调用 `report(event)`：
   - `{ type: "connecting", detail? }`
   - `{ type: "ready", url, stability?: "ephemeral" | "stable", detail? }`
   - `{ type: "reconnecting", reason? }`
   - `{ type: "error", message, recoverable?: boolean }`
   - `{ type: "closed", reason? }`
-- 隧道保持连接期间，`open()` 应保持挂起。`signal` 中止时，停止子进程或移除远程规则，报告 `{ type: "closed" }`，然后返回。如果 `open()` 抛出错误，或在报告 `ready` 之前退出，Paseo 会将该暴露标记为失败并将其完整移除。
+- 隧道保持连接期间，`open()` 应保持挂起。`signal` 中止时，停止子进程或移除远程规则，报告 `{ type: "closed" }`，然后返回。如果 `open()` 抛出错误，或在报告 `ready` 之前退出，Corso 会将该暴露标记为失败并将其完整移除。
 
-完整插件见 [tunnel-provider 示例](https://github.com/getpaseo/paseo/tree/main/plugin-examples/tunnel-provider)。
+完整插件见 [tunnel-provider 示例](https://github.com/bbdyno/Corso/tree/main/plugin-examples/tunnel-provider)。
 
 ## 认证来源 {#authentication-sources}
 
@@ -780,18 +780,18 @@ export default function contribute(server: PluginServerContext) {
 
 应用只会保留尝试 ID 和已提交的提示 ID 用于恢复状态，永远不会保留输入答案或验证挑战内容。重连后会继续观察同一次尝试。在主机重启或结果过期后，请先检查账号状态再重试。未获确认的输入答案不会自动重发。保存超时的操作可能仍在后台运行：被拒绝的重试会保留恢复 ID，并提示你必须等待后显式重试。认证来源的登录成功并不代表二进制文件、平台或配置已经就绪。只要 Provider 能通过生效的配置正常运行，就无需强制已关联的认证来源处于已登录状态。
 
-使用 [CLI 认证命令](/docs/reference/cli#paseo-auth)，无需应用界面即可调试你的认证来源。
+使用 [CLI 认证命令](/docs/reference/cli#corso-auth)，无需应用界面即可调试你的认证来源。
 
-当多个后端需要共享同一登录状态时，请在服务端插件中注册认证来源。面板后端、用量来源或 Agent Provider 可通过 `server.authentication.acquire()` 获取凭据。请从 `@getpaseo/plugin/server/authentication` 或 `@getpaseo/plugin/server` 导入契约类型。远程客户端在使用生命周期操作前必须先检查 `server_info.features.pluginAuthentication`。
+当多个后端需要共享同一登录状态时，请在服务端插件中注册认证来源。面板后端、用量来源或 Agent Provider 可通过 `server.authentication.acquire()` 获取凭据。请从 `@corso/plugin/server/authentication` 或 `@corso/plugin/server` 导入契约类型。远程客户端在使用生命周期操作前必须先检查 `server_info.features.pluginAuthentication`。
 
-认证来源自行负责存储、厂商请求、校验、续期锁和远程吊销。你可以选择内存、文件、厂商 SDK 存储或其他适合插件的存储方式。Paseo 负责管理登录尝试、界面展示、所有权、取消和传输。来源 ID 在整个主机范围内唯一，独立于 Provider 和用量来源 ID。每个来源代表一个当前登录状态。
+认证来源自行负责存储、厂商请求、校验、续期锁和远程吊销。你可以选择内存、文件、厂商 SDK 存储或其他适合插件的存储方式。Corso 负责管理登录尝试、界面展示、所有权、取消和传输。来源 ID 在整个主机范围内唯一，独立于 Provider 和用量来源 ID。每个来源代表一个当前登录状态。
 
 你可以从仓库中的两个可运行示例开始：`plugin-examples/authentication-source` 创建仅内存的示例凭据；`plugin-examples/authentication-consumer` 在另一个服务端 worker 中获取它们，并通过 `authentication.summary` 返回问候语。它的 Provider 注册演示了如何关联，并说明自身不运行 Agent。示例 URL 和验证码没有任何厂商登录行为。切勿向合成示例输入任何真实凭据。
 
 从 `index.server.ts` 注册认证来源，并将其实现保留在 `server/` 目录下：
 
 ```ts
-import type { PluginServerContext } from "@getpaseo/plugin/server";
+import type { PluginServerContext } from "@corso/plugin/server";
 import { createSource } from "./server/source";
 
 export default function contribute(server: PluginServerContext) {
@@ -866,10 +866,10 @@ interface AuthenticationSource<T extends JsonValue = never> {
 }
 ```
 
-`JsonValue` 表示 JSON 兼容数据；`ZodType` 来自 `zod`。各方法必须拥有唯一的 ID 且至少声明一个方法。对于由自身 CLI 或运行时在磁盘管理凭据的仅登录来源，可同时省略 `credential` 和 `acquire`；当消费方需要通过 `server.authentication.acquire()` 获取结构化凭据时，请同时提供这两者。当多个来源共享同一底层凭据存储时，请设置可选的 `credentialBindingKey`，以便串行化登录、断开连接和吊销操作，并在变更时联动失效兄弟来源及关联 Provider。当环境变量覆盖了本地登录状态时，请在已连接状态中设置 `via: "env_override"` 与 `envKey`，界面与 CLI 会清楚提示生效的环境变量覆盖并隐藏本地登录或断开操作。如果提供了 `icon`，它必须是相对于插件的 SVG 路径，且遵守前文 Provider 图标的限制。元数据、状态和问题消息属于公开展示数据，请使用安全文本，切勿在这些字段中放入原始厂商响应、token、登录 URL 或验证码。若需给出明确的登录指引，请从 `@getpaseo/plugin/server/authentication`（`/server` 同样导出）抛出 `AuthenticationError`：
+`JsonValue` 表示 JSON 兼容数据；`ZodType` 来自 `zod`。各方法必须拥有唯一的 ID 且至少声明一个方法。对于由自身 CLI 或运行时在磁盘管理凭据的仅登录来源，可同时省略 `credential` 和 `acquire`；当消费方需要通过 `server.authentication.acquire()` 获取结构化凭据时，请同时提供这两者。当多个来源共享同一底层凭据存储时，请设置可选的 `credentialBindingKey`，以便串行化登录、断开连接和吊销操作，并在变更时联动失效兄弟来源及关联 Provider。当环境变量覆盖了本地登录状态时，请在已连接状态中设置 `via: "env_override"` 与 `envKey`，界面与 CLI 会清楚提示生效的环境变量覆盖并隐藏本地登录或断开操作。如果提供了 `icon`，它必须是相对于插件的 SVG 路径，且遵守前文 Provider 图标的限制。元数据、状态和问题消息属于公开展示数据，请使用安全文本，切勿在这些字段中放入原始厂商响应、token、登录 URL 或验证码。若需给出明确的登录指引，请从 `@corso/plugin/server/authentication`（`/server` 同样导出）抛出 `AuthenticationError`：
 
 ```ts
-import { AuthenticationError } from "@getpaseo/plugin/server/authentication";
+import { AuthenticationError } from "@corso/plugin/server/authentication";
 // 在 authenticate() 中检查厂商响应后：
 throw new AuthenticationError("Team policy forbids API keys. Contact your administrator.");
 ```
@@ -925,7 +925,7 @@ const removeListener = server.authentication.onChanged("synthetic-auth", () => {
 
 ### 公开生命周期与所有权 {#public-lifecycle-and-ownership}
 
-`PaseoApi.authentication` 提供以下受 `server_info.features.pluginAuthentication` 门控的安全生命周期方法：
+`CorsoApi.authentication` 提供以下受 `server_info.features.pluginAuthentication` 门控的安全生命周期方法：
 
 | 方法                                     | 返回结果与权限                                                         |
 | ---------------------------------------- | ---------------------------------------------------------------------- |
@@ -960,7 +960,7 @@ server.registerProvider({
 });
 ```
 
-关联元数据仅用于在 Provider 配置中标识认证来源，并在其变更时使状态与目录失效。它本身不授予任何额外权限：每个服务端插件原本就已经拥有获取接口。Provider 必须在状态检查、目录查询和需要凭据的会话请求中通过同一接口获取凭据。Paseo 不会把凭据值注入到 Provider 的环境变量中。二进制文件、平台与配置可用性以及外部凭据覆盖仍由 Provider 自行管理。请单独标识生效的外部覆盖，避免认证来源状态误报它。
+关联元数据仅用于在 Provider 配置中标识认证来源，并在其变更时使状态与目录失效。它本身不授予任何额外权限：每个服务端插件原本就已经拥有获取接口。Provider 必须在状态检查、目录查询和需要凭据的会话请求中通过同一接口获取凭据。Corso 不会把凭据值注入到 Provider 的环境变量中。二进制文件、平台与配置可用性以及外部凭据覆盖仍由 Provider 自行管理。请单独标识生效的外部覆盖，避免认证来源状态误报它。
 
 凭据获取返回的是快照。断开连接或吊销无法抹除已经交给消费方的副本，主机也不会停止正在运行的 Agent 或请求。每个消费方自行管理其请求或会话的生命周期，并在需要时重新获取。
 
@@ -968,10 +968,10 @@ server.registerProvider({
 
 ## 入口与清理 {#entry-point-and-cleanup}
 
-每个存在的入口都默认导出一个贡献函数，并返回清理函数。客户端入口接收 `PluginClientContext`；服务端入口接收 `PluginServerContext`。客户端注册方法返回幂等的移除函数，但标题栏按钮和 Composer 标签除外，它们返回 `{ update, remove }` 句柄。入口的清理函数会在 Paseo 移除剩余的注册之前运行。
+每个存在的入口都默认导出一个贡献函数，并返回清理函数。客户端入口接收 `PluginClientContext`；服务端入口接收 `PluginServerContext`。客户端注册方法返回幂等的移除函数，但标题栏按钮和 Composer 标签除外，它们返回 `{ update, remove }` 句柄。入口的清理函数会在 Corso 移除剩余的注册之前运行。
 
 ```ts
-import type { PluginClientContext } from "@getpaseo/plugin/client";
+import type { PluginClientContext } from "@corso/plugin/client";
 import { Main } from "./client/main";
 
 export default function contribute(client: PluginClientContext) {
@@ -984,7 +984,7 @@ export default function contribute(client: PluginClientContext) {
 
 ### 服务端入口 {#server-entry}
 
-**尚未发布的 API。** 发布插件前，请将 `requirements.paseo` 设置为首次包含 `server.dataDir`、`server.host` 和异步服务端入口的版本。
+**尚未发布的 API。** 发布插件前，请将 `requirements.corso` 设置为首次包含 `server.dataDir`、`server.host` 和异步服务端入口的版本。
 
 服务端入口可以是 `async` 函数。请在注册处理函数之前，在这里加载已保存的状态或打开数据库：
 
@@ -992,7 +992,7 @@ export default function contribute(client: PluginClientContext) {
 // index.server.ts
 import { appendFile } from "node:fs/promises";
 import path from "node:path";
-import type { PluginServerContext } from "@getpaseo/plugin/server";
+import type { PluginServerContext } from "@corso/plugin/server";
 
 export default async function contribute(server: PluginServerContext) {
   const log = path.join(server.dataDir, "starts.log");
@@ -1001,19 +1001,19 @@ export default async function contribute(server: PluginServerContext) {
 }
 ```
 
-Paseo 会等返回的 Promise 完成后才认为插件已就绪。Promise 被拒绝，或结果不是清理函数时，插件加载失败。入口最多运行 30 秒，daemon 启动也会等它完成，因此请把耗时的网络操作放到后台执行。
+Corso 会等返回的 Promise 完成后才认为插件已就绪。Promise 被拒绝，或结果不是清理函数时，插件加载失败。入口最多运行 30 秒，daemon 启动也会等它完成，因此请把耗时的网络操作放到后台执行。
 
-`server.dataDir` 是插件在此 daemon 上的可写目录 `<PASEO_HOME>/plugin-data/<pluginId>`，在服务端入口运行之前就已存在。Paseo 从不删除它：重新加载、停用、更新和移除之后它都会保留，因此用相同插件 ID 重新安装时可以读到原有数据。
+`server.dataDir` 是插件在此 daemon 上的可写目录 `<CORSO_HOME>/plugin-data/<pluginId>`，在服务端入口运行之前就已存在。Corso 从不删除它：重新加载、停用、更新和移除之后它都会保留，因此用相同插件 ID 重新安装时可以读到原有数据。
 
-`server.host` 是运行该插件的 daemon 的 `{ id, label }`。`id` 与客户端代码读到的 `host.id` 相同。`label` 是 `paseo.hosts.list()` 报告的主机名称。每个应用都可以重命名自己保存的主机，因此客户端的 `host.label` 可能不同。
+`server.host` 是运行该插件的 daemon 的 `{ id, label }`。`id` 与客户端代码读到的 `host.id` 相同。`label` 是 `corso.hosts.list()` 报告的主机名称。每个应用都可以重命名自己保存的主机，因此客户端的 `host.label` 可能不同。
 
 ## 通知 {#notifications}
 
-**需要 Paseo 0.18**。在服务端钩子、RPC 处理函数或后台监听器中调用 `server.notifications.send()`，或在 [Agent 工具](#attach-tools-to-agents) 中通过 `AgentToolContext` 的 `notifications.send()` 调用，可在用户当前活跃的桌面/Web 客户端上发送系统通知，或在用户离开时发送移动端推送通知。
+**需要 Corso 0.18**。在服务端钩子、RPC 处理函数或后台监听器中调用 `server.notifications.send()`，或在 [Agent 工具](#attach-tools-to-agents) 中通过 `AgentToolContext` 的 `notifications.send()` 调用，可在用户当前活跃的桌面/Web 客户端上发送系统通知，或在用户离开时发送移动端推送通知。
 
 ```ts
 // index.server.ts
-import type { PluginServerContext } from "@getpaseo/plugin/server";
+import type { PluginServerContext } from "@corso/plugin/server";
 
 export default function contribute(server: PluginServerContext) {
   const unhook = server.addHook("agent.turn.after", async ({ agent, outcome }) => {
@@ -1042,7 +1042,7 @@ export default function contribute(server: PluginServerContext) {
 
 声明式 `open` 目标无需客户端入口：
 
-- `{ type: "agent", agentId: string }` 打开并聚焦该 Agent。若用户正在查看该 Agent，Paseo 会[抑制该通知](#suppressed-notifications)。
+- `{ type: "agent", agentId: string }` 打开并聚焦该 Agent。若用户正在查看该 Agent，Corso 会[抑制该通知](#suppressed-notifications)。
 - `{ type: "workspace", workspaceId: string }` 打开该工作区。
 - `{ type: "screen", screenId: string, params?: Record<string, string> }` 携带 URL 参数打开插件界面。
 
@@ -1059,12 +1059,12 @@ export default function contribute(server: PluginServerContext) {
 
 ### 被抑制的通知 {#suppressed-notifications}
 
-只有当 `open.type` 为 `"agent"`，且某个桌面或 Web 应用同时满足以下条件时，Paseo 才会抑制通知：
+只有当 `open.type` 为 `"agent"`，且某个桌面或 Web 应用同时满足以下条件时，Corso 才会抑制通知：
 
 - 应用可见，并且聚焦在该 Agent 上。
 - 用户在过去 3 分钟内在该应用中有过操作。
 
-iOS 和 Android 应用不计入。被抑制的通知既不弹出系统通知，也不发送推送。它仍计入速率限制，但不会占用 `key`，因此用户移开视线后，同样的发送会正常投递。Paseo 不会替你重试。
+iOS 和 Android 应用不计入。被抑制的通知既不弹出系统通知，也不发送推送。它仍计入速率限制，但不会占用 `key`，因此用户移开视线后，同样的发送会正常投递。Corso 不会替你重试。
 
 ### 在客户端处理通知点击 {#handle-notification-taps-on-the-client}
 
@@ -1072,7 +1072,7 @@ iOS 和 Android 应用不计入。被抑制的通知既不弹出系统通知，�
 
 ```tsx
 // index.client.tsx
-import type { PluginClientContext } from "@getpaseo/plugin/client";
+import type { PluginClientContext } from "@corso/plugin/client";
 
 export default function contribute(client: PluginClientContext) {
   const unsub = client.onNotificationOpen(({ event, openScreen, navigation }) => {
@@ -1089,14 +1089,14 @@ export default function contribute(client: PluginClientContext) {
 }
 ```
 
-处理函数接收 `PluginCommandCapabilities`（`paseo`、`rpc`、`openScreen`、`composers`、`openSettings`）、`navigation.openAgent`、`navigation.openWorkspace` 以及 `event: { type: "opened", notificationId, data }`。注册 `onNotificationOpen` 后，该处理函数会接管此插件的所有通知点击。通过通知点击冷启动应用时，Paseo 会等待目标主机的插件目录加载完成后再调用你的处理函数；若插件未注册处理函数、所有已注册处理函数均抛出错误，或目录未能在时限内加载完成，Paseo 会回退到通知的声明式 `open` 目标。完整示例见 `plugin-examples/notifications`。
+处理函数接收 `PluginCommandCapabilities`（`corso`、`rpc`、`openScreen`、`composers`、`openSettings`）、`navigation.openAgent`、`navigation.openWorkspace` 以及 `event: { type: "opened", notificationId, data }`。注册 `onNotificationOpen` 后，该处理函数会接管此插件的所有通知点击。通过通知点击冷启动应用时，Corso 会等待目标主机的插件目录加载完成后再调用你的处理函数；若插件未注册处理函数、所有已注册处理函数均抛出错误，或目录未能在时限内加载完成，Corso 会回退到通知的声明式 `open` 目标。完整示例见 `plugin-examples/notifications`。
 
 ## 钩子 {#hooks}
 
-在 `index.server.ts` 中使用 `server.addHook(name, handler)`。钩子在插件启用时运行，即使没有连接的应用。`addHook` 从 Paseo 0.14 起可用；将 `requirements.paseo` 设置为你开发插件时使用的版本。
+在 `index.server.ts` 中使用 `server.addHook(name, handler)`。钩子在插件启用时运行，即使没有连接的应用。`addHook` 从 Corso 0.14 起可用；将 `requirements.corso` 设置为你开发插件时使用的版本。
 
 ```ts
-import type { PluginServerContext } from "@getpaseo/plugin/server";
+import type { PluginServerContext } from "@corso/plugin/server";
 
 export default function contribute(server: PluginServerContext) {
   const remove = server.addHook("agent.open.before", async ({ request }) => ({
@@ -1109,11 +1109,11 @@ export default function contribute(server: PluginServerContext) {
 
 ### 命名与等待 {#naming-and-timing}
 
-名称遵循 `subject.operation.position`：主体、操作、`before` 或 `after`。名称标识生命周期中的位置；Paseo 是否等待由每个钩子决定，见下表。`workspace` 包括所有工作区，`worktree` 仅包括 git worktree。`terminal` 包括 Paseo 在工作区中启动的所有终端，`command` 包括 worktree 的 setup 和 teardown 命令。
+名称遵循 `subject.operation.position`：主体、操作、`before` 或 `after`。名称标识生命周期中的位置；Corso 是否等待由每个钩子决定，见下表。`workspace` 包括所有工作区，`worktree` 仅包括 git worktree。`terminal` 包括 Corso 在工作区中启动的所有终端，`command` 包括 worktree 的 setup 和 teardown 命令。
 
-- 等待型钩子结束后 Paseo 才继续。抛出错误、返回无效数据或超过 30 秒会让操作失败，错误包含 `Plugin <id> <hook> failed: …`。修改请求的钩子收到 `{ request }`，可以返回完整的替换请求或 `undefined`。
+- 等待型钩子结束后 Corso 才继续。抛出错误、返回无效数据或超过 30 秒会让操作失败，错误包含 `Plugin <id> <hook> failed: …`。修改请求的钩子收到 `{ request }`，可以返回完整的替换请求或 `undefined`。
 - [`workspace.archive.before`](#workspacearchivebefore) 是例外。它报告警告而不修改请求；失败会变成一条警告，而不会让归档失败。
-- 通知收到事件对象，返回 `Promise<void>`。Paseo 不等待；错误会记录在插件名下，原操作继续。`agent.turn.before` 和 `agent.permission.before` 分别在轮次开始或权限进入待处理状态时发出通知。
+- 通知收到事件对象，返回 `Promise<void>`。Corso 不等待；错误会记录在插件名下，原操作继续。`agent.turn.before` 和 `agent.permission.before` 分别在轮次开始或权限进入待处理状态时发出通知。
 
 所有处理函数都必须为异步函数。轮次完成包括成功、失败和取消，请查看 `outcome`。权限完成包括所有处理结果，请查看 `resolution`。
 
@@ -1131,7 +1131,7 @@ server.addHook("worktree.create.after", async ({ worktree }) => {
 });
 ```
 
-Paseo 只观察返回的 Promise，因此独立任务没有错误报告，也没有取消 `signal`。
+Corso 只观察返回的 Promise，因此独立任务没有错误报告，也没有取消 `signal`。
 
 ### 钩子一览 {#hook-list}
 
@@ -1197,12 +1197,12 @@ type PluginTurnOutcome =
 
 ### 元数据 {#metadata}
 
-Agent 和工作区带有 `metadata` 记录，用于保存插件数据。键是字符串，值可以是任意 JSON 值，Paseo 只保存、不读取任何键。给键加上插件 ID 前缀，避免不同插件冲突。标签仍是用于筛选和标记的字符串；结构化数据请用元数据。
+Agent 和工作区带有 `metadata` 记录，用于保存插件数据。键是字符串，值可以是任意 JSON 值，Corso 只保存、不读取任何键。给键加上插件 ID 前缀，避免不同插件冲突。标签仍是用于筛选和标记的字符串；结构化数据请用元数据。
 
 可以在创建 Agent 或工作区时设置元数据，也可以之后修改。`null` 删除该键，其他值会替换该键的整个值：
 
 ```ts
-const agent = await paseo.agents.create({
+const agent = await corso.agents.create({
   config: { provider: "codex/gpt-5.5" },
   cwd: "/projects/shop",
   metadata: { "linear.issue": { id: "ENG-123" } },
@@ -1210,26 +1210,26 @@ const agent = await paseo.agents.create({
 
 agent.metadata; // { "linear.issue": { id: "ENG-123" } }
 await agent.setMetadata({ "linear.issue": null });
-await paseo.workspaces.ref(workspaceId).setMetadata({ "linear.issue": { id: "ENG-123" } });
+await corso.workspaces.ref(workspaceId).setMetadata({ "linear.issue": { id: "ENG-123" } });
 ```
 
 元数据在 daemon 重启后仍然保留。所有钩子载荷都带有元数据：`workspace.create.before` 和 `agent.create.before` 收到调用方发送的元数据，`after` 钩子和 `agent.open.before` 收到已保存的元数据。主机版本过旧时，这些调用会抛出 “Update the host to use metadata.”。
 
 ### 启动包装 {#launch-wraps}
 
-`agent.open.before`、`terminal.create.before` 和 `command.run.before` 可以返回 `wrap: [executable, ...args]`，即 `PluginLaunchWrap`。Paseo 随后以 `[...wrap, command, ...args]` 启动进程，例如在沙盒中运行：
+`agent.open.before`、`terminal.create.before` 和 `command.run.before` 可以返回 `wrap: [executable, ...args]`，即 `PluginLaunchWrap`。Corso 随后以 `[...wrap, command, ...args]` 启动进程，例如在沙盒中运行：
 
 ```ts
-import type { PluginLaunchWrap } from "@getpaseo/plugin/server";
+import type { PluginLaunchWrap } from "@corso/plugin/server";
 
 const sandbox: PluginLaunchWrap = ["/usr/local/bin/sandbox-run", "--profile", "agent"];
 ```
 
-- 可执行文件必须是 daemon 主机上的绝对路径。Paseo 不经过 shell 运行它；Windows 的 `.cmd` 和 `.bat` 启动器例外，它们通过 cmd.exe 运行。每个元素保持为一个参数。
+- 可执行文件必须是 daemon 主机上的绝对路径。Corso 不经过 shell 运行它；Windows 的 `.cmd` 和 `.bat` 启动器例外，它们通过 cmd.exe 运行。每个元素保持为一个参数。
 - 第一个返回包装的钩子选定包装。后面的钩子，无论属于同一插件还是之后的插件，可以省略 `wrap` 或返回相同的值。返回不同的值会让操作失败。
 - 包装不会被保存。每次启动都会重新询问钩子。
 - 不支持 `wrap` 的旧主机会拒绝该字段，操作失败，而不是不加包装地运行。
-- 要让启动包装插件在启动失败或运行时崩溃时也保持 fail-closed，请在 **设置 → 插件** 中或使用 `paseo plugin require <id>` 将其设为[必需插件](#required-plugins)。
+- 要让启动包装插件在启动失败或运行时崩溃时也保持 fail-closed，请在 **设置 → 插件** 中或使用 `corso plugin require <id>` 将其设为[必需插件](#required-plugins)。
 
 下面各钩子的章节说明其包装覆盖的范围。
 
@@ -1273,7 +1273,7 @@ server.addHook("workspace.create.after", async ({ workspace }) => {
 报告归档工作区会销毁或中断、且恢复后无法找回的内容，例如正在运行的预览或未保存的导出。钩子收到 `{ workspace }`，返回 `{ warnings }` 或 `undefined`。
 
 ```ts
-import type { PluginArchiveWarning } from "@getpaseo/plugin/server";
+import type { PluginArchiveWarning } from "@corso/plugin/server";
 
 server.addHook("workspace.archive.before", async ({ workspace }, { signal }) => {
   const preview = await findPreview(workspace.cwd, { signal });
@@ -1286,12 +1286,12 @@ server.addHook("workspace.archive.before", async ({ workspace }, { signal }) => 
 });
 ```
 
-任何警告都会阻止归档，且不做任何更改。用户会看到原样显示的每条 `message` 和你的插件名称，再决定是否仍要归档。`code` 是你自己可选的标识，Paseo 不读取它。
+任何警告都会阻止归档，且不做任何更改。用户会看到原样显示的每条 `message` 和你的插件名称，再决定是否仍要归档。`code` 是你自己可选的标识，Corso 不读取它。
 
 - **何时运行。** 在应用、CLI、MCP、定时任务、自动归档和 SDK 发起非强制归档之前运行；客户端预览归档以先显示警告时也会运行。预览之后没有归档，被阻止的归档也一样。只有归档真正发生时才会触发 `workspace.archive.after`。
 - **不要做任何更改。** 预览和真正归档的载荷相同，处理函数无法区分两者。请在 `workspace.archive.after` 中清理。
-- **强制归档会跳过它。** 用户仍要归档（`force: true`）时，Paseo 不调用此钩子。
-- **插件并行运行。** 每个插件有 30 秒。归档被取消或时间用完时，Paseo 会中止 `signal`。
+- **强制归档会跳过它。** 用户仍要归档（`force: true`）时，Corso 不调用此钩子。
+- **插件并行运行。** 每个插件有 30 秒。归档被取消或时间用完时，Corso 会中止 `signal`。
 - **失败即警告。** 抛出错误、返回无效结果或超时都会变成一条带有你插件名称的 `check_failed` 警告，归档会一直被阻止，直到用户强制归档。其他等待型钩子则会让操作失败。出错的插件可以推迟归档，但不能阻止归档。
 
 ### workspace.archive.after {#workspacearchiveafter}
@@ -1306,7 +1306,7 @@ server.addHook("workspace.archive.after", async ({ workspace }) => {
 
 ### worktree.create.before {#worktreecreatebefore}
 
-为新 worktree 选择路径和创建选项。通过应用、CLI、MCP 或创建 Agent 新建 worktree 时，Paseo 在 `git worktree add` 之前等待此钩子。钩子收到 `{ request }`，返回完整的替换请求，或返回 `undefined` 保持原值。抛出错误、返回无效数据或超过 30 秒会终止创建，错误包含插件和钩子名称。
+为新 worktree 选择路径和创建选项。通过应用、CLI、MCP 或创建 Agent 新建 worktree 时，Corso 在 `git worktree add` 之前等待此钩子。钩子收到 `{ request }`，返回完整的替换请求，或返回 `undefined` 保持原值。抛出错误、返回无效数据或超过 30 秒会终止创建，错误包含插件和钩子名称。
 
 ```ts
 import { basename, dirname, join } from "node:path";
@@ -1320,7 +1320,7 @@ server.addHook("worktree.create.before", async ({ request }) => ({
 }));
 ```
 
-源检出目录为 `/home/me/src/paseo`、分支为 `feature/x` 时，目标为 `/home/me/src/paseo.feature-x`。完整插件见 [worktree-placement 示例](https://github.com/getpaseo/paseo/tree/main/plugin-examples/worktree-placement)。
+源检出目录为 `/home/me/src/corso`、分支为 `feature/x` 时，目标为 `/home/me/src/corso.feature-x`。完整插件见 [worktree-placement 示例](https://github.com/bbdyno/Corso/tree/main/plugin-examples/worktree-placement)。
 
 | 请求字段                                  | 含义                                                                                                                   |
 | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
@@ -1338,15 +1338,15 @@ server.addHook("worktree.create.before", async ({ request }) => ({
 
 返回 `path` 后，`slug` 仅用于 branch-off 分支命名；CLI 使用路径的最后一级目录名查找 worktree。
 
-除 `repoRoot` 和 `sourceCheckout` 外，所有字段都可以修改。返回所选 `kind` 的全部必填字段。Paseo 在钩子之后解析 Git 源计划，因此钩子可以在获取引用之前修改分支和基准，而 Git 之后仍可能选择唯一的最终分支名称。
+除 `repoRoot` 和 `sourceCheckout` 外，所有字段都可以修改。返回所选 `kind` 的全部必填字段。Corso 在钩子之后解析 Git 源计划，因此钩子可以在获取引用之前修改分支和基准，而 Git 之后仍可能选择唯一的最终分支名称。
 
-Paseo 解析父目录中的符号链接并验证返回的路径。路径必须为绝对路径且不存在，不能是文件系统根目录、用户主目录、仓库根目录、`.git` 目录内的路径或仓库的祖先目录。目标已存在时创建失败，Paseo 不会为插件选择的路径添加后缀。插件应让 Paseo 创建目录。
+Corso 解析父目录中的符号链接并验证返回的路径。路径必须为绝对路径且不存在，不能是文件系统根目录、用户主目录、仓库根目录、`.git` 目录内的路径或仓库的祖先目录。目标已存在时创建失败，Corso 不会为插件选择的路径添加后缀。插件应让 Corso 创建目录。
 
 顺序：`worktree.create.before` → worktree 管理器 `create`（或 `git worktree add`）→ `worktree.create.after` → 注册工作区。若要将 `git worktree add`、移除和恢复委托给 Worktrunk 等外部工具，请使用 `server.registerWorktreeManager()` 注册 [worktree 管理器](#worktree-managers)，而不是在 `worktree.create.before` 中创建目录。恢复缺失的 worktree 时使用记录的原路径，不运行创建钩子，并在对应管理器提供可选 `restore` 处理函数时委托给它。
 
 ### worktree.create.after {#worktreecreateafter}
 
-新的 git worktree 在磁盘上创建后，Paseo 会等待此钩子，然后才注册工作区、运行 setup、打开终端或启动 Agent。收到 `{ worktree: { path, branch, sourceCheckout, untrusted } }`，分别是 worktree 绝对路径、分支名、来源 checkout 目录，以及该 worktree 是否来自不受信任的来源（例如 fork 变更请求）。此时还没有工作区 id。无需返回数据，直接写入 worktree 即可。当 `worktree.untrusted` 为 `true` 时，跳过复制密钥或运行仓库内定义的自动化逻辑。抛出错误或超过 30 秒会中止创建并删除新 worktree。
+新的 git worktree 在磁盘上创建后，Corso 会等待此钩子，然后才注册工作区、运行 setup、打开终端或启动 Agent。收到 `{ worktree: { path, branch, sourceCheckout, untrusted } }`，分别是 worktree 绝对路径、分支名、来源 checkout 目录，以及该 worktree 是否来自不受信任的来源（例如 fork 变更请求）。此时还没有工作区 id。无需返回数据，直接写入 worktree 即可。当 `worktree.untrusted` 为 `true` 时，跳过复制密钥或运行仓库内定义的自动化逻辑。抛出错误或超过 30 秒会中止创建并删除新 worktree。
 
 此钩子覆盖新建分支、检出分支和检出 PR。恢复缺失的已归档 worktree 使用独立路径，不触发此钩子。
 
@@ -1361,11 +1361,11 @@ server.addHook("worktree.create.after", async ({ worktree }) => {
 
 ### terminal.create.before {#terminalcreatebefore}
 
-Paseo 在工作区中启动终端之前等待此钩子：
+Corso 在工作区中启动终端之前等待此钩子：
 
 - 应用中的 **新建终端** 和终端配置，以及通过 CLI、SDK 和插件创建的终端
-- Agent 通过 Paseo 工具打开的终端
-- 运行 `paseo.json` 脚本、服务和 worktree 终端的终端
+- Agent 通过 Corso 工具打开的终端
+- 运行 `corso.json` 脚本、服务和 worktree 终端的终端
 
 钩子收到 `{ request }`，返回替换请求，或返回 `undefined` 保持原值。只能修改 `env` 和 `wrap`。抛出错误会拒绝创建终端，请求方收到 `Plugin <id> terminal.create.before failed: …`。
 
@@ -1380,18 +1380,18 @@ server.addHook("terminal.create.before", async ({ request }) => {
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | `workspaceId`     | 只读，终端所属的工作区                                                                                                                         |
 | `cwd`             | 只读，终端的起始目录                                                                                                                           |
-| `source`          | 只读。`agent`：Agent 的 Paseo 工具。`script`：`paseo.json` 脚本或服务。`worktree`：`paseo.json` worktree 终端。`client`：应用、CLI、SDK 或插件 |
+| `source`          | 只读。`agent`：Agent 的 Corso 工具。`script`：`corso.json` 脚本或服务。`worktree`：`corso.json` worktree 终端。`client`：应用、CLI、SDK 或插件 |
 | `name`            | 只读，标签页名称，没有时为 null                                                                                                                |
-| `input`           | 只读。对于 `script` 和 `worktree`，是 shell 启动后 Paseo 输入的命令；其他情况为 null                                                           |
+| `input`           | 只读。对于 `script` 和 `worktree`，是 shell 启动后 Corso 输入的命令；其他情况为 null                                                           |
 | `command`、`args` | 只读，要运行的程序及其参数。启动默认 shell 时 `command` 为 null                                                                                |
-| `env`             | Paseo 添加到终端环境中的变量                                                                                                                   |
-| `wrap`            | 可选的[启动包装](#launch-wraps)。Paseo 启动 `[...wrap, command, ...args]`；没有 `command` 时，把默认 shell 放在包装之后                        |
+| `env`             | Corso 添加到终端环境中的变量                                                                                                                   |
+| `wrap`            | 可选的[启动包装](#launch-wraps)。Corso 启动 `[...wrap, command, ...args]`；没有 `command` 时，把默认 shell 放在包装之后                        |
 
-脚本、服务和 worktree 终端先启动默认 shell，再向其中输入命令，所以 shell 的包装也覆盖它们运行的命令。被包装的 shell 启动时没有 Paseo 的 shell 集成，所以被包装的 `paseo.json` 脚本不会报告其命令何时结束。daemon 重启后仍在运行的终端会被接管，不会重新创建，也不会再次触发此钩子。插件在此钩子中创建终端时，该终端同样会触发此钩子。
+脚本、服务和 worktree 终端先启动默认 shell，再向其中输入命令，所以 shell 的包装也覆盖它们运行的命令。被包装的 shell 启动时没有 Corso 的 shell 集成，所以被包装的 `corso.json` 脚本不会报告其命令何时结束。daemon 重启后仍在运行的终端会被接管，不会重新创建，也不会再次触发此钩子。插件在此钩子中创建终端时，该终端同样会触发此钩子。
 
 ### command.run.before {#commandrunbefore}
 
-Paseo 在运行每条 `paseo.json` worktree `setup` 和 `teardown` 命令之前，以及每次运行 `paseo.json` 或 daemon 配置中的 `servicePorts.portScript` 之前等待此钩子。钩子收到 `{ request }`，返回替换请求，或返回 `undefined` 保持原值。只能修改 `env` 和 `wrap`。抛出错误会拒绝该命令：setup 停止并报告插件的错误，teardown 停止并保留 worktree 目录，与命令失败时相同，服务则不会启动。
+Corso 在运行每条 `corso.json` worktree `setup` 和 `teardown` 命令之前，以及每次运行 `corso.json` 或 daemon 配置中的 `servicePorts.portScript` 之前等待此钩子。钩子收到 `{ request }`，返回替换请求，或返回 `undefined` 保持原值。只能修改 `env` 和 `wrap`。抛出错误会拒绝该命令：setup 停止并报告插件的错误，teardown 停止并保留 worktree 目录，与命令失败时相同，服务则不会启动。
 
 ```ts
 const profiles: Record<string, string> = { setup: "setup", teardown: "teardown", port: "port" };
@@ -1403,9 +1403,9 @@ server.addHook("command.run.before", async ({ request }) => {
 });
 ```
 
-后续 Paseo 版本可能增加新的 `purpose` 值。遇到插件不认识的值时，请包装或拒绝该命令：返回 `undefined` 会让命令在没有你的包装的情况下运行。
+后续 Corso 版本可能增加新的 `purpose` 值。遇到插件不认识的值时，请包装或拒绝该命令：返回 `undefined` 会让命令在没有你的包装的情况下运行。
 
-**`port` 尚未发布。** Paseo 0.22.3 及更早版本在主机上直接运行端口脚本，不经过此钩子。发布依赖包装端口脚本的插件之前，请把 [`requirements.paseo`](#requirements) 设为增加 `port` 的版本。
+**`port` 尚未发布。** Corso 0.22.3 及更早版本在主机上直接运行端口脚本，不经过此钩子。发布依赖包装端口脚本的插件之前，请把 [`requirements.corso`](#requirements) 设为增加 `port` 的版本。
 
 | 请求字段      | 含义                                                                                                                                                                         |
 | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -1413,10 +1413,10 @@ server.addHook("command.run.before", async ({ request }) => {
 | `cwd`         | 只读，命令的运行目录                                                                                                                                                         |
 | `purpose`     | 只读，`setup`、`teardown` 或 `port`。`port` 表示运行 `servicePorts.portScript`                                                                                               |
 | `command`     | 只读，配置中的命令：setup 和 teardown 在 macOS 和 Linux 上用 `bash -c` 运行，在 Windows 上用 PowerShell 或 `cmd.exe` 运行；`portScript` 不经过 shell 直接执行                |
-| `env`         | Paseo 在 daemon 环境之上添加的变量：`PASEO_SOURCE_CHECKOUT_PATH`、`PASEO_WORKTREE_PATH`、`PASEO_BRANCH_NAME` 等，或[端口脚本的变量](/docs/worktrees#dynamic-port-allocation) |
-| `wrap`        | 可选的[启动包装](#launch-wraps)。Paseo 在包装之后启动 shell：在 macOS 和 Linux 上是 `[...wrap, "bash", "-c", command]`。端口脚本以 `[...wrap, command, ...args]` 启动        |
+| `env`         | Corso 在 daemon 环境之上添加的变量：`CORSO_SOURCE_CHECKOUT_PATH`、`CORSO_WORKTREE_PATH`、`CORSO_BRANCH_NAME` 等，或[端口脚本的变量](/docs/worktrees#dynamic-port-allocation) |
+| `wrap`        | 可选的[启动包装](#launch-wraps)。Corso 在包装之后启动 shell：在 macOS 和 Linux 上是 `[...wrap, "bash", "-c", command]`。端口脚本以 `[...wrap, command, ...args]` 启动        |
 
-setup 在工作区注册并发出 `workspace.create.after` 之后开始，与第一个 Agent 同时运行。setup 再次运行时，例如在 setup 被阻止的 worktree 上点击 **运行设置**，每条命令都会再次触发此钩子。teardown 在 worktree 上最后一个工作区归档时运行，在 Paseo 删除目录之前。服务启动时，端口脚本为工作区中每个尚无端口的服务各运行一次，已停止的服务再次启动时也会再次运行，早于服务的终端及其 `terminal.create.before`。
+setup 在工作区注册并发出 `workspace.create.after` 之后开始，与第一个 Agent 同时运行。setup 再次运行时，例如在 setup 被阻止的 worktree 上点击 **运行设置**，每条命令都会再次触发此钩子。teardown 在 worktree 上最后一个工作区归档时运行，在 Corso 删除目录之前。服务启动时，端口脚本为工作区中每个尚无端口的服务各运行一次，已停止的服务再次启动时也会再次运行，早于服务的终端及其 `terminal.create.before`。
 
 ### agent.create.before {#agentcreatebefore}
 
@@ -1483,8 +1483,8 @@ server.addHook("agent.create.after", async ({ agent }) => {
 不要 await 对正在打开的 Agent 的写入，例如 `setMetadata`。该写入要等打开完成，而打开在等你的钩子，结果钩子超时，打开失败。启动写入但不要 await，它会在打开完成后立即执行：
 
 ```ts
-server.addHook("agent.open.before", async ({ request }, { paseo }) => {
-  void paseo.agents
+server.addHook("agent.open.before", async ({ request }, { corso }) => {
+  void corso.agents
     .ref(request.agentId)
     .setMetadata({ "my.plugin": { openedBy: "hook" } })
     .catch((error) => console.error(error));
@@ -1524,7 +1524,7 @@ server.addHook("agent.open.before", async ({ request }, { paseo }) => {
 | `background`   | 只读；[后台 Agent](#background-agents) 为 `true`。在创建时确定。                                                                                                                                                                                                                                                                                                                                   |
 | `labels`       | 只读的字符串映射；创建时使用创建请求的标签，恢复时使用已保存的标签。                                                                                                                                                                                                                                                                                                                               |
 | `metadata`     | 只读的 JSON 映射；Agent 上已保存的[元数据](#metadata)。                                                                                                                                                                                                                                                                                                                                            |
-| `capabilities` | 只读的 `PluginSessionOpenCapabilities`（`tools`、`disabledTools`、`appendSystemPrompt`、`mcpServers`）。返回值省略时保持不变。当 `purpose` 为 `"history"` 时，`tools`、`appendSystemPrompt` 和 `mcpServers` 均为 `false`；对于 ACP Provider，HTTP MCP 支持会在 Agent 连接后才最终确定；对于插件 Provider，`appendSystemPrompt` 表示 Paseo 会传入 `config.systemPrompt`，但是否应用由插件自行决定。 |
+| `capabilities` | 只读的 `PluginSessionOpenCapabilities`（`tools`、`disabledTools`、`appendSystemPrompt`、`mcpServers`）。返回值省略时保持不变。当 `purpose` 为 `"history"` 时，`tools`、`appendSystemPrompt` 和 `mcpServers` 均为 `false`；对于 ACP Provider，HTTP MCP 支持会在 Agent 连接后才最终确定；对于插件 Provider，`appendSystemPrompt` 表示 Corso 会传入 `config.systemPrompt`，但是否应用由插件自行决定。 |
 | `tools`        | 可编辑的 `AgentToolDefinition[]`，仅包含此插件的工具。参阅[为 Agent 附加工具](#attach-tools-to-agents)。                                                                                                                                                                                                                                                                                           |
 | `mcpServers`   | 可编辑的服务器映射，仅用于启动且仅包含本插件的条目。参阅[注入 MCP 服务器](#inject-mcp-servers)。                                                                                                                                                                                                                                                                                                   |
 | `reason`       | `create`、`resume`、`refresh`、`import`                                                                                                                                                                                                                                                                                                                                                            |
@@ -1543,12 +1543,12 @@ server.addHook("agent.open.before", async ({ request }) => ({
 }));
 ```
 
-- Provider 快照条目中 `launchWrap: true` 的 Provider 会应用包装。所有内置 Provider 和所有自定义 ACP Provider 都支持。插件 Provider 声明支持后也会应用包装，例如 Muse Code 和 Antigravity 等 ACP 插件 Provider。在 `agent.create.before` 中用 `paseo.providers.snapshot()` 读取该字段，并在那里选择 Provider。为其他 Provider 返回包装会让打开失败，包装绝不会被丢弃。
+- Provider 快照条目中 `launchWrap: true` 的 Provider 会应用包装。所有内置 Provider 和所有自定义 ACP Provider 都支持。插件 Provider 声明支持后也会应用包装，例如 Muse Code 和 Antigravity 等 ACP 插件 Provider。在 `agent.create.before` 中用 `corso.providers.snapshot()` 读取该字段，并在那里选择 Provider。为其他 Provider 返回包装会让打开失败，包装绝不会被丢弃。
 - 读取历史的打开也保留包装。
 - 带包装的 OpenCode 会话会获得自己的 OpenCode 服务器，该服务器在包装之后启动。配置为使用现有服务器的 OpenCode Provider 无法启动服务器，因此带包装的打开会失败。
-- harness 不一定在 Agent 的目录中启动。Codex 在 daemon 的目录中启动它，OpenCode 在 Paseo 主目录下的 `opencode-home` 目录中启动其服务器。两者都通过各自的协议发送会话目录。如果启动器需要该目录，把 `request.cwd` 放进包装的参数中。
-- 在包装内保持系统临时目录可见。Paseo 在启动 Pi 之前把 Pi 扩展写入该目录，Claude Code 也把工具输出写入该目录。如果启动器用一个空的私有目录遮住它，这些会话就会失败。
-- 包装覆盖 Paseo 为会话启动的进程：harness、Paseo 为 Agent 托管的 stdio MCP 服务器，以及 ACP Agent 请求 Paseo 运行的终端。Paseo 的主机终端工具、Provider 可用性和目录探测以及草稿发现都在包装之外运行。
+- harness 不一定在 Agent 的目录中启动。Codex 在 daemon 的目录中启动它，OpenCode 在 Corso 主目录下的 `opencode-home` 目录中启动其服务器。两者都通过各自的协议发送会话目录。如果启动器需要该目录，把 `request.cwd` 放进包装的参数中。
+- 在包装内保持系统临时目录可见。Corso 在启动 Pi 之前把 Pi 扩展写入该目录，Claude Code 也把工具输出写入该目录。如果启动器用一个空的私有目录遮住它，这些会话就会失败。
+- 包装覆盖 Corso 为会话启动的进程：harness、Corso 为 Agent 托管的 stdio MCP 服务器，以及 ACP Agent 请求 Corso 运行的终端。Corso 的主机终端工具、Provider 可用性和目录探测以及草稿发现都在包装之外运行。
 
 #### 在每次打开会话时追加指令 {#append-instructions-on-every-session-opening}
 
@@ -1561,7 +1561,7 @@ server.addHook("agent.open.before", async ({ request }) => ({
 
 插件指令按插件顺序追加在已保存的 Agent 提示词和 daemon 指令之后。指令不会保存到 Agent 配置中，读取历史时也会忽略这些指令。插件数据更改后，重新加载插件以在下次重新打开会话时应用新指令。正在运行的轮次会继续。移除指令不会删除对话历史。内部 Agent 也会收到这些指令。ACP 适配器不会向 Provider 发送系统指令。插件 Provider 会收到组合后的提示词，但需要自行应用。
 
-更新 Codex 指令需要 Codex 0.121.0 或更新版本，且 app server 报告的版本必须可识别。版本显示为 `0.0.0` 的源码构建需要换用带版本号的构建。Paseo 会向现有会话添加当前指令快照；之前的快照仍保留在对话中。更新期间发生崩溃或回退会话时，快照可能重复。
+更新 Codex 指令需要 Codex 0.121.0 或更新版本，且 app server 报告的版本必须可识别。版本显示为 `0.0.0` 的源码构建需要换用带版本号的构建。Corso 会向现有会话添加当前指令快照；之前的快照仍保留在对话中。更新期间发生崩溃或回退会话时，快照可能重复。
 
 #### 在每次打开会话时注入环境变量 {#inject-environment-variables-on-every-session-opening}
 
@@ -1601,9 +1601,9 @@ server.addHook("agent.open.before", async ({ request }) => {
 `request.mcpServers` 使用与 `AgentSessionConfig.mcpServers` 相同的服务器配置。
 每个插件的映射从空开始，只在该插件自己的回调之间累积，不包含 Agent 已保存的服务器或其他插件的服务器。
 替换映射即可添加、替换或移除本插件的条目；返回 `undefined` 会保持不变。
-Paseo 按插件 ID 顺序合并各插件的最终映射。
+Corso 按插件 ID 顺序合并各插件的最终映射。
 
-名称与已保存的服务器、Paseo 内部的 `paseo` 服务器或其他插件的服务器冲突时，会话打开失败，错误会指出服务器名称及双方来源。
+名称与已保存的服务器、Corso 内部的 `corso` 服务器或其他插件的服务器冲突时，会话打开失败，错误会指出服务器名称及双方来源。
 不支持 MCP 的 Provider 会报 `does not support MCP servers` 错误，并指出插件名称。
 `purpose: "history"` 的会话打开会忽略这些服务器。安装、停用和重新加载插件后，现有 Agent
 通过[会话重新打开行为](#attach-tools-to-agents)获取变化。
@@ -1617,7 +1617,7 @@ Paseo 按插件 ID 顺序合并各插件的最终映射。
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
-import { defineAgentTool, type PluginServerContext } from "@getpaseo/plugin/server";
+import { defineAgentTool, type PluginServerContext } from "@corso/plugin/server";
 
 const appendWorkspaceNote = defineAgentTool({
   name: "append_workspace_note",
@@ -1645,7 +1645,7 @@ export default function contribute(server: PluginServerContext) {
 通过 SDK 创建 Agent 时设置标签：
 
 ```ts
-const agent = await paseo.agents.create({
+const agent = await corso.agents.create({
   config: { provider: "codex/gpt-5.4" },
   cwd: "/projects/shop",
   labels: { "notes/enabled": "true" },
@@ -1665,7 +1665,7 @@ const agent = await paseo.agents.create({
 每个插件的 `request.tools` 都从空数组开始。同一插件中的后续回调会看到前面回调返回的工具；
 替换数组即可添加或移除工具。返回 `undefined` 会保留请求。`purpose: "history"` 时会忽略工具。
 
-从 `@getpaseo/plugin/server` 导入 `defineAgentTool`、`AgentToolDefinition`、`AgentToolContext`
+从 `@corso/plugin/server` 导入 `defineAgentTool`、`AgentToolDefinition`、`AgentToolContext`
 和 `AgentToolResult`。辅助函数会根据 Zod schema 推断验证后的输入类型：
 
 ```ts
@@ -1690,36 +1690,36 @@ interface AgentToolResult {
 | 执行 context    | 值                                                                                                  |
 | --------------- | --------------------------------------------------------------------------------------------------- |
 | `agent`         | 发起调用的 Agent，以 `PluginHookAgent` 表示，包括 `id`、`workspaceId`、`provider`、`cwd` 和 `title` |
-| `paseo`         | 已连接到此 daemon 的 SDK                                                                            |
+| `corso`         | 已连接到此 daemon 的 SDK                                                                            |
 | `notifications` | `PluginNotifications` 句柄（`notifications.send(...)`），用于向用户发送通知                         |
 | `signal`        | 此次工具调用的中止信号；请把它传给文件操作或外部请求                                                |
 
 `execute` 在插件进程中运行。闭包和原始 Zod schema 保留在该进程中；只有工具元数据和调用的
-输入、结果会跨进程传递。Paseo 在调用 `execute` 前验证输入。无效输入会将 schema 问题返回给
+输入、结果会跨进程传递。Corso 在调用 `execute` 前验证输入。无效输入会将 schema 问题返回给
 Agent。抛出的错误会转换为 `{ isError: true, text: message }`，插件继续运行。取消调用或关闭
 其传输连接会中止 `signal` 并丢弃结果。工具调用最长运行 10 分钟，与钩子的 30 秒超时分开。
 关闭或重新打开 Agent 会话会移除旧定义。
 
 在 `text` 中返回模型可见的文本。`structuredContent` 必须可序列化为 JSON；省略 `text` 时，
-Paseo 会将该值格式化为供模型读取的文本。设置 `isError: true` 可报告工具错误。
+Corso 会将该值格式化为供模型读取的文本。设置 `isError: true` 可报告工具错误。
 
-Paseo 通过 Agent 工具传输提供附加的工具，按 Provider 的支持情况使用 MCP 或原生注册。
-同一份定义和回调适用于这两种方式。附加的工具遵循[与 Paseo 工具相同的限制](/docs/mcp#limit-paseo-tools-by-provider)。
+Corso 通过 Agent 工具传输提供附加的工具，按 Provider 的支持情况使用 MCP 或原生注册。
+同一份定义和回调适用于这两种方式。附加的工具遵循[与 Corso 工具相同的限制](/docs/mcp#limit-corso-tools-by-provider)。
 只有该 Agent 能看到这些工具。
 
-名称必须匹配 `/^[a-z][a-z0-9_]*$/`，且不超过 64 个字符。如果名称与同一 Agent 的 Paseo
+名称必须匹配 `/^[a-z][a-z0-9_]*$/`，且不超过 64 个字符。如果名称与同一 Agent 的 Corso
 工具或另一插件的工具冲突，会话打开会失败，并指出双方。一个插件内的重复名称也会导致
 会话打开失败。回调未选中的 Agent 不受影响。
 
 | 变更                                                  | Agent 何时收到变更                                                                                                                                                                                                                                                    |
 | ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 启动、停止或重新加载声明了 `agent.open.before` 的插件 | 已打开的会话会标记为过期。每个会话在下一次空闲提示词前重新打开；正在运行的轮次会继续，不会被中断；Provider 子 Agent、后台 shell 和 monitor 会先运行结束。如果 Provider 无法确认可以安全停止运行时，本次提示词会继续使用现有会话。重新打开后的下一条提示词复用该会话。 |
-| 修改回调选择的 Agent                                  | 编辑此示例后运行 `paseo plugin reload agent-tools`，然后在 Agent 空闲时发送提示词。                                                                                                                                                                                   |
-| 立即应用                                              | 调用 `await paseo.agents.ref(id).reload({ requestId: "reload-notes" })`。`requestId` 可选。这会重新打开 Provider 会话，以 `reason: "refresh"` 再次运行钩子，并中断正在运行的轮次。                                                                                    |
-| 读取当前快照                                          | 调用 `await paseo.agents.ref(id).refresh()`。这只读取状态，不会重新打开会话。                                                                                                                                                                                         |
+| 修改回调选择的 Agent                                  | 编辑此示例后运行 `corso plugin reload agent-tools`，然后在 Agent 空闲时发送提示词。                                                                                                                                                                                   |
+| 立即应用                                              | 调用 `await corso.agents.ref(id).reload({ requestId: "reload-notes" })`。`requestId` 可选。这会重新打开 Provider 会话，以 `reason: "refresh"` 再次运行钩子，并中断正在运行的轮次。                                                                                    |
+| 读取当前快照                                          | 调用 `await corso.agents.ref(id).refresh()`。这只读取状态，不会重新打开会话。                                                                                                                                                                                         |
 
 如果自动重新打开失败，触发它的提示词会返回该错误。参阅
-[完整 agent-tools 示例](https://github.com/getpaseo/paseo/tree/main/plugin-examples/agent-tools)。
+[完整 agent-tools 示例](https://github.com/bbdyno/Corso/tree/main/plugin-examples/agent-tools)。
 
 ### agent.close.after {#agentcloseafter}
 
@@ -1757,10 +1757,10 @@ server.addHook("agent.turn.before", async ({ agent, turnId }) => {
 
 #### 在轮次结束时发送后续消息 {#send-a-follow-up-when-a-turn-ends}
 
-把 [server/inspect.ts](https://github.com/getpaseo/paseo/blob/main/plugin-examples/lifecycle-actions/server/inspect.ts) 复制到你的插件中。该辅助文件从 `@getpaseo/protocol/agent-types` 导入类型；请把与 daemon 版本相同的 `@getpaseo/protocol` 加入开发依赖，并在加载插件之前安装它们。`latestOutputText` 会拼接最近一条用户消息之后的文本片段。
+把 [server/inspect.ts](https://github.com/bbdyno/Corso/blob/main/plugin-examples/lifecycle-actions/server/inspect.ts) 复制到你的插件中。该辅助文件从 `@corso/protocol/agent-types` 导入类型；请把与 daemon 版本相同的 `@corso/protocol` 加入开发依赖，并在加载插件之前安装它们。`latestOutputText` 会拼接最近一条用户消息之后的文本片段。
 
 ```ts
-import type { PluginServerContext } from "@getpaseo/plugin/server";
+import type { PluginServerContext } from "@corso/plugin/server";
 import { latestOutputText } from "./server/inspect";
 
 export default function contribute(server: PluginServerContext) {
@@ -1769,7 +1769,7 @@ export default function contribute(server: PluginServerContext) {
       return;
     }
 
-    const agent = context.paseo.agents.ref(event.agent.id);
+    const agent = context.corso.agents.ref(event.agent.id);
     const page = await agent.timeline.refetch({ direction: "tail", limit: 1, wholeTurns: true });
     const turn = page.entries.filter((entry) => entry.turnId === event.turnId);
     const text = latestOutputText(turn.map(({ item }) => item));
@@ -1796,10 +1796,10 @@ Turn ends: "out of credits"
 
 #### 回应权限请求 {#answer-a-permission-request}
 
-使用同一个[辅助文件](https://github.com/getpaseo/paseo/blob/main/plugin-examples/lifecycle-actions/server/inspect.ts)中的 `shellCommand`：
+使用同一个[辅助文件](https://github.com/bbdyno/Corso/blob/main/plugin-examples/lifecycle-actions/server/inspect.ts)中的 `shellCommand`：
 
 ```ts
-import type { PluginServerContext } from "@getpaseo/plugin/server";
+import type { PluginServerContext } from "@corso/plugin/server";
 import { shellCommand } from "./server/inspect";
 
 export default function contribute(server: PluginServerContext) {
@@ -1809,7 +1809,7 @@ export default function contribute(server: PluginServerContext) {
       return;
     }
 
-    const agent = context.paseo.agents.ref(event.agent.id);
+    const agent = context.corso.agents.ref(event.agent.id);
     if (/\brm\s+-rf\b/.test(command)) {
       await agent.respondToPermission({
         requestId: event.request.id,
@@ -1870,9 +1870,9 @@ server.addHook("agent.turn.after", async ({ agent }) => {
 Creation request
   → agent.create.before hooks (plugin-ID order; registration order within each plugin)
   → resolve defaults and validate provider configuration
-  → derive launch configuration with Paseo runtime tools and daemon prompt
+  → derive launch configuration with Corso runtime tools and daemon prompt
   → agent.open.before hooks (same ordering; env and plugin-local tools and MCP servers)
-  → set PASEO_AGENT_ID, PASEO_AGENT_CWD, and PASEO_WORKSPACE_ID when the agent has a workspace
+  → set CORSO_AGENT_ID, CORSO_AGENT_CWD, and CORSO_WORKSPACE_ID when the agent has a workspace
   → open provider session and save agent configuration
 ```
 
@@ -1890,7 +1890,7 @@ Creation request
 
 | 契约                       | 行为                                                                               |
 | -------------------------- | ---------------------------------------------------------------------------------- |
-| `context.paseo`            | 已连接到此 daemon 的现有 SDK                                                       |
+| `context.corso`            | 已连接到此 daemon 的现有 SDK                                                       |
 | `context.signal`           | 在调用超时或插件停止时中止；请把它传给外部请求                                     |
 | 输入数据                   | 分离的快照；通过返回的请求或 SDK 命令改变状态                                      |
 | 注册结果                   | 幂等的移除函数，例如 `const remove = server.addHook(...); remove();`               |
@@ -1905,13 +1905,13 @@ Creation request
 
 | 插件                                                                                                   | 包含                                                                |
 | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------- |
-| [lifecycle-logger](https://github.com/getpaseo/paseo/tree/main/plugin-examples/lifecycle-logger)       | Agent、工作区、worktree、终端和命令钩子；隐去环境变量值的 JSON 日志 |
-| [lifecycle-actions](https://github.com/getpaseo/paseo/tree/main/plugin-examples/lifecycle-actions)     | 后续消息、权限、环境变量、切换 Provider、选择 worktree              |
-| [agent-configuration](https://github.com/getpaseo/paseo/tree/main/plugin-examples/agent-configuration) | MCP 注入以及 Codex 沙盒/批准选项                                    |
-| [agent-tools](https://github.com/getpaseo/paseo/tree/main/plugin-examples/agent-tools)                 | 按标签选择 Agent，并在插件进程中执行文件操作的工具                  |
-| [worktrunk](https://github.com/getpaseo/paseo/tree/main/plugin-examples/worktrunk)                     | worktree 管理器（`create`、`remove`、`restore`）与 Agent 活动标记   |
+| [lifecycle-logger](https://github.com/bbdyno/Corso/tree/main/plugin-examples/lifecycle-logger)       | Agent、工作区、worktree、终端和命令钩子；隐去环境变量值的 JSON 日志 |
+| [lifecycle-actions](https://github.com/bbdyno/Corso/tree/main/plugin-examples/lifecycle-actions)     | 后续消息、权限、环境变量、切换 Provider、选择 worktree              |
+| [agent-configuration](https://github.com/bbdyno/Corso/tree/main/plugin-examples/agent-configuration) | MCP 注入以及 Codex 沙盒/批准选项                                    |
+| [agent-tools](https://github.com/bbdyno/Corso/tree/main/plugin-examples/agent-tools)                 | 按标签选择 Agent，并在插件进程中执行文件操作的工具                  |
+| [worktrunk](https://github.com/bbdyno/Corso/tree/main/plugin-examples/worktrunk)                     | worktree 管理器（`create`、`remove`、`restore`）与 Agent 活动标记   |
 
-用 `paseo plugin logs lifecycle-logger` 或主机的 `daemon.log` 读取 logger 的输出。
+用 `corso plugin logs lifecycle-logger` 或主机的 `daemon.log` 读取 logger 的输出。
 
 ### 已重命名的钩子 {#renamed-hooks}
 
@@ -1942,7 +1942,7 @@ Creation request
 - `select(viewId)`：切换到当前插件已注册的 `viewId`（或 `"default"`）。传入未归属当前插件的视图 ID 会拒绝并保持当前视图不变。
 - `selectDefault()`：恢复为 `"default"`。
 - `toggle(viewId)`：若 `viewId` 未激活则激活它，若已激活则切回 `"default"`。
-- `subscribe(listener)`：在激活的侧边栏视图选择变化时通知回调并返回清理函数；插件停止时 Paseo 也会自动清理订阅。
+- `subscribe(listener)`：在激活的侧边栏视图选择变化时通知回调并返回清理函数；插件停止时 Corso 也会自动清理订阅。
 
 ```ts
 const stop = client.addSidebarView({
@@ -1962,12 +1962,12 @@ await client.sidebarView.toggle("agents");
 
 ## 界面和侧边栏项 {#screens-and-sidebar-items}
 
-界面是一整页的插件 UI。侧边栏项是 Paseo 在侧边栏顶部或底部渲染的组件；按下它时做什么由它决定。先注册界面，再注册一个打开它的项：
+界面是一整页的插件 UI。侧边栏项是 Corso 在侧边栏顶部或底部渲染的组件；按下它时做什么由它决定。先注册界面，再注册一个打开它的项：
 
 `client/main.tsx`：
 
 ```tsx
-import type { PluginScreenProps } from "@getpaseo/plugin/client";
+import type { PluginScreenProps } from "@corso/plugin/client";
 import { useMemo } from "react";
 import { Text, View } from "react-native";
 
@@ -1996,8 +1996,8 @@ export function Main({ theme, host, layout }: PluginScreenProps) {
 `index.client.tsx`：
 
 ```tsx
-import type { PluginClientContext, PluginSidebarItemProps } from "@getpaseo/plugin/client";
-import { SidebarRow } from "@getpaseo/plugin/client/ui";
+import type { PluginClientContext, PluginSidebarItemProps } from "@corso/plugin/client";
+import { SidebarRow } from "@corso/plugin/client/ui";
 import { Main } from "./client/main";
 
 function MainItem({ currentScreen, openScreen }: PluginSidebarItemProps) {
@@ -2021,14 +2021,14 @@ export default function contribute(client: PluginClientContext) {
 
 | 字段         | 含义                                                                                                                                                                                                                                                                                   |
 | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `theme`      | 当前 Paseo 主题的带类型 `PluginTheme` 颜色和字体大小令牌。                                                                                                                                                                                                                             |
+| `theme`      | 当前 Corso 主题的带类型 `PluginTheme` 颜色和字体大小令牌。                                                                                                                                                                                                                             |
 | `host`       | 所选主机的 `id` 和显示用的 `label`。                                                                                                                                                                                                                                                   |
 | `layout`     | `compact` 以及 `ios`、`android` 或 `web` 平台。                                                                                                                                                                                                                                        |
 | `params`     | 打开界面时传入的参数，键和值都是字符串。没有参数时为 `{}`。                                                                                                                                                                                                                            |
-| `openScreen` | 在该界面所属主机上打开此插件的某个界面：`{ screenId, params? }`。未知的界面 ID 会抛出错误。需要高于 0.19.1 的 Paseo 应用；请在 [`requirements.app`](#requirements) 中声明应用版本要求，或在旧版应用上先检查 `typeof openScreen === "function"`。                                       |
+| `openScreen` | 在该界面所属主机上打开此插件的某个界面：`{ screenId, params? }`。未知的界面 ID 会抛出错误。需要高于 0.19.1 的 Corso 应用；请在 [`requirements.app`](#requirements) 中声明应用版本要求，或在旧版应用上先检查 `typeof openScreen === "function"`。                                       |
 | `navigation` | 可选的客户端导航。`openAgent({ agentId, serverId? })` 和 `openWorkspace({ workspaceId, serverId? })` 在 `serverId` 上打开目标，省略时在所选主机上打开。`openBrowser({ url, workspaceId, serverId? })` 仅在 Electron 上可用；见[链接和浏览器](#external-links-and-workspace-browsers)。 |
 
-路由、标题栏、关闭操作、主机选择器、错误边界和 query client 由 Paseo 负责。界面主体由插件负责。
+路由、标题栏、关闭操作、主机选择器、错误边界和 query client 由 Corso 负责。界面主体由插件负责。
 
 `addScreen({ id, title, Component })` 注册一个界面。`title` 是界面标题栏的[显示文本](#runtime-translations)，也可以是接收界面参数并返回显示文本的函数。参数或语言变化时，该函数会再次运行。无效标题和空字符串标题会被拒绝。如果标题函数抛出错误或解析为空字符串，会改为显示界面 ID；界面仍然会渲染。
 
@@ -2038,7 +2038,7 @@ export default function contribute(client: PluginClientContext) {
 
 `addSidebarHeaderItem` 在侧边栏顶部的列表中添加一行。`addSidebarFooterItem` 在底部添加一行，位于 **添加 project** 和底部图标行之间。`addSidebarFooterIcon` 向该图标行添加一个紧凑的图标操作。三者都接受 `{ id, title, Component }` 并返回一个清理函数。`title` 是该项在 **设置 → 侧边栏** 中的标签（用户在那里重新排序和隐藏各项）。
 
-使用来自 `@getpaseo/plugin/client/ui` 的 `SidebarFooterIcon` 渲染底部图标。每个 `addSidebarFooterIcon` 注册项应只渲染单个 `SidebarFooterIcon`（或 `null`），以对应底栏中的单个图标位；返回 `null` 仍会保留该槽位（以及溢出菜单中的对应占位），不再需要时请调用注册返回的清理函数释放槽位。传入任意一种[图标](#icons)形式的 `icon`、回调 `onPress`，以及可选的 `label`（覆盖提示框、无障碍标签和菜单标签；默认使用本地化后的 `title`）、`active` 和 `badge: { text, tone?, accessibilityLabel? }`（`tone` 为 `"default" | "accent" | "warning" | "danger"`，默认 `"accent"`；`accessibilityLabel` 默认使用 `text`）。在手机上该操作出现在侧边栏的“更多”菜单中；在宽布局中图标行空间不足时，核心图标会优先保留，插件图标按从右到左的顺序移入溢出菜单。如果插件面向旧版客户端，可在注册前检查 `!client.addSidebarFooterIcon` 并保留顶部或底部行作为回退。
+使用来自 `@corso/plugin/client/ui` 的 `SidebarFooterIcon` 渲染底部图标。每个 `addSidebarFooterIcon` 注册项应只渲染单个 `SidebarFooterIcon`（或 `null`），以对应底栏中的单个图标位；返回 `null` 仍会保留该槽位（以及溢出菜单中的对应占位），不再需要时请调用注册返回的清理函数释放槽位。传入任意一种[图标](#icons)形式的 `icon`、回调 `onPress`，以及可选的 `label`（覆盖提示框、无障碍标签和菜单标签；默认使用本地化后的 `title`）、`active` 和 `badge: { text, tone?, accessibilityLabel? }`（`tone` 为 `"default" | "accent" | "warning" | "danger"`，默认 `"accent"`；`accessibilityLabel` 默认使用 `text`）。在手机上该操作出现在侧边栏的“更多”菜单中；在宽布局中图标行空间不足时，核心图标会优先保留，插件图标按从右到左的顺序移入溢出菜单。如果插件面向旧版客户端，可在注册前检查 `!client.addSidebarFooterIcon` 并保留顶部或底部行作为回退。
 
 当插件安装在多台主机上时，侧边栏项按应用当前显示的界面所属的主机渲染。不在任何主机的界面上时，它使用最近一次在该插件的某个界面中选择的主机，或最近一次从它的某个项打开的主机，否则使用第一台主机。
 
@@ -2053,9 +2053,9 @@ export default function contribute(client: PluginClientContext) {
 
 `Content` 接收 `theme`、`host`、`layout`、`close()` 和 `openScreen(input)`。打开界面会关闭弹出框。
 
-弹出框向插件组件提供受边界约束的原始画布，宿主不添加外层滚动容器或外边距（宽布局下 `minWidth: 280`、`maxWidth: 420`、`maxHeight: 440`；紧凑布局下为最大高度占屏幕 80% 并由宿主处理底部安全区留空的底部面板）。请自行设置内边距，并使用来自 `@getpaseo/plugin/client/ui` 的 `<ScrollView>` 或 `<FlatList>` 包裹可滚动主体（例如 `<View style={{ flex: 1, minHeight: 0 }}><Header /><ScrollView style={{ flex: 1 }}>...</ScrollView><Footer /></View>`），同一套布局在桌面弹出框与移动端底部面板中表现一致。
+弹出框向插件组件提供受边界约束的原始画布，宿主不添加外层滚动容器或外边距（宽布局下 `minWidth: 280`、`maxWidth: 420`、`maxHeight: 440`；紧凑布局下为最大高度占屏幕 80% 并由宿主处理底部安全区留空的底部面板）。请自行设置内边距，并使用来自 `@corso/plugin/client/ui` 的 `<ScrollView>` 或 `<FlatList>` 包裹可滚动主体（例如 `<View style={{ flex: 1, minHeight: 0 }}><Header /><ScrollView style={{ flex: 1 }}>...</ScrollView><Footer /></View>`），同一套布局在桌面弹出框与移动端底部面板中表现一致。
 
-用 `@getpaseo/plugin/client/ui` 中的侧边栏组件渲染该项：
+用 `@corso/plugin/client/ui` 中的侧边栏组件渲染该项：
 
 | 组件                | 属性与行为                                                                                                                                                                                                                                             |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -2066,8 +2066,8 @@ export default function contribute(client: PluginClientContext) {
 弹出框锚定在被按下的那一行，无论按下的是行本身还是它的 `trailing` 内容，因此每行的“More”按钮会在它自己的行旁边打开弹出框。
 
 ```tsx
-import type { PluginSidebarItemProps, PluginPopoverProps } from "@getpaseo/plugin/client";
-import { SidebarFooterIcon, SidebarRow } from "@getpaseo/plugin/client/ui";
+import type { PluginSidebarItemProps, PluginPopoverProps } from "@corso/plugin/client";
+import { SidebarFooterIcon, SidebarRow } from "@corso/plugin/client/ui";
 import { Pressable, Text } from "react-native";
 
 function SyncDetails({ theme, close, openScreen }: PluginPopoverProps) {
@@ -2113,8 +2113,8 @@ import type {
   PluginClientContext,
   PluginScreenProps,
   PluginSidebarItemProps,
-} from "@getpaseo/plugin/client";
-import { SidebarRow, SidebarSeparator } from "@getpaseo/plugin/client/ui";
+} from "@corso/plugin/client";
+import { SidebarRow, SidebarSeparator } from "@corso/plugin/client/ui";
 import { Text } from "react-native";
 import { botName, useBots } from "./client/bots";
 
@@ -2178,7 +2178,7 @@ function hideAlerts() {
 
 `addWorkspaceRowBadgeItem({ id, title, icon, Component })` 在侧边栏每个工作区标题下方的那一行中添加一项，位于该行自带的各项（主机、拉取请求、检查、服务、标签）之后。`title` 和 `icon` 用于标注该项在侧边栏 **Show** 菜单中的开关，插件开关位于分隔线下方的独立分组中。各项默认可见。
 
-`Component` 为插件所在主机上的每个工作区行渲染一次，并接收 `PluginWorkspaceRowBadgeItemProps`：`theme`、`host`、`layout` 和 `workspaceId`。渲染 `@getpaseo/plugin/client/ui` 中的 `WorkspaceRowBadge`；工作区没有需要说明的内容时返回 `null`：
+`Component` 为插件所在主机上的每个工作区行渲染一次，并接收 `PluginWorkspaceRowBadgeItemProps`：`theme`、`host`、`layout` 和 `workspaceId`。渲染 `@corso/plugin/client/ui` 中的 `WorkspaceRowBadge`；工作区没有需要说明的内容时返回 `null`：
 
 | 属性                 | 含义                                                                  |
 | -------------------- | --------------------------------------------------------------------- |
@@ -2190,9 +2190,9 @@ function hideAlerts() {
 该行用与自带各项相同的间距排列你的徽章，返回 `null` 不会留下空隙。可以渲染任意数量的徽章。每一行都会渲染该组件，所以请在各行之间共享一次查询，而不是为每个工作区单独获取：插件的 React Query 客户端由它在某台主机上的所有组件共享。
 
 ```tsx
-import type { PluginWorkspaceRowBadgeItemProps } from "@getpaseo/plugin/client";
-import { useRpc } from "@getpaseo/plugin/client";
-import { WorkspaceRowBadge } from "@getpaseo/plugin/client/ui";
+import type { PluginWorkspaceRowBadgeItemProps } from "@corso/plugin/client";
+import { useRpc } from "@corso/plugin/client";
+import { WorkspaceRowBadge } from "@corso/plugin/client/ui";
 import { useQuery } from "@tanstack/react-query";
 
 function ReviewState({ workspaceId }: PluginWorkspaceRowBadgeItemProps) {
@@ -2217,15 +2217,15 @@ client.addWorkspaceRowBadgeItem({
 
 早于此 API 的应用没有 `addWorkspaceRowBadgeItem`；调用前请先检查它是否存在。
 
-参见[工作区行徽章示例](https://github.com/getpaseo/paseo/tree/main/plugin-examples/workspace-row-badges)。
+参见[工作区行徽章示例](https://github.com/bbdyno/Corso/tree/main/plugin-examples/workspace-row-badges)。
 
 ## 宿主 UI {#host-ui}
 
-在客户端代码中从 `@getpaseo/plugin/client/ui` 导入由 Paseo 提供的 UI。下面的示例会打开一个受控的弹窗、渲染一个宿主图标，并用 toast 确认操作：
+在客户端代码中从 `@corso/plugin/client/ui` 导入由 Corso 提供的 UI。下面的示例会打开一个受控的弹窗、渲染一个宿主图标，并用 toast 确认操作：
 
 ```tsx
-import type { PluginSurfaceProps } from "@getpaseo/plugin/client";
-import { Icon, Modal, useToast } from "@getpaseo/plugin/client/ui";
+import type { PluginSurfaceProps } from "@corso/plugin/client";
+import { Icon, Modal, useToast } from "@corso/plugin/client/ui";
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 
@@ -2266,11 +2266,11 @@ export function IssueActions({ theme }: PluginSurfaceProps) {
 
 ### Markdown {#markdown}
 
-从 `@getpaseo/plugin/client/ui` 导入 `Markdown`，即可在网页、iOS 和 Android 上
-使用 Paseo 的 Markdown 样式渲染字符串：
+从 `@corso/plugin/client/ui` 导入 `Markdown`，即可在网页、iOS 和 Android 上
+使用 Corso 的 Markdown 样式渲染字符串：
 
 ```tsx
-import { Markdown } from "@getpaseo/plugin/client/ui";
+import { Markdown } from "@corso/plugin/client/ui";
 
 <Markdown>{"## Review\n\nThe checks **passed**."}</Markdown>;
 ```
@@ -2284,11 +2284,11 @@ import { Markdown } from "@getpaseo/plugin/client/ui";
 
 ### Agent 对话 {#agent-chat}
 
-从 `@getpaseo/plugin/client/ui` 导入 `AgentChat`，即可在屏幕、面板或弹窗中按 Agent 标签页的样子显示
+从 `@corso/plugin/client/ui` 导入 `AgentChat`，即可在屏幕、面板或弹窗中按 Agent 标签页的样子显示
 Agent 的对话，但不带标签页的标题栏。下面的屏幕左侧列出 Agent，右侧通过一个简单的消息框与选中的 Agent 对话：
 
 ```tsx
-import { AgentChat } from "@getpaseo/plugin/client/ui";
+import { AgentChat } from "@corso/plugin/client/ui";
 import { useState } from "react";
 import { View } from "react-native";
 import { AgentList } from "./agent-list";
@@ -2336,7 +2336,7 @@ export function Overseer() {
 - **没有胶囊轨道。** 任务、子 Agent 和[Composer 胶囊](#composer-pills)会打开工作区的标签页和面板，
   因此对话不显示它们。
 
-当 Agent 同时在标签页或多个对话中打开时，不会产生额外开销：Paseo 对每个 Agent 只保持一个实时订阅。
+当 Agent 同时在标签页或多个对话中打开时，不会产生额外开销：Corso 对每个 Agent 只保持一个实时订阅。
 
 早于此 API 的应用没有 `AgentChat`，该导出为 undefined。请先检查它是否存在，否则回退到 Agent 的标签页：
 
@@ -2350,7 +2350,7 @@ export function Overseer() {
 }
 ```
 
-可运行的 [Agent 对话示例](https://github.com/getpaseo/paseo/tree/main/plugin-examples/agent-chat)
+可运行的 [Agent 对话示例](https://github.com/bbdyno/Corso/tree/main/plugin-examples/agent-chat)
 可在消息框、标签页的 composer 和不带 composer 的对话之间切换。
 
 ### Modal {#modal}
@@ -2380,11 +2380,11 @@ export function Overseer() {
 
 关闭按钮、背景遮罩、平台的返回操作、Web 上的 Escape 键以及紧凑布局下底部面板的手势都会关闭弹窗。关闭时会调用 `onOpenChange(false)`；插件必须更新 `open` 才能关闭它。
 
-弹窗的子元素保留插件的运行时 context。`usePaseo`、`useRpc`、`useWorkspace` 和 `useAgent` 在其中都可以使用。
+弹窗的子元素保留插件的运行时 context。`useCorso`、`useRpc`、`useWorkspace` 和 `useAgent` 在其中都可以使用。
 
 ### 滚动 {#scrolling}
 
-当 React Native 的滚动组件会与 Paseo 的手势冲突时，请从 `@getpaseo/plugin/client/ui` 导入 `ScrollView` 和 `FlatList`。它们接受 React Native 的属性和 ref。
+当 React Native 的滚动组件会与 Corso 的手势冲突时，请从 `@corso/plugin/client/ui` 导入 `ScrollView` 和 `FlatList`。它们接受 React Native 的属性和 ref。
 
 - **所有水平滚动区域**，无论位于哪个界面：标签页、标签条、宽表格、代码。设置 `horizontal` 后，从列表上开始的横向滑动会滚动列表。在手机上，它不会打开或关闭侧边面板；在底部面板中，它不会拖动底部面板。在 iOS 和 Android 上，`react-native` 的水平滚动组件可能会把这次滑动让给侧边面板。
 - **弹窗或弹出框中的所有滚动区域。** 在紧凑布局的底部面板中，列表与底部面板共享拖动手势，详见下文。弹出框没有宿主滚动包装，因此请用 `<ScrollView>` 或 `<FlatList>`（在 `<View style={{ flex: 1, minHeight: 0 }}>` 容器内设置 `style={{ flex: 1 }}`）包裹可滚动主体；它们在桌面弹出框中渲染普通滚动容器，在紧凑底部面板中渲染适配面板手势的滚动容器。
@@ -2396,7 +2396,7 @@ export function Overseer() {
 默认主体和 SDK 列表都共享原生底部面板的手势：先向上拖动展开，再开始滚动；在列表顶部向下拖动会收起或关闭面板。`scrollable={false}` 会移除宿主的滚动容器，但不会改变这些手势。在使用 `scrollToEnd` 等列表方法之前，请先展开底部面板；在面板达到最大高度之前，它会锁定列表的偏移量。
 
 ```tsx
-import { FlatList, Modal } from "@getpaseo/plugin/client/ui";
+import { FlatList, Modal } from "@corso/plugin/client/ui";
 import { Text } from "react-native";
 
 // Inside your controlled Modal:
@@ -2423,7 +2423,7 @@ import { Text } from "react-native";
 `copyText(text): Promise<void>` 写入运行应用的设备的剪贴板。请在用户操作中调用它，并在报告成功之前 await 它。如果平台拒绝复制或剪贴板不可用，它会 reject；浏览器权限和安全上下文要求仍然适用。
 
 ```tsx
-import { copyText, useToast } from "@getpaseo/plugin/client/ui";
+import { copyText, useToast } from "@corso/plugin/client/ui";
 
 // Inside your component:
 const toast = useToast();
@@ -2437,9 +2437,9 @@ async function copyResult() {
 }
 ```
 
-以编程方式复制和原生文本选择是两种不同的交互。使用 `<Text selectable>` 支持长按选择和系统的复制。弹窗表单请从 `@getpaseo/plugin/client/ui` 导入 `TextInput`。它接受 React Native 的输入属性和 ref，支持系统粘贴，并向原生底部面板注册焦点，以便键盘能把表单顶上来。在底部面板之外，它使用普通的输入框。普通的 React Native 输入框也支持粘贴，但不会向底部面板注册焦点；键盘可能会遮住它。系统粘贴不需要任何读取剪贴板的 API。不要在原生插件中使用 DOM 剪贴板代码，也不要使用 `react-native` 中已弃用的 `Clipboard` 导出。
+以编程方式复制和原生文本选择是两种不同的交互。使用 `<Text selectable>` 支持长按选择和系统的复制。弹窗表单请从 `@corso/plugin/client/ui` 导入 `TextInput`。它接受 React Native 的输入属性和 ref，支持系统粘贴，并向原生底部面板注册焦点，以便键盘能把表单顶上来。在底部面板之外，它使用普通的输入框。普通的 React Native 输入框也支持粘贴，但不会向底部面板注册焦点；键盘可能会遮住它。系统粘贴不需要任何读取剪贴板的 API。不要在原生插件中使用 DOM 剪贴板代码，也不要使用 `react-native` 中已弃用的 `Clipboard` 导出。
 
-可运行的[弹窗 UI 示例](https://github.com/getpaseo/paseo/tree/main/plugin-examples/modal-ui)包含一个带内边距的表单、全宽的行、一个虚拟化列表、水平标签页和一个支持复制/粘贴的输入框。
+可运行的[弹窗 UI 示例](https://github.com/bbdyno/Corso/tree/main/plugin-examples/modal-ui)包含一个带内边距的表单、全宽的行、一个虚拟化列表、水平标签页和一个支持复制/粘贴的输入框。
 
 ### Toast {#toasts}
 
@@ -2461,7 +2461,7 @@ async function copyResult() {
 
 ### 图标 {#icons}
 
-每个贡献的 `icon` 字段都接受以下三种形式之一，类型为 `@getpaseo/plugin/client` 中的 `PluginIcon`：
+每个贡献的 `icon` 字段都接受以下三种形式之一，类型为 `@corso/plugin/client` 中的 `PluginIcon`：
 
 | 形式        | 示例                        | 适用场景                                        |
 | ----------- | --------------------------- | ----------------------------------------------- |
@@ -2471,13 +2471,13 @@ async function copyResult() {
 
 附件来源接受 Lucide 名称或内联 SVG（`PluginSerializableIcon`），因为每个附加的条目都会保存其来源的图标。
 
-Paseo 在贡献注册时校验图标。未知的 Lucide 名称或违反规则的 SVG 会导致插件加载失败，并给出原因：
+Corso 在贡献注册时校验图标。未知的 Lucide 名称或违反规则的 SVG 会导致插件加载失败，并给出原因：
 
 ```text
 Workspace panel review has an invalid icon: script elements are not allowed
 ```
 
-Paseo 按界面的图标尺寸绘制内联 SVG，并把界面的图标颜色作为 `currentColor` 传入。用 `currentColor` 绘制即可跟随主题；固定的填充色会保持原样。
+Corso 按界面的图标尺寸绘制内联 SVG，并把界面的图标颜色作为 `currentColor` 传入。用 `currentColor` 绘制即可跟随主题；固定的填充色会保持原样。
 
 组件会收到 `PluginIconProps`，即 `{ size, color }`，并在该尺寸内渲染。头部按钮和 Composer 胶囊传入的是 [`PluginButtonIconProps`](#custom-icons-and-popover-content)。
 
@@ -2520,7 +2520,7 @@ client.addWorkspacePanel({ id: "review", title: "Review", icon: { svg: reviewIco
 
 #### 渲染图标 {#render-an-icon}
 
-`@getpaseo/plugin/client/ui` 中的 `Icon` 用于在你自己的 UI 中绘制图标。插件包不导入 `lucide-react-native` 或 `react-native-svg`。
+`@corso/plugin/client/ui` 中的 `Icon` 用于在你自己的 UI 中绘制图标。插件包不导入 `lucide-react-native` 或 `react-native-svg`。
 
 | 属性    | 类型         | 是否必填                | 行为                                                       |
 | ------- | ------------ | ----------------------- | ---------------------------------------------------------- |
@@ -2545,9 +2545,9 @@ client.addWorkspacePanel({ id: "review", title: "Review", icon: { svg: reviewIco
 | `size`     | `number` | 否       | 图标的宽度和高度。默认为 24。                              |
 | `color`    | `string` | 否       | 图标颜色，也是 SVG 的 `currentColor`。请使用插件主题令牌。 |
 
-未知的 Provider 会渲染 Paseo 的标准 Provider 回退图标。
+未知的 Provider 会渲染 Corso 的标准 Provider 回退图标。
 
-`ProjectIcon` 用于渲染项目配置的图标或其确定性首字母占位符。请与 `ProviderIcon` 一同从 `@getpaseo/plugin/client/ui` 导入。
+`ProjectIcon` 用于渲染项目配置的图标或其确定性首字母占位符。请与 `ProviderIcon` 一同从 `@corso/plugin/client/ui` 导入。
 
 ```tsx
 <ProjectIcon project={project} size={18} />
@@ -2555,7 +2555,7 @@ client.addWorkspacePanel({ id: "review", title: "Review", icon: { svg: reviewIco
 
 | 属性          | 类型         | 是否必填 | 行为                                                           |
 | ------------- | ------------ | -------- | -------------------------------------------------------------- |
-| `project`     | `ProjectRef` | 是       | 目标项目引用（包含 `hostId` 与 `id`，从 Paseo 宿主状态解析）。 |
+| `project`     | `ProjectRef` | 是       | 目标项目引用（包含 `hostId` 与 `id`，从 Corso 宿主状态解析）。 |
 | `size`        | `number`     | 否       | 图标的宽度和高度（单位 px）。默认为 16。                       |
 | `displayName` | `string`     | 否       | 首字母占位符的回退名称。默认使用宿主上的项目名称。             |
 | `testID`      | `string`     | 否       | 透传给图标容器的可选测试标识符。                               |
@@ -2574,7 +2574,7 @@ client.addWorkspacePanel({ id: "review", title: "Review", icon: { svg: reviewIco
 
 宿主为每一项提供与聊天列等宽的原始受限画布，不施加横向内边距或卡片外框。请自行设置间距和样式，或在无需显示时返回 `null`（返回 `null` 会完整保留空聊天提示）。
 
-插件底部栏项按注册顺序渲染在 Paseo 的回合状态行、待处理权限卡片和 Composer 底部留白之前，从而让 Paseo 自身的审批操作始终最贴近 Composer。每一项都运行在独立的错误边界内；某一项抛出错误不会影响其他插件或聊天内容。可交互的 Agent 标签页、弹窗面板和 `<AgentChat />` 嵌入视图都会渲染底部栏项，只读子 Agent 视图则会省略它们。
+插件底部栏项按注册顺序渲染在 Corso 的回合状态行、待处理权限卡片和 Composer 底部留白之前，从而让 Corso 自身的审批操作始终最贴近 Composer。每一项都运行在独立的错误边界内；某一项抛出错误不会影响其他插件或聊天内容。可交互的 Agent 标签页、弹窗面板和 `<AgentChat />` 嵌入视图都会渲染底部栏项，只读子 Agent 视图则会省略它们。
 
 请在组件内部通过 `useAgent(agentId, selector)` 或插件 RPC 与订阅读取响应式状态。早于此 API 的应用没有 `addChatFooterItem`，调用前请使用 `if (!client.addChatFooterItem) return () => {};`（或返回之前的清理函数）进行保护。不要使用带 `else` 分支的 `typeof client.addChatFooterItem === "function"`，因为 `PluginClientContext` 上的 `addChatFooterItem` 是必填属性，TypeScript 会把该 `else` 分支收窄为 `never`：
 
@@ -2584,7 +2584,7 @@ import {
   type PluginChatFooterItemProps,
   type PluginClientContext,
   type PluginScreenProps,
-} from "@getpaseo/plugin/client";
+} from "@corso/plugin/client";
 import { Pressable, Text, View } from "react-native";
 
 function DetailsScreen({ theme, params }: PluginScreenProps) {
@@ -2635,10 +2635,10 @@ export default function contribute(client: PluginClientContext) {
 
 ## 时间线条目 {#timeline-items}
 
-插件可以用自己的数据和 React Native 渲染器替换 Agent 时间线中的条目。两项注册都是客户端贡献。Paseo 在构建渲染模型时应用转换器，包括每一次实时的流式更新。
+插件可以用自己的数据和 React Native 渲染器替换 Agent 时间线中的条目。两项注册都是客户端贡献。Corso 在构建渲染模型时应用转换器，包括每一次实时的流式更新。
 
 ```tsx
-import type { PluginClientContext, PluginTimelineItemProps } from "@getpaseo/plugin/client";
+import type { PluginClientContext, PluginTimelineItemProps } from "@corso/plugin/client";
 import { Text } from "react-native";
 import { z } from "zod";
 
@@ -2675,9 +2675,9 @@ export default function contribute(client: PluginClientContext) {
 }
 ```
 
-`query.itemType` 是稳定的、粗粒度的选择器。请在 `transform` 中检查所选的条目，以识别特定的 Provider 或工具。返回 `undefined` 会保留原条目。返回 `items` 会替换它；空数组会移除它。条目的 `data` 必须兼容 JSON。对于实时的助手消息、运行中的工具调用和加载中的推理，`phase` 输入为 `"streaming"`；对于已提交或已获取的消息以及已完成的工具或推理，它为 `"complete"`。助手和推理回调在每次更新时都会收到完整的累计文本，包括段落分隔符。Paseo 会在拆分原生 Markdown 或在 Overview 中对工具分组之前调用转换器。被认领的助手消息在整个流式过程中始终是同一个来源条目；如果最初的文本不足以识别它，请在可以识别之前返回 `undefined`。每个替换项都可以设置一个可选的、插件内部的 `id`；否则 Paseo 使用它在该来源条目输出中的索引。
+`query.itemType` 是稳定的、粗粒度的选择器。请在 `transform` 中检查所选的条目，以识别特定的 Provider 或工具。返回 `undefined` 会保留原条目。返回 `items` 会替换它；空数组会移除它。条目的 `data` 必须兼容 JSON。对于实时的助手消息、运行中的工具调用和加载中的推理，`phase` 输入为 `"streaming"`；对于已提交或已获取的消息以及已完成的工具或推理，它为 `"complete"`。助手和推理回调在每次更新时都会收到完整的累计文本，包括段落分隔符。Corso 会在拆分原生 Markdown 或在 Overview 中对工具分组之前调用转换器。被认领的助手消息在整个流式过程中始终是同一个来源条目；如果最初的文本不足以识别它，请在可以识别之前返回 `undefined`。每个替换项都可以设置一个可选的、插件内部的 `id`；否则 Corso 使用它在该来源条目输出中的索引。
 
-渲染器接收 `agentId`、`item`、`timestamp`、`theme`、`host` 和 `layout`。Paseo 在渲染之前用注册的 schema 校验 `item.data`。请让转换器保持同步且确定。Paseo 按来源条目的引用缓存结果，并从来源行推导替换项的标识，因此对某个流式条目的更新不会重新挂载它的渲染器。要让纯文本像 Paseo 的助手行那样逐步显示，请渲染 `@getpaseo/plugin/client/ui` 中的 `<StreamedText text={item.data.text} phase={item.data.phase} />`。它接受 React Native `Text` 的属性（包括 `style`），默认使用助手消息的字体排版和前景色。完成后会立即显示全文；流式输出期间由宿主控制显示节奏。需要 Paseo 0.13 或更高版本。
+渲染器接收 `agentId`、`item`、`timestamp`、`theme`、`host` 和 `layout`。Corso 在渲染之前用注册的 schema 校验 `item.data`。请让转换器保持同步且确定。Corso 按来源条目的引用缓存结果，并从来源行推导替换项的标识，因此对某个流式条目的更新不会重新挂载它的渲染器。要让纯文本像 Corso 的助手行那样逐步显示，请渲染 `@corso/plugin/client/ui` 中的 `<StreamedText text={item.data.text} phase={item.data.phase} />`。它接受 React Native `Text` 的属性（包括 `style`），默认使用助手消息的字体排版和前景色。完成后会立即显示全文；流式输出期间由宿主控制显示节奏。需要 Corso 0.13 或更高版本。
 
 当查询同时匹配原始消息时，聊天查找（Ctrl 或 Cmd+F）会在替换行中查找并高亮文本。宿主会在原始提示词文本或去掉 Markdown 语法的助手回复中搜索，然后由应用在你的渲染器绘制的文本中统计匹配。只由你的渲染器添加的文本不会被单独索引。匹配不会跨越渲染出的块，查找会跳过按钮、图标以及任何带有 `aria-hidden="true"` 的内容。查找只在 Web 和桌面应用中可用。
 
@@ -2686,10 +2686,10 @@ export default function contribute(client: PluginClientContext) {
 服务端处理函数可以向标准历史记录中添加一行由插件拥有的内容：
 
 ```ts
-import type { PluginHandlerContext } from "@getpaseo/plugin/server";
+import type { PluginHandlerContext } from "@corso/plugin/server";
 
-async function publishReview(agentId: string, { paseo }: PluginHandlerContext) {
-  await paseo.agents.ref(agentId).timeline.append({
+async function publishReview(agentId: string, { corso }: PluginHandlerContext) {
+  await corso.agents.ref(agentId).timeline.append({
     type: "plugin",
     id: "review",
     kind: "review-result",
@@ -2707,15 +2707,15 @@ async function publishReview(agentId: string, { paseo }: PluginHandlerContext) {
 | `version` | 正整数     | 是       | 选择渲染器契约的版本。                       |
 | `data`    | 兼容 JSON  | 是       | 渲染器负载，JSON 序列化后最多 64 KiB。       |
 
-daemon 会根据发起调用的插件会话写入 `pluginId`，并拒绝来自非插件会话的此 RPC。该行会实时出现，在时间线重新获取后依然保留，并且对于同一插件和 `id` 只保留最新的值。如果它的渲染器缺失，Paseo 会显示现有的“不可用”行。
+daemon 会根据发起调用的插件会话写入 `pluginId`，并拒绝来自非插件会话的此 RPC。该行会实时出现，在时间线重新获取后依然保留，并且对于同一插件和 `id` 只保留最新的值。如果它的渲染器缺失，Corso 会显示现有的“不可用”行。
 
 `kind` 以小写字母开头，只包含小写字母、数字或连字符，与 `addTimelineRenderer` 使用的规则相同。daemon 会拒绝其他任何 `kind`。daemon 会拒绝超过限制的 `data`，而不是截断它。支持此操作的 daemon 会声明 `server_info.features.pluginTimelineItems`。
 
 ## 主题与布局 {#theme-and-layout}
 
-插件 UI 运行在桌面、浏览器、iOS 和 Android 上，适用于每一个 Paseo 主题。`theme` 是由当前宿主主题映射而来的带类型 `PluginTheme`。颜色和间距必须来自这些属性。写死的颜色和没有样式的 `Text` 会在宿主主题变化时出问题。
+插件 UI 运行在桌面、浏览器、iOS 和 Android 上，适用于每一个 Corso 主题。`theme` 是由当前宿主主题映射而来的带类型 `PluginTheme`。颜色和间距必须来自这些属性。写死的颜色和没有样式的 `Text` 会在宿主主题变化时出问题。
 
-当 `theme` 或 `layout.compact` 变化时，请重新创建样式。`theme.fontSize` 提供 `PluginFontSizes` 令牌（`sm`、`base`、`lg`、`xl`、`"2xl"`、`"3xl"`、`"4xl"`、`content` 与 `code`），会随 设置 > 外观 中的界面、内容与代码字号设置响应式缩放。由于在较旧的 Paseo 应用中 `theme.fontSize` 为可选字段，请提供数值回退（例如 `theme.fontSize?.base ?? 14`）。
+当 `theme` 或 `layout.compact` 变化时，请重新创建样式。`theme.fontSize` 提供 `PluginFontSizes` 令牌（`sm`、`base`、`lg`、`xl`、`"2xl"`、`"3xl"`、`"4xl"`、`content` 与 `code`），会随 设置 > 外观 中的界面、内容与代码字号设置响应式缩放。由于在较旧的 Corso 应用中 `theme.fontSize` 为可选字段，请提供数值回退（例如 `theme.fontSize?.base ?? 14`）。
 
 | 键                              | 必须用于           | 用于                            |
 | ------------------------------- | ------------------ | ------------------------------- |
@@ -2751,7 +2751,7 @@ daemon 会根据发起调用的插件会话写入 `pluginId`，并拒绝来自�
 `addTheme` 向 **设置 → 外观** 添加一个浅色或深色主题，按其 `name` 列在内置主题之下。主题是数据，因此不需要组件文件：
 
 ```ts
-import type { PluginClientContext } from "@getpaseo/plugin/client";
+import type { PluginClientContext } from "@corso/plugin/client";
 
 export default function contribute(client: PluginClientContext) {
   client.addTheme({
@@ -2779,7 +2779,7 @@ export default function contribute(client: PluginClientContext) {
 }
 ```
 
-每种颜色都是十六进制字符串；其他格式会导致加载失败。Paseo 会把调色板扩展为内置深色主题所使用的完整令牌集合，因此贡献的主题无需逐一列出，就能覆盖面板、菜单、diff、状态颜色和终端。
+每种颜色都是十六进制字符串；其他格式会导致加载失败。Corso 会把调色板扩展为内置深色主题所使用的完整令牌集合，因此贡献的主题无需逐一列出，就能覆盖面板、菜单、diff、状态颜色和终端。
 
 | 颜色                   | 用作                                                            |
 | ---------------------- | --------------------------------------------------------------- |
@@ -2800,11 +2800,11 @@ export default function contribute(client: PluginClientContext) {
 
 可选覆盖颜色按原值使用。省略的状态、填充和三级文字颜色分别由调色板推导。覆盖颜色时，请确保它与对应的背景或文字有足够对比度。
 
-`sidebar` 和以上五个覆盖颜色需要 Paseo 0.16.0 或更高版本。较旧的应用会拒绝包含未知颜色的主题，该插件的其他贡献也会随之加载失败，因此使用其中任何一个时请提高 `requirements.paseo`。
+`sidebar` 和以上五个覆盖颜色需要 Corso 0.16.0 或更高版本。较旧的应用会拒绝包含未知颜色的主题，该插件的其他贡献也会随之加载失败，因此使用其中任何一个时请提高 `requirements.corso`。
 
-`appearance` 为 `"light"` 或 `"dark"`。Paseo 用它选择对应的表面、状态、diff、语法高亮、终端和阴影的推导方式。
+`appearance` 为 `"light"` 或 `"dark"`。Corso 用它选择对应的表面、状态、diff、语法高亮、终端和阴影的推导方式。
 
-同一时间只有一个贡献的主题处于启用状态。选择一个主题会保存这项选择；如果之后插件被停用或移除，Paseo 会退回到默认主题，而不会让应用失去配色。
+同一时间只有一个贡献的主题处于启用状态。选择一个主题会保存这项选择；如果之后插件被停用或移除，Corso 会退回到默认主题，而不会让应用失去配色。
 
 主题需要一个支持它们的宿主。在 `addTheme` 之前发布的客户端无法执行该客户端入口，并会报告 `client.addTheme is not a function`。请更新客户端。
 
@@ -2814,15 +2814,15 @@ export default function contribute(client: PluginClientContext) {
 
 调用 `client.openSettings(id)` 或 Command Center 回调中的 `openSettings(id)` 可以打开你自己的某个界面。即使多台主机安装了同一个插件，每次安装也有各自的值和路由。
 
-该组件接收 `PluginSurfaceProps`。标题栏、返回导航、安全区域、滚动以及居中的设置栏由 Paseo 负责。紧凑的窗口会推入一个全屏的详情页；较宽的窗口会保留设置侧边栏。请在这个框架内用 React Native 组件渲染内容。被停用或移除的插件会留下一个“不可用”界面，其返回导航仍然可用。
+该组件接收 `PluginSurfaceProps`。标题栏、返回导航、安全区域、滚动以及居中的设置栏由 Corso 负责。紧凑的窗口会推入一个全屏的详情页；较宽的窗口会保留设置侧边栏。请在这个框架内用 React Native 组件渲染内容。被停用或移除的插件会留下一个“不可用”界面，其返回导航仍然可用。
 
 ### 具名 UI 组件 {#named-ui-components}
 
-从 `@getpaseo/plugin/client/ui` 导入设置组件。它们可以配合你自己的状态和 RPC 使用；不需要表单包装或存储绑定。
+从 `@corso/plugin/client/ui` 导入设置组件。它们可以配合你自己的状态和 RPC 使用；不需要表单包装或存储绑定。
 
 ```tsx
 import { useState } from "react";
-import { SettingsCard, SettingsSection, SettingsSwitch } from "@getpaseo/plugin/client/ui";
+import { SettingsCard, SettingsSection, SettingsSwitch } from "@corso/plugin/client/ui";
 
 export function DisplaySettings() {
   const [visible, setVisible] = useState(true);
@@ -2842,7 +2842,7 @@ export function DisplaySettings() {
 | `SettingsCard`    | `children`，可选 `testID`。负责卡片表面以及直接子元素之间的分隔线。请为映射生成的行提供稳定的 React key。                    |
 | `SettingsRow`     | 必填 `label`；可选 `hint`、`error`、`children`、`testID`。用于包裹任何自定义控件或内容。                                     |
 | `SettingsSwitch`  | 行属性，外加必填的 `value: boolean`、`onValueChange`；可选 `disabled`。                                                      |
-| `SettingsSelect`  | 行属性，外加必填的字符串 `value`、`options: { label, value }[]`、`onValueChange`；可选 `disabled`。使用 Paseo 的自适应菜单。 |
+| `SettingsSelect`  | 行属性，外加必填的字符串 `value`、`options: { label, value }[]`、`onValueChange`；可选 `disabled`。使用 Corso 的自适应菜单。 |
 | `SettingsInput`   | 行属性，外加必填的 `onChangeText`；可选 `initialValue`、`placeholder`、`disabled`、`secureTextEntry`、`ref`。                |
 | `SettingsAction`  | 行属性，外加必填的 `actionLabel`、`onPress`；可选 `disabled`。                                                               |
 
@@ -2853,7 +2853,7 @@ export function DisplaySettings() {
 在 `shared/` 中定义一个设置文档：
 
 ```ts
-import { defineSettings } from "@getpaseo/plugin";
+import { defineSettings } from "@corso/plugin";
 import { z } from "zod";
 
 export const preferences = defineSettings({
@@ -2928,7 +2928,7 @@ if (current.status === "ready") {
 悄悄重置文件。成功的迁移只会持久化一次新版本。这些文档是普通的主机端 JSON，而不是凭据保险库。
 设置相关的 RPC 使用现有的 `daemon.manage` 权限来执行插件。
 
-完整的[设置示例](https://github.com/getpaseo/paseo/tree/main/plugin-examples/settings)
+完整的[设置示例](https://github.com/bbdyno/Corso/tree/main/plugin-examples/settings)
 包含即时生效的控件、带校验的草稿编辑器、自定义内容以及 Command Center 导航。
 
 ## 工作区面板 {#workspace-panels}
@@ -2939,7 +2939,7 @@ if (current.status === "ready") {
 `client/review.tsx`：
 
 ```tsx
-import { type PluginAgentPanelProps, useAgent, useWorkspace } from "@getpaseo/plugin/client";
+import { type PluginAgentPanelProps, useAgent, useWorkspace } from "@corso/plugin/client";
 import { useMemo } from "react";
 import { Text, View } from "react-native";
 
@@ -2970,7 +2970,7 @@ export function ReviewPanel({ theme, layout, workspaceId, params }: PluginAgentP
 `index.client.tsx`：
 
 ```ts
-import type { PluginClientContext } from "@getpaseo/plugin/client";
+import type { PluginClientContext } from "@corso/plugin/client";
 import { ReviewPanel } from "./client/review";
 
 export default function contribute(client: PluginClientContext) {
@@ -3004,8 +3004,8 @@ export default function contribute(client: PluginClientContext) {
 - **`params`** 是调用方传入的只读输入和重定向提示，由面板的 `params` schema 验证。工作区面板默认为空对象 `{}`；Agent 面板始终在任意 schema 字段之外包含必填的 `agentId: string`。如果面板的 `params` schema 拒绝 `{}`，它不会出现在无参标签页启动器中。
 - **`identity(params)`** 控制标签页合并。省略时，工作区面板每个工作区保留一个标签页，Agent 面板每个 `agentId` 保留一个标签页。提供时，相同键的打开会合并到同一标签页，不同键会打开独立标签页；未包含在 `identity(params)` 中的参数仅作为重定向提示。
 - **`revision`** 每次通过 `workspaceLayout.open`（`"reveal"` 或 `"background"`）向同一标签页传递或重发 params 时都会递增，即使值与上次相同。
-- **`tab.state`** 是面板自身拥有的持久化不透明 JSON（不能通过 `workspaceLayout.open` 传入），在原地更新 `params`、`revision` 递增和应用重载后仍会保留。`tab.id` 是该标签页在[工作区布局](#workspace-layout)中的 ID。它需要 Paseo 0.19.0 或更高版本。
-- **`openScreen({ screenId, params })`** 在该面板所属主机上打开此插件的某个界面，未知的界面 ID 会抛出错误；面板上的 `openScreen` 需要高于 0.19.1 的 Paseo 应用，请在 [`requirements.app`](#requirements) 中声明应用版本要求，或在旧版应用上先检查 `typeof openScreen === "function"`。
+- **`tab.state`** 是面板自身拥有的持久化不透明 JSON（不能通过 `workspaceLayout.open` 传入），在原地更新 `params`、`revision` 递增和应用重载后仍会保留。`tab.id` 是该标签页在[工作区布局](#workspace-layout)中的 ID。它需要 Corso 0.19.0 或更高版本。
+- **`openScreen({ screenId, params })`** 在该面板所属主机上打开此插件的某个界面，未知的界面 ID 会抛出错误；面板上的 `openScreen` 需要高于 0.19.1 的 Corso 应用，请在 [`requirements.app`](#requirements) 中声明应用版本要求，或在旧版应用上先检查 `typeof openScreen === "function"`。
 
 ```tsx
 const prParams = z.object({
@@ -3028,7 +3028,7 @@ client.addWorkspacePanel({
 
 `tab.setModified(boolean)` 标记未保存的更改，并在关闭前询问。`tab.setTitle(title)` 在面板挂载期间覆盖该标签页的标题；传入 `null` 或 `""` 可恢复为面板的静态 `title`（如需兼容旧版应用，请使用 `tab.setTitle?.(title)`）。`tab.state` 是由面板定义的持久化
 JSON，初始为 `undefined`；`tab.setState(value)` 替换整个值。每个标签页拥有独立状态。
-Paseo 只保存状态，不解释其内容。用 `useTabState(tab, schema, defaultState)` 验证它：
+Corso 只保存状态，不解释其内容。用 `useTabState(tab, schema, defaultState)` 验证它：
 
 ```tsx
 const schema = z.object({ view: z.enum(["preview", "source"]) });
@@ -3037,18 +3037,18 @@ const [state, setState] = useTabState(tab, schema, { view: "preview" });
 // In an event handler, call setState({ view: "source" }).
 ```
 
-从 `@getpaseo/plugin/client` 导入 `useTabState`，从 `zod` 导入 `z`。setter 替换整个 JSON 值。
+从 `@corso/plugin/client` 导入 `useTabState`，从 `zod` 导入 `z`。setter 替换整个 JSON 值。
 标签页恢复和应用重新加载后，状态仍然保留。
 
 `tab.state` 的值变化时，`tab` 是一个新对象，因此读取 `tab.state` 的组件会在改变该值的写入之后重新渲染。写入与当前原始类型状态相等的值则不会。`tab.setModified`、`tab.setTitle` 和 `tab.setState` 始终保持不变，因此你可以解构它们（`const { setTitle } = tab`），并将它们列入 effect 的依赖项，而不会在状态写入时重新运行 effect。
 
-统一属性、`addAgentPanel` 和 `useTabState` 需要 Paseo 0.13.0 或更高版本。
+统一属性、`addAgentPanel` 和 `useTabState` 需要 Corso 0.13.0 或更高版本。
 
 **已弃用，将在 2027-04-23 之后移除**：0.12 面板的 `context` 和顶层 `agentId` 属性、
 `addWorkspacePanel({ context: "workspace" })` 以及 `addWorkspacePanel({ context: "agent" })`
 仍然有效。省略工作区的 `context`，用 `addAgentPanel` 注册 Agent 面板，并读取 `params.agentId`。
 
-用 `useWorkspace(workspaceId, selector)` 和 `useAgent(params.agentId, selector)` 读取缓存的状态。selector 是必填的。Paseo 对它的结果做浅比较，因此选择 `{ name, status }` 时，无关字段的变化不会触发重新渲染。在一次调用中选择组件渲染的所有字段；不要选择整个快照。
+用 `useWorkspace(workspaceId, selector)` 和 `useAgent(params.agentId, selector)` 读取缓存的状态。selector 是必填的。Corso 对它的结果做浅比较，因此选择 `{ name, status }` 时，无关字段的变化不会触发重新渲染。在一次调用中选择组件渲染的所有字段；不要选择整个快照。
 
 当记录不可用时，两个 hook 都返回 `null`。否则它们会针对规范化的客户端状态同步运行。快照 DTO 及其嵌套值都是深度只读的，并在运行时被冻结。不要调用插件 RPC 来获取当前的工作区或 Agent。可选的或特定于厂商的补充数据，请在组件渲染之后再获取。
 
@@ -3108,17 +3108,17 @@ const busy = useAgent(
 if (busy === null) return null; // Agent 不可用。
 ```
 
-要列出或停止这些工作本身，使用 [`paseo.agents.ref(id).backgroundWork`](/docs/reference/sdk#agent-handle)。
+要列出或停止这些工作本身，使用 [`corso.agents.ref(id).backgroundWork`](/docs/reference/sdk#agent-handle)。
 
-[后台 Agent](/docs/sdk/agents-and-workspaces#run-a-helper-as-a-background-agent) 的 `background` 为 `true`，它是不出现在标签页、列表和提醒中的辅助 Agent，在创建时确定。后台工作区中的 Agent 除非本身以后台 Agent 创建，否则 `background` 为 `false`；要判断工作区，读取工作区自己的 `background`。`backgroundWork` 和 `background` 需要 Paseo 0.16.0 或更高版本。
+[后台 Agent](/docs/sdk/agents-and-workspaces#run-a-helper-as-a-background-agent) 的 `background` 为 `true`，它是不出现在标签页、列表和提醒中的辅助 Agent，在创建时确定。后台工作区中的 Agent 除非本身以后台 Agent 创建，否则 `background` 为 `false`；要判断工作区，读取工作区自己的 `background`。`backgroundWork` 和 `background` 需要 Corso 0.16.0 或更高版本。
 
-标签页的焦点、拆分、关闭、持久化、查询状态、API/RPC Provider 以及渲染错误边界都由 Paseo 负责。如果恢复的标签页所对应的插件、面板、上下文、工作区或 Agent 不可用，该标签页会保持打开并显示“不可用”消息，而不会让工作区崩溃。
+标签页的焦点、拆分、关闭、持久化、查询状态、API/RPC Provider 以及渲染错误边界都由 Corso 负责。如果恢复的标签页所对应的插件、面板、上下文、工作区或 Agent 不可用，该标签页会保持打开并显示“不可用”消息，而不会让工作区崩溃。
 
 ## 工作区布局 {#workspace-layout}
 
 插件通过 `PluginWorkspaceLayout` 句柄读取并编排本客户端上某个工作区的窗格和标签页。编排不等于导航：
 任何方法都不会改变用户所在的屏幕。要在编排之后显示该工作区，请在组件中调用
-`navigation.openWorkspace({ workspaceId })`。需要 Paseo 0.19.0 或更高版本。
+`navigation.openWorkspace({ workspaceId })`。需要 Corso 0.19.0 或更高版本。
 
 | 你所在的位置                                   | 如何获得句柄                                       |
 | ---------------------------------------------- | -------------------------------------------------- |
@@ -3137,7 +3137,7 @@ client.addCommandCenterItem({
   icon: "Columns2",
   context: "agent",
   onSelect({ workspaceLayout, agent }) {
-    const chat = workspaceLayout.open({ panelId: "paseo/agent", params: { agentId: agent.id } });
+    const chat = workspaceLayout.open({ panelId: "corso/agent", params: { agentId: agent.id } });
     workspaceLayout.open(
       { panelId: "review", params: { agentId: agent.id } },
       {
@@ -3151,7 +3151,7 @@ client.addCommandCenterItem({
 });
 ```
 
-[工作区布局示例](https://github.com/getpaseo/paseo/tree/main/plugin-examples/workspace-layout)
+[工作区布局示例](https://github.com/bbdyno/Corso/tree/main/plugin-examples/workspace-layout)
 包含这个命令、一个 `/aside` 斜杠命令，以及一个跟随当前焦点文件的大纲面板。
 
 ### 打开和编排标签页 {#open-and-arrange-tabs}
@@ -3171,14 +3171,14 @@ client.addCommandCenterItem({
 `target` 是 `{ panelId, params? }`。`params` 必须是键为字符串、值为 `string`、有限 `number` 或
 `undefined` 的扁平对象（会按面板注册的 Zod schema 验证；无效 params 会抛出
 `Panel "<id>" does not accept these params`）。默认情况下 `open` 执行显示（reveal）：如果同一面板、
-同一 `identity` 键的标签页已经打开，Paseo 就在原处聚焦它、原地更新它的 `params`、保留 `tab.state` 并递增
+同一 `identity` 键的标签页已经打开，Corso 就在原处聚焦它、原地更新它的 `params`、保留 `tab.state` 并递增
 `revision`。`placement` 只决定尚未打开的标签页放在哪里。要移动已打开的标签页，请调用 `move`。
 
 | `placement`                              | 标签页放在哪里                                                                                                                                              |
 | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `{ type: "focused" }`                    | 默认值：获得焦点的窗格；如果面板不允许放在那里，则放到面板的第一个位置。                                                                                    |
 | `{ type: "pane", paneId }`               | 指定的窗格。                                                                                                                                                |
-| `{ type: "beside" }`                     | 侧边窗格。Paseo 在首次使用时创建它。                                                                                                                        |
+| `{ type: "beside" }`                     | 侧边窗格。Corso 在首次使用时创建它。                                                                                                                        |
 | `{ type: "split", paneId, side, size? }` | 在 `paneId` 的 `left`、`right`、`top` 或 `bottom` 新建窗格。`size` 是它在 `paneId` 原有空间中占的比例，0.1 到 0.9。省略 `size` 时，大小与在界面中分屏相同。 |
 | `{ type: "explorer" }`                   | Explorer。                                                                                                                                                  |
 
@@ -3201,24 +3201,24 @@ client.addCommandCenterItem({
 `params` schema 时，工作区面板接受 `{}`，Agent 面板接受 `{ agentId }`；提供 `params` 时，面板接受该
 schema 的扁平字段（Agent 面板同时包含 `agentId`）。
 
-Paseo 自带的面板使用 `paseo` 命名空间：
+Corso 自带的面板使用 `corso` 命名空间：
 
 | 面板 ID              | 显示内容             | Params                           | 位置                |
 | -------------------- | -------------------- | -------------------------------- | ------------------- |
-| `paseo/agent`        | Agent 的聊天         | `{ agentId }`                    | workspace、explorer |
-| `paseo/subagent`     | Provider 的 subagent | `{ parentAgentId, subagentId }`  | workspace、explorer |
-| `paseo/terminal`     | 终端                 | `{ terminalId }`                 | workspace、explorer |
-| `paseo/browser`      | 浏览器标签页         | `{ browserId }`                  | workspace           |
-| `paseo/file`         | 文件                 | `{ path, lineStart?, lineEnd? }` | workspace、explorer |
-| `paseo/diff`         | 工作区 diff          | 无                               | workspace、explorer |
-| `paseo/commit-diff`  | 单个提交的 diff      | `{ sha }`                        | workspace、explorer |
-| `paseo/pull-request` | 工作区的 PR          | 无                               | workspace、explorer |
-| `paseo/changes`      | Changes 树           | 无                               | explorer            |
-| `paseo/files`        | 文件树               | `{ reveal? }`                    | explorer            |
+| `corso/agent`        | Agent 的聊天         | `{ agentId }`                    | workspace、explorer |
+| `corso/subagent`     | Provider 的 subagent | `{ parentAgentId, subagentId }`  | workspace、explorer |
+| `corso/terminal`     | 终端                 | `{ terminalId }`                 | workspace、explorer |
+| `corso/browser`      | 浏览器标签页         | `{ browserId }`                  | workspace           |
+| `corso/file`         | 文件                 | `{ path, lineStart?, lineEnd? }` | workspace、explorer |
+| `corso/diff`         | 工作区 diff          | 无                               | workspace、explorer |
+| `corso/commit-diff`  | 单个提交的 diff      | `{ sha }`                        | workspace、explorer |
+| `corso/pull-request` | 工作区的 PR          | 无                               | workspace、explorer |
+| `corso/changes`      | Changes 树           | 无                               | explorer            |
+| `corso/files`        | 文件树               | `{ reveal? }`                    | explorer            |
 
 - `path` 相对于工作区目录，或者是绝对路径。`lineEnd` 需要同时提供 `lineStart`，且不能小于它。
 - `reveal` 是工作区内要展开并选中的路径。它是相对路径，且不含 `..`。读取时不会返回它。
-- `paseo/new_tab`、`paseo/draft` 和 `paseo/setup` 会出现在读取结果中。`open` 无法打开它们。
+- `corso/new_tab`、`corso/draft` 和 `corso/setup` 会出现在读取结果中。`open` 无法打开它们。
 
 ### 读取布局 {#read-the-layout}
 
@@ -3233,7 +3233,7 @@ Paseo 自带的面板使用 `paseo` 命名空间：
 | `explorer`      | `{ visible }`。                                                                                                          |
 
 对于本客户端不认识的工作区，`get()` 返回空列表、`null` ID 和隐藏的 Explorer。在布局发生变化之前，`get()` 返回同一个对象。
-`subscribe(listener)` 在布局变化后调用 `listener({ type: "changed" })`，并返回取消订阅函数。插件停止时，Paseo
+`subscribe(listener)` 在布局变化后调用 `listener({ type: "changed" })`，并返回取消订阅函数。插件停止时，Corso
 会释放尚存的订阅。
 
 在组件中，给 `useWorkspaceLayout` 传一个选择器。当选中的内容变化时（浅比较），组件重新渲染：
@@ -3241,7 +3241,7 @@ Paseo 自带的面板使用 `paseo` 命名空间：
 ```tsx
 const path = useWorkspaceLayout(workspaceId, (state) => {
   const focused = state.tabs.find((tab) => tab.id === state.focusedTabId);
-  return focused?.panelId === "paseo/file" ? String(focused.params.path) : null;
+  return focused?.panelId === "corso/file" ? String(focused.params.path) : null;
 });
 ```
 
@@ -3268,19 +3268,19 @@ const path = useWorkspaceLayout(workspaceId, (state) => {
 先创建全部内容。然后在布局调用之间不插入任何 `await` 地进行编排，这样用户无法在中途改变布局。
 
 ```ts
-async onSelect({ paseo, workspace, workspaceLayout }) {
-  const ref = paseo.workspaces.ref(workspace.id);
+async onSelect({ corso, workspace, workspaceLayout }) {
+  const ref = corso.workspaces.ref(workspace.id);
   const [agent, terminal] = await Promise.all([
     ref.agents.create({ config: { provider: "codex/gpt-5.5" }, prompt: "Run the tests" }),
     ref.terminals.create({ name: "tests" }),
   ]);
-  workspaceLayout.open({ panelId: "paseo/agent", params: { agentId: agent.id } });
-  const tests = workspaceLayout.open({ panelId: "paseo/terminal", params: { terminalId: terminal.id } });
+  workspaceLayout.open({ panelId: "corso/agent", params: { agentId: agent.id } });
+  const tests = workspaceLayout.open({ panelId: "corso/terminal", params: { terminalId: terminal.id } });
   workspaceLayout.move(tests.tabId, { type: "beside" });
 },
 ```
 
-对于新终端和没有父级的新 Agent，Paseo 会自行添加标签页。这可能发生在你的 `open` 运行之前，而 `open` 会让已打开的标签页留在原处。
+对于新终端和没有父级的新 Agent，Corso 会自行添加标签页。这可能发生在你的 `open` 运行之前，而 `open` 会让已打开的标签页留在原处。
 要把这样的标签页放到指定位置，请调用 `move`。用 `parent` 创建的子 Agent 不会自动获得标签页。
 
 ## 文件面板 {#file-panels}
@@ -3288,7 +3288,7 @@ async onSelect({ paseo, workspace, workspaceLayout }) {
 注册一个组件，把文件渲染为文件标签页的主体。组件会收到所选主机上该文件的句柄，远程主机也一样。由组件读取文件、显示自己的加载状态，并在用户编辑时写回文件。面板报告有未保存更改时，标签页会显示一个圆点。
 
 ```tsx
-import type { PluginClientContext } from "@getpaseo/plugin/client";
+import type { PluginClientContext } from "@corso/plugin/client";
 import { PdfPanel } from "./client/pdf-panel";
 
 export default function contribute(client: PluginClientContext) {
@@ -3302,7 +3302,7 @@ export default function contribute(client: PluginClientContext) {
 }
 ```
 
-`addFilePanel` 接收一个 `PluginFilePanelContribution`，并返回一个幂等的清理函数。客户端入口被卸载时，Paseo 也会移除该注册。
+`addFilePanel` 接收一个 `PluginFilePanelContribution`，并返回一个幂等的清理函数。客户端入口被卸载时，Corso 也会移除该注册。
 
 | 字段        | 必填 | 含义                                                                                                                          |
 | ----------- | ---- | ----------------------------------------------------------------------------------------------------------------------------- |
@@ -3326,9 +3326,9 @@ export default function contribute(client: PluginClientContext) {
 | `revision`    | `number`                                 | 每次向该标签页重新发送 params 时递增，即使是同一行。                                                                                                                                                                                             |
 | `file`        | `PluginFile`                             | 从 `params.path` 解析的文件能力；标签页显示该文件期间保持不变。                                                                                                                                                                                  |
 | `tab`         | `PluginTab`                              | `setModified`、`setTitle`、持久化的自定义 `state` 和 `setState`。参见[工作区面板](#workspace-panels)。                                                                                                                                           |
-| `openScreen`  | `(input: PluginOpenScreenInput) => void` | 在该面板所属主机上打开此插件的某个界面：`{ screenId, params? }`。未知的界面 ID 会抛出错误。需要高于 0.19.1 的 Paseo 应用；请在 [`requirements.app`](#requirements) 中声明应用版本要求，或在旧版应用上先检查 `typeof openScreen === "function"`。 |
+| `openScreen`  | `(input: PluginOpenScreenInput) => void` | 在该面板所属主机上打开此插件的某个界面：`{ screenId, params? }`。未知的界面 ID 会抛出错误。需要高于 0.19.1 的 Corso 应用；请在 [`requirements.app`](#requirements) 中声明应用版本要求，或在旧版应用上先检查 `typeof openScreen === "function"`。 |
 
-Paseo 在知道文件存在及其大小后就会挂载你的面板，不会先读取文件。`file` 对象保持不变，它的 stat 字段保存 Paseo 已知的最新版本。请在渲染时读取这些字段；它们变化时不会重新渲染你的面板。面板要通过 `watch` 监听器，或 `useFileText`、`useFileBytes`、`useFileUrl` 引起的重新渲染，得知它们已变化：
+Corso 在知道文件存在及其大小后就会挂载你的面板，不会先读取文件。`file` 对象保持不变，它的 stat 字段保存 Corso 已知的最新版本。请在渲染时读取这些字段；它们变化时不会重新渲染你的面板。面板要通过 `watch` 监听器，或 `useFileText`、`useFileBytes`、`useFileUrl` 引起的重新渲染，得知它们已变化：
 
 | 成员                             | 含义                                                                          |
 | -------------------------------- | ----------------------------------------------------------------------------- |
@@ -3343,7 +3343,7 @@ Paseo 在知道文件存在及其大小后就会挂载你的面板，不会先�
 
 `PluginFileEvent` 是 `{ type: "changed" }` 或 `{ type: "deleted" }`。请根据 `type` 分支处理；以后的版本可能会增加字段。文件被删除时，你的面板保持挂载。`watch` 会在一次读取确认文件已不存在后报告 `{ type: "deleted" }`，因此某个程序删除文件后又写回时，只会报告 `{ type: "changed" }`。被删除的文件重新出现时，会报告 `{ type: "changed" }`。
 
-如果文件在该句柄上次读取或写入后在磁盘上发生了变化，写入会以 `PluginFileConflictError` reject。传入 `{ force: true }` 可以强制写入。文件已不存在时，无论是否传入 `force`，写入都会以 `PluginFileDeletedError` reject。句柄自己的写入不会通知它的监听器。`url()` 返回的 URL 由 Paseo 管理：在更新版本的 URL 解析完成或标签页关闭之前，它一直有效。不要用 `file.path` 拼接 daemon URL；daemon 在远程时，本地 URL 同样可用。
+如果文件在该句柄上次读取或写入后在磁盘上发生了变化，写入会以 `PluginFileConflictError` reject。传入 `{ force: true }` 可以强制写入。文件已不存在时，无论是否传入 `force`，写入都会以 `PluginFileDeletedError` reject。句柄自己的写入不会通知它的监听器。`url()` 返回的 URL 由 Corso 管理：在更新版本的 URL 解析完成或标签页关闭之前，它一直有效。不要用 `file.path` 拼接 daemon URL；daemon 在远程时，本地 URL 同样可用。
 
 ### 读取文件 {#read-the-file}
 
@@ -3355,11 +3355,11 @@ Paseo 在知道文件存在及其大小后就会挂载你的面板，不会先�
 | `useFileBytes(file)` | `{ status: "ready", bytes: Uint8Array }` |
 | `useFileUrl(file)`   | `{ status: "ready", url: string }`       |
 
-在第一次读取之前，每个 hook 还会返回 `{ status: "loading" }`；读取失败时返回 `{ status: "error", error }`。文件已删除时，`error` 是 `PluginFileDeletedError`。在内容显示到屏幕上之前，请显示 `@getpaseo/plugin/client/ui` 中的 `Loading`；它会填满面板，所以可以把它渲染在仍在布局的内容之上。
+在第一次读取之前，每个 hook 还会返回 `{ status: "loading" }`；读取失败时返回 `{ status: "error", error }`。文件已删除时，`error` 是 `PluginFileDeletedError`。在内容显示到屏幕上之前，请显示 `@corso/plugin/client/ui` 中的 `Loading`；它会填满面板，所以可以把它渲染在仍在布局的内容之上。
 
 ```tsx
-import { type PluginFilePanelProps, useFileUrl } from "@getpaseo/plugin/client";
-import { DocumentFrame, Loading } from "@getpaseo/plugin/client/ui";
+import { type PluginFilePanelProps, useFileUrl } from "@corso/plugin/client";
+import { DocumentFrame, Loading } from "@corso/plugin/client/ui";
 import { Text } from "react-native";
 
 export function PdfPanel({ file, theme }: PluginFilePanelProps) {
@@ -3383,13 +3383,13 @@ hook 的重新读取会采用磁盘上的版本，因此下一次写入会覆盖
 5. 遇到 `PluginFileConflictError` 时，显示同样的冲突。
 6. 收到 `{ type: "deleted" }` 或遇到 `PluginFileDeletedError` 时，告诉用户文件已不存在。
 
-请在组件卸载之前写入待保存的编辑：用其他面板打开标签页或关闭标签页都会卸载它。如果面板报告有未保存的更改，Paseo 会在关闭标签页之前询问。[Markdown 面板](https://github.com/getpaseo/paseo/tree/main/plugin-examples/markdown-panel)示例实现了这些步骤。
+请在组件卸载之前写入待保存的编辑：用其他面板打开标签页或关闭标签页都会卸载它。如果面板报告有未保存的更改，Corso 会在关闭标签页之前询问。[Markdown 面板](https://github.com/bbdyno/Corso/tree/main/plugin-examples/markdown-panel)示例实现了这些步骤。
 
 ### 选择与打开方式 {#selection-and-open-with}
 
-插件面板是其选择器匹配的每个文件的候选面板，无论是文本还是二进制文件。内置面板要求主机报告的文件类型：Markdown、HTML 和 **源代码** 打开文本文件，**图片** 打开图片。Markdown 和 HTML 面板各自有文件的预览视图和源代码视图，在面板的工具栏中切换。**源代码** 是 Paseo 的编辑器，是没有其他内置面板认领的文本文件的内置面板；它从不与其他内置面板一起提供。候选面板的顺序是：认领该文件的内置面板，然后按主机目录顺序排列的插件面板，最后是没有其他内置面板认领该文件时的源代码。
+插件面板是其选择器匹配的每个文件的候选面板，无论是文本还是二进制文件。内置面板要求主机报告的文件类型：Markdown、HTML 和 **源代码** 打开文本文件，**图片** 打开图片。Markdown 和 HTML 面板各自有文件的预览视图和源代码视图，在面板的工具栏中切换。**源代码** 是 Corso 的编辑器，是没有其他内置面板认领的文本文件的内置面板；它从不与其他内置面板一起提供。候选面板的顺序是：认领该文件的内置面板，然后按主机目录顺序排列的插件面板，最后是没有其他内置面板认领该文件时的源代码。
 
-记住的关联在其面板于当前主机上可用时选择该面板。否则 Paseo 打开第一个候选面板。当插件面板是多个候选面板之一且没有适用的关联时，Paseo 每次打开标签页时询问一次，询问显示在它已经打开的面板上方。只有一个候选面板的文件从不询问。安装了一个 Markdown 插件后，选择器会提供 **Markdown — Paseo** 和 **Rich Markdown — markdown-panel**。认领某个没有内置面板认领的文本扩展名的插件会与源代码竞争，所以第一次打开时会询问；单独认领某个二进制文件的插件会直接打开，不询问。
+记住的关联在其面板于当前主机上可用时选择该面板。否则 Corso 打开第一个候选面板。当插件面板是多个候选面板之一且没有适用的关联时，Corso 每次打开标签页时询问一次，询问显示在它已经打开的面板上方。只有一个候选面板的文件从不询问。安装了一个 Markdown 插件后，选择器会提供 **Markdown — Corso** 和 **Rich Markdown — markdown-panel**。认领某个没有内置面板认领的文本扩展名的插件会与源代码竞争，所以第一次打开时会询问；单独认领某个二进制文件的插件会直接打开，不询问。
 
 **不再询问** 会在此设备上为该扩展名记住这个选择。当某个候选面板匹配了确切的文件名时，该选择改为应用于那个 basename。不可用的关联在该主机上会被忽略，并为安装了其面板的主机保留。
 
@@ -3397,7 +3397,7 @@ hook 的重新读取会采用磁盘上的版本，因此下一次写入会覆盖
 
 ### DocumentFrame {#documentframe}
 
-从 `@getpaseo/plugin/client/ui` 导入 `DocumentFrame`，用来显示 `file.url()` 或 `useFileUrl` 返回的本地文件 URL：
+从 `@corso/plugin/client/ui` 导入 `DocumentFrame`，用来显示 `file.url()` 或 `useFileUrl` 返回的本地文件 URL：
 
 | 属性     | 必填 | 含义                                                                 |
 | -------- | ---- | -------------------------------------------------------------------- |
@@ -3406,23 +3406,23 @@ hook 的重新读取会采用磁盘上的版本，因此下一次写入会覆盖
 
 在 Web 上，挂载 iframe 之前会先检查本地 URL 的媒体类型。PDF 使用浏览器的 PDF 查看器，不加沙箱；其他所有类型，包括 HTML 和未知类型，都保持完整沙箱，不允许脚本或同源访问。原生平台使用禁用了 JavaScript、存储和后续导航的 WebView。在平台无法内联显示文档的地方，例如 Android 上的 PDF，`DocumentFrame` 会改为显示一条说明文件类型的消息，因此请在所有平台上渲染它。
 
-内联 PDF 渲染需要 Paseo 0.13.0 或更高版本的 daemon；更早的 daemon 会把 PDF 报告为 `application/octet-stream`。
+内联 PDF 渲染需要 Corso 0.13.0 或更高版本的 daemon；更早的 daemon 会把 PDF 报告为 `application/octet-stream`。
 
 ### 版本要求与示例 {#version-requirement-and-examples}
 
-文件面板、`DocumentFrame` 和 `Loading` 需要 Paseo 0.13.0 或更高版本。请在 `paseo-plugin.json` 中声明 `"requirements": { "paseo": ">=0.13.0" }`。daemon 和应用都会检查[版本要求](#requirements)；更早的应用会在执行客户端包之前跳过它。用 `writeBytes` 写入需要 Paseo 0.13.0 或更高版本的 daemon。
+文件面板、`DocumentFrame` 和 `Loading` 需要 Corso 0.13.0 或更高版本。请在 `corso-plugin.json` 中声明 `"requirements": { "corso": ">=0.13.0" }`。daemon 和应用都会检查[版本要求](#requirements)；更早的应用会在执行客户端包之前跳过它。用 `writeBytes` 写入需要 Corso 0.13.0 或更高版本的 daemon。
 
 完整的目录示例：
 
-- [PDF 面板](https://github.com/getpaseo/paseo/tree/main/plugin-examples/pdf-panel)：`useFileUrl` 搭配 `Loading` 和 `DocumentFrame`。
-- [Markdown 面板](https://github.com/getpaseo/paseo/tree/main/plugin-examples/markdown-panel)：打包的 CodeMirror 编辑器，只读取一次、用 `writeText` 保存并处理冲突，在原生平台上显示只读文本。
+- [PDF 面板](https://github.com/bbdyno/Corso/tree/main/plugin-examples/pdf-panel)：`useFileUrl` 搭配 `Loading` 和 `DocumentFrame`。
+- [Markdown 面板](https://github.com/bbdyno/Corso/tree/main/plugin-examples/markdown-panel)：打包的 CodeMirror 编辑器，只读取一次、用 `writeText` 保存并处理冲突，在原生平台上显示只读文本。
 
 ## HtmlFrame {#htmlframe}
 
-从 `@getpaseo/plugin/client/ui` 导入 `HtmlFrame`，即可在所有平台的隔离框架中运行由智能体编写或来自第三方的 HTML。它适用于任何界面，不限于文件面板。
+从 `@corso/plugin/client/ui` 导入 `HtmlFrame`，即可在所有平台的隔离框架中运行由智能体编写或来自第三方的 HTML。它适用于任何界面，不限于文件面板。
 
 ```tsx
-import { HtmlFrame, type HtmlFrameHandle } from "@getpaseo/plugin/client/ui";
+import { HtmlFrame, type HtmlFrameHandle } from "@corso/plugin/client/ui";
 
 const ref = useRef<HtmlFrameHandle>(null);
 <HtmlFrame
@@ -3435,7 +3435,7 @@ const ref = useRef<HtmlFrameHandle>(null);
 
 | 属性                  | 含义                                                                                                                                    |
 | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `html`                | 完整文档或片段。Paseo 会在其前面加上 doctype、策略、viewport 和引导脚本。                                                               |
+| `html`                | 完整文档或片段。Corso 会在其前面加上 doctype、策略、viewport 和引导脚本。                                                               |
 | `csp.resourceDomains` | 脚本、样式、图片、字体和媒体可使用的来源：`https://host[:port][/path/]`，主机可带前导 `*.`。                                            |
 | `csp.connectDomains`  | fetch、XHR、WebSocket 和 EventSource 可访问的来源：`https://…` 或 `wss://…`。默认没有。                                                 |
 | `autoHeight`          | 以 px 为单位的 `{ min, max }`（默认 `{ min: 80, max: 1400 }`），或 `false` 以使用 `height`。`100vh` 布局请使用 `fill` 或固定 `height`。 |
@@ -3449,9 +3449,9 @@ const ref = useRef<HtmlFrameHandle>(null);
 
 `ref.postMessage(value)` 会把 JSON 值作为 `message` 事件交给页面，事件的 `source` 是 `window.parent`。两个方向每条消息上限都是 4 MB。页面加载完成之前发送的消息会先保留，待加载完成后再投递；但页面可能更晚才注册监听器，所以应让页面先发一条消息表明自己已就绪。
 
-页面不能使用存储、Cookie、弹窗、表单、下载或导航，除 `csp` 中的来源外也没有网络。页面可以读取 `document.documentElement.dataset.paseoPlatform`，其值为 `"ios"`、`"android"` 或 `"web"`。只接受 `https` 和 `wss` 来源；仅通配符、仅协议、`http`、IP 地址和带引号的条目都会被丢弃，并通过 `onError`（`type: "csp"`）报告。浏览器无法在请求发出前阻止页面导航自身：在 Web 上，框架会被替换为空白页、清空待发消息并通过 `onError` 报告 `type: "navigation"`；在原生平台上，该导航会被拒绝。页面在框架内能读取到的任何内容，都可以发送到 `connectDomains` 中的来源，所以只列出用户已批准的来源。
+页面不能使用存储、Cookie、弹窗、表单、下载或导航，除 `csp` 中的来源外也没有网络。页面可以读取 `document.documentElement.dataset.corsoPlatform`，其值为 `"ios"`、`"android"` 或 `"web"`。只接受 `https` 和 `wss` 来源；仅通配符、仅协议、`http`、IP 地址和带引号的条目都会被丢弃，并通过 `onError`（`type: "csp"`）报告。浏览器无法在请求发出前阻止页面导航自身：在 Web 上，框架会被替换为空白页、清空待发消息并通过 `onError` 报告 `type: "navigation"`；在原生平台上，该导航会被拒绝。页面在框架内能读取到的任何内容，都可以发送到 `connectDomains` 中的来源，所以只列出用户已批准的来源。
 
-**版本要求：** 早于引入 `HtmlFrame` 版本的旧版应用不会导出它（`HtmlFrame` 为 `undefined`）。可在运行时通过 `if (HtmlFrame)` 在旧版应用中回退，或在该版本发布后在 `paseo-plugin.json` 中设置 `requirements.app`（或 `requirements.paseo`）。
+**版本要求：** 早于引入 `HtmlFrame` 版本的旧版应用不会导出它（`HtmlFrame` 为 `undefined`）。可在运行时通过 `if (HtmlFrame)` 在旧版应用中回退，或在该版本发布后在 `corso-plugin.json` 中设置 `requirements.app`（或 `requirements.corso`）。
 
 ## Command Center 条目 {#command-center-items}
 
@@ -3460,7 +3460,7 @@ const ref = useRef<HtmlFrameHandle>(null);
 注册一个操作，并在回调中打开一个面板：
 
 ```tsx
-import { defineRpc } from "@getpaseo/plugin";
+import { defineRpc } from "@corso/plugin";
 import { z } from "zod";
 
 const refreshReview = defineRpc({
@@ -3475,8 +3475,8 @@ client.addCommandCenterItem({
   icon: "Scan",
   keywords: ["inspect"],
   context: "agent",
-  async onSelect({ paseo, rpc, workspace, agent, workspaceLayout }) {
-    await paseo.workspaces.ref(workspace.id).setTitle(`Review ${agent.id}`);
+  async onSelect({ corso, rpc, workspace, agent, workspaceLayout }) {
+    await corso.workspaces.ref(workspace.id).setTitle(`Review ${agent.id}`);
     await rpc(refreshReview, { agentId: agent.id });
     workspaceLayout.open({ panelId: "review", params: { agentId: agent.id } });
   },
@@ -3502,14 +3502,14 @@ client.addCommandCenterItem({
 | 字段                   | 上下文         | 含义                                                                            |
 | ---------------------- | -------------- | ------------------------------------------------------------------------------- |
 | `context`              | 全部           | 对应的判别字段。                                                                |
-| `paseo`                | 全部           | 所选主机现有的 `PaseoApi`。                                                     |
+| `corso`                | 全部           | 所选主机现有的 `CorsoApi`。                                                     |
 | `rpc(contract, input)` | 全部           | 对此安装的 daemon 端插件处理函数的带类型调用。                                  |
 | `openScreen(input)`    | 全部           | 打开此插件注册的某个界面：`{ screenId, params? }`。                             |
 | `workspace`            | 工作区和 Agent | 同步的工作区快照。                                                              |
 | `agent`                | Agent          | 同步的、与之匹配的 Agent 快照。                                                 |
-| `workspaceLayout`      | 工作区和 Agent | `workspace` 的[窗格和标签页](#workspace-layout)。需要 Paseo 0.19.0 或更高版本。 |
+| `workspaceLayout`      | 工作区和 Agent | `workspace` 的[窗格和标签页](#workspace-layout)。需要 Corso 0.19.0 或更高版本。 |
 
-未知的界面和面板 ID 会明确报错。普通的工作区、Agent、Provider 和 daemon 配置操作请使用 `paseo`。插件特有的文件系统、凭据、厂商或 daemon 本地工作请使用 `rpc`。
+未知的界面和面板 ID 会明确报错。普通的工作区、Agent、Provider 和 daemon 配置操作请使用 `corso`。插件特有的文件系统、凭据、厂商或 daemon 本地工作请使用 `rpc`。
 
 **已弃用，2027-05-01 之后移除**：命令上下文和 `client` 上的 `openPanel(id, options?)` 仍然可用。请改用[工作区布局](#workspace-layout)打开面板。
 
@@ -3517,7 +3517,7 @@ client.addCommandCenterItem({
 
 操作是用户可以通过按键或 Command Center 执行的事情。使用 `addAction` 添加操作，使用
 `addKeybinding` 为它绑定按键，并在已挂载的组件中使用 `useActionHandler` 处理它。**设置 → 快捷键**
-会在插件名称下列出插件的操作，用户可以在那里修改它们的按键。需要高于 0.19.2 的 Paseo 应用。请将
+会在插件名称下列出插件的操作，用户可以在那里修改它们的按键。需要高于 0.19.2 的 Corso 应用。请将
 [`requirements.app`](#requirements) 设置为 `>0.19.2`。
 
 ```tsx
@@ -3525,8 +3525,8 @@ import {
   type PluginClientContext,
   useActionHandler,
   useActionScope,
-} from "@getpaseo/plugin/client";
-import { Shortcut } from "@getpaseo/plugin/client/ui";
+} from "@corso/plugin/client";
+import { Shortcut } from "@corso/plugin/client/ui";
 
 export default function contribute(client: PluginClientContext) {
   client.addAction({
@@ -3573,7 +3573,7 @@ function DecisionList({ decisions, active }: { decisions: string[]; active: bool
 }
 ```
 
-[快捷键示例](https://github.com/getpaseo/paseo/tree/main/plugin-examples/shortcuts)包含一个带有两个列表和一个搜索框的界面、一个带有自己列表的弹出框，以及一个可在两个窗格中打开的面板。
+[快捷键示例](https://github.com/bbdyno/Corso/tree/main/plugin-examples/shortcuts)包含一个带有两个列表和一个搜索框的界面、一个带有自己列表的弹出框，以及一个可在两个窗格中打开的面板。
 
 ### 添加操作 {#add-an-action}
 
@@ -3587,7 +3587,7 @@ function DecisionList({ decisions, active }: { decisions: string[]; active: bool
 | `context` | 是       | `global`、`workspace` 或 `agent`。它决定 `run` 收到哪种命令上下文，与 [Command Center 条目](#command-center-items)相同。 |
 | `run`     | 否       | 当用户触发操作且没有已挂载的处理函数接管时运行。没有 `run` 时，操作只在有处理函数挂载时起作用。                          |
 
-全局操作在插件的一个安装上运行。Paseo 使用活动主机上的安装。如果该主机没有此插件，Paseo 使用用户上次使用此插件的主机，然后是第一个在线主机。工作区和 Agent 操作只在活动主机上运行，并且只在该主机有活动工作区或获得焦点的 Agent 时运行。
+全局操作在插件的一个安装上运行。Corso 使用活动主机上的安装。如果该主机没有此插件，Corso 使用用户上次使用此插件的主机，然后是第一个在线主机。工作区和 Agent 操作只在活动主机上运行，并且只在该主机有活动工作区或获得焦点的 Agent 时运行。
 
 安装在两台主机上的插件，其每个操作在 **设置 → 快捷键** 中只显示一次。一台主机离线时，操作在另一台主机上运行。
 
@@ -3606,7 +3606,7 @@ function DecisionList({ decisions, active }: { decisions: string[]; active: bool
 
 ### 处理操作 {#handle-an-action}
 
-从 `@getpaseo/plugin/client` 导入 `useActionScope` 和 `useActionHandler`。
+从 `@corso/plugin/client` 导入 `useActionScope` 和 `useActionHandler`。
 
 `useActionScope(name, { active })` 在组件挂载且 `active` 为 `true` 时激活一个作用域。`active` 默认为 `true`。它返回一个供 `useActionHandler` 使用的句柄。
 
@@ -3623,7 +3623,7 @@ function DecisionList({ decisions, active }: { decisions: string[]; active: bool
 - 面板所在的窗格获得焦点；
 - 弹出框处于打开状态。
 
-侧边栏项和侧边栏视图、设置界面、Composer 胶囊和时间线条目都不是界面、面板或弹出框，Paseo 不会为它们激活作用域。请在界面、面板或弹出框中处理操作，或为操作提供 `run`。
+侧边栏项和侧边栏视图、设置界面、Composer 胶囊和时间线条目都不是界面、面板或弹出框，Corso 不会为它们激活作用域。请在界面、面板或弹出框中处理操作，或为操作提供 `run`。
 
 当多个激活的处理函数都能接管一个操作时，最近激活的作用域中的处理函数运行。因此，在界面上打开的弹出框会在打开期间接管按键，关闭后界面重新获得按键。同一界面上的两个列表激活同一个作用域名称，只有 `active` 为 `true` 的列表接管按键。像上面的 `DecisionList` 那样，把每个列表的作用域作为 `scope` 传给它的处理函数。
 
@@ -3633,7 +3633,7 @@ function DecisionList({ decisions, active }: { decisions: string[]; active: bool
 
 ### 显示按键 {#show-the-keys}
 
-`@getpaseo/plugin/client/ui` 中的 `<Shortcut action="decision.submit" />` 以 Paseo 绘制自身快捷键徽标的方式绘制操作的按键。用户在设置中修改按键后，它显示新的按键。操作没有按键或设备没有硬件键盘时，它不渲染任何内容。
+`@corso/plugin/client/ui` 中的 `<Shortcut action="decision.submit" />` 以 Corso 绘制自身快捷键徽标的方式绘制操作的按键。用户在设置中修改按键后，它显示新的按键。操作没有按键或设备没有硬件键盘时，它不渲染任何内容。
 
 ### 从 Command Center 运行操作 {#run-an-action-from-the-command-center}
 
@@ -3641,7 +3641,7 @@ function DecisionList({ decisions, active }: { decisions: string[]; active: bool
 
 ## 斜杠命令 {#slash-commands}
 
-注册一个命令，当用户在消息 Composer 中提交 `/name args` 时，它会在 Paseo 客户端中运行。这段文本
+注册一个命令，当用户在消息 Composer 中提交 `/name args` 时，它会在 Corso 客户端中运行。这段文本
 永远不会发送给 Agent：
 
 ```ts
@@ -3666,15 +3666,15 @@ client.addSlashCommand({
 | `onSubmit`     | 是       | 对应上下文的客户端回调。           |
 
 `onSubmit` 接收对应的 Command Center 回调上下文以及 `args`。对于 `/review src`，`args` 是
-`"src"`；Paseo 只去掉剩余部分首尾的空白，解析留给插件。自动补全行、清空输入框和错误 toast 由
-Paseo 负责。它不会等待 `onSubmit`，也不会显示进行中的状态；如需显示，请使用 Composer 胶囊或面板。
+`"src"`；Corso 只去掉剩余部分首尾的空白，解析留给插件。自动补全行、清空输入框和错误 toast 由
+Corso 负责。它不会等待 `onSubmit`，也不会显示进行中的状态；如需显示，请使用 Composer 胶囊或面板。
 
 优先级依次是内置客户端命令、插件命令、Provider 命令。优先级较低的冲突命令会被省略。内置别名也会占用
 它们的名称。插件之间发生冲突时，按稳定的目录顺序排在前面的插件胜出。Composer 中有附件时，命令不会运行。
 
 ## 标题栏按钮 {#header-buttons}
 
-试试[按钮示例](https://github.com/getpaseo/paseo/tree/main/plugin-examples/buttons)，它在标题栏和
+试试[按钮示例](https://github.com/bbdyno/Corso/tree/main/plugin-examples/buttons)，它在标题栏和
 Composer 中演示了操作、菜单、自定义图标和内容以及可见性更新。它会在几种模式之间切换一个标题栏按钮；
 其他操作放在一个名为 Tools 的菜单中。
 
@@ -3704,17 +3704,17 @@ review.update({ visible: true });
 review.remove();
 ```
 
-省略 `label` 即为只有图标的标题栏按钮。在宽布局中，菜单和弹出框会显示一个 V 形箭头。Paseo 会把多出来的
+省略 `label` 即为只有图标的标题栏按钮。在宽布局中，菜单和弹出框会显示一个 V 形箭头。Corso 会把多出来的
 贡献移入一个共享的溢出菜单。在手机和较窄的窗口中，标题栏没有空间放置插件按钮，因此每个按钮都会成为工作区
 菜单（`···`）中的一行，显示它的图标和标题；它的菜单和弹出框以该底部面板中的页面打开。位置和溢出由宿主决定。
 
 ## Composer 项 {#composer-items}
 
-`client.addComposerItem({ id, Component })` 把一个组件放进 composer：Agent composer、为新 Agent 准备的草稿 composer，以及新建工作区界面上的 composer。`useComposer()` 读取并修改 composer 所配置的内容，`@getpaseo/plugin/client/ui` 中的 `Toggle`、`Select` 和 `Action` 负责绘制控件。
+`client.addComposerItem({ id, Component })` 把一个组件放进 composer：Agent composer、为新 Agent 准备的草稿 composer，以及新建工作区界面上的 composer。`useComposer()` 读取并修改 composer 所配置的内容，`@corso/plugin/client/ui` 中的 `Toggle`、`Select` 和 `Action` 负责绘制控件。
 
 ```tsx
-import { useComposer, type PluginClientContext } from "@getpaseo/plugin/client";
-import { Action, Select, Toggle } from "@getpaseo/plugin/client/ui";
+import { useComposer, type PluginClientContext } from "@corso/plugin/client";
+import { Action, Select, Toggle } from "@corso/plugin/client/ui";
 
 function ReviewFlag() {
   const composer = useComposer();
@@ -3755,7 +3755,7 @@ export default function contribute(client: PluginClientContext) {
 | `context`                                           | `"agent"` 表示运行中的 Agent，`"draft"` 表示工作区中的新 Agent，`"new-workspace"` 表示新建工作区界面。                                                                                                                                                       |
 | `prompt`、`setPrompt(text)`、`insertText(text)`     | 提示词。`insertText` 会替换选区，或在光标处插入。                                                                                                                                                                                                            |
 | `focus(options?)`                                   | 把光标放进这个 composer，准备输入，光标就位后完成。`selection: { start, end }` 放置光标或选中文本，为 `prompt` 中的偏移量，并限制在其长度内；省略时光标保持原位。参见[聚焦 composer](#focus-a-composer)。                                                    |
-| `attachments`、`addAttachment`、`removeAttachment`  | 来自[你自己的附件来源](#add-a-composer-attachment-source)的项目。其他插件和 Paseo 自身的附件不会列出。                                                                                                                                                       |
+| `attachments`、`addAttachment`、`removeAttachment`  | 来自[你自己的附件来源](#add-a-composer-attachment-source)的项目。其他插件和 Corso 自身的附件不会列出。                                                                                                                                                       |
 | `agent.provider`、`model`、`mode`、`thinking`       | Agent 当前使用的配置，或草稿将要创建的配置。                                                                                                                                                                                                                 |
 | `agent.options`                                     | 当前生效的 Provider 选项，包含默认值。在草稿中：创建 Agent 时将使用的选项，包含你所做的修改。                                                                                                                                                                |
 | `agent.metadata`                                    | Agent 的[元数据](#metadata)。在新建工作区中是第一个 Agent 的元数据。                                                                                                                                                                                         |
@@ -3764,15 +3764,15 @@ export default function contribute(client: PluginClientContext) {
 
 同一个调用在每个 composer 中行为一致，插件不需要选择 composer 的实现。在运行中的 Agent 上调用 `setMetadata` 需要支持元数据的主机；主机过旧时，Promise 会以 “Update the host to use metadata.” 拒绝。
 
-`Toggle` 接收 `value` 和 `onValueChange({ value })`。`Select` 接收 `value`、`options`（`{ value, label, description? }`）和 `onValueChange({ value })`。`Action` 接收 `onPress(event)`。三者都接收 `title`、`icon`（[Lucide 名称、SVG 或组件](#icons)）和 `disabled`。回调可以返回 Promise：在它完成之前控件保持禁用，被拒绝时 Paseo 会像对待自身控件一样，以错误提示向用户显示。控件的位置由 Paseo 决定：composer 空间足够时显示在工具栏中，不够时（手机上始终如此）成为 composer 溢出面板中的一行。`Select` 会就地打开列表，而不是替换面板中的行。`Component` 如果渲染这些控件以外的内容，会在其所在位置绘制；在溢出面板中，该位置就是面板。
+`Toggle` 接收 `value` 和 `onValueChange({ value })`。`Select` 接收 `value`、`options`（`{ value, label, description? }`）和 `onValueChange({ value })`。`Action` 接收 `onPress(event)`。三者都接收 `title`、`icon`（[Lucide 名称、SVG 或组件](#icons)）和 `disabled`。回调可以返回 Promise：在它完成之前控件保持禁用，被拒绝时 Corso 会像对待自身控件一样，以错误提示向用户显示。控件的位置由 Corso 决定：composer 空间足够时显示在工具栏中，不够时（手机上始终如此）成为 composer 溢出面板中的一行。`Select` 会就地打开列表，而不是替换面板中的行。`Component` 如果渲染这些控件以外的内容，会在其所在位置绘制；在溢出面板中，该位置就是面板。
 
 每个命令都按运行时 composer 的当前状态执行，而不是按创建回调的那次渲染，所以 `await composer.setProvider("codex")` 之后再 `await composer.setModel("gpt")` 会同时生效。命令的 Promise 在更改生效后完成，`composer.agent` 在下一次渲染时反映它。
 
 新建工作区界面在创建工作区及其 Agent 期间会锁定 composer。你的控件显示为禁用，`setPrompt` 和 `insertText` 会抛出错误，Agent 命令会以 "The composer is locked while the agent is being created." 拒绝。`composer.agent.options` 和 `composer.agent.metadata` 是冻结的副本；请通过 `setOptions` 和 `setMetadata` 修改它们。
 
-在 Paseo 知道渲染结果之前，composer 项就已计入可容纳的数量。不渲染任何内容的项仍可能在窄 composer 上留下空的溢出面板，所以请始终渲染一个控件。
+在 Corso 知道渲染结果之前，composer 项就已计入可容纳的数量。不渲染任何内容的项仍可能在窄 composer 上留下空的溢出面板，所以请始终渲染一个控件。
 
-[Composer 控件示例](https://github.com/getpaseo/paseo/tree/main/plugin-examples/composer-controls)注册了一个 `Select`、两个 `Toggle`（其中一个写入 Provider 选项）和一个 `Action`，还有一个资源管理器面板和一个 Command Center 条目，它们按引用访问 composer。
+[Composer 控件示例](https://github.com/bbdyno/Corso/tree/main/plugin-examples/composer-controls)注册了一个 `Select`、两个 `Toggle`（其中一个写入 Provider 选项）和一个 `Action`，还有一个资源管理器面板和一个 Command Center 条目，它们按引用访问 composer。
 
 ### 聚焦 composer {#focus-a-composer}
 
@@ -3785,7 +3785,7 @@ await composer.focus();
 
 `await composer.focus({ selection: { start: 0, end: composer.prompt.length } })` 会选中提示词。
 
-你不需要知道用户在哪里。对于运行中 Agent 的 composer，当它不在屏幕上时，Paseo 会导航到该 Agent 的标签页或工作区，关闭手机上遮挡它的 Agent 列表或资源管理器面板，并把焦点移到该 Agent 的窗格，然后聚焦输入框。输入框已在屏幕上且其窗格已聚焦时，`focus()` 只放置光标。每个 composer 也会先关闭它在自身上方打开的面板、菜单、选择器和图片预览，例如手机上放置你的项的控件面板。手机会弹出键盘。
+你不需要知道用户在哪里。对于运行中 Agent 的 composer，当它不在屏幕上时，Corso 会导航到该 Agent 的标签页或工作区，关闭手机上遮挡它的 Agent 列表或资源管理器面板，并把焦点移到该 Agent 的窗格，然后聚焦输入框。输入框已在屏幕上且其窗格已聚焦时，`focus()` 只放置光标。每个 composer 也会先关闭它在自身上方打开的面板、菜单、选择器和图片预览，例如手机上放置你的项的控件面板。手机会弹出键盘。
 
 composer 无法获得焦点时 `focus()` 会被拒绝：Agent 已归档、其 composer 未在 15 秒内出现在屏幕上，或输入框拒绝获得焦点（例如手机上正在听写时）。多次调用重叠时，由最后一次决定光标位置，之前的调用随其一起完成。按钮的 `onPress` 或命令中心项的 `onSelect` 返回被拒绝的 promise 时，会向用户显示错误提示。
 
@@ -3796,7 +3796,7 @@ composer 无法获得焦点时 `focus()` 会被拒绝：Agent 已归档、其 co
 运行中的 Agent 无论标签页是否打开，都有自己的 composer。任意插件组件中的 `useComposers(selector)`、每个命令上下文中的 `composers(selector)`，以及客户端上下文中的 `client.composers(selector)`，都会返回与 `useComposer()` 给 composer 项的相同的 `PluginComposer`，对象可以是你指定的 Agent，也可以是当前聚焦的 Agent。在不接收上下文的回调中（例如[胶囊的 `onPress`](#composer-pills)）使用 `client.composers`：
 
 ```tsx
-import { useComposers, type PluginClientContext } from "@getpaseo/plugin/client";
+import { useComposers, type PluginClientContext } from "@corso/plugin/client";
 
 function InsertChecklist() {
   const [focused] = useComposers({ focused: true });
@@ -3848,11 +3848,11 @@ export default function contribute(client: PluginClientContext) {
 
 ## 新建工作区项 {#new-workspace-items}
 
-`client.addNewWorkspaceItem({ id, Component })` 在新建工作区界面上放置一个字段，位于项目、主机和分支选择器旁边。`useNewWorkspace()` 读取并修改界面将要创建的内容，`@getpaseo/plugin/client/ui` 中的 `Combobox`、`Select`、`Toggle` 和 `Action` 负责绘制字段。桌面端的项是设置行中的徽章；手机上是整行宽度的字段。
+`client.addNewWorkspaceItem({ id, Component })` 在新建工作区界面上放置一个字段，位于项目、主机和分支选择器旁边。`useNewWorkspace()` 读取并修改界面将要创建的内容，`@corso/plugin/client/ui` 中的 `Combobox`、`Select`、`Toggle` 和 `Action` 负责绘制字段。桌面端的项是设置行中的徽章；手机上是整行宽度的字段。
 
 ```tsx
-import { useNewWorkspace, useRpc, type PluginClientContext } from "@getpaseo/plugin/client";
-import { Combobox } from "@getpaseo/plugin/client/ui";
+import { useNewWorkspace, useRpc, type PluginClientContext } from "@corso/plugin/client";
+import { Combobox } from "@corso/plugin/client/ui";
 import { searchIssuesRpc } from "../shared/issues";
 
 function IssueField() {
@@ -3885,11 +3885,11 @@ export default function contribute(client: PluginClientContext) {
 | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `host`、`project`           | 用户的选择，分别是 `{ id, label }` 和 `{ id, name } \| null`。只读：项不能切换主机或项目。                                                                                                                                                                                                                                                                                                                                    |
 | `isolation`、`setIsolation` | `"local"` 或 `"worktree"`。**已有 worktree** 读取为 `"local"`，因为工作区是该 worktree 目录上的本地工作区；调用 `setIsolation` 会离开它。无法创建 worktree 的项目读取为 `"local"`，此时 `setIsolation("worktree")` 会被拒绝。                                                                                                                                                                                                 |
-| `baseRef`、`setBaseRef`     | 新 worktree 的起点：`{ type: "branch", name }`、`{ type: "change-request", number }`，默认值未知时为 `null`。分支的 `name` 是创建时实际使用的完整 ref，例如 `refs/remotes/origin/main`，所以 `setBaseRef(newWorkspace.baseRef)` 不会改变任何内容。`setBaseRef` 接受 Base 选择器提供的任何 ref，或一个裸分支名，Paseo 会按其他地方一贯的方式解析。新 worktree 会从它新建分支，分支列表会切换到新建分支。未选择项目时会被拒绝。 |
-| `branch`、`setBranch`       | 新 worktree 所创建的分支名称。`null` 表示由 Paseo 选择名称。隔离为本地或起点为变更请求时会保留该值，它为任何新建分支的 worktree 命名，起点可以是默认基线或所选分支；检出已有分支或变更请求的 worktree 不适用。                                                                                                                                                                                                                |
+| `baseRef`、`setBaseRef`     | 新 worktree 的起点：`{ type: "branch", name }`、`{ type: "change-request", number }`，默认值未知时为 `null`。分支的 `name` 是创建时实际使用的完整 ref，例如 `refs/remotes/origin/main`，所以 `setBaseRef(newWorkspace.baseRef)` 不会改变任何内容。`setBaseRef` 接受 Base 选择器提供的任何 ref，或一个裸分支名，Corso 会按其他地方一贯的方式解析。新 worktree 会从它新建分支，分支列表会切换到新建分支。未选择项目时会被拒绝。 |
+| `branch`、`setBranch`       | 新 worktree 所创建的分支名称。`null` 表示由 Corso 选择名称。隔离为本地或起点为变更请求时会保留该值，它为任何新建分支的 worktree 命名，起点可以是默认基线或所选分支；检出已有分支或变更请求的 worktree 不适用。                                                                                                                                                                                                                |
 | `metadata`、`setMetadata`   | 所创建工作区的[元数据](#metadata)，而不是第一个 Agent 的元数据。顶层键替换，`null` 删除该键。主机不支持元数据时以 “Update the host to use metadata.” 拒绝。                                                                                                                                                                                                                                                                   |
 
-命令遵循 [Composer 项](#composer-items)的规则：每个命令都按界面运行时的状态执行，所以 `await newWorkspace.setBranch(name)` 之后再调用 `newWorkspace.setMetadata(patch)` 会同时生效，命令的 Promise 在更改生效后完成。命令从组件的第一个 effect 起即可使用，包括挂载时的 effect。载荷是 JSON 值。你的项针对某一台主机上的某一个项目挂载。用户更改其中任何一个时，Paseo 会重新挂载你的项并清除 `branch` 和 `metadata`，因此上一个项目的状态和 `Combobox` 结果不会保留；在挂载 effect 中做初始化的项会针对新项目再次初始化。在其项目或主机已被离开之后才调用的命令（例如用户切换项目时被放弃的查询最终返回）会以 "The New workspace screen moved to another project or host; this item belongs to the previous one." 拒绝，并且不做任何更改；为新项目挂载的项不受影响。`host`、`project`、`baseRef` 和 `metadata` 是冻结的。界面创建工作区期间会被锁定：你的字段显示为禁用，所有命令都会以 "The New workspace screen is locked while the workspace is being created." 拒绝。返回 Promise 的回调在完成之前会让控件保持禁用，被拒绝时会以错误提示向用户显示。
+命令遵循 [Composer 项](#composer-items)的规则：每个命令都按界面运行时的状态执行，所以 `await newWorkspace.setBranch(name)` 之后再调用 `newWorkspace.setMetadata(patch)` 会同时生效，命令的 Promise 在更改生效后完成。命令从组件的第一个 effect 起即可使用，包括挂载时的 effect。载荷是 JSON 值。你的项针对某一台主机上的某一个项目挂载。用户更改其中任何一个时，Corso 会重新挂载你的项并清除 `branch` 和 `metadata`，因此上一个项目的状态和 `Combobox` 结果不会保留；在挂载 effect 中做初始化的项会针对新项目再次初始化。在其项目或主机已被离开之后才调用的命令（例如用户切换项目时被放弃的查询最终返回）会以 "The New workspace screen moved to another project or host; this item belongs to the previous one." 拒绝，并且不做任何更改；为新项目挂载的项不受影响。`host`、`project`、`baseRef` 和 `metadata` 是冻结的。界面创建工作区期间会被锁定：你的字段显示为禁用，所有命令都会以 "The New workspace screen is locked while the workspace is being created." 拒绝。返回 Promise 的回调在完成之前会让控件保持禁用，被拒绝时会以错误提示向用户显示。
 
 `Combobox` 是带可搜索列表的字段，结果由你的代码提供：
 
@@ -3899,9 +3899,9 @@ export default function contribute(client: PluginClientContext) {
 | `search`   | `({ query }) => Promise<Item[]>`。列表打开时以 `""` 调用，之后随用户输入防抖调用。每个 `Item` 是 `{ id, label, description? }` 加上你添加的字段。 |
 | `onSelect` | `({ item }) => void \| Promise<void>`。`item` 就是 `search` 返回的对象。                                                                          |
 
-搜索进行时 Paseo 显示 “Searching…”，搜索被拒绝时显示 “Search failed” 和错误信息，没有结果时显示空状态。新搜索进行期间会保留之前的结果，并忽略已被更新搜索取代的结果，所以 `search` 不需要自己处理取消。`Combobox` 接收与其他控件相同的 `title`、`icon` 和 `disabled`。
+搜索进行时 Corso 显示 “Searching…”，搜索被拒绝时显示 “Search failed” 和错误信息，没有结果时显示空状态。新搜索进行期间会保留之前的结果，并忽略已被更新搜索取代的结果，所以 `search` 不需要自己处理取消。`Combobox` 接收与其他控件相同的 `title`、`icon` 和 `disabled`。
 
-[新建工作区 Issue 示例](https://github.com/getpaseo/paseo/tree/main/plugin-examples/new-workspace-issues)通过守护进程处理器搜索一个固定的 Issue 列表，并根据所选项设置分支和元数据。
+[新建工作区 Issue 示例](https://github.com/bbdyno/Corso/tree/main/plugin-examples/new-workspace-issues)通过守护进程处理器搜索一个固定的 Issue 列表，并根据所选项设置分支和元数据。
 
 ## Composer 胶囊 {#composer-pills}
 
@@ -3920,9 +3920,9 @@ Composer 上方的轨道与 Tasks、Subagents 并列显示胶囊，无论是否�
 | `openScreen(input)`       | 打开此插件的某个界面：`{ screenId, params? }`。未知界面 ID 会抛出错误。    |
 | `openPopover(Content)`    | 在宽布局中锚定于按下的胶囊上方打开 `Content`，在紧凑布局中以底部面板打开。 |
 
-`Content` 接收 `PluginComposerPillPopoverProps`：即 `PluginPopoverProps`（`theme`、`host`、`layout`、`close()` 和 `openScreen(input)`）加上该胶囊的 `workspaceId` 和 `agentId`。类型为 `ComponentType<PluginPopoverProps>` 的组件仍然可用；若要读取这些 ID，请将其类型声明为 `PluginComposerPillPopoverProps`。旧版应用不会传入这两个 ID，因此在旧版应用中它们都是 `undefined`。发布读取它们的插件之前，请将应用的最低版本提高到加入这些字段的版本：清单中有 `requirements.app` 时修改它，否则修改 `requirements.paseo`（参见 [requirements](#requirements)）。该版本尚未确定。打开界面会关闭弹出框。与所有插件弹出框一样，`Content` 接收没有宿主滚动容器与外层内边距的原始受限画布：请自行设置内边距，并使用 `@getpaseo/plugin/client/ui` 的 `ScrollView` 包裹可滚动主体，使同一套布局在桌面弹出框和移动端底部面板中都能正常工作。
+`Content` 接收 `PluginComposerPillPopoverProps`：即 `PluginPopoverProps`（`theme`、`host`、`layout`、`close()` 和 `openScreen(input)`）加上该胶囊的 `workspaceId` 和 `agentId`。类型为 `ComponentType<PluginPopoverProps>` 的组件仍然可用；若要读取这些 ID，请将其类型声明为 `PluginComposerPillPopoverProps`。旧版应用不会传入这两个 ID，因此在旧版应用中它们都是 `undefined`。发布读取它们的插件之前，请将应用的最低版本提高到加入这些字段的版本：清单中有 `requirements.app` 时修改它，否则修改 `requirements.corso`（参见 [requirements](#requirements)）。该版本尚未确定。打开界面会关闭弹出框。与所有插件弹出框一样，`Content` 接收没有宿主滚动容器与外层内边距的原始受限画布：请自行设置内边距，并使用 `@corso/plugin/client/ui` 的 `ScrollView` 包裹可滚动主体，使同一套布局在桌面弹出框和移动端底部面板中都能正常工作。
 
-使用 `@getpaseo/plugin/client/ui` 中的 `ComposerPill` 渲染，或在无需显示时返回 `null`（返回 `null` 不会在轨道中留下空隙）。抛出错误的项不会渲染，轨道其余部分继续正常工作。
+使用 `@corso/plugin/client/ui` 中的 `ComposerPill` 渲染，或在无需显示时返回 `null`（返回 `null` 不会在轨道中留下空隙）。抛出错误的项不会渲染，轨道其余部分继续正常工作。
 
 | Prop       | 含义                                                                                                                      |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------- |
@@ -3937,8 +3937,8 @@ import type {
   PluginClientContext,
   PluginComposerPillItemProps,
   PluginComposerPillPopoverProps,
-} from "@getpaseo/plugin/client";
-import { ComposerPill } from "@getpaseo/plugin/client/ui";
+} from "@corso/plugin/client";
+import { ComposerPill } from "@corso/plugin/client/ui";
 import { Text, View } from "react-native";
 
 function ReviewSummary({ theme, workspaceId, agentId }: PluginComposerPillPopoverProps) {
@@ -4022,12 +4022,12 @@ const pill = client.addComposerPill({
 ```
 
 对于随 Agent 目录变化的胶囊，请使用显式的[自有列表订阅](/docs/sdk/providers-and-events#follow-one-agents-status)。
-[本地插件示例](https://github.com/getpaseo/paseo/blob/main/plugin-examples/local-plugin/client/main.tsx)
+[本地插件示例](https://github.com/bbdyno/Corso/blob/main/plugin-examples/local-plugin/client/main.tsx)
 会在每次快照时替换注册，并在入口清理时中止观察，包括尚未完成的引导过程。
 
 ## 按钮描述符 {#button-descriptor}
 
-这些契约从 `@getpaseo/plugin/client` 导出。
+这些契约从 `@corso/plugin/client` 导出。
 
 | 字段       | 是否必填 | 含义                                                               |
 | ---------- | -------- | ------------------------------------------------------------------ |
@@ -4045,8 +4045,8 @@ type PluginButtonBehavior =
   | { kind: "popover"; Content: React.ComponentType<PluginButtonContentProps> };
 ```
 
-操作在客户端运行。在 promise 完成之前，Paseo 会把按钮标记为忙碌，阻止重复按下，并用 toast 显示失败。
-失败的操作可以重试。普通操作请使用客户端的 `paseo`，插件特有的后端工作请使用 `rpc`。
+操作在客户端运行。在 promise 完成之前，Corso 会把按钮标记为忙碌，阻止重复按下，并用 toast 显示失败。
+失败的操作可以重试。普通操作请使用客户端的 `corso`，插件特有的后端工作请使用 `rpc`。
 
 菜单和弹出框在宽布局中以锚定的浮层打开，在紧凑布局中以底部面板打开。按下整个触发器都会打开浮层；没有
 分体按钮的行为。
@@ -4078,7 +4078,7 @@ const behavior: PluginButtonBehavior = {
 ```
 
 条目需要 `kind: "item"`、`id`、`title` 和 `behavior`。它可选的 `icon`、`visible` 和 `disabled`
-遵循按钮的规则。分隔线只包含 `kind: "separator"` 和 `id`。在过滤掉隐藏的条目之后，Paseo 会移除开头、
+遵循按钮的规则。分隔线只包含 `kind: "separator"` 和 `id`。在过滤掉隐藏的条目之后，Corso 会移除开头、
 结尾和连续的分隔线。
 
 条目可以使用全部三种行为。嵌套菜单在宽布局中以弹出子菜单打开，在紧凑布局中则以同一个底部面板内带返回
@@ -4088,10 +4088,10 @@ const behavior: PluginButtonBehavior = {
 ### 自定义图标和弹出框内容 {#custom-icons-and-popover-content}
 
 `PluginButtonIconProps` 包含 `theme`、`host`、`layout`、`size`、`color` 以及目标上下文。请在给定的
-尺寸内渲染一个 React Native 图标或指示器。图标槽的边界和所有指针交互都由 Paseo 负责。图标组件可以使用
+尺寸内渲染一个 React Native 图标或指示器。图标槽的边界和所有指针交互都由 Corso 负责。图标组件可以使用
 插件 hook。
 
-`PluginButtonContentProps` 包含 `theme`、`host`、`layout`、目标上下文以及 `close()`。锚定、尺寸边界（桌面端 `minWidth: 280`、`maxWidth: 420`、`maxHeight: 440`；紧凑布局下为最大 80% 高度并包含底部安全区留空的底部面板）以及面板呈现由 Paseo 负责；宿主向你的组件传递没有滚动包装与外层内边距的原始画布。请自行设置内边距，并使用 `@getpaseo/plugin/client/ui` 中的 `<ScrollView>` 或 `<FlatList>` 包裹可滚动主体（在 `<View style={{ flex: 1, minHeight: 0 }}>` 内放置 `Header` + `<ScrollView style={{ flex: 1 }}>` + `Footer`），使同一套布局在桌面弹出框和移动端底部面板中表现一致。内容可以使用 `usePaseo`、`useRpc`、`useWorkspace`、`useAgent` 以及该安装的 React Query 缓存。
+`PluginButtonContentProps` 包含 `theme`、`host`、`layout`、目标上下文以及 `close()`。锚定、尺寸边界（桌面端 `minWidth: 280`、`maxWidth: 420`、`maxHeight: 440`；紧凑布局下为最大 80% 高度并包含底部安全区留空的底部面板）以及面板呈现由 Corso 负责；宿主向你的组件传递没有滚动包装与外层内边距的原始画布。请自行设置内边距，并使用 `@corso/plugin/client/ui` 中的 `<ScrollView>` 或 `<FlatList>` 包裹可滚动主体（在 `<View style={{ flex: 1, minHeight: 0 }}>` 内放置 `Header` + `<ScrollView style={{ flex: 1 }}>` + `Footer`），使同一套布局在桌面弹出框和移动端底部面板中表现一致。内容可以使用 `useCorso`、`useRpc`、`useWorkspace`、`useAgent` 以及该安装的 React Query 缓存。
 
 目标上下文是以下之一：
 
@@ -4112,43 +4112,43 @@ const behavior: PluginButtonBehavior = {
 隐藏或禁用按钮会关闭它的浮层。更新它的 behavior 也会关闭浮层，除非将已打开的弹出框更新为同为 `kind: "popover"` 且 `Content` 组件引用相同的描述符。隐藏会保留注册，因此再次显示时会恢复它
 原来的位置。它不会取消已经在进行中的操作。
 
-`remove()` 是幂等的。移除之后的更新不起作用。当插件安装被销毁时，Paseo 会移除尚存的按钮（参见[主机与生命周期](#hosts-and-lifecycle)）。
+`remove()` 是幂等的。移除之后的更新不起作用。当插件安装被销毁时，Corso 会移除尚存的按钮（参见[主机与生命周期](#hosts-and-lifecycle)）。
 请从客户端入口返回清理函数，用来释放你的订阅、定时器和其他资源。
 
-## 使用 Paseo SDK {#use-the-paseo-sdk}
+## 使用 Corso SDK {#use-the-corso-sdk}
 
-在界面中执行普通的 Paseo 操作请使用 `usePaseo()`。它借用所选主机现有的连接；不要再创建一个客户端。
+在界面中执行普通的 Corso 操作请使用 `useCorso()`。它借用所选主机现有的连接；不要再创建一个客户端。
 
-`usePaseo()` 是你的插件唯一的 Paseo 客户端，在每个界面中都与 setup 收到的 `client.paseo` 相同。
-请在清理函数中释放你订阅的内容；当插件被停用、重新加载或移除，或者它的主机消失时，Paseo 会销毁该客户端，
+`useCorso()` 是你的插件唯一的 Corso 客户端，在每个界面中都与 setup 收到的 `client.corso` 相同。
+请在清理函数中释放你订阅的内容；当插件被停用、重新加载或移除，或者它的主机消失时，Corso 会销毁该客户端，
 并结束所有仍然打开的订阅。
 
 ```tsx
-import { usePaseo } from "@getpaseo/plugin/client";
+import { useCorso } from "@corso/plugin/client";
 import { useEffect, useState } from "react";
 import { Text } from "react-native";
 
 function ProjectChanges() {
-  const paseo = usePaseo();
+  const corso = useCorso();
   const [changes, setChanges] = useState(0);
   useEffect(() => {
-    const observation = paseo.observeEvents(["project.update"]);
+    const observation = corso.observeEvents(["project.update"]);
     observation.subscribe({ snapshot() {}, update: () => setChanges((count) => count + 1) });
     return () => void observation.release();
-  }, [paseo]);
+  }, [corso]);
   return <Text>{changes} project changes</Text>;
 }
 ```
 
 ```tsx
-import { type PluginSurfaceProps, usePaseo } from "@getpaseo/plugin/client";
+import { type PluginSurfaceProps, useCorso } from "@corso/plugin/client";
 import { Pressable, Text } from "react-native";
 
 function PullRequestAction({ theme }: PluginSurfaceProps) {
-  const paseo = usePaseo();
+  const corso = useCorso();
 
   async function createReviewWorkspace() {
-    const workspace = await paseo.workspaces.create({
+    const workspace = await corso.workspaces.create({
       title: "Review PR 42",
       source: {
         kind: "worktree",
@@ -4171,19 +4171,19 @@ function PullRequestAction({ theme }: PluginSurfaceProps) {
 }
 ```
 
-返回的 API 涵盖项目、工作区、Agent、终端、Provider 和 daemon 配置。其方法请参阅 [SDK API 参考](/docs/reference/sdk)。这里刻意没有连接生命周期方法，因为连接由 Paseo 负责。
+返回的 API 涵盖项目、工作区、Agent、终端、Provider 和 daemon 配置。其方法请参阅 [SDK API 参考](/docs/reference/sdk)。这里刻意没有连接生命周期方法，因为连接由 Corso 负责。
 
 如果要运行用户不需要看到的辅助任务，例如分类或摘要，请在已有工作区中把它创建为[后台 Agent](/docs/sdk/agents-and-workspaces#run-a-helper-as-a-background-agent)。
 
-如需唤醒 Agent 或发送后续消息而不中断正在运行的轮次，请调用 `paseo.agents.ref(agentId).send(message, { activeTurnBehavior: "queue" })`。省略 `activeTurnBehavior` 时，插件等非 Agent 调用方默认使用 `"interrupt"`。不支持非 Agent 排队的旧版主机即使在 Agent 空闲时也会拒绝 `{ activeTurnBehavior: "queue" }` 并返回更新主机错误。
+如需唤醒 Agent 或发送后续消息而不中断正在运行的轮次，请调用 `corso.agents.ref(agentId).send(message, { activeTurnBehavior: "queue" })`。省略 `activeTurnBehavior` 时，插件等非 Agent 调用方默认使用 `"interrupt"`。不支持非 Agent 排队的旧版主机即使在 Agent 空闲时也会拒绝 `{ activeTurnBehavior: "queue" }` 并返回更新主机错误。
 
 ### 发现主机并指定另一台主机 {#discover-hosts-and-target-another-host}
 
-使用 `useHosts()` 显示已配置的主机，并在操作回调中使用 `getPaseoClient(serverId)` 对其中一台主机
+使用 `useHosts()` 显示已配置的主机，并在操作回调中使用 `getCorsoClient(serverId)` 对其中一台主机
 执行 SDK 操作：
 
 ```tsx
-import { getPaseoClient, useHosts, type PluginSurfaceProps } from "@getpaseo/plugin/client";
+import { getCorsoClient, useHosts, type PluginSurfaceProps } from "@corso/plugin/client";
 import { useMemo, useState, type ReactElement } from "react";
 import { Pressable, Text, View } from "react-native";
 
@@ -4194,7 +4194,7 @@ export function HostAgents({ theme }: Pick<PluginSurfaceProps, "theme">): ReactE
 
   async function listAgents(serverId: string): Promise<void> {
     try {
-      const { entries } = await getPaseoClient(serverId).agents.list();
+      const { entries } = await getCorsoClient(serverId).agents.list();
       setResult(`${entries.length} agents`);
     } catch (error) {
       setResult(error instanceof Error ? error.message : String(error));
@@ -4227,39 +4227,39 @@ export function HostAgents({ theme }: Pick<PluginSurfaceProps, "theme">): ReactE
 
 | 摘要字段   | 类型或取值                                                   | 含义                                          |
 | ---------- | ------------------------------------------------------------ | --------------------------------------------- |
-| `serverId` | `string`                                                     | 传给 `getPaseoClient` 的 ID。                 |
+| `serverId` | `string`                                                     | 传给 `getCorsoClient` 的 ID。                 |
 | `label`    | `string`                                                     | 主机的显示名称。                              |
 | `status`   | `"idle"`、`"connecting"`、`"online"`、`"offline"`、`"error"` | 当前应用的连接状态。SDK 调用需要 `"online"`。 |
 
-`getPaseoClient(serverId: string): PaseoApi` 借用该主机已认证的应用连接。请在客户端入口代码或回调中
+`getCorsoClient(serverId: string): CorsoApi` 借用该主机已认证的应用连接。请在客户端入口代码或回调中
 调用它；它不会打开 socket，也不要求目标 daemon 上安装了该插件。在执行操作时再获取 API，以便使用当前的
 连接。
 | 事件或条件 | 结果与调用方的处理 |
 | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| 未知的主机 ID | 抛出 `Unknown Paseo host: <id>`；永远不会转到另一台主机。 |
-| 主机不在线 | 抛出 `Paseo host is disconnected: <id>`，通过保留的 API 发起的调用也是如此。请在主机上线后重试。 |
+| 未知的主机 ID | 抛出 `Unknown Corso host: <id>`；永远不会转到另一台主机。 |
+| 主机不在线 | 抛出 `Corso host is disconnected: <id>`，通过保留的 API 发起的调用也是如此。请在主机上线后重试。 |
 | 同一连接重新连接 | 保留的 API 在重新连接后仍然可用；观察会自动恢复。 |
-| 连接设置变化，或应用切换了连接（包括自动故障转移） | 旧的 API 被释放。请再次调用 `getPaseoClient(serverId)` 并重新创建订阅。 |
+| 连接设置变化，或应用切换了连接（包括自动故障转移） | 旧的 API 被释放。请再次调用 `getCorsoClient(serverId)` 并重新创建订阅。 |
 | 主机被移除 | 它的 API 被释放；被移除的 ID 变为未知。 |
 | `client.dispose()` | 释放该 API 及其观察。之后再调用获取函数会返回一个基于应用连接的新 API。再次销毁旧的 API 不会影响新 API 的使用。 |
 | 发起调用的插件被卸载 | 它借用的所有 API 和观察都会被释放，包括指向其他主机的那些。保留的句柄不能比该安装存活得更久。 |
-| 界面的主机选择发生变化 | `usePaseo()` 跟随所选的主机。显式获取的 API 保持其原来的目标。 |
+| 界面的主机选择发生变化 | `useCorso()` 跟随所选的主机。显式获取的 API 保持其原来的目标。 |
 
 你也可以通过普通的 SDK API 释放单个订阅。
 
 插件是受信任的应用代码；跨主机访问是有意设计的。摘要中不包含连接 URL 或凭据，借用的 API 也不提供连接
-生命周期控制。请参阅[主机 Agent 示例](https://github.com/getpaseo/paseo/tree/main/plugin-examples/hosts)。
+生命周期控制。请参阅[主机 Agent 示例](https://github.com/bbdyno/Corso/tree/main/plugin-examples/hosts)。
 
 ## 添加插件特有的后端行为 {#add-plugin-specific-backend-behavior}
 
-插件 RPC 只用于不属于普通 Paseo 操作的工作：读取厂商 API、访问 daemon 本地资源，或者让凭据不经过客户端。
+插件 RPC 只用于不属于普通 Corso 操作的工作：读取厂商 API、访问 daemon 本地资源，或者让凭据不经过客户端。
 
 用 Zod 定义一个契约，在子进程中处理它，并从界面中调用它：
 
 `shared/greeting.ts`：
 
 ```ts
-import { defineRpc } from "@getpaseo/plugin";
+import { defineRpc } from "@corso/plugin";
 import { z } from "zod";
 
 export const greeting = defineRpc({
@@ -4272,7 +4272,7 @@ export const greeting = defineRpc({
 `client/greeting.tsx`：
 
 ```tsx
-import { useRpc } from "@getpaseo/plugin/client";
+import { useRpc } from "@corso/plugin/client";
 import { greeting } from "../shared/greeting";
 
 export function GreetingButton() {
@@ -4285,7 +4285,7 @@ export function GreetingButton() {
 `server/greeting.ts`：
 
 ```ts
-import type { RpcInput } from "@getpaseo/plugin";
+import type { RpcInput } from "@corso/plugin";
 import { greeting } from "../shared/greeting";
 
 export function createGreeting({ name }: RpcInput<typeof greeting>) {
@@ -4296,7 +4296,7 @@ export function createGreeting({ name }: RpcInput<typeof greeting>) {
 `index.client.tsx`：
 
 ```ts
-import type { PluginClientContext } from "@getpaseo/plugin/client";
+import type { PluginClientContext } from "@corso/plugin/client";
 import { GreetingButton } from "./client/greeting";
 
 export default function contribute(client: PluginClientContext) {
@@ -4308,7 +4308,7 @@ export default function contribute(client: PluginClientContext) {
 `index.server.ts`：
 
 ```ts
-import type { PluginServerContext } from "@getpaseo/plugin/server";
+import type { PluginServerContext } from "@corso/plugin/server";
 import { createGreeting } from "./server/greeting";
 import { greeting } from "./shared/greeting";
 
@@ -4320,7 +4320,7 @@ export default function contribute(server: PluginServerContext) {
 
 输入和输出在两端都会校验。RPC 名称以小写字母开头，由小写字母、数字、点、连字符或下划线组成。`useRpc()` 返回一个带类型的异步函数。请求状态、缓存和变更请使用 TanStack Query。
 
-后端处理函数以 `{ paseo }` 的形式收到同样的 `PaseoApi`。RPC 和订阅处理函数中的 `context.paseo` 以调用方账户的身份运行，并且只在本次调用内有效：直到 RPC 处理函数返回，或订阅被释放。之后对它或对从它得到的句柄的调用会以 `Caller-scoped context.paseo cannot be used after its handler returned` 失败。后台定时器、webhook 等超出单次调用的工作请使用 `server.paseo`，它以插件自己的服务账户身份运行，并在插件停止时关闭。在插件代码订阅之前，它不会订阅时间线或目录事件。清理和时间线替换请遵循 [SDK 事件契约](/docs/sdk/providers-and-events)。后端代码可以使用 Node API 以及安装在插件目录中的依赖。
+后端处理函数以 `{ corso }` 的形式收到同样的 `CorsoApi`。RPC 和订阅处理函数中的 `context.corso` 以调用方账户的身份运行，并且只在本次调用内有效：直到 RPC 处理函数返回，或订阅被释放。之后对它或对从它得到的句柄的调用会以 `Caller-scoped context.corso cannot be used after its handler returned` 失败。后台定时器、webhook 等超出单次调用的工作请使用 `server.corso`，它以插件自己的服务账户身份运行，并在插件停止时关闭。在插件代码订阅之前，它不会订阅时间线或目录事件。清理和时间线替换请遵循 [SDK 事件契约](/docs/sdk/providers-and-events)。后端代码可以使用 Node API 以及安装在插件目录中的依赖。
 
 ## 从 daemon 推送事件 {#subscriptions}
 
@@ -4330,7 +4330,7 @@ export default function contribute(server: PluginServerContext) {
 
 ```ts
 // shared/diff.ts
-import { defineSubscription } from "@getpaseo/plugin";
+import { defineSubscription } from "@corso/plugin";
 import { z } from "zod";
 
 export const diffWatch = defineSubscription({
@@ -4340,7 +4340,7 @@ export const diffWatch = defineSubscription({
 });
 ```
 
-在 `index.server.ts` 中处理它。处理函数除了 `paseo`，还会收到 `push` 和一个中止 `signal`，并且可以返回一个清理函数：
+在 `index.server.ts` 中处理它。处理函数除了 `corso`，还会收到 `push` 和一个中止 `signal`，并且可以返回一个清理函数：
 
 ```ts
 server.handle(diffWatch, ({ cwd, from }, { push }) => {
@@ -4384,7 +4384,7 @@ RPC 和订阅共用一个名称空间；同一个名称同时注册为 RPC 和�
 
 当客户端释放订阅、卸载 hook、更改输入、断开连接，或者插件停止时，`signal` 会中止。中止之后的推送会被丢弃。`push` 会按契约校验事件，并在事件离开插件进程后兑现；在循环中 await 它可以控制生产者的速度。
 
-每个订阅者运行各自的处理函数。Paseo 不会在多个客户端之间共享同一个处理函数，也不会重放错过的事件：重新连接或重新加载插件之后，已挂载的界面会重新订阅，处理函数从头开始运行。多个订阅者需要同一个昂贵的监听器时，请在插件内部共享它。
+每个订阅者运行各自的处理函数。Corso 不会在多个客户端之间共享同一个处理函数，也不会重放错过的事件：重新连接或重新加载插件之后，已挂载的界面会重新订阅，处理函数从头开始运行。多个订阅者需要同一个昂贵的监听器时，请在插件内部共享它。
 
 `useSubscription` 返回一个以 `status` 区分的联合类型：
 
@@ -4458,7 +4458,7 @@ useSubscription(mediaStream, { source }, (bytes) => {
 
 ### 旧版主机 {#older-hosts}
 
-订阅和二进制 RPC 值需要主机声明支持。连接旧版主机时，`useSubscription` 会报告 `error` 并提示更新主机，`client.subscribe` 的 `ready` 会以同样的信息拒绝，带有 `Uint8Array` 输入或输出的 RPC 会失败。请把插件的 `requirements.paseo` 提高到包含订阅功能的版本。
+订阅和二进制 RPC 值需要主机声明支持。连接旧版主机时，`useSubscription` 会报告 `error` 并提示更新主机，`client.subscribe` 的 `ready` 会以同样的信息拒绝，带有 `Uint8Array` 输入或输出的 RPC 会失败。请把插件的 `requirements.corso` 提高到包含订阅功能的版本。
 
 ## 调试后端输出 {#debug-backend-output}
 
@@ -4469,24 +4469,24 @@ console.log("Refreshing issues");
 console.error("Issue refresh failed", error);
 ```
 
-当插件开始加载、就绪、开始停止以及已经停止时，Paseo 会添加 `[paseo]` 条目。它把编译和加载失败记录为
-stderr 条目，包括在插件子进程启动之前发生的失败。Paseo 还会捕获初始化、RPC 处理函数、清理以及进程失败
+当插件开始加载、就绪、开始停止以及已经停止时，Corso 会添加 `[corso]` 条目。它把编译和加载失败记录为
+stderr 条目，包括在插件子进程启动之前发生的失败。Corso 还会捕获初始化、RPC 处理函数、清理以及进程失败
 期间产生的输出。协议通信使用单独的通道，因此 `console.log()` 不会破坏插件 RPC。
 
 打开该插件的 **设置 → 插件 → Logs**，或者通过 daemon CLI 查看同一份最近的日志尾部：
 
 ```bash
-paseo plugin logs my-plugin
-paseo plugin logs my-plugin --json
-paseo --host <url> plugin logs my-plugin
+corso plugin logs my-plugin
+corso plugin logs my-plugin --json
+corso --host <url> plugin logs my-plugin
 ```
 
 该命令返回的是一份快照，而不会持续跟随实时输出。要查看更新的条目，请刷新设置视图或再次运行该命令。每个
 条目都包含时间戳、stdout 或 stderr 流、序号和消息。
 
-Paseo 在内存中为每个插件最多保留 500 个条目和 256 KiB。单行最多 16 KiB。重新加载、停用、编译失败、
+Corso 在内存中为每个插件最多保留 500 个条目和 256 KiB。单行最多 16 KiB。重新加载、停用、编译失败、
 初始化失败和进程失败都会保留日志尾部。移除插件会清空它，daemon 重启则会开始新的日志尾部。结构化的副本
-也会写入位于 `$PASEO_HOME/daemon.log` 的 daemon 日志。
+也会写入位于 `$CORSO_HOME/daemon.log` 的 daemon 日志。
 
 只有 daemon 端的输出会被捕获。客户端界面的日志留在应用运行时中。不要记录凭据、访问令牌或其他机密：已连接
 的用户可以读取保留的日志尾部，而 daemon 日志会把它持久保存。
@@ -4498,7 +4498,7 @@ Paseo 在内存中为每个插件最多保留 500 个条目和 256 KiB。单行�
 `shared/issues.ts`：
 
 ```ts
-import { defineAttachmentSource, defineRpc } from "@getpaseo/plugin";
+import { defineAttachmentSource, defineRpc } from "@corso/plugin";
 import { z } from "zod";
 
 export const searchIssues = defineRpc({
@@ -4532,7 +4532,7 @@ export const issues = defineAttachmentSource({
 `server/issues.ts`：
 
 ```ts
-import type { RpcInput } from "@getpaseo/plugin";
+import type { RpcInput } from "@corso/plugin";
 import { searchIssues } from "../shared/issues";
 
 export function search({ query }: RpcInput<typeof searchIssues>) {
@@ -4543,7 +4543,7 @@ export function search({ query }: RpcInput<typeof searchIssues>) {
 `index.client.tsx`：
 
 ```ts
-import type { PluginClientContext } from "@getpaseo/plugin/client";
+import type { PluginClientContext } from "@corso/plugin/client";
 import { issues } from "./shared/issues";
 
 export default function contribute(client: PluginClientContext) {
@@ -4555,7 +4555,7 @@ export default function contribute(client: PluginClientContext) {
 `index.server.ts`：
 
 ```ts
-import type { PluginServerContext } from "@getpaseo/plugin/server";
+import type { PluginServerContext } from "@corso/plugin/server";
 import { search } from "./server/issues";
 import { searchIssues } from "./shared/issues";
 
@@ -4565,11 +4565,11 @@ export default function contribute(server: PluginServerContext) {
 }
 ```
 
-Composer 菜单、搜索选择器、选中后的胶囊、草稿状态和提交都由 Paseo 负责。`text` 的值就是发送给 Agent 的完整快照。`icon` 是 Lucide 名称或 `{ svg }`；参见[图标](#icons)。
+Composer 菜单、搜索选择器、选中后的胶囊、草稿状态和提交都由 Corso 负责。`text` 的值就是发送给 Agent 的完整快照。`icon` 是 Lucide 名称或 `{ svg }`；参见[图标](#icons)。
 
 ## 主机与生命周期 {#hosts-and-lifecycle}
 
-插件按 daemon 安装。当同一个贡献存在于多台已连接的主机上时，Paseo 只显示一个侧边栏项，并添加一个主机选择器。所选的主机提供插件包、Paseo API、RPC 传输以及查询缓存。当所选主机离线时，调用永远不会转到另一台主机。
+插件按 daemon 安装。当同一个贡献存在于多台已连接的主机上时，Corso 只显示一个侧边栏项，并添加一个主机选择器。所选的主机提供插件包、Corso API、RPC 传输以及查询缓存。当所选主机离线时，调用永远不会转到另一台主机。
 
 附件来源仍然限定在各个 Composer 所在的主机上。
 
@@ -4588,8 +4588,8 @@ Composer 菜单、搜索选择器、选中后的胶囊、草稿状态和提交�
 
 ## 插件来源 {#plugin-sources}
 
-把以下来源标识之一粘贴到 **设置 → 插件** 中，或者传给 `paseo plugin install`。
-`paseo plugin add <source>` 和 `paseo plugin install <source>` 互为别名。CLI 从你当前的工作目录解析
+把以下来源标识之一粘贴到 **设置 → 插件** 中，或者传给 `corso plugin install`。
+`corso plugin add <source>` 和 `corso plugin install <source>` 互为别名。CLI 从你当前的工作目录解析
 相对目录路径，并把 `~` 展开为你本地的主目录，同时保留任何 `:plugin/path` 后缀。使用 `--host` 时，请使用
 daemon 主机上存在的绝对路径；插件文件在那台主机上读取，CLI 永远不会上传它们。在设置中输入的路径相对于
 daemon 的工作目录解析，`~` 会展开为 daemon 的主目录。
@@ -4597,10 +4597,10 @@ daemon 的工作目录解析，`~` 会展开为 daemon 的主目录。
 | 来源               | 接受的形式                                                  | 示例                                          |
 | ------------------ | ----------------------------------------------------------- | --------------------------------------------- |
 | 插件注册表         | `owner/slug` 或 `host/owner/slug`                           | `acme/review`                                 |
-| 主机目录           | daemon 主机上的绝对或相对路径                               | `/srv/paseo/plugins/review`                   |
-| GitHub 仓库        | `git:owner/repository` 或 `github:owner/repository`         | `github:acme/paseo-review`                    |
+| 主机目录           | daemon 主机上的绝对或相对路径                               | `/srv/corso/plugins/review`                   |
+| GitHub 仓库        | `git:owner/repository` 或 `github:owner/repository`         | `github:acme/corso-review`                    |
 | Git 仓库           | `git:<URL 或 SCP 来源>`；对于 URL 和 SCP 来源，前缀可以省略 | `git:https://git.example.com/acme/review.git` |
-| npm 包             | `npm:<name>[@<版本、标签或范围>]`；`npm:` 可以省略          | `npm:@acme/paseo-review@^1.2.0`               |
+| npm 包             | `npm:<name>[@<版本、标签或范围>]`；`npm:` 可以省略          | `npm:@acme/corso-review@^1.2.0`               |
 | 来源根目录下的插件 | 在目录、Git 或 npm 来源后追加 `:relative/plugin/path`       | `github:acme/monorepo:plugins/review`         |
 
 Git URL 使用 `https://`、`http://`、`ssh://`、`git://` 或 `file://`。SCP 来源使用 `user@host:path`。
@@ -4613,7 +4613,7 @@ npm 名称是小写的无作用域 `name` 或有作用域的 `@scope/name`。每
 `npm:` 前缀（`npm:review@1.2.0:nested`）；没有前缀时，`user@host:path` 是一个 SCP Git 来源。所选的版本、
 标签或范围由包注册表校验。
 
-Paseo 按以下顺序解析标识：
+Corso 按以下顺序解析标识：
 
 1. 裸的 `owner/slug` 是注册表 ID；本地目录来源是 `.` 或 `..`，或者以 `./`、`../`、`.\`、`..\`、`/`、`~`、Windows 盘符（`C:\` 或 `C:/`）或 UNC（`\\server\share`）前缀开头。
 2. 否则，在解析子目录后缀之前，先识别 `npm:`、`github:` 或 `git:`。
@@ -4625,30 +4625,30 @@ Paseo 按以下顺序解析标识：
    来源按 Git 解析。`github:` 要求 `owner/repository` 简写；`git:` 既接受简写，也接受 URL 和 SCP 来源。
 5. 剩下的 npm 包名及其可选的选择器通过主机的注册表解析。其他任何内容都会被拒绝。
 
-默认注册表是 `https://plugins.paseo.sh`。浏览[已发布的插件](https://paseo.sh/plugins)，并用
-`paseo plugin add owner/slug` 安装。注册表记录决定修订版本和插件路径。显式的 GitHub 简写请使用
-`git:owner/repository`，或者使用完整的 Git URL。设置 `PASEO_PLUGIN_REGISTRY` 可以使用自托管的默认 URL，
+默认注册表是 `https://plugins.corso.invalid`。浏览[已发布的插件](https://corso.invalid/plugins)，并用
+`corso plugin add owner/slug` 安装。注册表记录决定修订版本和插件路径。显式的 GitHub 简写请使用
+`git:owner/repository`，或者使用完整的 Git URL。设置 `CORSO_PLUGIN_REGISTRY` 可以使用自托管的默认 URL，
 包括路径前缀。私有注册表的凭据在 daemon 配置中使用
 `pluginRegistries: { "host": { "authorization": "Bearer token" } }`。修改这些启动设置后请重启 daemon。
 凭据只会发送给该注册表，永远不会发送给制品主机或重定向目标。当默认值变化时，已安装的插件保留它们记录的
 来源和注册表 URL。
 
-目录查找在 daemon 主机上进行。应用使用 `paseo-plugin.json` 中的 ID；CLI 接受 `--id <runtime-id>` 来覆盖它。
+目录查找在 daemon 主机上进行。应用使用 `corso-plugin.json` 中的 ID；CLI 接受 `--id <runtime-id>` 来覆盖它。
 已存在的安装 ID 会被拒绝，并且不会改变它的启用状态或文件。
 
 ```bash
-paseo plugin install /srv/paseo/plugins/review
-paseo plugin install github:acme/paseo-review
-paseo plugin install git:https://git.example.com:8443/acme/monorepo.git:plugins/review --ref main
-paseo plugin install git@git.example.com:acme/review.git
-paseo plugin install file:///srv/repos/monorepo:plugins/review
-paseo plugin install npm:paseo-review@1.2.0
-paseo plugin install npm:@acme/paseo-review@next
-paseo plugin install 'npm:@acme/paseo-review@>=1.2.0 <2.0.0' --id review-staging
-paseo plugin install npm:@acme/plugins@^1.2.0:plugins/review
+corso plugin install /srv/corso/plugins/review
+corso plugin install github:acme/corso-review
+corso plugin install git:https://git.example.com:8443/acme/monorepo.git:plugins/review --ref main
+corso plugin install git@git.example.com:acme/review.git
+corso plugin install file:///srv/repos/monorepo:plugins/review
+corso plugin install npm:corso-review@1.2.0
+corso plugin install npm:@acme/corso-review@next
+corso plugin install 'npm:@acme/corso-review@>=1.2.0 <2.0.0' --id review-staging
+corso plugin install npm:@acme/plugins@^1.2.0:plugins/review
 ```
 
-`--ref` 只适用于 Git，接受用于这次安装的分支、标签或提交。没有它时，Paseo 安装远程的默认 HEAD。安装时的
+`--ref` 只适用于 Git，接受用于这次安装的分支、标签或提交。没有它时，Corso 安装远程的默认 HEAD。安装时的
 选择器不会约束之后的更新。旧版的 `--path relative/plugin/path` 选项等同于子目录后缀，对 npm 也是如此。
 
 ### npm 安装与发布 {#npm-installation-and-publishing}
@@ -4670,28 +4670,28 @@ daemon 在一个隔离的目录中安装每个候选包及其生产依赖。激�
 ## CLI 参考 {#cli-reference}
 
 ```bash
-paseo plugin init /absolute/path/to/plugin
-paseo plugin init /absolute/path/to/plugin --server-only
-paseo plugin install /absolute/path/to/plugin
-paseo plugin install /absolute/path/to/plugin --id another-runtime-id
-paseo plugin add owner/slug
-paseo plugin add git:owner/repository
-paseo plugin add https://git.example.com/owner/repository.git --ref main
-paseo plugin add git:owner/monorepo:plugins/review
-paseo plugin ls [id]
-paseo plugin update <id>
-paseo plugin update --all --check
-paseo plugin update --all --yes
-paseo plugin update my-plugin --version 1.2.0
-paseo plugin update my-plugin --ref v2
-paseo plugin reload my-plugin
-paseo plugin logs my-plugin
-paseo plugin disable my-plugin
-paseo plugin enable my-plugin
-paseo plugin require my-plugin
-paseo plugin unrequire my-plugin
-paseo plugin unrequire my-plugin --offline
-paseo plugin remove my-plugin
+corso plugin init /absolute/path/to/plugin
+corso plugin init /absolute/path/to/plugin --server-only
+corso plugin install /absolute/path/to/plugin
+corso plugin install /absolute/path/to/plugin --id another-runtime-id
+corso plugin add owner/slug
+corso plugin add git:owner/repository
+corso plugin add https://git.example.com/owner/repository.git --ref main
+corso plugin add git:owner/monorepo:plugins/review
+corso plugin ls [id]
+corso plugin update <id>
+corso plugin update --all --check
+corso plugin update --all --yes
+corso plugin update my-plugin --version 1.2.0
+corso plugin update my-plugin --ref v2
+corso plugin reload my-plugin
+corso plugin logs my-plugin
+corso plugin disable my-plugin
+corso plugin enable my-plugin
+corso plugin require my-plugin
+corso plugin unrequire my-plugin
+corso plugin unrequire my-plugin --offline
+corso plugin remove my-plugin
 ```
 
 `ls` 和设置页面显示来源标识和当前安装的修订版本，而不会联系远程。标识包含所选的子目录，不包含安装时的
@@ -4718,20 +4718,20 @@ JSON 模式和非交互的普通更新需要 `--yes`。
 当目标不是 CLI 的默认 daemon 时，请把 `--host <url>` 放在管理命令之前。`remove` 永远不会删除目录来源；对于
 Git 和 npm 来源，它会删除托管文件。安装时的 `--id` 就是运行时 ID，允许同一个目录或仓库被安装多次。
 
-> **信任你添加的每一个插件。** `paseo plugin add` 和 `paseo plugin install` 的意思是“我信任这个代码库”。服务端代码和准备命令在 daemon 主机上以 daemon 用户的权限在沙箱外运行；客户端贡献在 Paseo 内部运行。依赖和未来的更新也属于这个决定的一部分。使用全局 `--host` 选项时，命令在远程 daemon 主机上运行。
+> **信任你添加的每一个插件。** `corso plugin add` 和 `corso plugin install` 的意思是“我信任这个代码库”。服务端代码和准备命令在 daemon 主机上以 daemon 用户的权限在沙箱外运行；客户端贡献在 Corso 内部运行。依赖和未来的更新也属于这个决定的一部分。使用全局 `--host` 选项时，命令在远程 daemon 主机上运行。
 
-大多数插件应省略 `build`。只有当暂存的检出必须安装 Paseo 未提供的依赖、生成源代码或资源，或者执行其他必需的
+大多数插件应省略 `build`。只有当暂存的检出必须安装 Corso 未提供的依赖、生成源代码或资源，或者执行其他必需的
 准备步骤时，才使用它：
 
 ```json
 {
   "id": "review",
-  "requirements": { "paseo": ">=0.8.0" },
+  "requirements": { "corso": ">=0.8.0" },
   "build": [["npm", "ci", "--omit=dev"]]
 }
 ```
 
-`build` 是一个由非空 argv 数组组成的列表。在解析出确切的提交和 manifest 之后，Paseo 从暂存的插件目录中直接
+`build` 是一个由非空 argv 数组组成的列表。在解析出确切的提交和 manifest 之后，Corso 从暂存的插件目录中直接
 运行每个可执行文件，不经过 shell。它永远不会从 lockfile 推断包管理器或命令。安装和更新都会在校验、编译、激活
 或替换之前运行 `build`。失败的命令会报告其输出、丢弃候选包，并保持已安装/正在运行的版本不变。daemon 日志会
 记录每条命令及其输出；使用全局 `--host` 选项时，命令在该 daemon 主机上执行。
@@ -4741,25 +4741,25 @@ Git 和 npm 来源，它会删除托管文件。安装时的 `--id` 就是运行
 
 daemon 级别的 **启用插件** 开关位于 **设置 → 插件** 下。只有当这个开关和插件自身的启用状态都打开时，已配置的插件才会运行，否则它会保持 `disabled`。
 
-这个开关是 `config.json` 中根级的 `pluginsEnabled` 字段。修改后请运行 `paseo reload --json`。启用会启动所有自身 `enabled` 值不为 `false` 的已配置插件；停用会拆除所有插件。不需要重启 daemon。手动编辑的插件来源条目不会被重新加载；这些请使用插件生命周期命令。
+这个开关是 `config.json` 中根级的 `pluginsEnabled` 字段。修改后请运行 `corso reload --json`。启用会启动所有自身 `enabled` 值不为 `false` 的已配置插件；停用会拆除所有插件。不需要重启 daemon。手动编辑的插件来源条目不会被重新加载；这些请使用插件生命周期命令。
 
 ## 必需插件 {#required-plugins}
 
-如果 daemon 不能在缺少某个插件的情况下运行（例如提供启动包装沙盒的插件），可以将该已安装且正在运行的插件设为必需插件。在 **设置 → 插件** 中打开该插件的三点菜单并切换 **必需**，运行 `paseo plugin require <id>`，或在 `config.json` 的 `plugins` 条目中加入 `"required": true`。
+如果 daemon 不能在缺少某个插件的情况下运行（例如提供启动包装沙盒的插件），可以将该已安装且正在运行的插件设为必需插件。在 **设置 → 插件** 中打开该插件的三点菜单并切换 **必需**，运行 `corso plugin require <id>`，或在 `config.json` 的 `plugins` 条目中加入 `"required": true`。
 
 - **启动**：如果 `pluginsEnabled` 不为 `true`，或者任何已启用的必需插件编译、加载或初始化失败，daemon 会拒绝启动。定时任务会等待插件启动完成后再派发。
 - **运行时**：如果正在运行的必需插件意外退出，daemon 会关闭已打开的 Agent 和终端，并以非零退出码停止，且不会自动重启。
-- **重新加载与更新**：重新加载必需插件前，Paseo 会先编译并校验磁盘上的源码，再停止正在运行的进程。如果旧进程停止后新进程仍无法启动，daemon 会停止运行以保持 fail-closed。
+- **重新加载与更新**：重新加载必需插件前，Corso 会先编译并校验磁盘上的源码，再停止正在运行的进程。如果旧进程停止后新进程仍无法启动，daemon 会停止运行以保持 fail-closed。
 - **主动更改**：停用或移除必需插件会清除其 `required` 标记并正常停止插件，不会停止 daemon。当存在已启用的必需插件时，关闭 `pluginsEnabled` 会被拒绝。
-- **离线恢复**：如果必需插件导致 daemon 无法启动，请先修复该插件，或者运行 `paseo plugin unrequire <id> --offline`（或在 `config.json` 中移除 `"required": true`），然后再启动 daemon。
+- **离线恢复**：如果必需插件导致 daemon 无法启动，请先修复该插件，或者运行 `corso plugin unrequire <id> --offline`（或在 `config.json` 中移除 `"required": true`），然后再启动 daemon。
 
 ## 加载失败 {#load-failures}
 
-使用 `paseo plugin ls` 读取当前的状态和错误。
+使用 `corso plugin ls` 读取当前的状态和错误。
 
 | 症状                                                                  | 检查                                                                                                                           |
 | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `This plugin was made for an older version of Paseo`                  | 目录中只有 `index.ts` 入口。请改用 `index.client.tsx` 和/或 `index.server.ts`。                                                |
+| `This plugin was made for an older version of Corso`                  | 目录中只有 `index.ts` 入口。请改用 `index.client.tsx` 和/或 `index.server.ts`。                                                |
 | `Plugin entry points are missing`                                     | 不存在名称完全一致的 `index.client.tsx` 或 `index.server.ts`。                                                                 |
 | `server-only module cannot be imported into the plugin client bundle` | 客户端代码导入了 `server/`。把这部分工作移到 RPC 之后，并从 `shared/` 导入它的契约。                                           |
 | `client-only module cannot be imported into the plugin server bundle` | 服务端代码导入了 `client/`。改为从 `index.client.tsx` 注册该贡献。                                                             |
@@ -4767,6 +4767,6 @@ daemon 级别的 **启用插件** 开关位于 **设置 → 插件** 下。只�
 | 侧边栏项缺失                                                          | 确认插件处于 `running` 状态，该项没有在 **设置 → 侧边栏** 中被隐藏，它的组件没有抛出错误，并且客户端连接的是该安装所在的主机。 |
 | 客户端模块不可用                                                      | 只导入上面列出的、由宿主提供的客户端模块。                                                                                     |
 | RPC 被拒绝                                                            | 检查两个 Zod schema 以及 daemon 端处理函数的错误。                                                                             |
-| 修改后的代码没有生效                                                  | 运行 `npm run typecheck`，然后运行 `paseo plugin reload <id>`。                                                                |
-| 重新加载失败                                                          | 读取 `paseo plugin ls` 和 `paseo plugin logs <id>`，修复源代码错误后再重新加载；Paseo 不会恢复之前的插件包。                   |
-| 插件意外退出                                                          | 读取 `paseo plugin logs <id>`，查看保留的初始化、清理、stderr 以及最终崩溃的输出。                                             |
+| 修改后的代码没有生效                                                  | 运行 `npm run typecheck`，然后运行 `corso plugin reload <id>`。                                                                |
+| 重新加载失败                                                          | 读取 `corso plugin ls` 和 `corso plugin logs <id>`，修复源代码错误后再重新加载；Corso 不会恢复之前的插件包。                   |
+| 插件意外退出                                                          | 读取 `corso plugin logs <id>`，查看保留的初始化、清理、stderr 以及最终崩溃的输出。                                             |

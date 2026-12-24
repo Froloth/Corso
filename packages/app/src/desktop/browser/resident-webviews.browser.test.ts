@@ -20,7 +20,7 @@ import {
   takeCommandCenterFocusRestoreElement,
 } from "../../utils/command-center-focus-restore";
 
-const RESIDENT_HOST_ID = "paseo-browser-resident-webviews";
+const RESIDENT_HOST_ID = "corso-browser-resident-webviews";
 const attachedBrowsers: Array<{
   browserId: string;
   serverId: string;
@@ -41,7 +41,7 @@ function ensureTestBrowser(input: {
   url: string;
 }): HTMLElement | null {
   return ensureResidentBrowserWebview({
-    partition: "persist:paseo-browser",
+    partition: "persist:corso-browser",
     serverId: "server-a",
     ...input,
     profileHost,
@@ -53,7 +53,7 @@ function prepareTestBrowser(
   input: { browserId: string; serverId?: string; workspaceId: string; initialUrl?: string | null },
 ): void {
   prepareBrowserWebview(webview, {
-    partition: "persist:paseo-browser",
+    partition: "persist:corso-browser",
     serverId: "server-a",
     ...input,
     profileHost,
@@ -241,11 +241,11 @@ describe("resident browser webviews", () => {
     expect(webview.parentElement.style.height).toBe("600px");
   });
 
-  it("uses a browser user agent without Electron or Paseo tokens", () => {
+  it("uses a browser user agent without Electron or Corso tokens", () => {
     const userAgent = vi
       .spyOn(navigator, "userAgent", "get")
       .mockReturnValue(
-        "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36 Paseo/0.20.3 Electron/44.2.0",
+        "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36 Corso/0.20.3 Electron/44.2.0",
       );
     const webview = document.createElement("webview");
 
@@ -273,8 +273,8 @@ describe("resident browser webviews", () => {
 
     expect(webview).not.toBeNull();
     expect(webview?.isConnected).toBe(true);
-    expect(webview?.getAttribute("data-paseo-browser-id")).toBe("browser-agent");
-    expect(webview?.getAttribute("partition")).toBe("persist:paseo-browser");
+    expect(webview?.getAttribute("data-corso-browser-id")).toBe("browser-agent");
+    expect(webview?.getAttribute("partition")).toBe("persist:corso-browser");
     expect((webview as HTMLUnknownElement & { src?: string })?.src).toContain(
       "https://example.com",
     );
@@ -291,10 +291,10 @@ describe("resident browser webviews", () => {
       profileHost,
     };
     const first = ensureTestBrowser(input);
-    expect(ensureResidentBrowserWebview({ ...input, partition: "persist:paseo-browser" })).toBe(
+    expect(ensureResidentBrowserWebview({ ...input, partition: "persist:corso-browser" })).toBe(
       first,
     );
-    const partition = "persist:paseo-profile-work";
+    const partition = "persist:corso-profile-work";
     const replaced = ensureResidentBrowserWebview({ ...input, partition });
     expect(replaced).not.toBe(first);
     expect(first?.isConnected).toBe(false);
@@ -331,21 +331,21 @@ describe("resident browser webviews", () => {
     expect(attachedBrowsers).toHaveLength(1);
     await vi.waitFor(() => expect(attachedBrowsers).toHaveLength(2));
 
-    expect(firstWebview.getAttribute("partition")).toBe("persist:paseo-browser");
-    expect(secondWebview.getAttribute("partition")).toBe("persist:paseo-browser");
+    expect(firstWebview.getAttribute("partition")).toBe("persist:corso-browser");
+    expect(secondWebview.getAttribute("partition")).toBe("persist:corso-browser");
     expect(attachedBrowsers).toEqual([
       {
         browserId: "browser-first",
         serverId: "server-a",
         workspaceId: "workspace-a",
-        partition: "persist:paseo-browser",
+        partition: "persist:corso-browser",
         webContentsId: 101,
       },
       {
         browserId: "browser-second",
         serverId: "server-a",
         workspaceId: "workspace-b",
-        partition: "persist:paseo-browser",
+        partition: "persist:corso-browser",
         webContentsId: 202,
       },
     ]);

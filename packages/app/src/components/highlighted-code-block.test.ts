@@ -46,7 +46,7 @@ describe("fenceLanguageToExtension", () => {
       ["lua", "local x = 1"],
       ["gradle", 'id "java"'],
       ["scala", "val x = 1"],
-      ["cmake", "project(Paseo)"],
+      ["cmake", "project(Corso)"],
       ["ini", "[section]\nkey = value"],
       ["r", "x <- function(a) a"],
       ["toml", '[server]\nhost = "localhost"'],

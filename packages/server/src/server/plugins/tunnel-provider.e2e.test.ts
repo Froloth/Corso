@@ -6,12 +6,12 @@ import type {
   SessionOutboundMessage,
   TunnelExposure,
   TunnelProviderInfo,
-} from "@getpaseo/protocol/messages";
+} from "@corso/protocol/messages";
 import { afterEach, describe, expect, test } from "vitest";
 import { resolveDaemonVersion } from "../daemon-version.js";
 import { BuiltinPluginLoader } from "./builtin/index.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
-import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestCorsoDaemon } from "../test-utils/corso-daemon.js";
 
 const roots: string[] = [];
 
@@ -24,19 +24,19 @@ async function writeTunnelPlugin(options: {
   providerId: string;
   markerFile: string;
 }): Promise<string> {
-  const dir = await mkdtemp(path.join(tmpdir(), `paseo-${options.pluginId}-`));
+  const dir = await mkdtemp(path.join(tmpdir(), `corso-${options.pluginId}-`));
   roots.push(dir);
   await writeFile(
-    path.join(dir, "paseo-plugin.json"),
+    path.join(dir, "corso-plugin.json"),
     JSON.stringify({
       id: options.pluginId,
-      requirements: { paseo: `>=${resolveDaemonVersion(import.meta.url)}` },
+      requirements: { corso: `>=${resolveDaemonVersion(import.meta.url)}` },
     }),
   );
   await writeFile(
     path.join(dir, "index.server.ts"),
     `import { appendFileSync } from "node:fs";
-import type { PluginServerContext } from "@getpaseo/plugin/server";
+import type { PluginServerContext } from "@corso/plugin/server";
 
 const markerFile = ${JSON.stringify(options.markerFile)};
 
@@ -117,11 +117,11 @@ function sendRpc<TResponseType extends SessionOutboundMessage["type"]>(
 
 describe("pluggable tunnel providers E2E", () => {
   test("runs a custom tunnel provider in a plugin subprocess, streams lifecycle events, aborts cleanly, and tears down on reload and disable", async () => {
-    const markerDir = await mkdtemp(path.join(tmpdir(), "paseo-tunnel-markers-"));
+    const markerDir = await mkdtemp(path.join(tmpdir(), "corso-tunnel-markers-"));
     roots.push(markerDir);
     const markerFile = path.join(markerDir, "events.log");
 
-    const daemon = await createTestPaseoDaemon();
+    const daemon = await createTestCorsoDaemon();
     const client = new DaemonClient({
       url: `ws://127.0.0.1:${daemon.port}/ws`,
       appVersion: "0.18.0",
@@ -278,11 +278,11 @@ describe("pluggable tunnel providers E2E", () => {
   }, 60_000);
 
   test("enforces tunnel.manage for mutating tunnel RPCs and daemon.read for read RPCs", async () => {
-    const markerDir = await mkdtemp(path.join(tmpdir(), "paseo-tunnel-auth-"));
+    const markerDir = await mkdtemp(path.join(tmpdir(), "corso-tunnel-auth-"));
     roots.push(markerDir);
     const markerFile = path.join(markerDir, "events.log");
 
-    const daemon = await createTestPaseoDaemon();
+    const daemon = await createTestCorsoDaemon();
     const owner = new DaemonClient({
       url: `ws://127.0.0.1:${daemon.port}/ws`,
       appVersion: "0.18.0",
@@ -402,7 +402,7 @@ describe("pluggable tunnel providers E2E", () => {
   }, 60_000);
 
   test("boots built-in cloudflared-tunnel and tailscale-funnel plugins cleanly without credentials", async () => {
-    const daemon = await createTestPaseoDaemon({
+    const daemon = await createTestCorsoDaemon({
       pluginsEnabled: false,
       builtinPlugins: new BuiltinPluginLoader(undefined, [
         "cloudflared-tunnel",

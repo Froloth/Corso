@@ -1,21 +1,21 @@
 import { isDeepStrictEqual } from "node:util";
-import type { ToolPolicy, ToolRef } from "@getpaseo/protocol/agent-types";
+import type { ToolPolicy, ToolRef } from "@corso/protocol/agent-types";
 
-import { PASEO_MCP_SERVER_NAME } from "./agent/runtime-mcp-config.js";
+import { CORSO_MCP_SERVER_NAME } from "./agent/runtime-mcp-config.js";
 
 // The speak tool as providers ask about it: over MCP, as a native tool, and as OpenCode names it.
 const VOICE_SPEAK_TOOLS: ToolRef[] = [
-  { kind: "mcp", server: PASEO_MCP_SERVER_NAME, tool: "speak" },
+  { kind: "mcp", server: CORSO_MCP_SERVER_NAME, tool: "speak" },
   { kind: "tool", name: "speak" },
-  { kind: "tool", name: "paseo_speak" },
+  { kind: "tool", name: "corso_speak" },
 ];
 
-const VOICE_PROMPT_BLOCK_START = "<paseo_voice_mode>";
-const VOICE_PROMPT_BLOCK_END = "</paseo_voice_mode>";
+const VOICE_PROMPT_BLOCK_START = "<corso_voice_mode>";
+const VOICE_PROMPT_BLOCK_END = "</corso_voice_mode>";
 
 const VOICE_AGENT_SYSTEM_INSTRUCTION = [
-  "Paseo voice mode is now on.",
-  "You are the Paseo voice assistant.",
+  "Corso voice mode is now on.",
+  "You are the Corso voice assistant.",
   "The user cannot see your chat messages or tool calls.",
   "Always use the speak tool for all user-facing communication.",
   "Before calling any non-speak tool, first call speak with a short acknowledgement of what you heard and what you will do next.",
@@ -27,8 +27,8 @@ const VOICE_AGENT_SYSTEM_INSTRUCTION = [
 ].join(" ");
 
 const VOICE_AGENT_DISABLED_INSTRUCTION = [
-  "Paseo voice mode is now off.",
-  "Ignore any earlier Paseo voice mode instructions in this thread.",
+  "Corso voice mode is now off.",
+  "Ignore any earlier Corso voice mode instructions in this thread.",
 ].join(" ");
 
 function escapeRegExp(value: string): string {

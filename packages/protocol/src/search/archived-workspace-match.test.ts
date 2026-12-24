@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { matchArchivedWorkspace } from "./archived-workspace-match.js";
 
-const NAMES = ["Billing dashboard", "paseo", "main"];
+const NAMES = ["Billing dashboard", "corso", "main"];
 
 function agent(title: string | null) {
   return { title };

@@ -32,7 +32,7 @@ const FILE_DIRECTORY =
 
 const SAMPLE_FILES = [
   { path: "README.md", content: "# Command Center Sub-lists\n" },
-  { path: "package.json", content: '{"name":"paseo-demo"}\n' },
+  { path: "package.json", content: '{"name":"corso-demo"}\n' },
   {
     path: "packages/app/src/command-center/sublist.ts",
     content: "export const COMMAND_CENTER_FILES_SUBLIST_ID = 'files';\n",
@@ -48,7 +48,7 @@ test.use({
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/145.0 Safari/537.36",
 });
 
-function paseoSizedFiles(): Array<{ path: string; content: string }> {
+function corsoSizedFiles(): Array<{ path: string; content: string }> {
   const files = Array.from({ length: 120 }, (_, index) => ({
     path: `packages/app/src/features/feature-${String(index).padStart(3, "0")}/index.ts`,
     content: `export const feature${index} = ${index};\n`,
@@ -229,8 +229,8 @@ test.describe("Command Center search, tabs, sublists, and scroll", () => {
     test.setTimeout(120_000);
     const seeded = await seedWorkspace({
       repoPrefix: "command-center-file-search-",
-      title: "Paseo-shaped file search",
-      repo: { files: paseoSizedFiles() },
+      title: "Corso-shaped file search",
+      repo: { files: corsoSizedFiles() },
     });
 
     try {
@@ -402,7 +402,7 @@ test.describe("Command Center search, tabs, sublists, and scroll", () => {
     const seeded = await seedWorkspace({
       repoPrefix: "command-center-delayed-scroll-",
       title: "Delayed file search scroll",
-      repo: { files: paseoSizedFiles() },
+      repo: { files: corsoSizedFiles() },
     });
     try {
       const gate = await installDaemonWebSocketGate(page);

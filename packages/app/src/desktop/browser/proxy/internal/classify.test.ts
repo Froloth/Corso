@@ -31,11 +31,11 @@ describe("loopback URL classification", () => {
 
   it("matches only http/https loopback URLs", () => {
     expect(isLoopbackBrowserUrl("http://localhost:5173")).toBe(true);
-    expect(isLoopbackBrowserUrl("https://app.localhost:6767/dashboard")).toBe(true);
+    expect(isLoopbackBrowserUrl("https://app.localhost:7373/dashboard")).toBe(true);
     expect(isLoopbackBrowserUrl("http://127.0.0.1:3000/api")).toBe(true);
     expect(isLoopbackBrowserUrl("http://[::1]:8080")).toBe(true);
 
-    expect(isLoopbackBrowserUrl("https://github.com/getpaseo/paseo")).toBe(false);
+    expect(isLoopbackBrowserUrl("https://github.com/bbdyno/Corso")).toBe(false);
     expect(isLoopbackBrowserUrl("http://10.0.0.5:3000")).toBe(false);
     expect(isLoopbackBrowserUrl("ws://localhost:3000")).toBe(false);
     expect(isLoopbackBrowserUrl("not-a-url")).toBe(false);
@@ -44,31 +44,31 @@ describe("loopback URL classification", () => {
 
 describe("classifyHostBrowserRouting", () => {
   const remoteTcp: HostConnection = {
-    id: "direct:10.0.0.5:6767",
+    id: "direct:10.0.0.5:7373",
     type: "directTcp",
-    endpoint: "10.0.0.5:6767",
+    endpoint: "10.0.0.5:7373",
   };
   const localTcp: HostConnection = {
-    id: "direct:127.0.0.1:6767",
+    id: "direct:127.0.0.1:7373",
     type: "directTcp",
-    endpoint: "127.0.0.1:6767",
+    endpoint: "127.0.0.1:7373",
   };
   const localSocket: HostConnection = {
-    id: "socket:/tmp/paseo.sock",
+    id: "socket:/tmp/corso.sock",
     type: "directSocket",
-    path: "/tmp/paseo.sock",
+    path: "/tmp/corso.sock",
   };
   const remoteSsh: HostConnection = {
     id: "ssh:devbox",
     type: "remoteSsh",
     host: "devbox",
     sshPort: 2222,
-    daemonPort: 6767,
+    daemonPort: 7373,
   };
   const relayConn: HostConnection = {
-    id: "relay:relay.paseo.sh",
+    id: "relay:relay.corso.invalid",
     type: "relay",
-    relayEndpoint: "relay.paseo.sh:443",
+    relayEndpoint: "relay.corso.invalid:443",
     useTls: true,
     daemonPublicKeyB64: "AAAA",
     minimumSecurityMode: "protected",
@@ -78,7 +78,7 @@ describe("classifyHostBrowserRouting", () => {
       classifyHostBrowserRouting({
         serverId: "local-1",
         connections: [localSocket],
-        activeConnection: { type: "directSocket", endpoint: "/tmp/paseo.sock", display: "socket" },
+        activeConnection: { type: "directSocket", endpoint: "/tmp/corso.sock", display: "socket" },
         activeConnectionId: localSocket.id,
         connectionStatus: "online",
         features: { networkTunnel: true },
@@ -92,8 +92,8 @@ describe("classifyHostBrowserRouting", () => {
         connections: [localTcp],
         activeConnection: {
           type: "directTcp",
-          endpoint: "127.0.0.1:6767",
-          display: "127.0.0.1:6767",
+          endpoint: "127.0.0.1:7373",
+          display: "127.0.0.1:7373",
         },
         activeConnectionId: localTcp.id,
         connectionStatus: "online",
@@ -110,8 +110,8 @@ describe("classifyHostBrowserRouting", () => {
         connections: [remoteTcp],
         activeConnection: {
           type: "directTcp",
-          endpoint: "10.0.0.5:6767",
-          display: "10.0.0.5:6767",
+          endpoint: "10.0.0.5:7373",
+          display: "10.0.0.5:7373",
         },
         activeConnectionId: remoteTcp.id,
         connectionStatus: "online",
@@ -121,13 +121,13 @@ describe("classifyHostBrowserRouting", () => {
     ).toEqual({
       kind: "remote",
       support: "supported",
-      target: "tcp://10.0.0.5:6767",
+      target: "tcp://10.0.0.5:7373",
     });
 
     expect(extractBrowserProxyTarget("remote-ssh", remoteSsh)).toBe("ssh://devbox:2222");
 
     expect(extractBrowserProxyTarget("remote-relay", relayConn)).toBe(
-      "relay://relay.paseo.sh:443/remote-relay?key=AAAA&ssl=true&security=protected",
+      "relay://relay.corso.invalid:443/remote-relay?key=AAAA&ssl=true&security=protected",
     );
   });
 
@@ -138,8 +138,8 @@ describe("classifyHostBrowserRouting", () => {
         connections: [remoteTcp],
         activeConnection: {
           type: "directTcp",
-          endpoint: "10.0.0.5:6767",
-          display: "10.0.0.5:6767",
+          endpoint: "10.0.0.5:7373",
+          display: "10.0.0.5:7373",
         },
         activeConnectionId: remoteTcp.id,
         connectionStatus: "online",
@@ -198,7 +198,7 @@ describe("classifyHostBrowserRouting", () => {
     const supportedRemote = {
       kind: "remote" as const,
       support: "supported" as const,
-      target: "tcp://10.0.0.5:6767",
+      target: "tcp://10.0.0.5:7373",
     };
     const oldRemote = { kind: "remote" as const, support: "daemon_update_required" as const };
     const local = { kind: "local" as const };
@@ -213,7 +213,7 @@ describe("classifyHostBrowserRouting", () => {
     expect(
       shouldOpenUrlInProxiedWorkspaceBrowser({
         isElectron: true,
-        url: "https://github.com/getpaseo/paseo",
+        url: "https://github.com/bbdyno/Corso",
         routing: supportedRemote,
       }),
     ).toBe(false);
@@ -254,9 +254,9 @@ describe("classifyHostBrowserRouting for routed hosts", () => {
   };
   const localSocketOrigin: BrowserRoutingHost = {
     serverId: "srv-a",
-    connections: [{ id: "socket:/tmp/paseo.sock", type: "directSocket", path: "/tmp/paseo.sock" }],
-    activeConnection: { type: "directSocket", endpoint: "/tmp/paseo.sock", display: "socket" },
-    activeConnectionId: "socket:/tmp/paseo.sock",
+    connections: [{ id: "socket:/tmp/corso.sock", type: "directSocket", path: "/tmp/corso.sock" }],
+    activeConnection: { type: "directSocket", endpoint: "/tmp/corso.sock", display: "socket" },
+    activeConnectionId: "socket:/tmp/corso.sock",
     connectionStatus: "online",
     features: capable,
   };
@@ -267,24 +267,24 @@ describe("classifyHostBrowserRouting for routed hosts", () => {
     expect(classify({}, localSocketOrigin)).toEqual({
       kind: "remote",
       support: "supported",
-      target: { via: "unix:///tmp/paseo.sock", serverId: "srv-b", originServerId: "srv-a" },
+      target: { via: "unix:///tmp/corso.sock", serverId: "srv-b", originServerId: "srv-a" },
     });
   });
 
   it("routes through a loopback TCP origin instead of treating the routed host as local", () => {
     const origin: BrowserRoutingHost = {
       ...localSocketOrigin,
-      connections: [{ id: "direct:127.0.0.1:6767", type: "directTcp", endpoint: "127.0.0.1:6767" }],
+      connections: [{ id: "direct:127.0.0.1:7373", type: "directTcp", endpoint: "127.0.0.1:7373" }],
       activeConnection: {
         type: "directTcp",
-        endpoint: "127.0.0.1:6767",
-        display: "127.0.0.1:6767",
+        endpoint: "127.0.0.1:7373",
+        display: "127.0.0.1:7373",
       },
-      activeConnectionId: "direct:127.0.0.1:6767",
+      activeConnectionId: "direct:127.0.0.1:7373",
     };
     expect(classify({}, origin)).toMatchObject({
       support: "supported",
-      target: { via: "tcp://127.0.0.1:6767", serverId: "srv-b" },
+      target: { via: "tcp://127.0.0.1:7373", serverId: "srv-b" },
     });
   });
 
@@ -301,10 +301,10 @@ describe("classifyHostBrowserRouting for routed hosts", () => {
     expect(
       classify(
         {},
-        remote({ id: "tcp", type: "directTcp", endpoint: "a.example:6767", useTls: true }),
+        remote({ id: "tcp", type: "directTcp", endpoint: "a.example:7373", useTls: true }),
       ),
     ).toMatchObject({
-      target: { via: "tcp://a.example:6767?ssl=true", originPassword: "origin-secret" },
+      target: { via: "tcp://a.example:7373?ssl=true", originPassword: "origin-secret" },
     });
     expect(
       classify({}, remote({ id: "ssh", type: "remoteSsh", host: "me@a", sshPort: 2222 })),
@@ -317,13 +317,13 @@ describe("classifyHostBrowserRouting for routed hosts", () => {
         remote({
           id: "relay",
           type: "relay",
-          relayEndpoint: "relay.paseo.sh:443",
+          relayEndpoint: "relay.corso.invalid:443",
           daemonPublicKeyB64: "AAAA",
         }),
       ),
     ).toMatchObject({
       target: {
-        via: "relay://relay.paseo.sh:443/srv-a?key=AAAA&ssl=true",
+        via: "relay://relay.corso.invalid:443/srv-a?key=AAAA&ssl=true",
         originPassword: "origin-secret",
       },
     });
@@ -386,7 +386,7 @@ describe("toBrowserRoutingHost", () => {
     label: "A",
     appearance: defaultHostAppearance(),
     lifecycle: {},
-    connections: [{ id: "tcp", type: "directTcp", endpoint: "a.example:6767" }],
+    connections: [{ id: "tcp", type: "directTcp", endpoint: "a.example:7373" }],
     preferredConnectionId: null,
     createdAt: "2026-12-01T00:00:00.000Z",
     updatedAt: "2026-12-01T00:00:00.000Z",
@@ -398,7 +398,7 @@ describe("toBrowserRoutingHost", () => {
         serverId: "srv-a",
         profile,
         snapshot: {
-          activeConnection: { type: "directTcp", endpoint: "a.example:6767", display: "a" },
+          activeConnection: { type: "directTcp", endpoint: "a.example:7373", display: "a" },
           activeConnectionId: "tcp",
           connectionStatus: "online",
         },
@@ -408,7 +408,7 @@ describe("toBrowserRoutingHost", () => {
       serverId: "srv-a",
       password: "origin-secret",
       connections: profile.connections,
-      activeConnection: { type: "directTcp", endpoint: "a.example:6767", display: "a" },
+      activeConnection: { type: "directTcp", endpoint: "a.example:7373", display: "a" },
       activeConnectionId: "tcp",
       connectionStatus: "online",
       features: { networkTunnel: true, routedNetworkTunnel: true },

@@ -9,12 +9,12 @@ import { Client as McpClient, StreamableHTTPClientTransport } from "@modelcontex
 import pino from "pino";
 import { z } from "zod";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
-import type { DaemonPermission, McpServerStatus } from "@getpaseo/protocol/messages";
+import type { DaemonPermission, McpServerStatus } from "@corso/protocol/messages";
 import { OWNER_PERMISSIONS } from "../authorization/index.js";
 import { openDaemonDatabase, type DaemonDatabase } from "../database/index.js";
 import type { DaemonMcpServerConfig } from "../persisted-config.js";
 import { TunnelManager, type RegisteredTunnelProvider } from "../tunnels/manager.js";
-import { mcpServerSchema, PaseoMcpServer, type McpServerDaemonAddress } from "./index.js";
+import { mcpServerSchema, CorsoMcpServer, type McpServerDaemonAddress } from "./index.js";
 
 const OWNER = new Set<DaemonPermission>(OWNER_PERMISSIONS);
 
@@ -49,17 +49,17 @@ function fakeTunnelProvider(
   };
 }
 
-describe("PaseoMcpServer", () => {
+describe("CorsoMcpServer", () => {
   let home: string;
   let database: DaemonDatabase;
   let config: DaemonMcpServerConfig;
   let tunnels: TunnelManager;
   let daemonAddress: McpServerDaemonAddress;
   let daemonHttp: Server;
-  let mcpServer: PaseoMcpServer;
+  let mcpServer: CorsoMcpServer;
 
-  function createMcpServer(): PaseoMcpServer {
-    return new PaseoMcpServer({
+  function createMcpServer(): CorsoMcpServer {
+    return new CorsoMcpServer({
       database,
       config: {
         read: () => config,
@@ -74,7 +74,7 @@ describe("PaseoMcpServer", () => {
     });
   }
 
-  async function mountOnTestDaemonServer(instance: PaseoMcpServer): Promise<void> {
+  async function mountOnTestDaemonServer(instance: CorsoMcpServer): Promise<void> {
     const app = express();
     app.use(instance.routes);
     daemonHttp = createServer(app);
@@ -90,11 +90,11 @@ describe("PaseoMcpServer", () => {
   }
 
   beforeEach(async () => {
-    home = await mkdtemp(path.join(os.tmpdir(), "paseo-mcp-server-"));
+    home = await mkdtemp(path.join(os.tmpdir(), "corso-mcp-server-"));
     database = openDatabase();
     config = {};
     tunnels = new TunnelManager();
-    daemonAddress = { host: "127.0.0.1", port: 6767 };
+    daemonAddress = { host: "127.0.0.1", port: 7373 };
     mcpServer = createMcpServer();
     await mountOnTestDaemonServer(mcpServer);
     await mcpServer.start();
@@ -113,7 +113,7 @@ describe("PaseoMcpServer", () => {
 
   function openDatabase(): DaemonDatabase {
     return openDaemonDatabase({
-      path: path.join(home, "paseo.db"),
+      path: path.join(home, "corso.db"),
       modules: [mcpServerSchema],
       logger: pino({ level: "silent" }),
     });
@@ -538,7 +538,7 @@ describe("PaseoMcpServer", () => {
   test("orders mcpUrls as public URL, tunnel, LAN addresses when wildcard, and local daemon URL", async () => {
     const opened: Array<{ exposureId: string; host: string; port: number }> = [];
     tunnels.registerProvider(fakeTunnelProvider("https://abc.tunnel.example", opened));
-    daemonAddress = { host: "0.0.0.0", port: 6767 };
+    daemonAddress = { host: "0.0.0.0", port: 7373 };
 
     const ready = nextStatus((status) => status.tunnel?.state === "ready");
     await mcpServer.configure(
@@ -548,7 +548,7 @@ describe("PaseoMcpServer", () => {
     const status = await ready;
     expect(status.mcpUrls[0]).toBe("https://mcp.example.com/mcp");
     expect(status.mcpUrls[1]).toBe("https://abc.tunnel.example/mcp");
-    expect(status.mcpUrls.at(-1)).toBe("http://127.0.0.1:6767/mcp");
+    expect(status.mcpUrls.at(-1)).toBe("http://127.0.0.1:7373/mcp");
   });
 
   test("tokens survive a daemon restart", async () => {
@@ -618,7 +618,7 @@ describe("PaseoMcpServer", () => {
 
   test("rejects a public URL with a path", async () => {
     await expect(
-      mcpServer.configure({ publicUrl: "https://mcp.example.com/paseo" }, OWNER),
+      mcpServer.configure({ publicUrl: "https://mcp.example.com/corso" }, OWNER),
     ).rejects.toMatchObject({ code: "invalid_config" });
     await mcpServer.configure({ publicUrl: "https://MCP.example.com/" }, OWNER);
     expect(config.publicUrl).toBe("https://mcp.example.com");
@@ -854,7 +854,7 @@ describe("PaseoMcpServer", () => {
     await mcpServer.start();
 
     expect(await listTools(daemonMcpUrl(), token)).toEqual(["tool_daemon_read"]);
-    // The signing key lives in paseo.db, so the client ID registered before the restart is valid.
+    // The signing key lives in corso.db, so the client ID registered before the restart is valid.
     const base = `http://127.0.0.1:${daemonAddress.port}`;
     const query = new URLSearchParams({
       response_type: "code",

@@ -1,0 +1,4 @@
+{
+  "id": "preview-deploys",
+  "requirements": { "corso": ">=0.8.0" }
+}

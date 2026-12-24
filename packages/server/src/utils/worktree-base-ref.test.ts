@@ -238,18 +238,18 @@ describe("worktree base refs", () => {
     await expect(resolveBaseRefInput(repo, "release/v2")).rejects.toThrow("Base branch not found");
   });
 
-  it("excludes synthetic paseo-pr-* remotes from bare branch and default base resolution", async () => {
+  it("excludes synthetic corso-pr-* remotes from bare branch and default base resolution", async () => {
     const remote = join(dir, "fork-pr.git");
     git(dir, "clone", "--bare", repo, remote);
     git(repo, "branch", "fork-only");
     git(repo, "push", remote, "fork-only");
     git(repo, "branch", "-D", "fork-only");
-    git(repo, "remote", "add", "paseo-pr-42", remote);
-    git(repo, "fetch", "paseo-pr-42");
+    git(repo, "remote", "add", "corso-pr-42", remote);
+    git(repo, "fetch", "corso-pr-42");
 
     await expect(resolveBaseRefInput(repo, "fork-only")).rejects.toThrow("Base branch not found");
-    expect(await resolveBaseRefInput(repo, "paseo-pr-42/fork-only")).toBe(
-      "refs/remotes/paseo-pr-42/fork-only",
+    expect(await resolveBaseRefInput(repo, "corso-pr-42/fork-only")).toBe(
+      "refs/remotes/corso-pr-42/fork-only",
     );
     expect(await resolveRepositoryDefaultBaseRef(repo)).toBe("refs/heads/main");
   });

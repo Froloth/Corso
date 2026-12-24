@@ -1,4 +1,4 @@
-import { stripInternalPaseoMcpServer } from "./agent/runtime-mcp-config.js";
+import { stripInternalCorsoMcpServer } from "./agent/runtime-mcp-config.js";
 import type {
   AgentPersistenceHandle,
   AgentProvider,
@@ -25,7 +25,7 @@ function isProviderRegistered(
 }
 
 export function buildConfigOverrides(record: StoredAgentRecord): Partial<AgentSessionConfig> {
-  return stripInternalPaseoMcpServer({
+  return stripInternalCorsoMcpServer({
     provider: record.provider,
     cwd: record.cwd,
     // lastModeId is the last live mode — it also covers provider-side switches
@@ -49,7 +49,7 @@ export function buildSessionConfig(
     return null;
   }
   const overrides = buildConfigOverrides(record);
-  return stripInternalPaseoMcpServer({
+  return stripInternalCorsoMcpServer({
     provider: record.provider,
     cwd: record.cwd,
     modeId: overrides.modeId,

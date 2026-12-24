@@ -3,7 +3,7 @@
     "breadcrumb": "Breadcrumb",
     "untranslated": "This page has not been translated into your language yet, so it is shown in English.",
     "notFound": "Page not found.",
-    "notFoundTitle": "Not Found - Paseo",
+    "notFoundTitle": "Not Found - Corso",
     "copy": "Copy",
     "copied": "Copied",
     "close": "Close",
@@ -76,15 +76,15 @@
     "browseDocs": "Docs menu",
     "closeDocsMenu": "Close docs menu",
     "notFound": "Doc not found.",
-    "notFoundTitle": "Not Found - Paseo Docs",
-    "pageTitle": "{{title}} - Paseo Docs",
+    "notFoundTitle": "Not Found - Corso Docs",
+    "pageTitle": "{{title}} - Corso Docs",
     "copyPage": "Copy page",
     "copyOptions": "More copy options",
     "productSwitcher": "Product: {{product}}",
     "productMenu": "Products",
     "products": {
       "core": {
-        "name": "Paseo",
+        "name": "Corso",
         "description": "App, daemon, CLI, SDK, and plugins"
       },
       "hub": {
@@ -154,7 +154,7 @@
       "title": "Open source app for Antigravity",
       "subtitle": "Run your installed Antigravity CLI on your machine and drive it from your phone or desktop.",
       "metaTitle": "Antigravity Mobile and Desktop App, Open Source",
-      "metaDescription": "Run your installed Antigravity CLI through Paseo. Watch agents work and review changes from your phone or desktop. Self-hosted, your code stays on your machine."
+      "metaDescription": "Run your installed Antigravity CLI through Corso. Watch agents work and review changes from your phone or desktop. Self-hosted, your code stays on your machine."
     },
     "fx": {
       "title": "Open source app for fx",
@@ -308,12 +308,12 @@
     },
     "mistral-vibe": {
       "title": "Open source app for Mistral Vibe",
-      "subtitle": "Mistral's coding agent, built into Paseo. Run Vibe on your machine and drive it from your phone or desktop.",
+      "subtitle": "Mistral's coding agent, built into Corso. Run Vibe on your machine and drive it from your phone or desktop.",
       "metaTitle": "Mistral Vibe Mobile and Desktop App, Open Source",
-      "metaDescription": "Open source mobile and desktop app for Mistral Vibe. Built into Paseo: run Vibe on your own machine, answer its questions, and resume sessions from anywhere.",
+      "metaDescription": "Open source mobile and desktop app for Mistral Vibe. Built into Corso: run Vibe on your own machine, answer its questions, and resume sessions from anywhere.",
       "docsLink": "Mistral Vibe setup guide",
       "details": {
-        "title": "Built into Paseo",
+        "title": "Built into Corso",
         "description": "Mistral Vibe is on by default, with no plugin to add. Install Vibe 3.2.5 or later on your daemon host, sign in, and choose it when you start an agent.",
         "signInTitle": "Your sign-in and models",
         "signInDescription": "Run vibe --setup, set MISTRAL_API_KEY, or configure another model provider such as OpenRouter.",
@@ -324,9 +324,9 @@
         "commandsTitle": "Slash commands and skills",
         "commandsDescription": "Your Vibe commands and skills appear in the slash-command menu.",
         "sessionsTitle": "Import and resume",
-        "sessionsDescription": "Import your Vibe sessions into Paseo and resume them.",
+        "sessionsDescription": "Import your Vibe sessions into Corso and resume them.",
         "usageTitle": "Plan usage",
-        "usageDescription": "See your monthly Vibe and API allowances in Usage when Paseo finds your Mistral API key."
+        "usageDescription": "See your monthly Vibe and API allowances in Usage when Corso finds your Mistral API key."
       }
     },
     "nova": {
@@ -385,30 +385,30 @@
     }
   },
   "home": {
-    "metaTitle": "Paseo – Run Claude Code, Codex, Copilot, OpenCode from anywhere",
+    "metaTitle": "Corso – Run Claude Code, Codex, Copilot, OpenCode from anywhere",
     "metaDescription": "Open source app for Claude Code, Codex, OpenCode, Pi, and 30+ more coding agents. Run many agents in parallel on your machines. Editor, terminals, diffs, pull requests, and a browser in one window. One download on desktop. The full app on iOS and Android.",
     "title": "The agentic development<br/>environment",
     "subtitle": "Run many coding agents at once,<mobileBreak/><wideSpace/>on any machine.<br/>From your desk and from your phone."
   },
   "agents": {
-    "metaTitle": "Supported agents – Every coding agent Paseo runs",
+    "metaTitle": "Supported agents – Every coding agent Corso runs",
     "metaDescription": "Run Claude Code, Codex, OpenCode, Pi, OMP, Cursor, Muse Code, Antigravity, Mistral Vibe, and dozens more coding agents from your phone. Self-hosted, your code stays on your machine.",
     "title": "Supported agents",
-    "intro": "Paseo supports many agents natively. It also runs any <acp>ACP agent</acp>, and you can add new providers with <plugins>plugins</plugins>."
+    "intro": "Corso supports many agents natively. It also runs any <acp>ACP agent</acp>, and you can add new providers with <plugins>plugins</plugins>."
   },
   "landing": {
-    "intro": "<lead>Paseo is an open source environment for working with coding agents.</lead> Start them, see what each one is doing, review their changes and merge, all in one place.",
+    "intro": "<lead>Corso is an open source environment for working with coding agents.</lead> Start them, see what each one is doing, review their changes and merge, all in one place.",
     "agents": {
       "title": "Bring your agents and subscriptions",
-      "description": "Paseo runs them as you installed them, with your skills and configuration.",
+      "description": "Corso runs them as you installed them, with your skills and configuration.",
       "all": "All {{count}} providers"
     },
     "showcase": {
       "heading": "Everything on your desktop is on your phone",
       "subheading": "The iOS and Android apps are native. Start agents, review changes and merge from wherever you are.",
-      "sidebarLabel": "Paseo workspace drawer",
-      "chatLabel": "Paseo agent chat",
-      "diffLabel": "Paseo diff view"
+      "sidebarLabel": "Corso workspace drawer",
+      "chatLabel": "Corso agent chat",
+      "diffLabel": "Corso diff view"
     },
     "machines": {
       "title": "Run agents on any machine and reach them from any device",
@@ -422,12 +422,12 @@
       "serverCta": "Server docs",
       "teamTitle": "With your team",
       "teamDescription": "Share machines and start agents from GitHub, Linear or Slack.",
-      "teamCta": "Paseo Hub"
+      "teamCta": "Corso Hub"
     },
     "plugins": {
-      "title": "Ask Paseo to change Paseo",
+      "title": "Ask Corso to change Corso",
       "description": "Your agents can change the app itself. What they build installs as a plugin on desktop, web and mobile, with no restart.",
-      "pictureLabel": "Paseo desktop app after an agent added a panel to it, then the same panel on a phone",
+      "pictureLabel": "Corso desktop app after an agent added a panel to it, then the same panel on a phone",
       "communityTitle": "Community plugins",
       "communityDescription": "Providers, panels, themes and commands, built on the same plugin API your agents use.",
       "browse": "Browse plugins",
@@ -439,10 +439,10 @@
       "title": "Built to be automated from the start",
       "description": "The desktop and mobile apps are clients of the same server API that is open to you.",
       "mcpTitle": "From another agent",
-      "mcpDescription": "Agents start and manage other agents with Paseo's MCP tools.",
+      "mcpDescription": "Agents start and manage other agents with Corso's MCP tools.",
       "mcpDocs": "MCP docs",
       "cliTitle": "From the terminal",
-      "cliDescription": "Start, list and follow agents on any host with the paseo command.",
+      "cliDescription": "Start, list and follow agents on any host with the corso command.",
       "cliDocs": "CLI docs",
       "sdkTitle": "From code",
       "sdkDescription": "The TypeScript client talks to the same server the apps use.",
@@ -454,23 +454,23 @@
     "hubSection": {
       "description": "A GitHub issue, a Slack message or a schedule starts the run, on your machines.",
       "flowTriggers": "Trigger sources",
-      "flowOpenSession": "Open live session in Paseo",
-      "exploreCta": "Explore Paseo Hub",
+      "flowOpenSession": "Open live session in Corso",
+      "exploreCta": "Explore Corso Hub",
       "docsCta": "Self-host docs",
       "title": "Start agents when something happens, even while you are away",
       "flowMachines": "Your machines"
     },
     "quotes": {
-      "title": "Thousands of developers use Paseo every day",
+      "title": "Thousands of developers use Corso every day",
       "readPost": "Read {{name}}'s original post"
     },
     "philosophy": {
-      "title": "What Paseo stands for",
+      "title": "What Corso stands for",
       "description": "Every feature is built on these six things.",
       "privateTitle": "Private",
       "privateDescription": "No telemetry, tracking, or forced login. Code stays on your machine.",
       "independentTitle": "Independent",
-      "independentDescription": "Paseo doesn't answer to investors. Its users guide what gets built.",
+      "independentDescription": "Corso doesn't answer to investors. Its users guide what gets built.",
       "polishedTitle": "Polished",
       "polishedDescription": "Install the app and start working. No need to know what a daemon is.",
       "unifiedTitle": "Unified",
@@ -478,33 +478,33 @@
       "composableTitle": "Composable",
       "composableDescription": "Run agents on a laptop or a server, and connect from any device.",
       "extensibleTitle": "Extensible",
-      "extensibleDescription": "If Paseo doesn't fit how you work, change it with a plugin or fork."
+      "extensibleDescription": "If Corso doesn't fit how you work, change it with a plugin or fork."
     },
     "faq": {
       "title": "FAQ",
       "freeQuestion": "Is this free?",
-      "freeAnswer": "Yes. Paseo is free and open source. You need agent providers installed with your own credentials. Voice is local-first by default and can optionally use cloud speech providers if you configure them.",
+      "freeAnswer": "Yes. Corso is free and open source. You need agent providers installed with your own credentials. Voice is local-first by default and can optionally use cloud speech providers if you configure them.",
       "codeQuestion": "Does my code leave my machine?",
-      "codeAnswer": "Paseo doesn't send your code anywhere. Agents run locally and talk to their own APIs as they normally would. For remote access, you can use the optional <relay>end-to-end encrypted relay</relay>, connect directly over your local network, or use your own tunnel.",
+      "codeAnswer": "Corso doesn't send your code anywhere. Agents run locally and talk to their own APIs as they normally would. For remote access, you can use the optional <relay>end-to-end encrypted relay</relay>, connect directly over your local network, or use your own tunnel.",
       "agentsQuestion": "What agents does it support?",
-      "agentsAnswer": "Paseo supports many providers. It has custom implementations for Claude, Codex, OpenCode, Pi, OMP, Antigravity, Mistral Vibe, and Muse Code, and supports many more via ACP. See the full list here: <agents>all supported providers</agents>. See <muse>Muse Code setup and limitations</muse>.",
-      "providersQuestion": "How does Paseo run providers?",
-      "providersAnswer": "Paseo runs the providers installed on your machine as you'd normally run them. Paseo doesn't modify or change their behavior.",
+      "agentsAnswer": "Corso supports many providers. It has custom implementations for Claude, Codex, OpenCode, Pi, OMP, Antigravity, Mistral Vibe, and Muse Code, and supports many more via ACP. See the full list here: <agents>all supported providers</agents>. See <muse>Muse Code setup and limitations</muse>.",
+      "providersQuestion": "How does Corso run providers?",
+      "providersAnswer": "Corso runs the providers installed on your machine as you'd normally run them. Corso doesn't modify or change their behavior.",
       "desktopQuestion": "Do I need the desktop app?",
       "desktopAnswer": "No. You can run the daemon headless and use any client to connect. The desktop app just bundles the daemon with a UI.",
       "voiceQuestion": "How does voice work?",
       "voiceAnswer": "Voice runs locally on your device by default. You talk, the app transcribes and sends it to your agent as text. Optionally, you can configure OpenAI speech providers for higher-quality transcription and text-to-speech. See the <voice>voice docs</voice>.",
       "networkQuestion": "Can I connect from outside my network?",
-      "networkAnswer": "Yes. You can use the hosted relay (end-to-end encrypted, Paseo can't read your traffic), set up your own tunnel (Tailscale, Cloudflare Tunnel, etc.), or expose the daemon port directly. See <connectivity>connectivity</connectivity>.",
+      "networkAnswer": "Yes. You can use the hosted relay (end-to-end encrypted, Corso can't read your traffic), set up your own tunnel (Tailscale, Cloudflare Tunnel, etc.), or expose the daemon port directly. See <connectivity>connectivity</connectivity>.",
       "gitQuestion": "Do I need git or GitHub?",
-      "gitAnswer": "No. Paseo works in any directory. Worktrees are optional and only relevant if you use git. You can run agents anywhere you'd normally work.",
-      "banQuestion": "Can I get banned for using Paseo?",
-      "banAnswer": "Paseo is designed to use each provider's officially supported integration and does not attempt to bypass its terms of service. It doesn't extract tokens or call inference APIs directly.",
+      "gitAnswer": "No. Corso works in any directory. Worktrees are optional and only relevant if you use git. You can run agents anywhere you'd normally work.",
+      "banQuestion": "Can I get banned for using Corso?",
+      "banAnswer": "Corso is designed to use each provider's officially supported integration and does not attempt to bypass its terms of service. It doesn't extract tokens or call inference APIs directly.",
       "worktreesQuestion": "How do worktrees work?",
-      "worktreesAnswer": "When you launch an agent with the worktree option (from the app, desktop, or CLI), Paseo creates a git worktree and runs the agent inside it. The agent works on an isolated branch without touching your main working directory. See the <worktrees>worktrees docs</worktrees>."
+      "worktreesAnswer": "When you launch an agent with the worktree option (from the app, desktop, or CLI), Corso creates a git worktree and runs the agent inside it. The agent works on an isolated branch without touching your main working directory. See the <worktrees>worktrees docs</worktrees>."
     },
     "closingCta": {
-      "title": "Get started with Paseo",
+      "title": "Get started with Corso",
       "description": "Download the desktop app or run the server on any machine. Open source under Apache 2.0."
     },
     "getStarted": {
@@ -513,11 +513,11 @@
       "desktopApp": "Desktop app",
       "serverInstallLabel": "Install the daemon on a remote machine",
       "serverInstallTitle": "Run agents on a remote machine",
-      "serverInstallDescription": "For headless machines you want to connect to from the Paseo apps. The desktop app already includes a built-in daemon",
-      "serverInstallFootnote": "Requires Node.js 18+. Run <code>paseo</code> to start the daemon."
+      "serverInstallDescription": "For headless machines you want to connect to from the Corso apps. The desktop app already includes a built-in daemon",
+      "serverInstallFootnote": "Requires Node.js 18+. Run <code>corso</code> to start the daemon."
     },
     "mockup": {
-      "alt": "Paseo desktop app with coding agents, a conversation, and a code diff open side by side",
+      "alt": "Corso desktop app with coding agents, a conversation, and a code diff open side by side",
       "orchestrate": "Orchestration",
       "remote": "Remote",
       "review": "Code review",
@@ -578,22 +578,22 @@
     }
   },
   "sponsor": {
-    "metaTitle": "Sponsor Paseo",
-    "metaDescription": "Paseo is an independent project used by tens of thousands of developers daily. It is shaped by the community, with no investors. Support the work on GitHub Sponsors, Open Collective or Buy Me a Coffee, or sponsor it as a company.",
-    "title": "Support Paseo",
+    "metaTitle": "Sponsor Corso",
+    "metaDescription": "Corso is an independent project used by tens of thousands of developers daily. It is shaped by the community, with no investors. Support the work on GitHub Sponsors, Open Collective or Buy Me a Coffee, or sponsor it as a company.",
+    "title": "Support Corso",
     "sponsors": "Sponsors",
     "becomeSponsor": "Become a sponsor",
     "maintainer": "<maintainer>Mo</maintainer>, maintainer",
     "note": {
-      "independent": "Paseo is an independent project used by tens of thousands of developers daily.",
+      "independent": "Corso is an independent project used by tens of thousands of developers daily.",
       "maintained": "It is shaped by the community. There is no big company or VC behind it. I have turned down funding offers to keep it that way.",
-      "community": "The community helps Paseo grow through feedback, testing, bug reports, code contributions and plugins. Your sponsorship helps me keep improving and maintaining it.",
+      "community": "The community helps Corso grow through feedback, testing, bug reports, code contributions and plugins. Your sponsorship helps me keep improving and maintaining it.",
       "neutral": "A tool that sits between you and your code, your keys and your machines has to stay neutral, and that gets hard once someone else owns a return on it. Funding creates pressure to monetize, and that pressure changes what gets built.",
-      "selfFunded": "Paseo is self-funded: the work is paid for by sponsorship and by <hub>Paseo Hub</hub>, an optional hosted service. Your support is what lets me keep working on it."
+      "selfFunded": "Corso is self-funded: the work is paid for by sponsorship and by <hub>Corso Hub</hub>, an optional hosted service. Your support is what lets me keep working on it."
     },
     "shortNote": {
       "maintained": "It is shaped by the community. There is no big company or VC behind it. I have turned down funding to keep it that way. A tool that sits between you and your code, your keys and your machines has to stay neutral, and funding creates pressure to monetize.",
-      "selfFunded": "Paseo is self-funded through sponsorship and <hub>Paseo Hub</hub>. Your support is what lets me keep working on it."
+      "selfFunded": "Corso is self-funded through sponsorship and <hub>Corso Hub</hub>. Your support is what lets me keep working on it."
     },
     "company": {
       "title": "Sponsor as a company",
@@ -601,7 +601,7 @@
       "stats": {
         "site": {
           "value": "100,000+",
-          "label": "monthly visitors on paseo.sh"
+          "label": "monthly visitors on corso.invalid"
         },
         "readme": {
           "value": "~50,000",
@@ -618,7 +618,7 @@
       "allFilled": "All spots filled",
       "allFilledNote": "Email me to hear when one opens",
       "perks": {
-        "homepage": "Logo and tagline on the paseo.sh homepage",
+        "homepage": "Logo and tagline on the corso.invalid homepage",
         "docs": "Logo and tagline in the footer of every docs page",
         "readme": "Logo and tagline in the GitHub README",
         "listing": "Listing on this page"
@@ -628,14 +628,14 @@
     "contributors": {
       "count": "{{count}} contributors.",
       "all": "All contributors",
-      "thanks": "Thank you to everyone who has contributed to Paseo.",
+      "thanks": "Thank you to everyone who has contributed to Corso.",
       "list": "Contributors",
       "more": "{{count}} more contributors on GitHub"
     }
   },
   "download": {
-    "metaTitle": "Download Paseo for macOS, Windows, Linux, iOS, and Android",
-    "metaDescription": "Install Paseo on every platform. Native desktop apps for macOS, Windows, and Linux. Mobile apps for iOS and Android. Self-hosted, open source, free to download.",
+    "metaTitle": "Download Corso for macOS, Windows, Linux, iOS, and Android",
+    "metaDescription": "Install Corso on every platform. Native desktop apps for macOS, Windows, and Linux. Mobile apps for iOS and Android. Self-hosted, open source, free to download.",
     "title": "Download",
     "whatsNew": "What's new",
     "desktop": "Desktop",
@@ -648,23 +648,23 @@
     "webApp": "Web App",
     "open": "Open",
     "server": "Server",
-    "serverDescription": "Run the Paseo server anywhere, connect from any client",
+    "serverDescription": "Run the Corso server anywhere, connect from any client",
     "allReleases": "All releases are available on <github>GitHub</github>.",
     "releaseChannel": "Release channel",
     "stable": "Stable",
     "nightly": "Nightly",
-    "nightlyWarning": "A new Nightly is built from main on days it changes. Things may break. Choose Stable if you rely on Paseo for everyday work.",
+    "nightlyWarning": "A new Nightly is built from main on days it changes. Things may break. Choose Stable if you rely on Corso for everyday work.",
     "nightlySettings": "Already running the desktop app? Choose <setting>Settings → About → Release channel → Nightly</setting>. Your Automatic updates setting still decides when a Nightly installs.",
     "nightlyUnavailable": "No Nightly yet",
-    "nightlyAndroidNote": "Installs side-by-side as Paseo Nightly",
-    "nightlyIosNote": "Replaces App Store Paseo. Reinstall from the App Store to return to Stable.",
+    "nightlyAndroidNote": "Installs side-by-side as Corso Nightly",
+    "nightlyIosNote": "Replaces App Store Corso. Reinstall from the App Store to return to Stable.",
     "reportIssue": "Report an issue",
     "viewChanges": "View changes"
   },
   "thanks": {
-    "metaTitle": "Thanks for downloading Paseo",
-    "metaDescription": "Your Paseo download is starting. Join the community on Discord, GitHub, and Reddit, or sponsor Paseo.",
-    "title": "Thanks for downloading Paseo",
+    "metaTitle": "Thanks for downloading Corso",
+    "metaDescription": "Your Corso download is starting. Join the community on Discord, GitHub, and Reddit, or sponsor Corso.",
+    "title": "Thanks for downloading Corso",
     "intro": "Get help, share feedback, and follow along.",
     "didNotStart": "Download didn't start?",
     "tryAgain": "Try again",
@@ -673,9 +673,9 @@
     "reddit": "Workflows and questions."
   },
   "hub": {
-    "metaTitle": "Paseo Hub - Agent automations on your machines",
-    "metaDescription": "Automate the agents on your Paseo daemons from GitHub, Linear, Slack, Discord, schedules, and webhooks. Self-host Hub or use the hosted service.",
-    "title": "Paseo Hub",
+    "metaTitle": "Corso Hub - Agent automations on your machines",
+    "metaDescription": "Automate the agents on your Corso daemons from GitHub, Linear, Slack, Discord, schedules, and webhooks. Self-host Hub or use the hosted service.",
+    "title": "Corso Hub",
     "intro": "Automate coding agents and share daemons across your team. Every run executes on your own machines.",
     "runIt": "Run it yourself under Apache 2.0 or use the hosted service.",
     "hero": {
@@ -719,29 +719,29 @@
     "demo": {
       "shared": {
         "tablistLabel": "Automation source previews",
-        "openInPaseo": "Open in Paseo",
+        "openInCorso": "Open in Corso",
         "testsPassed": "tests passed",
         "appBadge": "APP",
         "docsLink": "Read {{source}} docs"
       },
       "slack": {
-        "alt": "Slack thread in #engineering showing mo mentioning @paseo-bot to list P0 issues and open a pull request",
-        "searchPlaceholder": "Search Paseo",
+        "alt": "Slack thread in #engineering showing mo mentioning @corso-bot to list P0 issues and open a pull request",
+        "searchPlaceholder": "Search Corso",
         "channels": "Channels",
         "apps": "Apps",
         "channelTopic": "Core daemon, mobile & Hub",
         "threadReplies": "3 replies",
-        "typing": "paseo-bot is typing...",
+        "typing": "corso-bot is typing...",
         "composerPlaceholder": "Reply...",
         "showIssues": "<mention/> show me the latest P0 issues",
         "issuesOpen": "Three P0 issues are open:",
         "createPr": "<mention/> create a pull request for the first one",
-        "ranOn": "Continued on <host>macbook-pro</host>. Opened <pr>getpaseo/paseo#1234</pr> with a fix for the terminal writes.",
+        "ranOn": "Continued on <host>macbook-pro</host>. Opened <pr>bbdyno/Corso#1234</pr> with a fix for the terminal writes.",
         "filesChanged": "3 files changed",
-        "caption": "Reply in the same thread to steer the running agent, or open the session in Paseo."
+        "caption": "Reply in the same thread to steer the running agent, or open the session in Corso."
       },
       "github": {
-        "alt": "GitHub issue #2811 showing mo labeling an issue and paseo-bot opening pull request #2819 with passing checks",
+        "alt": "GitHub issue #2811 showing mo labeling an issue and corso-bot opening pull request #2819 with passing checks",
         "issueTitle": "Terminal output drops under sustained load",
         "issueMeta": "opened this issue 14 minutes ago · 2 comments",
         "authorBadge": "Owner",
@@ -750,7 +750,7 @@
         "repliedAgo": "9 minutes ago",
         "issueBody": "Fast output bursts drop frames when the PTY buffer fills up. <mention/> reproduce this and open a fix.",
         "addedLabel": "added the",
-        "startedOn": "paseo-bot started on macbook-pro",
+        "startedOn": "corso-bot started on macbook-pro",
         "botReply": "Reproduced with a 64 KB burst test on <host>macbook-pro</host> and opened <pr>#2819</pr> to bound and drain the write queue.",
         "checksPassed": "All 4 checks passed",
         "assignees": "Assignees",
@@ -760,7 +760,7 @@
         "caption": "Label an issue or comment to start an agent on your daemon and open a pull request."
       },
       "linear": {
-        "alt": "Linear issue PAS-418 assigned to paseo-bot, running on devbox and linking pull request #2822",
+        "alt": "Linear issue PAS-418 assigned to corso-bot, running on devbox and linking pull request #2822",
         "issueTitle": "Relay reconnect loop on Android after sleep",
         "issueDescription": "After the phone wakes from Doze mode, the relay socket retries every 200ms without backoff.",
         "activity": "Activity",
@@ -778,7 +778,7 @@
         "caption": "Assign an issue to start an agent on your daemon and link the pull request back."
       },
       "discord": {
-        "alt": "Discord channel #engineering showing mo mentioning @paseo-bot and receiving a thread reply with pull request #2825",
+        "alt": "Discord channel #engineering showing mo mentioning @corso-bot and receiving a thread reply with pull request #2825",
         "textChannels": "Text channels",
         "channelTopic": "Daemon & CLI engineering",
         "threadTitle": "Fix stale worktrees",
@@ -792,7 +792,7 @@
         "fieldDiff": "Changes",
         "fieldChecks": "Checks",
         "composerPlaceholder": "Message #engineering",
-        "caption": "Mention @paseo-bot in a channel to run an agent in a thread and report back."
+        "caption": "Mention @corso-bot in a channel to run an agent in a thread and report back."
       },
       "schedules": {
         "alt": "Daily CI optimizer schedule running at 7:00 AM on devbox, opening pull request #2831 and posting a summary to Slack",
@@ -812,7 +812,7 @@
       },
       "webhooks": {
         "alt": "A terminal shows a webhook POST. Hub returns 202 Accepted and starts a Codex run on devbox.",
-        "runMeta": "devbox · Codex · getpaseo/paseo",
+        "runMeta": "devbox · Codex · bbdyno/Corso",
         "statusDone": "PR opened",
         "trace1": "Checked out <code>v0.19.4</code> in an isolated worktree",
         "trace2": "Traced <code>ECONNRESET</code> to idle keepalive timeout in <code>relay/server.ts</code>",
@@ -845,7 +845,7 @@
       "sameRpcs": "the same RPCs the app and CLI use",
       "daemonsRow": "Your connected daemons",
       "directOrRelay": "direct connection or encrypted relay",
-      "appsRow": "Paseo clients",
+      "appsRow": "Corso clients",
       "desktop": "Desktop",
       "web": "Web",
       "mobile": "Mobile",
@@ -861,7 +861,7 @@
     },
     "agents": {
       "title": "Runs the agents you already have",
-      "description": "Hub discovers the providers on each connected Paseo daemon. You can run Claude Code, Codex, OpenCode, Pi, and custom providers, including those from plugins."
+      "description": "Hub discovers the providers on each connected Corso daemon. You can run Claude Code, Codex, OpenCode, Pi, and custom providers, including those from plugins."
     },
     "pricing": {
       "title": "Self-host or hosted",
@@ -890,23 +890,23 @@
     },
     "faq": {
       "title": "FAQ",
-      "whatQuestion": "What is Paseo Hub?",
-      "whatAnswer": "Paseo Hub is a separate service that sits above your Paseo daemons. Connect one or more daemons to automate agent runs from GitHub, Linear, Slack, Discord, schedules, and webhooks, and share them with your team. Paseo works on its own without Hub.",
+      "whatQuestion": "What is Corso Hub?",
+      "whatAnswer": "Corso Hub is a separate service that sits above your Corso daemons. Connect one or more daemons to automate agent runs from GitHub, Linear, Slack, Discord, schedules, and webhooks, and share them with your team. Corso works on its own without Hub.",
       "separateQuestion": "Why is Hub a separate service instead of part of the daemon?",
-      "separateAnswer1": "The daemon stays a single process on one machine. Hub talks to daemons over the same RPCs that the app and CLI use, so anyone can build another service on top of Paseo.",
+      "separateAnswer1": "The daemon stays a single process on one machine. Hub talks to daemons over the same RPCs that the app and CLI use, so anyone can build another service on top of Corso.",
       "separateAnswer2": "Hub also has a different job. It receives public webhooks, handles team access, and runs multi-tenant. None of that belongs inside a single-machine daemon.",
       "selfHostQuestion": "Can I run it myself?",
       "selfHostAnswer": "Yes. Run <code>npx @getpaseo/hub</code> or start it with Docker Compose and finish setup in your browser. The Apache 2.0 source is on <github>GitHub</github>, and the <guide>self-hosting guide</guide> covers production deployments.",
       "needQuestion": "What do I need to run it?",
-      "needAnswer": "You need Node.js or Docker and a running Paseo daemon. Hub walks you through connecting your daemons and provider apps.",
+      "needAnswer": "You need Node.js or Docker and a running Corso daemon. Hub walks you through connecting your daemons and provider apps.",
       "hostedQuestion": "Is there a hosted version?",
       "hostedAnswer": "Yes. The <hosted>hosted service</hosted> runs the same open-source Hub software that you can self-host. Hub dashboard members and pending invitations count as seats.",
       "codeQuestion": "Can Hub run code on my machines?",
       "codeAnswer": "Only on daemons where you grant the <code>hub.execute</code> permission. Enrolling a daemon does not enable execution by default, and you can revoke the permission from the machine at any time.",
       "moveQuestion": "Do I have to move my team to a new tool?",
-      "moveAnswer": "No. Hub runs from GitHub, Linear, Slack, Discord, schedules, and webhooks on the daemons you already use. When you want to inspect or steer a run directly, open the live session in Paseo on desktop or mobile.",
+      "moveAnswer": "No. Hub runs from GitHub, Linear, Slack, Discord, schedules, and webhooks on the daemons you already use. When you want to inspect or steer a run directly, open the live session in Corso on desktop or mobile.",
       "agentsQuestion": "Which agents does it run?",
-      "agentsAnswer": "Hub runs the providers configured on your connected Paseo daemons, including custom providers from plugins. Agents use the subscriptions, models, and skills on those machines.",
+      "agentsAnswer": "Hub runs the providers configured on your connected Corso daemons, including custom providers from plugins. Agents use the subscriptions, models, and skills on those machines.",
       "plannedQuestion": "What else is planned?",
       "plannedIntro": "These capabilities are not built yet, and are listed so you know where Hub is heading.",
       "plannedProvisioning": "Provisioning remote daemons for your team",
@@ -917,19 +917,19 @@
     }
   },
   "changelog": {
-    "metaTitle": "Changelog - Paseo",
-    "metaDescription": "Product updates, bug fixes, and improvements shipped in each Paseo release. Track new agent providers, mobile features, and daemon changes over time.",
+    "metaTitle": "Changelog - Corso",
+    "metaDescription": "Product updates, bug fixes, and improvements shipped in each Corso release. Track new agent providers, mobile features, and daemon changes over time.",
     "title": "Changelog",
-    "linkTo": "Link to Paseo {{version}}",
+    "linkTo": "Link to Corso {{version}}",
     "showAllChanges": "Show all changes",
     "hideAllChanges": "Hide all changes",
     "untranslatedRelease": "These release notes have not been translated yet, so they are shown in English."
   },
   "blog": {
-    "metaTitle": "Blog – Updates and announcements from the Paseo team",
-    "metaDescription": "Product updates, technical posts, and announcements from the Paseo team. Notes on building a self-hosted, multi-agent dev environment for your phone.",
-    "postTitle": "{{title}} - Paseo",
-    "notFoundTitle": "Not Found - Paseo",
+    "metaTitle": "Blog – Updates and announcements from the Corso team",
+    "metaDescription": "Product updates, technical posts, and announcements from the Corso team. Notes on building a self-hosted, multi-agent dev environment for your phone.",
+    "postTitle": "{{title}} - Corso",
+    "notFoundTitle": "Not Found - Corso",
     "notFound": "Post not found.",
     "draft": "DRAFT",
     "showingDrafts": "Showing draft posts",
@@ -940,19 +940,19 @@
   },
   "plugins": {
     "meta": {
-      "indexTitle": "Plugins – Extend Paseo with community plugins",
-      "indexDescription": "Themes, providers, panels, and automations built by the Paseo community. Install any of them with one command.",
-      "allTitle": "All plugins – Paseo plugins",
-      "allDescription": "Every community plugin for Paseo, by installs or newest first.",
-      "categoryTitle": "{{category}} – Paseo plugins",
-      "authorTitle": "{{author}} – Paseo plugins",
-      "authorDescription": "Paseo plugins published by {{author}}.",
-      "pluginTitle": "{{name}} – Paseo plugin",
-      "authorNotFoundTitle": "Author not found – Paseo",
+      "indexTitle": "Plugins – Extend Corso with community plugins",
+      "indexDescription": "Themes, providers, panels, and automations built by the Corso community. Install any of them with one command.",
+      "allTitle": "All plugins – Corso plugins",
+      "allDescription": "Every community plugin for Corso, by installs or newest first.",
+      "categoryTitle": "{{category}} – Corso plugins",
+      "authorTitle": "{{author}} – Corso plugins",
+      "authorDescription": "Corso plugins published by {{author}}.",
+      "pluginTitle": "{{name}} – Corso plugin",
+      "authorNotFoundTitle": "Author not found – Corso",
       "authorNotFoundDescription": "Author not found.",
-      "pluginNotFoundTitle": "Plugin not found – Paseo",
+      "pluginNotFoundTitle": "Plugin not found – Corso",
       "pluginNotFoundDescription": "Plugin not found.",
-      "categoryNotFoundTitle": "Category not found – Paseo",
+      "categoryNotFoundTitle": "Category not found – Corso",
       "categoryNotFoundDescription": "Category not found."
     },
     "title": "Plugins",
@@ -961,11 +961,11 @@
     "authorCount_one": "{{count}} author",
     "authorCount_other": "{{count}} authors",
     "counts": "{{plugins}} by {{authors}}",
-    "lead": "Browse community plugins that extend Paseo with new functionality.",
+    "lead": "Browse community plugins that extend Corso with new functionality.",
     "readDocs": "Read the docs",
     "submit": "Submit a plugin",
     "buildTitle": "Build your own plugin",
-    "buildDescription": "Plugins add themes, workspace panels, slash commands, and agent hooks to Paseo. Write one with the plugin docs, then submit it to get it listed here.",
+    "buildDescription": "Plugins add themes, workspace panels, slash commands, and agent hooks to Corso. Write one with the plugin docs, then submit it to get it listed here.",
     "featured": "Featured",
     "featuredDescription": "A selection of hand picked plugins",
     "seeAll": "See all",

@@ -9,9 +9,9 @@ export async function readConfiguredProvider(providerId: string): Promise<unknow
 }
 
 export async function readHomeFile(name: string): Promise<string> {
-  const paseoHome = process.env.E2E_PASEO_HOME;
-  if (!paseoHome) throw new Error("E2E_PASEO_HOME is not set");
-  return readFile(path.join(paseoHome, name), "utf8").catch((error: NodeJS.ErrnoException) => {
+  const corsoHome = process.env.E2E_CORSO_HOME;
+  if (!corsoHome) throw new Error("E2E_CORSO_HOME is not set");
+  return readFile(path.join(corsoHome, name), "utf8").catch((error: NodeJS.ErrnoException) => {
     if (error.code === "ENOENT") return "";
     throw error;
   });

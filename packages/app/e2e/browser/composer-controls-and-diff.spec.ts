@@ -60,7 +60,7 @@ import {
 const VOICE_MODE = "Enable Voice mode";
 const SEND = "Send message";
 const SHORTCUT_MOD = process.platform === "darwin" ? "Meta" : "Control";
-const APP_SETTINGS_KEY = "@paseo:app-settings";
+const APP_SETTINGS_KEY = "@corso:app-settings";
 const isAgentRunning = (snapshot: { status: string }) => snapshot.status === "running";
 
 type SeededWorkspace = Awaited<ReturnType<typeof seedWorkspace>>;

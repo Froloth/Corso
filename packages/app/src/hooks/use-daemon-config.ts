@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import type { MutableDaemonConfig, MutableDaemonConfigPatch } from "@getpaseo/protocol/messages";
+import type { MutableDaemonConfig, MutableDaemonConfigPatch } from "@corso/protocol/messages";
 import { useReplicaQueries, useReplicaQuery, type ReplicaQueriesInput } from "@/data/query";
 import { daemonConfigQueryKey, patchDaemonConfig } from "@/data/daemon-config";
 import {

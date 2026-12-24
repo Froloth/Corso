@@ -120,7 +120,7 @@ export type RelayRole = "server" | "client";
 export type RelayProtocolVersion = "1" | "2";
 
 export const CURRENT_RELAY_PROTOCOL_VERSION: RelayProtocolVersion = "2";
-export const DEFAULT_RELAY_ENDPOINT = "relay.paseo.sh:443";
+export const DEFAULT_RELAY_ENDPOINT = "relay.corso.invalid:443";
 
 export function normalizeRelayProtocolVersion(
   value: unknown,
@@ -159,11 +159,11 @@ export function parseHostPort(input: string): HostPortParts {
     throw new Error("Host is required");
   }
 
-  // IPv6: [::1]:6767
+  // IPv6: [::1]:7373
   if (trimmed.startsWith("[")) {
     const match = trimmed.match(/^\[([^\]]+)\]:(\d{1,5})$/);
     if (!match) {
-      throw new Error("Invalid host:port (expected [::1]:6767)");
+      throw new Error("Invalid host:port (expected [::1]:7373)");
     }
     const host = match[1].trim();
     if (!host) throw new Error("Host is required");
@@ -173,7 +173,7 @@ export function parseHostPort(input: string): HostPortParts {
 
   const match = trimmed.match(/^(.+):(\d{1,5})$/);
   if (!match) {
-    throw new Error("Invalid host:port (expected localhost:6767)");
+    throw new Error("Invalid host:port (expected localhost:7373)");
   }
   const host = match[1].trim();
   if (!host) throw new Error("Host is required");

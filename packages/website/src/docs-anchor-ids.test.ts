@@ -42,7 +42,7 @@ function render(markdown: string): string {
 const TRANSLATED = [
   "## 安装 {#install}",
   "",
-  "### 运行 `paseo run` {#paseo-run}",
+  "### 运行 `corso run` {#corso-run}",
   "",
   "## 配置",
   "",
@@ -50,7 +50,7 @@ const TRANSLATED = [
   "正文",
   ":::",
   "",
-  ":::entry[`paseo schedule` — 管理定时任务 {#paseo-schedule}]",
+  ":::entry[`corso schedule` — 管理定时任务 {#corso-schedule}]",
   "参数说明",
   ":::",
 ].join("\n");
@@ -64,22 +64,22 @@ describe("{#id} anchors", () => {
     expect(h2s.map((el) => getAttr(el, "id"))).toEqual(["install", "配置"]);
 
     const h3 = findElements(fragment, "h3")[0]!;
-    expect(getAttr(h3, "id")).toBe("paseo-run");
-    expect(findElements(h3, "code").map(textContent)).toContain("paseo run");
+    expect(getAttr(h3, "id")).toBe("corso-run");
+    expect(findElements(h3, "code").map(textContent)).toContain("corso run");
 
     const details = findElements(fragment, "details");
     const example = details.find((el) => getAttr(el, "id") === "answer-a-slack-mention");
     expect(example).toBeDefined();
     expect(textContent(findElements(example!, "summary")[0]!)).toBe("回复 Slack 提及");
 
-    const entry = details.find((el) => getAttr(el, "id") === "paseo-schedule");
+    const entry = details.find((el) => getAttr(el, "id") === "corso-schedule");
     expect(entry).toBeDefined();
     const entrySummary = findElements(entry!, "summary")[0]!;
     const entryLink = findElements(entrySummary, "a")[0]!;
-    expect(getAttr(entryLink, "href")).toBe("#paseo-schedule");
+    expect(getAttr(entryLink, "href")).toBe("#corso-schedule");
     expect(getAttr(entryLink, "aria-label")).toBe("链接到本节");
-    expect(findElements(entrySummary, "code").map(textContent)).toContain("paseo schedule");
-    expect(textContent(entrySummary)).toContain("paseo schedule — 管理定时任务");
+    expect(findElements(entrySummary, "code").map(textContent)).toContain("corso schedule");
+    expect(textContent(entrySummary)).toContain("corso schedule — 管理定时任务");
 
     expect(html).not.toContain("{#");
   });
@@ -87,19 +87,19 @@ describe("{#id} anchors", () => {
   it("give the outline the same ids the page renders", () => {
     expect(parseHeadings(TRANSLATED)).toEqual([
       { depth: 2, text: "安装", id: "install" },
-      { depth: 3, text: "运行 paseo run", id: "paseo-run" },
+      { depth: 3, text: "运行 corso run", id: "corso-run" },
       { depth: 2, text: "配置", id: "配置" },
     ]);
     expect(parseCollapsibles(TRANSLATED)).toEqual([
       { kind: "example", id: "answer-a-slack-mention" },
-      { kind: "entry", id: "paseo-schedule" },
+      { kind: "entry", id: "corso-schedule" },
     ]);
     expect([...parseAnchorIds(TRANSLATED)]).toEqual([
       "install",
-      "paseo-run",
+      "corso-run",
       "配置",
       "answer-a-slack-mention",
-      "paseo-schedule",
+      "corso-schedule",
     ]);
   });
 
@@ -121,12 +121,12 @@ describe("{#id} anchors", () => {
       ":::",
       "```",
       "",
-      ":::entry[`paseo ls` — List agents {#paseo-ls}]",
+      ":::entry[`corso ls` — List agents {#corso-ls}]",
       "Real entry",
       ":::",
     ].join("\n");
 
-    expect(parseCollapsibles(markdown)).toEqual([{ kind: "entry", id: "paseo-ls" }]);
-    expect([...parseAnchorIds(markdown)]).toEqual(["reference", "paseo-ls"]);
+    expect(parseCollapsibles(markdown)).toEqual([{ kind: "entry", id: "corso-ls" }]);
+    expect([...parseAnchorIds(markdown)]).toEqual(["reference", "corso-ls"]);
   });
 });

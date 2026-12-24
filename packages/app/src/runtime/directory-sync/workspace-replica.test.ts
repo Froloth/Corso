@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import type { WorkspaceDescriptorPayload } from "@getpaseo/protocol/messages";
+import type { DaemonClient } from "@corso/client/internal/daemon-client";
+import type { WorkspaceDescriptorPayload } from "@corso/protocol/messages";
 import {
   normalizeProjectDescriptor,
   normalizeWorkspaceDescriptor,
@@ -76,11 +76,11 @@ it("keeps a workspace with no project through project updates and removals", () 
     projectKind: null,
     workspaceDirectory: "/managed/scratch",
   });
-  const owned = normalizeWorkspaceDescriptor(workspace("owned", "paseo"));
-  const paseo = normalizeProjectDescriptor({
-    projectId: "paseo",
-    projectDisplayName: "Paseo",
-    projectRootPath: "/repo/paseo",
+  const owned = normalizeWorkspaceDescriptor(workspace("owned", "corso"));
+  const corso = normalizeProjectDescriptor({
+    projectId: "corso",
+    projectDisplayName: "Corso",
+    projectRootPath: "/repo/corso",
     projectKind: "git",
   });
 
@@ -90,19 +90,19 @@ it("keeps a workspace with no project through project updates and removals", () 
         [scratch.id, scratch],
         [owned.id, owned],
       ]),
-      projects: new Map([[paseo.projectId, paseo]]),
+      projects: new Map([[corso.projectId, corso]]),
     },
     [
       {
         kind: "upsert",
         project: {
-          projectId: "paseo",
+          projectId: "corso",
           projectDisplayName: "Renamed",
-          projectRootPath: "/repo/paseo",
+          projectRootPath: "/repo/corso",
           projectKind: "git",
         },
       },
-      { kind: "remove", projectId: "paseo" },
+      { kind: "remove", projectId: "corso" },
     ],
   );
 

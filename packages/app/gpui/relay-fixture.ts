@@ -7,7 +7,7 @@ import {
   generateKeyPair,
   openDaemonSecureChannel,
   type Transport,
-} from "@getpaseo/relay/e2ee";
+} from "@corso/relay/e2ee";
 
 export type EndpointSecurity = "protected" | "legacy";
 
@@ -74,7 +74,7 @@ export async function startRelayFixture(daemon: FixtureDaemon) {
     daemonPublicKeyB64: exportPublicKey(daemonKeys.publicKey),
     relay: { endpoint: `127.0.0.1:${address.port}`, useTls: false },
   };
-  const link = `https://app.paseo.sh/#offer=${Buffer.from(JSON.stringify(offer)).toString("base64url")}`;
+  const link = `https://app.corso.invalid/#offer=${Buffer.from(JSON.stringify(offer)).toString("base64url")}`;
   return {
     link,
     hostLabel: daemon.hostname,

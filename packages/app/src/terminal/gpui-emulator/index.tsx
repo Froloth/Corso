@@ -19,7 +19,7 @@ import { useRetainedPanelActive } from "../../components/retained-panel";
 import { requireInputModeReplay } from "../../components/terminal-replay-gate";
 import { useStableEvent } from "../../hooks/use-stable-event";
 import type { ClaimedShortcut } from "../../keyboard";
-import type { TerminalAppShortcut } from "../../../../paseo-ghostty-terminal/src";
+import type { TerminalAppShortcut } from "../../../../corso-ghostty-terminal/src";
 import { resolveTerminalFontFamily, resolveTerminalFontSize } from "../runtime/terminal-font";
 import { findAppShortcut } from "./find";
 import {

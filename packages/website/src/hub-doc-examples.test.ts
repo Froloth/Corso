@@ -44,14 +44,14 @@ describe("Hub public documentation examples", () => {
       await Promise.all((await markdownFiles(hubDocs)).map((file) => readFile(file, "utf8")))
     ).join("\n");
 
-    expect(markdown).not.toContain(".paseo/partials/");
-    expect(markdown).not.toContain(".paseo/workflows/");
-    expect(markdown).not.toContain(".paseo/hub.yml");
+    expect(markdown).not.toContain(".corso/partials/");
+    expect(markdown).not.toContain(".corso/workflows/");
+    expect(markdown).not.toContain(".corso/hub.yml");
     expect(markdown).not.toMatch(/^triggers:/mu);
     expect(markdown).not.toMatch(/^steps:/mu);
     expect(markdown).not.toMatch(/^\s+allow_outputs:/mu);
     expect(markdown).not.toMatch(/^\s+uses:/mu);
-    expect(markdown).not.toContain("paseo hub deploy [file]");
+    expect(markdown).not.toContain("corso hub deploy [file]");
   });
 
   it.each(["en", "zh-CN"] as const)(

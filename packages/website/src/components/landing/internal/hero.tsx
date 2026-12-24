@@ -34,7 +34,7 @@ export function Hero({
 
 const INTRO_COMPONENTS = { lead: <span className="text-foreground" /> };
 
-/** What Paseo is, in one breath. */
+/** What Corso is, in one breath. */
 export function Intro() {
   return (
     <section className="mt-20 md:mt-24 lg:mt-32">

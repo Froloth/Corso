@@ -1,4 +1,4 @@
-import type { HighlightToken } from "@getpaseo/highlight/themes";
+import type { HighlightToken } from "@corso/highlight/themes";
 import { PREVIEW_LINES } from "./preview-snippet";
 
 export type PreviewRowType = "context" | "add" | "remove";

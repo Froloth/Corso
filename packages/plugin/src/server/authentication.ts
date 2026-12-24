@@ -1,11 +1,11 @@
-import type { JsonValue } from "@getpaseo/protocol/agent-types";
+import type { JsonValue } from "@corso/protocol/agent-types";
 import type { ZodType } from "zod";
 import type { PluginCleanup } from "../contracts.js";
 import type {
   AuthStatus,
   AuthProblem,
   AuthStep as WireAuthStep,
-} from "@getpaseo/protocol/messages";
+} from "@corso/protocol/messages";
 export type { AuthStatus, AuthProblem };
 export interface CredentialType<T extends JsonValue> {
   id: string;

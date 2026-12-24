@@ -1,4 +1,4 @@
-export const DEVICE_AUTH_TRANSCRIPT_PREFIX = "paseo-device-auth/1";
+export const DEVICE_AUTH_TRANSCRIPT_PREFIX = "corso-device-auth/1";
 
 /**
  * The bytes a device signs to answer `hello.challenge`. The client signs them and the daemon

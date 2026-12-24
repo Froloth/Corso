@@ -17,7 +17,7 @@ import { withWorkerOwnerEndpoint } from "./worker-owner-endpoint.js";
 
 // Zero-Zod local daemon file helpers for thin CLI and desktop callers.
 // Keep persisted-config schemas, daemon bootstrap, and terminal-worker reaping out of this graph.
-export { resolvePaseoHome } from "./paseo-home.js";
+export { resolveCorsoHome } from "./corso-home.js";
 export { ensurePrivateDirectory } from "./private-files.js";
 export {
   isSamePidLock as isSameDaemonInstance,
@@ -92,7 +92,7 @@ export async function createDaemonNotReadyError(
   const logPath = await daemonLogPath(home);
   return new DaemonInstanceError(
     "DAEMON_NOT_READY",
-    `Daemon PID ${instance.pid} remains running but is not ready for ${home}.\nLogs: ${logPath}\nStatus: paseo daemon status --home ${JSON.stringify(home)}\nStop: paseo daemon stop --home ${JSON.stringify(home)}`,
+    `Daemon PID ${instance.pid} remains running but is not ready for ${home}.\nLogs: ${logPath}\nStatus: corso daemon status --home ${JSON.stringify(home)}\nStop: corso daemon stop --home ${JSON.stringify(home)}`,
   );
 }
 
@@ -111,7 +111,7 @@ export async function waitForDaemonReady(
     if (!instance)
       throw new DaemonInstanceError(
         "DAEMON_NOT_RUNNING",
-        `Daemon is not running for ${home}. Start with: paseo daemon start --home ${JSON.stringify(home)}`,
+        `Daemon is not running for ${home}. Start with: corso daemon start --home ${JSON.stringify(home)}`,
       );
     if (options.instance && !isSamePidLock(instance, options.instance)) {
       throw new DaemonInstanceError(

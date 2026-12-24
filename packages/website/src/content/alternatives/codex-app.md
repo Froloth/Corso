@@ -1,29 +1,29 @@
 ---
 title: Open Source Codex App Alternative With Native Mobile and Multi-Provider Support
-description: Paseo is an open source Codex alternative that runs on your machines without a required Paseo account, telemetry, or cloud service.
+description: Corso is an open source Codex alternative that runs on your machines without a required Corso account, telemetry, or cloud service.
 nav: Codex App
 order: 54
 ---
 
-# Paseo vs Codex App
+# Corso vs Codex App
 
 OpenAI provides Codex through the ChatGPT desktop app on macOS, Windows, and Linux, with local, worktree, cloud, and remote workflows.
 
-Paseo is an open source agentic development environment. Run parallel agents in separate worktrees, edit files, review diffs and pull requests, and test your app with terminals and a built-in desktop browser. Available on desktop, mobile, web, and CLI under Apache-2.0.
+Corso is an open source agentic development environment. Run parallel agents in separate worktrees, edit files, review diffs and pull requests, and test your app with terminals and a built-in desktop browser. Available on desktop, mobile, web, and CLI under Apache-2.0.
 
-![Paseo desktop and mobile app](/hero-mockup.png)
+![Corso desktop and mobile app](/hero-mockup.png)
 
 ## The main difference
 
 OpenAI provides Codex through the ChatGPT desktop and mobile apps. Using those product surfaces requires an OpenAI account, and cloud work runs on OpenAI-managed infrastructure.
 
-Paseo runs your installed Codex CLI on machines you control. It does not require a Paseo account, collect telemetry, or depend on a Paseo cloud service. Connect directly from desktop, mobile, web, or the CLI, or use the optional end-to-end encrypted relay.
+Corso runs your installed Codex CLI on machines you control. It does not require a Corso account, collect telemetry, or depend on a Corso cloud service. Connect directly from desktop, mobile, web, or the CLI, or use the optional end-to-end encrypted relay.
 
-Paseo does not upload or store your code. The relay cannot read your code, messages, or agent output. You can self-host the daemon, web client, and relay, and use the same control plane with Codex, Claude Code, OpenCode, Pi, ACP agents, and custom providers.
+Corso does not upload or store your code. The relay cannot read your code, messages, or agent output. You can self-host the daemon, web client, and relay, and use the same control plane with Codex, Claude Code, OpenCode, Pi, ACP agents, and custom providers.
 
 ## Architecture
 
-Paseo runs an independent daemon on your laptop, workstation, VM, home lab, or cloud machine. The daemon launches your installed Codex CLI with its existing credentials and configuration. Clients connect directly or through the optional end-to-end encrypted relay.
+Corso runs an independent daemon on your laptop, workstation, VM, home lab, or cloud machine. The daemon launches your installed Codex CLI with its existing credentials and configuration. Clients connect directly or through the optional end-to-end encrypted relay.
 
 OpenAI provides local, worktree, remote, and cloud Codex workflows through its ChatGPT product surfaces. Local and remote work use a connected host, while cloud work runs on OpenAI-managed infrastructure.
 
@@ -31,17 +31,17 @@ OpenAI provides local, worktree, remote, and cloud Codex workflows through its C
 
 Codex App runs Codex.
 
-Paseo runs Codex too, plus Claude Code, OpenCode, Pi, Antigravity, and Muse Code natively, plus 30+ more agents through the in-app catalog including GitHub Copilot, Cursor, Gemini CLI, and Amp. Paseo speaks the [Agent Client Protocol](https://agentclientprotocol.com), so any ACP agent works. Custom providers run any CLI agent. See [all supported providers](/agents).
+Corso runs Codex too, plus Claude Code, OpenCode, Pi, Antigravity, and Muse Code natively, plus 30+ more agents through the in-app catalog including GitHub Copilot, Cursor, Gemini CLI, and Amp. Corso speaks the [Agent Client Protocol](https://agentclientprotocol.com), so any ACP agent works. Custom providers run any CLI agent. See [all supported providers](/agents).
 
 ## Application plugins
 
-[Paseo plugins](/docs/plugins) extend Paseo itself. They can add server behavior and native client components such as workspace panels, sidebar items, composer attachments, themes, and Command Center items across desktop, browser, iOS, and Android.
+[Corso plugins](/docs/plugins) extend Corso itself. They can add server behavior and native client components such as workspace panels, sidebar items, composer attachments, themes, and Command Center items across desktop, browser, iOS, and Android.
 
 Codex supports skills, MCP servers, and other agent extensions. OpenAI does not document an extension API for adding server-side behavior and native interface components to the Codex application itself.
 
 ## Desktop platforms
 
-OpenAI's desktop app and Paseo are available on macOS, Windows, and Linux.
+OpenAI's desktop app and Corso are available on macOS, Windows, and Linux.
 
 ## Mobile
 
@@ -55,40 +55,40 @@ Both tools support Git worktrees for parallel work.
 
 Codex App creates Codex-managed worktrees under `$CODEX_HOME/worktrees` and supports local environment setup scripts and project actions through `.codex` configuration.
 
-Paseo creates worktrees under `$PASEO_HOME/worktrees`, runs setup and teardown hooks from `paseo.json`, and gives each worktree its own dev server URLs like `web--fix-auth--my-app.localhost` so parallel services don't fight for ports.
+Corso creates worktrees under `$CORSO_HOME/worktrees`, runs setup and teardown hooks from `corso.json`, and gives each worktree its own dev server URLs like `web--fix-auth--my-app.localhost` so parallel services don't fight for ports.
 
 ## GitHub and review
 
 Both tools support reviewing diffs, committing, pushing, and opening pull requests from the app.
 
-Paseo also surfaces PR checks and reviews in the app, and exposes the same workflow through the CLI and MCP server.
+Corso also surfaces PR checks and reviews in the app, and exposes the same workflow through the CLI and MCP server.
 
 ## CLI and automation
 
 Codex has its own CLI, IDE extension, web app, automations, and SDK.
 
-Paseo's CLI controls the same daemon as the app:
+Corso's CLI controls the same daemon as the app:
 
 ```bash
-paseo run --provider codex "implement OAuth"
-paseo run --provider claude --worktree refactor-auth "refactor auth"
-paseo run --host devbox:6767 "run the test suite"
-paseo ls
-paseo send <agent-id> "add tests"
-paseo schedule create --cron "0 9 * * 1" "audit the codebase"
+corso run --provider codex "implement OAuth"
+corso run --provider claude --worktree refactor-auth "refactor auth"
+corso run --host devbox:7373 "run the test suite"
+corso ls
+corso send <agent-id> "add tests"
+corso schedule create --cron "0 9 * * 1" "audit the codebase"
 ```
 
-`paseo run --host` connects to a remote daemon. `paseo schedule` runs an agent on a cron. The MCP server lets other agents create worktrees, launch agents, open terminals, and send prompts.
+`corso run --host` connects to a remote daemon. `corso schedule` runs an agent on a cron. The MCP server lets other agents create worktrees, launch agents, open terminals, and send prompts.
 
 ## Voice
 
 Codex App supports voice dictation.
 
-Paseo supports dictation and realtime voice mode. Speech-to-text and text-to-speech can run locally on your device.
+Corso supports dictation and realtime voice mode. Speech-to-text and text-to-speech can run locally on your device.
 
 ## Comparison
 
-|                              | Paseo                                                                                              | Codex App                                            |
+|                              | Corso                                                                                              | Codex App                                            |
 | ---------------------------- | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
 | License                      | Open source (Apache-2.0)                                                                           | Codex CLI is open source; application is proprietary |
 | Account required             | No                                                                                                 | OpenAI account                                       |
@@ -115,4 +115,4 @@ Paseo supports dictation and realtime voice mode. Speech-to-text and text-to-spe
 | Voice                        | Yes (local dictation, realtime voice)                                                              | Dictation                                            |
 | Telemetry                    | None                                                                                               | -                                                    |
 
-See also: [Paseo vs Claude Desktop](/alternatives/claude-desktop), [Paseo vs OpenCode Desktop](/alternatives/opencode-desktop), [all supported providers](/agents).
+See also: [Corso vs Claude Desktop](/alternatives/claude-desktop), [Corso vs OpenCode Desktop](/alternatives/opencode-desktop), [all supported providers](/agents).

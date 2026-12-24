@@ -17,10 +17,10 @@ import {
   upsertUserMessage,
   upsertUserMessageAcrossStream,
 } from "./stream";
-import type { AgentMetric, AgentProvider, ToolCallDetail } from "@getpaseo/protocol/agent-types";
-import type { AgentStreamEventPayload } from "@getpaseo/protocol/messages";
-import { buildToolCallDisplayModel } from "@getpaseo/protocol/tool-call-display";
-import { timelineItemIdentity } from "@getpaseo/protocol/timeline-identity";
+import type { AgentMetric, AgentProvider, ToolCallDetail } from "@corso/protocol/agent-types";
+import type { AgentStreamEventPayload } from "@corso/protocol/messages";
+import { buildToolCallDisplayModel } from "@corso/protocol/tool-call-display";
+import { timelineItemIdentity } from "@corso/protocol/timeline-identity";
 
 import { canonicalToolTimeline } from "./stream.fixtures";
 
@@ -2718,7 +2718,7 @@ it("preserves daemon-uploaded images on canonical user_message events including 
     fileName: "photo.jpg",
     mimeType: "image/jpeg",
     size: 4096,
-    path: "/home/user/.paseo/uploads/upload_1/photo.jpg",
+    path: "/home/user/.corso/uploads/upload_1/photo.jpg",
   };
 
   // Reload / cross-device: canonical image-only message renders with daemon-upload image metadata.

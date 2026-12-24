@@ -1,14 +1,14 @@
 import { mkdir, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { PluginIdSchema } from "@getpaseo/protocol/messages";
+import { PluginIdSchema } from "@corso/protocol/messages";
 import { resolveCliVersion } from "../../version.js";
 
 const OVERVIEW = `<!--
 OVERVIEW.md is required to list your plugin in the registry. Keep it beside
-paseo-plugin.json in your repository at the pinned commit and in your npm package.
+corso-plugin.json in your repository at the pinned commit and in your npm package.
 Replace this comment with useful facts before publishing.
 
-This overview is for people choosing a plugin in Paseo, on the plugin page under
+This overview is for people choosing a plugin in Corso, on the plugin page under
 its install command. README assumes a GitHub audience and includes technical
 details, installation instructions, and badges. Long, AI-generated READMEs leave
 people reading past that material to understand what the plugin does.
@@ -62,7 +62,7 @@ function createPackageJson(id: string, version: string, serverOnly: boolean) {
     version: "0.0.0",
     files: serverOnly
       ? [
-          "paseo-plugin.json",
+          "corso-plugin.json",
           "OVERVIEW.md",
           "OVERVIEW.*.md",
           "index.server.ts",
@@ -70,7 +70,7 @@ function createPackageJson(id: string, version: string, serverOnly: boolean) {
           "server/",
         ]
       : [
-          "paseo-plugin.json",
+          "corso-plugin.json",
           "OVERVIEW.md",
           "OVERVIEW.*.md",
           "index.client.ts",
@@ -83,7 +83,7 @@ function createPackageJson(id: string, version: string, serverOnly: boolean) {
         ],
     scripts: { typecheck: "tsc --noEmit" },
     devDependencies: {
-      "@getpaseo/plugin": version,
+      "@corso/plugin": version,
       ...(serverOnly
         ? {}
         : {
@@ -103,8 +103,8 @@ function createPackageJson(id: string, version: string, serverOnly: boolean) {
   };
 }
 
-const CLIENT_ENTRY = `import type { PluginClientContext, PluginSidebarItemProps } from "@getpaseo/plugin/client";
-import { SidebarRow } from "@getpaseo/plugin/client/ui";
+const CLIENT_ENTRY = `import type { PluginClientContext, PluginSidebarItemProps } from "@corso/plugin/client";
+import { SidebarRow } from "@corso/plugin/client/ui";
 import { GreetingScreen } from "./client/greeting";
 
 function GreetingItem({ currentScreen, openScreen }: PluginSidebarItemProps) {
@@ -124,7 +124,7 @@ export default function contribute(client: PluginClientContext) {
 }
 `;
 
-const SERVER_ENTRY = `import type { PluginServerContext } from "@getpaseo/plugin/server";
+const SERVER_ENTRY = `import type { PluginServerContext } from "@corso/plugin/server";
 import { createGreeting } from "./server/greeting";
 import { greetingRpc } from "./shared/greeting";
 
@@ -134,7 +134,7 @@ export default function contribute(server: PluginServerContext) {
 }
 `;
 
-const SHARED_GREETING = `import { defineRpc } from "@getpaseo/plugin";
+const SHARED_GREETING = `import { defineRpc } from "@corso/plugin";
 import { z } from "zod";
 
 export const greetingRpc = defineRpc({
@@ -144,7 +144,7 @@ export const greetingRpc = defineRpc({
 });
 `;
 
-const SERVER_GREETING = `import type { RpcInput } from "@getpaseo/plugin";
+const SERVER_GREETING = `import type { RpcInput } from "@corso/plugin";
 import { greetingRpc } from "../shared/greeting";
 
 export function createGreeting({ name }: RpcInput<typeof greetingRpc>) {
@@ -152,8 +152,8 @@ export function createGreeting({ name }: RpcInput<typeof greetingRpc>) {
 }
 `;
 
-const CLIENT_GREETING = `import type { PluginScreenProps } from "@getpaseo/plugin/client";
-import { useRpc } from "@getpaseo/plugin/client";
+const CLIENT_GREETING = `import type { PluginScreenProps } from "@corso/plugin/client";
+import { useRpc } from "@corso/plugin/client";
 import { useMutation } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { Pressable, Text, View } from "react-native";
@@ -183,17 +183,17 @@ export function GreetingScreen({ theme, layout }: PluginScreenProps) {
         accessibilityRole="button"
         accessibilityLabel="Create greeting"
         style={styles.button}
-        onPress={() => greeting.mutate({ name: "Paseo" })}
+        onPress={() => greeting.mutate({ name: "Corso" })}
       >
         <Text style={styles.buttonText}>Create greeting</Text>
       </Pressable>
       <Pressable
         accessibilityRole="link"
-        accessibilityLabel="Open the Paseo website"
+        accessibilityLabel="Open the Corso website"
         style={styles.button}
-        onPress={() => openExternal("https://paseo.sh")}
+        onPress={() => openExternal("https://corso.invalid")}
       >
-        <Text style={styles.buttonText}>Open paseo.sh</Text>
+        <Text style={styles.buttonText}>Open corso.invalid</Text>
       </Pressable>
     </View>
   );
@@ -214,7 +214,7 @@ export async function openExternal(url: string): Promise<void> {
 }
 `;
 
-const SERVER_ONLY_ENTRY = `import type { PluginServerContext } from "@getpaseo/plugin/server";
+const SERVER_ONLY_ENTRY = `import type { PluginServerContext } from "@corso/plugin/server";
 import { createGreeting } from "./server/greeting";
 
 export default function contribute(server: PluginServerContext) {
@@ -258,14 +258,14 @@ export async function scaffoldPluginDirectory(
   const tsconfig = createTsConfig(serverOnly);
   const files = new Map<string, string>([
     [
-      "paseo-plugin.json",
+      "corso-plugin.json",
       `${JSON.stringify(
         {
           id,
           $comment:
             'Add "name": "My plugin" to set a display name. Add "icon": "assets/icon.png" for a PNG inside the package. Capture default media screenshots in English (Settings -> Language -> English) using paths relative to this manifest or HTTPS URLs, and put localized screenshots in translations.<locale>.media. Include local assets in package.json files.',
           media: [],
-          requirements: { paseo: `>=${version}` },
+          requirements: { corso: `>=${version}` },
         },
         null,
         2,

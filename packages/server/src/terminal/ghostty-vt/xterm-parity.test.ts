@@ -1,5 +1,5 @@
-// Differential test: the same byte stream goes into xterm.js (what Paseo runs today) and into
-// libghostty-vt. Ghostty's replay is then played into a fresh xterm.js, as a Paseo client would,
+// Differential test: the same byte stream goes into xterm.js (what Corso runs today) and into
+// libghostty-vt. Ghostty's replay is then played into a fresh xterm.js, as a Corso client would,
 // and must show what the xterm.js reference shows.
 import { beforeAll, describe, expect, it } from "vitest";
 import { plainRows } from "./plain-rows.js";

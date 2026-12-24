@@ -4,7 +4,7 @@ import path from "node:path";
 import { expect, onTestFinished, test, vi } from "vitest";
 import { createTempDir } from "../../test-utils/temp-dir.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
-import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestCorsoDaemon } from "../test-utils/corso-daemon.js";
 import { resolveDaemonVersion } from "../daemon-version.js";
 
 const PLUGIN_ID = "instance-fixture-plugin";
@@ -16,10 +16,10 @@ async function createInstanceFixturePlugin(root: string, logPath: string): Promi
   const directory = path.join(root, "plugin");
   await mkdir(directory, { recursive: true });
   await writeFile(
-    path.join(directory, "paseo-plugin.json"),
+    path.join(directory, "corso-plugin.json"),
     JSON.stringify({
       id: PLUGIN_ID,
-      requirements: { paseo: `>=${resolveDaemonVersion(import.meta.url)}` },
+      requirements: { corso: `>=${resolveDaemonVersion(import.meta.url)}` },
     }),
   );
   await writeFile(
@@ -27,12 +27,12 @@ async function createInstanceFixturePlugin(root: string, logPath: string): Promi
     `import { appendFileSync, existsSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { z } from "zod";
-import { DirectoryFieldValueSchema } from "@getpaseo/plugin/server/provider";
+import { DirectoryFieldValueSchema } from "@corso/plugin/server/provider";
 import type {
   ProviderEvent,
   ProviderInput,
   ProviderRegistration,
-} from "@getpaseo/plugin/server/provider";
+} from "@corso/plugin/server/provider";
 
 const LOG = ${JSON.stringify(logPath)};
 const log = (entry: unknown) => appendFileSync(LOG, JSON.stringify(entry) + "\\n");
@@ -153,8 +153,8 @@ test("a plugin provider's instance fails closed without its secret, then launche
     vi.unstubAllEnvs();
   });
 
-  const daemon = await createTestPaseoDaemon({
-    paseoHomeRoot: path.join(root, "daemon"),
+  const daemon = await createTestCorsoDaemon({
+    corsoHomeRoot: path.join(root, "daemon"),
     workDir: path.join(root, "static"),
     pluginsEnabled: true,
     plugins: { [PLUGIN_ID]: { source: "directory", path: pluginDirectory, enabled: true } },
@@ -198,7 +198,7 @@ test("a plugin provider's instance fails closed without its secret, then launche
         instanceSettings: {
           region: "us",
           config: { mode: "managed" },
-          cache: { mode: "custom", path: daemon.paseoHome },
+          cache: { mode: "custom", path: daemon.corsoHome },
         },
         env: { FIXTURE_SHARED: "user" },
       },
@@ -210,7 +210,7 @@ test("a plugin provider's instance fails closed without its secret, then launche
     status: "error",
     error: expect.stringContaining("apiKey"),
     instanceSettings: {
-      managedDirPath: path.join(daemon.paseoHome, "providers", WORK_PROVIDER),
+      managedDirPath: path.join(daemon.corsoHome, "providers", WORK_PROVIDER),
       values: { region: "us" },
       secretStatus: { apiKey: false, token: false },
     },
@@ -253,7 +253,7 @@ test("a plugin provider's instance fails closed without its secret, then launche
   expect(ready?.instanceSettings?.secretStatus).toEqual({ apiKey: true, token: true });
   expect(JSON.stringify(ready)).not.toContain("sk-test-secret");
 
-  const managedPath = path.join(daemon.paseoHome, "providers", WORK_PROVIDER);
+  const managedPath = path.join(daemon.corsoHome, "providers", WORK_PROVIDER);
   if (isPosix) expect((await stat(managedPath)).mode & 0o777).toBe(0o700);
   expect(await readFile(path.join(managedPath, "prepared"), "utf8")).toBe("yes");
   const launched = (await readLog(logPath)).find(
@@ -262,7 +262,7 @@ test("a plugin provider's instance fails closed without its secret, then launche
   expect(launched?.args).toEqual(["--fixture-home", managedPath]);
   expect(launched?.env).toMatchObject({
     FIXTURE_CONFIG: managedPath,
-    FIXTURE_CACHE: daemon.paseoHome,
+    FIXTURE_CACHE: daemon.corsoHome,
     FIXTURE_REGION: "us",
     FIXTURE_KEY: "sk-test-secret",
     FIXTURE_SHARED: "user",
@@ -270,10 +270,10 @@ test("a plugin provider's instance fails closed without its secret, then launche
   expect(launched?.env).not.toHaveProperty("FIXTURE_AMBIENT");
 
   // The secret lives in the private SQLite database, never in config.json or provider-secrets.json.
-  const dbPath = path.join(daemon.paseoHome, "paseo.db");
+  const dbPath = path.join(daemon.corsoHome, "corso.db");
   if (isPosix) expect((await stat(dbPath)).mode & 0o777).toBe(0o600);
-  expect(existsSync(path.join(daemon.paseoHome, "provider-secrets.json"))).toBe(false);
-  expect(await readFile(path.join(daemon.paseoHome, "config.json"), "utf8")).not.toContain(
+  expect(existsSync(path.join(daemon.corsoHome, "provider-secrets.json"))).toBe(false);
+  expect(await readFile(path.join(daemon.corsoHome, "config.json"), "utf8")).not.toContain(
     "sk-test-secret",
   );
 

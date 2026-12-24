@@ -34,7 +34,7 @@ describe("MockupWindow", () => {
   it.each<{ scene: MockupStateId; shows: string }>([
     {
       scene: "orchestrate",
-      shows: "All three are launched. Paseo will notify me when each one finishes.",
+      shows: "All three are launched. Corso will notify me when each one finishes.",
     },
     { scene: "extend", shows: "Reloaded. The radar now lists the failing check under the tiles." },
     { scene: "review", shows: "Feedback sent to Codex" },

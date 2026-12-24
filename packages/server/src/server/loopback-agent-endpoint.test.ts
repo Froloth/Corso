@@ -18,42 +18,42 @@ afterEach(async () => {
 
 describe("resolvePrimaryLoopbackTarget", () => {
   test("reuses loopback and wildcard TCP listeners", () => {
-    expect(resolvePrimaryLoopbackTarget({ type: "tcp", host: "127.0.0.1", port: 6767 })).toEqual({
+    expect(resolvePrimaryLoopbackTarget({ type: "tcp", host: "127.0.0.1", port: 7373 })).toEqual({
       type: "tcp",
       host: "127.0.0.1",
-      port: 6767,
+      port: 7373,
     });
-    expect(resolvePrimaryLoopbackTarget({ type: "tcp", host: "localhost", port: 6767 })).toEqual({
+    expect(resolvePrimaryLoopbackTarget({ type: "tcp", host: "localhost", port: 7373 })).toEqual({
       type: "tcp",
       host: "localhost",
-      port: 6767,
+      port: 7373,
     });
-    expect(resolvePrimaryLoopbackTarget({ type: "tcp", host: "::1", port: 6767 })).toEqual({
+    expect(resolvePrimaryLoopbackTarget({ type: "tcp", host: "::1", port: 7373 })).toEqual({
       type: "tcp",
       host: "::1",
-      port: 6767,
+      port: 7373,
     });
-    expect(resolvePrimaryLoopbackTarget({ type: "tcp", host: "0.0.0.0", port: 6767 })).toEqual({
+    expect(resolvePrimaryLoopbackTarget({ type: "tcp", host: "0.0.0.0", port: 7373 })).toEqual({
       type: "tcp",
       host: "127.0.0.1",
-      port: 6767,
+      port: 7373,
     });
-    expect(resolvePrimaryLoopbackTarget({ type: "tcp", host: "::", port: 6767 })).toEqual({
+    expect(resolvePrimaryLoopbackTarget({ type: "tcp", host: "::", port: 7373 })).toEqual({
       type: "tcp",
       host: "::1",
-      port: 6767,
+      port: 7373,
     });
   });
 
   test("returns null for non-loopback TCP, Unix sockets, and Windows named pipes", () => {
     expect(
-      resolvePrimaryLoopbackTarget({ type: "tcp", host: "100.101.102.103", port: 6767 }),
+      resolvePrimaryLoopbackTarget({ type: "tcp", host: "100.101.102.103", port: 7373 }),
     ).toBeNull();
     expect(
-      resolvePrimaryLoopbackTarget({ type: "tcp", host: "192.168.1.5", port: 6767 }),
+      resolvePrimaryLoopbackTarget({ type: "tcp", host: "192.168.1.5", port: 7373 }),
     ).toBeNull();
-    expect(resolvePrimaryLoopbackTarget({ type: "socket", path: "/tmp/paseo.sock" })).toBeNull();
-    expect(resolvePrimaryLoopbackTarget({ type: "pipe", path: "\\\\.\\pipe\\paseo" })).toBeNull();
+    expect(resolvePrimaryLoopbackTarget({ type: "socket", path: "/tmp/corso.sock" })).toBeNull();
+    expect(resolvePrimaryLoopbackTarget({ type: "pipe", path: "\\\\.\\pipe\\corso" })).toBeNull();
     expect(resolvePrimaryLoopbackTarget(null)).toBeNull();
   });
 });
@@ -94,13 +94,13 @@ describe("createLoopbackAgentEndpoint", () => {
     });
     endpoints.push(endpoint);
 
-    const started = await endpoint.start({ type: "tcp", host: "0.0.0.0", port: 6767 });
+    const started = await endpoint.start({ type: "tcp", host: "0.0.0.0", port: 7373 });
     expect(started).toEqual({
-      target: { type: "tcp", host: "127.0.0.1", port: 6767 },
+      target: { type: "tcp", host: "127.0.0.1", port: 7373 },
       dedicated: false,
     });
-    expect(endpoint.getMcpBaseUrl()).toBe("http://127.0.0.1:6767/_internal/mcp/agents");
-    expect(endpoint.getTerminalActivityUrl()).toBe("http://127.0.0.1:6767/api/terminal-activity");
+    expect(endpoint.getMcpBaseUrl()).toBe("http://127.0.0.1:7373/_internal/mcp/agents");
+    expect(endpoint.getTerminalActivityUrl()).toBe("http://127.0.0.1:7373/api/terminal-activity");
 
     await endpoint.stop();
     expect(endpoint.getTarget()).toBeNull();
@@ -109,11 +109,11 @@ describe("createLoopbackAgentEndpoint", () => {
   });
 
   test.each([
-    { name: "Unix socket", primary: { type: "socket" as const, path: "/tmp/paseo.sock" } },
-    { name: "Windows pipe", primary: { type: "pipe" as const, path: "\\\\.\\pipe\\paseo" } },
+    { name: "Unix socket", primary: { type: "socket" as const, path: "/tmp/corso.sock" } },
+    { name: "Windows pipe", primary: { type: "pipe" as const, path: "\\\\.\\pipe\\corso" } },
     {
       name: "non-loopback TCP",
-      primary: { type: "tcp" as const, host: "100.101.102.103", port: 6767 },
+      primary: { type: "tcp" as const, host: "100.101.102.103", port: 7373 },
     },
   ])(
     "binds a dedicated 127.0.0.1 server for $name serving only agent endpoints and closes cleanly",

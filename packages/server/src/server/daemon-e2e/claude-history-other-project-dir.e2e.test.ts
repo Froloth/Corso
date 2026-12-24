@@ -5,7 +5,7 @@ import path from "node:path";
 import { createTempDirSync } from "../../test-utils/temp-dir.js";
 import { claudeProjectDirSync } from "../agent/providers/claude/project-dir.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestCorsoDaemon, type TestCorsoDaemon } from "../test-utils/corso-daemon.js";
 
 // Claude Code resumes a session by id from any working directory and keeps writing to the
 // transcript under the project folder it started in. The agent's cwd can name a different
@@ -30,22 +30,22 @@ function timelineText(entries: ReadonlyArray<{ item: { type: string; text?: stri
 
 describe("daemon E2E - Claude history stored under another project folder", () => {
   let tempRoot: string;
-  let paseoHomeRoot: string;
+  let corsoHomeRoot: string;
   let workDir: string;
   let configDir: string;
   let transcriptCwd: string;
   let agentCwd: string;
-  let daemon: TestPaseoDaemon | undefined;
+  let daemon: TestCorsoDaemon | undefined;
   let client: DaemonClient | undefined;
 
   beforeEach(() => {
     tempRoot = createTempDirSync("claude-history-other-project-");
-    paseoHomeRoot = path.join(tempRoot, "paseo-home");
+    corsoHomeRoot = path.join(tempRoot, "corso-home");
     workDir = path.join(tempRoot, "work");
     configDir = path.join(tempRoot, "claude-config");
     transcriptCwd = path.join(tempRoot, "where-claude-started");
     agentCwd = path.join(tempRoot, "agent-cwd");
-    mkdirSync(paseoHomeRoot, { recursive: true });
+    mkdirSync(corsoHomeRoot, { recursive: true });
     mkdirSync(workDir, { recursive: true });
     mkdirSync(agentCwd, { recursive: true });
 
@@ -86,8 +86,8 @@ describe("daemon E2E - Claude history stored under another project folder", () =
   }, 60_000);
 
   async function startDaemon(): Promise<DaemonClient> {
-    daemon = await createTestPaseoDaemon({
-      paseoHomeRoot,
+    daemon = await createTestCorsoDaemon({
+      corsoHomeRoot,
       workDir,
       cleanup: false,
       providerOverrides: {

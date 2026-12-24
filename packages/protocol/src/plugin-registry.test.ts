@@ -62,7 +62,7 @@ const LEGACY_PLUGIN = {
 };
 const LEGACY_INDEX = {
   schemaVersion: 1,
-  registry: { name: "Paseo", url: "https://plugins.paseo.sh" },
+  registry: { name: "Corso", url: "https://plugins.corso.invalid" },
   categories: [{ slug: "themes", label: "Themes" }],
   plugins: [LEGACY_PLUGIN],
   featured: [],
@@ -200,7 +200,7 @@ describe("plugin listings sent to apps", () => {
   it("parses scorecard, history, author enrichment, links, funding, and requirements optionally", () => {
     const detail = PluginListingDetailSchema.parse({
       ...LEGACY_PLUGIN,
-      requirements: { paseo: ">=0.8.0" },
+      requirements: { corso: ">=0.8.0" },
       author: {
         github: "acme",
         name: "Acme",
@@ -239,7 +239,7 @@ describe("plugin listings sent to apps", () => {
             id: "cap.multi-host",
             label: "Multi-host access",
             summary: "Reads workspaces across connected hosts.",
-            details: "Calls getPaseoClient(serverId) in src/client/store.ts.",
+            details: "Calls getCorsoClient(serverId) in src/client/store.ts.",
           },
         ],
       },
@@ -283,23 +283,23 @@ describe("plugin listings sent to apps", () => {
   it("preserves requirements.app and artifact.tag across published and app listing schemas", () => {
     const gitWithTagAndApp = {
       ...LEGACY_PLUGIN,
-      requirements: { paseo: ">=0.18.2", app: ">=0.12.0" },
+      requirements: { corso: ">=0.18.2", app: ">=0.12.0" },
       artifact: { ...LEGACY_PLUGIN.artifact, tag: "v1.2.3" },
     };
 
     const published = PublishedPluginSchema.parse(gitWithTagAndApp);
-    expect(published.requirements).toEqual({ paseo: ">=0.18.2", app: ">=0.12.0" });
+    expect(published.requirements).toEqual({ corso: ">=0.18.2", app: ">=0.12.0" });
     expect(published.artifact).toMatchObject({ kind: "git", tag: "v1.2.3" });
 
     const publishedDetail = PublishedPluginDetailSchema.parse({
       ...gitWithTagAndApp,
       readme: "# Acme theme",
     });
-    expect(publishedDetail.requirements).toEqual({ paseo: ">=0.18.2", app: ">=0.12.0" });
+    expect(publishedDetail.requirements).toEqual({ corso: ">=0.18.2", app: ">=0.12.0" });
     expect(publishedDetail.artifact).toMatchObject({ kind: "git", tag: "v1.2.3" });
 
     const listing = PluginListingSchema.parse(gitWithTagAndApp);
-    expect(listing.requirements).toEqual({ paseo: ">=0.18.2", app: ">=0.12.0" });
+    expect(listing.requirements).toEqual({ corso: ">=0.18.2", app: ">=0.12.0" });
     expect(listing.artifact).toMatchObject({ kind: "git", tag: "v1.2.3" });
   });
 });

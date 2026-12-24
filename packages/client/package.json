@@ -1,11 +1,11 @@
 {
-  "name": "@getpaseo/client",
+  "name": "@corso/client",
   "version": "0.22.4",
-  "description": "Paseo client SDK package",
+  "description": "Corso client SDK package",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/getpaseo/paseo.git",
+    "url": "git+https://github.com/bbdyno/Corso.git",
     "directory": "packages/client"
   },
   "files": [
@@ -53,7 +53,7 @@
   },
   "scripts": {
     "clean": "node ../../scripts/clean-package-dist.mjs",
-    "build": "npm run build --workspace=@getpaseo/protocol && npm run build --workspace=@getpaseo/relay && npm run build:only",
+    "build": "npm run build --workspace=@corso/protocol && npm run build --workspace=@corso/relay && npm run build:only",
     "build:only": "tsc -p tsconfig.json --incremental false",
     "build:clean": "npm run clean && npm run build",
     "prepack": "npm run build:clean",
@@ -63,8 +63,8 @@
     "measure:diff-materialization": "tsx scripts/measure-diff-materialization.ts"
   },
   "dependencies": {
-    "@getpaseo/protocol": "0.22.4",
-    "@getpaseo/relay": "0.22.4",
+    "@corso/protocol": "0.22.4",
+    "@corso/relay": "0.22.4",
     "@noble/curves": "2.4.0",
     "ws": "8.23.2",
     "zod": "4.6.7"

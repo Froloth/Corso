@@ -4,9 +4,9 @@ import { getPermission } from "@react-native-gpui/audio-capture";
 import { AppRegistry } from "react-native";
 import { createAudioEngine } from "../src/audio/audio-engine.gpui";
 
-AppRegistry.registerComponent("Paseo", () => () => null);
+AppRegistry.registerComponent("Corso", () => () => null);
 
-// The module must be registered in the real binary, and Paseo's dictation engine must drive it.
+// The module must be registered in the real binary, and Corso's dictation engine must drive it.
 // The test names the outcome its host produces: "started", or "refused <reason>" with the
 // AudioCaptureStartError reason the module's error code maps to.
 async function run() {

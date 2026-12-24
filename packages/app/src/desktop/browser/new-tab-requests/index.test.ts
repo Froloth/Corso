@@ -28,7 +28,7 @@ type DesktopEventHandler = (payload: unknown) => void;
 function installFakeDesktopHost() {
   const activeListeners = new Set<DesktopEventHandler>();
   let peakListeners = 0;
-  window.paseoDesktop = {
+  window.corsoDesktop = {
     events: {
       on: (_event: string, handler: DesktopEventHandler) => {
         activeListeners.add(handler);
@@ -73,7 +73,7 @@ afterEach(async () => {
   }
   await Promise.resolve();
   await Promise.resolve();
-  delete window.paseoDesktop;
+  delete window.corsoDesktop;
 });
 
 describe("browser new-tab requests", () => {

@@ -1,9 +1,9 @@
 import { connect } from "node:net";
 import { ed25519 } from "@noble/curves/ed25519.js";
-import { ACCESS_PERMISSION_PRESETS } from "@getpaseo/protocol/access";
-import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
-import { buildRelayWebSocketUrl } from "@getpaseo/protocol/daemon-endpoints";
-import { openClientSecureChannel, type Transport } from "@getpaseo/relay/e2ee";
+import { ACCESS_PERMISSION_PRESETS } from "@corso/protocol/access";
+import { CLIENT_CAPS } from "@corso/protocol/client-capabilities";
+import { buildRelayWebSocketUrl } from "@corso/protocol/daemon-endpoints";
+import { openClientSecureChannel, type Transport } from "@corso/relay/e2ee";
 import { WebSocket } from "ws";
 import { buildDeviceAuthTranscript } from "../access/index.js";
 
@@ -13,7 +13,7 @@ import { buildDeviceAuthTranscript } from "../access/index.js";
  * v0.22.4 (Stable), e81d0ce04c^ and e81d0ce04c (Nightly before and since #14501):
  *
  * - a password goes in `hello.auth`, and off the relay also in the upgrade's Authorization header
- *   and `paseo.bearer.*` subprotocol;
+ *   and `corso.bearer.*` subprotocol;
  * - a device key goes in `hello.device` and signs the daemon's `hello.challenge`;
  * - an invitation token goes in `hello.invite`, alongside the new device key.
  *
@@ -222,7 +222,7 @@ async function openSocketWire(
 ): Promise<Wire> {
   const ws = new WebSocket(
     `ws://127.0.0.1:${daemon.port}/ws`,
-    password ? [`paseo.bearer.${password}`] : undefined,
+    password ? [`corso.bearer.${password}`] : undefined,
     {
       ...(password ? { headers: { Authorization: `Bearer ${password}` } } : {}),
       ...(route === "socket" ? { createConnection: () => connect(daemon.socketPath) } : {}),

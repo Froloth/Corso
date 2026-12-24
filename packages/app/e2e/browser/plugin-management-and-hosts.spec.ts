@@ -147,7 +147,7 @@ const managementTest = test.extend<
   { npmRegistry: Awaited<ReturnType<typeof startNpmRegistry>> }
 >({
   pluginEnvironment: async ({ e2eWorker: _e2eWorker }, provide) => {
-    const directory = await mkdtemp(path.join(tmpdir(), "paseo-plugins-e2e-"));
+    const directory = await mkdtemp(path.join(tmpdir(), "corso-plugins-e2e-"));
     const client = await connectNewWorkspaceDaemonClient({ ownProjects: false });
     const previous = await client.getDaemonConfig();
     try {
@@ -257,7 +257,7 @@ import { Text } from "react-native";
 export default function contribute(plugin) {
   function Surface() {
     ${renderError ? `throw new Error(${JSON.stringify(renderError)});` : ""}
-    const cleanups = Number(globalThis.sessionStorage?.getItem("paseo-plugin-cleanups") || "0");
+    const cleanups = Number(globalThis.sessionStorage?.getItem("corso-plugin-cleanups") || "0");
     return <Text>${title} cleanup {cleanups}</Text>;
   }
   plugin.addSurface("main", Surface);
@@ -272,8 +272,8 @@ export default function contribute(plugin) {
   return () => {
     const storage = globalThis.sessionStorage;
     if (storage) {
-      const cleanups = Number(storage.getItem("paseo-plugin-cleanups") || "0");
-      storage.setItem("paseo-plugin-cleanups", String(cleanups + 1));
+      const cleanups = Number(storage.getItem("corso-plugin-cleanups") || "0");
+      storage.setItem("corso-plugin-cleanups", String(cleanups + 1));
     }
   };
 }`;
@@ -319,7 +319,7 @@ async function expectPluginSourceDocsOpen(page: Page): Promise<void> {
     .context()
     .waitForEvent(
       "request",
-      (request) => request.isNavigationRequest() && request.url().startsWith("https://paseo.sh/"),
+      (request) => request.isNavigationRequest() && request.url().startsWith("https://corso.invalid/"),
     );
   const docsPagePromise = page.context().waitForEvent("page");
   await page.getByRole("link", { name: "Docs", exact: true }).click();
@@ -329,7 +329,7 @@ async function expectPluginSourceDocsOpen(page: Page): Promise<void> {
     expect(new URL(request.url()).pathname).toBe("/docs/plugins/reference");
     // The deployed site can redirect while the matching website change is still in this PR.
     await docsPage.waitForURL(
-      (url) => url.origin === "https://paseo.sh" && url.hash === "#plugin-sources",
+      (url) => url.origin === "https://corso.invalid" && url.hash === "#plugin-sources",
       { waitUntil: "commit" },
     );
   } finally {
@@ -352,7 +352,7 @@ async function createGitPluginRepository(root: string): Promise<string> {
   const repository = path.join(root, "repository");
   await mkdir(repository);
   await writeFile(
-    path.join(repository, "paseo-plugin.json"),
+    path.join(repository, "corso-plugin.json"),
     JSON.stringify({
       id: "git-e2e-plugin",
       description: "Adds review tools from a Git repository",
@@ -361,11 +361,11 @@ async function createGitPluginRepository(root: string): Promise<string> {
   );
   await writeFile(path.join(repository, "index.client.tsx"), pluginSource("Git plugin"));
   execFileSync("git", ["init", "-b", "main"], { cwd: repository, stdio: "ignore" });
-  execFileSync("git", ["config", "user.name", "Paseo Tests"], {
+  execFileSync("git", ["config", "user.name", "Corso Tests"], {
     cwd: repository,
     stdio: "ignore",
   });
-  execFileSync("git", ["config", "user.email", "paseo@example.test"], {
+  execFileSync("git", ["config", "user.email", "corso@example.test"], {
     cwd: repository,
     stdio: "ignore",
   });
@@ -382,7 +382,7 @@ async function createDirectoryPlugin(
 ): Promise<string> {
   const directory = await mkdtemp(path.join(root, "plugin-row-"));
   await writeFile(
-    path.join(directory, "paseo-plugin.json"),
+    path.join(directory, "corso-plugin.json"),
     JSON.stringify({ id, description, requirements: pluginRequirements }),
   );
   await writeFile(
@@ -417,7 +417,7 @@ async function createGatedBuildRepository(
   const repository = path.join(root, "gated-repository");
   await mkdir(repository);
   await writeFile(
-    path.join(repository, "paseo-plugin.json"),
+    path.join(repository, "corso-plugin.json"),
     JSON.stringify({
       id: "gated-build-plugin",
       description: "Holds the plugin lifecycle queue while its build waits",
@@ -427,11 +427,11 @@ async function createGatedBuildRepository(
   );
   await writeFile(path.join(repository, "index.client.tsx"), pluginSource("Gated build plugin"));
   execFileSync("git", ["init", "-b", "main"], { cwd: repository, stdio: "ignore" });
-  execFileSync("git", ["config", "user.name", "Paseo Tests"], {
+  execFileSync("git", ["config", "user.name", "Corso Tests"], {
     cwd: repository,
     stdio: "ignore",
   });
-  execFileSync("git", ["config", "user.email", "paseo@example.test"], {
+  execFileSync("git", ["config", "user.email", "corso@example.test"], {
     cwd: repository,
     stdio: "ignore",
   });
@@ -554,14 +554,14 @@ const TINY_PNG = Buffer.from(
   "base64",
 );
 
-const HOST_UI_PLUGIN_SOURCE = `import { usePaseo } from "@getpaseo/plugin/client";
-import { Icon, Modal, ProviderIcon, useToast, Markdown } from "@getpaseo/plugin/client/ui";
+const HOST_UI_PLUGIN_SOURCE = `import { useCorso } from "@corso/plugin/client";
+import { Icon, Modal, ProviderIcon, useToast, Markdown } from "@corso/plugin/client/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import React, { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 
 function ModalBody({ onSaved }) {
-  usePaseo();
+  useCorso();
   useQueryClient();
   const toast = useToast();
 
@@ -573,7 +573,7 @@ function ModalBody({ onSaved }) {
   return <View>
     <Text>Plugin modal contexts ready</Text>
     <Markdown>{"## Plugin report"}</Markdown>
-    <Markdown>{"Checks **passed**. [Documentation](https://paseo.sh/docs/plugins)"}</Markdown>
+    <Markdown>{"Checks **passed**. [Documentation](https://corso.invalid/docs/plugins)"}</Markdown>
     <Markdown>{"![Modal preview](" + SCREENSHOT_PATH + ")"}</Markdown>
     <Markdown>{""}</Markdown>
     <Pressable accessibilityRole="button" onPress={save}>
@@ -659,7 +659,7 @@ async function expectPluginMarkdown(scope: Page | Locator): Promise<void> {
   await expect(scope.getByText("Checks passed.", { exact: false })).toBeVisible();
   await expect(scope.getByRole("link", { name: "Documentation", exact: true })).toHaveAttribute(
     "href",
-    "https://paseo.sh/docs/plugins",
+    "https://corso.invalid/docs/plugins",
   );
   await expectLoadedMarkdownImage(scope, "Modal preview");
   await expect(scope.getByText("Image unavailable")).toHaveCount(0);
@@ -693,7 +693,7 @@ managementTest(
     );
     const { client } = pluginEnvironment;
     await writeFile(
-      path.join(directory, "paseo-plugin.json"),
+      path.join(directory, "corso-plugin.json"),
       JSON.stringify({
         id: "e2e-plugin",
         description: "Exercises the complete local plugin lifecycle",
@@ -955,14 +955,14 @@ for (const viewport of [
       await openSourceInstall(page);
       await submitSourceInstall(page, "npm:missing-plugin");
       await expectSourceInstallFailed(page, "npm:missing-plugin", "404");
-      await submitSourceInstall(page, "npm:@paseo-fixture/review@^2.0.0");
+      await submitSourceInstall(page, "npm:@corso-fixture/review@^2.0.0");
       await expectSourceInstalled(page, "npm-review");
       await expectPluginOn(page, "npm-review");
       await expectSourceHierarchy(
         page,
         "npm-review",
         "Installed from the npm fixture registry",
-        "npm:@paseo-fixture/review · 2.0.0",
+        "npm:@corso-fixture/review · 2.0.0",
       );
 
       await openPluginPage(page, "npm-review");
@@ -1306,7 +1306,7 @@ test("lets Settings -> General toggle bypass client plugin approval, persists ac
       await expect(row).toContainText("Run plugins without asking");
       await expect(row).not.toContainText("Unsafe");
       await expect(row).toContainText(
-        "Any connected host can run plugin code inside Paseo and reach your other hosts",
+        "Any connected host can run plugin code inside Corso and reach your other hosts",
       );
       await expectPluginExecutionBypass(page, false);
     });
@@ -1316,7 +1316,7 @@ test("lets Settings -> General toggle bypass client plugin approval, persists ac
       const modal = pluginExecutionBypassConfirmModal(page);
       await expect(modal).toContainText("Run plugins without asking?");
       await expect(modal).toContainText(
-        "Any connected host can run plugin code inside Paseo and reach your other connected hosts.",
+        "Any connected host can run plugin code inside Corso and reach your other connected hosts.",
       );
       await expectPluginExecutionBypass(page, false);
       await expect(modal.getByRole("dialog")).toBeVisible();
@@ -1385,7 +1385,7 @@ test("plugin discovers offline hosts and borrows another host without installing
     await readHost(page, "Secondary", `${hosts.serverId}:plugins=false`);
     await hosts.disposeSecondaryAndExpectObservationReleased();
     await readHost(page, "Secondary", `${hosts.serverId}:plugins=false`);
-    await readHost(page, "missing", "Unknown Paseo host: missing");
+    await readHost(page, "missing", "Unknown Corso host: missing");
     await hosts.reloadAndExpectObservationReleased();
     await readHost(page, "Secondary", `${hosts.serverId}:plugins=false`);
     await hosts.restartSecondary();
@@ -1394,7 +1394,7 @@ test("plugin discovers offline hosts and borrows another host without installing
     await hosts.useCompactLayout();
     await readHost(page, "Secondary", `${hosts.serverId}:plugins=false`);
     await hosts.disconnectSecondary();
-    await readHost(page, "Secondary", `Paseo host is disconnected: ${hosts.serverId}`);
+    await readHost(page, "Secondary", `Corso host is disconnected: ${hosts.serverId}`);
     await readHost(page, "selected", "selected:plugins=true");
   });
 });
@@ -1402,11 +1402,11 @@ test("plugin discovers offline hosts and borrows another host without installing
 test("plugin host UI renders provider icons, Markdown images, audio playback, and preserves modal contexts", async ({
   page,
 }) => {
-  const directory = await mkdtemp(path.join(tmpdir(), "paseo-plugin-host-ui-e2e-"));
+  const directory = await mkdtemp(path.join(tmpdir(), "corso-plugin-host-ui-e2e-"));
   const providerPlugin = await copyPluginExample("provider-direct");
   try {
     await writeFile(
-      path.join(directory, "paseo-plugin.json"),
+      path.join(directory, "corso-plugin.json"),
       JSON.stringify({ id: HOST_UI_PLUGIN_ID, requirements: pluginRequirements }),
     );
     const beforePath = path.join(directory, "before.png");

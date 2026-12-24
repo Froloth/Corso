@@ -2,9 +2,9 @@ import { createHash, randomUUID } from "node:crypto";
 import * as fs from "node:fs/promises";
 import { setImmediate } from "node:timers/promises";
 import path from "node:path";
-import { parseLocalImagePath } from "@getpaseo/protocol/path-utils";
+import { parseLocalImagePath } from "@corso/protocol/path-utils";
 
-import { resolvePaseoHome } from "../../paseo-home.js";
+import { resolveCorsoHome } from "../../corso-home.js";
 import type { AgentTimelineItem } from "../agent-sdk-types.js";
 
 export interface ProviderImageOutput {
@@ -19,7 +19,7 @@ export interface MaterializedProviderImage {
   path: string;
 }
 
-const PROVIDER_IMAGE_ATTACHMENT_DIR = "paseo-attachments";
+const PROVIDER_IMAGE_ATTACHMENT_DIR = "corso-attachments";
 const PRIVATE_ATTACHMENT_DIR_MODE = 0o700;
 const MATERIALIZED_IMAGE_FILE_MODE = 0o600;
 
@@ -35,7 +35,7 @@ function getMaterializedImageAttachmentDir(): Promise<string> {
 }
 
 async function createAttachmentDirectory(): Promise<string> {
-  const dir = path.join(resolvePaseoHome(), PROVIDER_IMAGE_ATTACHMENT_DIR);
+  const dir = path.join(resolveCorsoHome(), PROVIDER_IMAGE_ATTACHMENT_DIR);
   await fs.mkdir(dir, { recursive: true, mode: PRIVATE_ATTACHMENT_DIR_MODE });
   return dir;
 }

@@ -60,7 +60,7 @@ export function WorkspaceRenameHost() {
     setIsOpen(false);
   }, [cancelPendingOpen, serverId, routeWorkspaceId]);
 
-  useActionHandler("paseo/workspace.rename", handle, {
+  useActionHandler("corso/workspace.rename", handle, {
     enabled: serverId !== null && fields !== null,
   });
 

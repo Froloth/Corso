@@ -21,8 +21,8 @@ import { workspaceRef } from "@/workspace/ref";
 import { recordWorkspaceVisit } from "@/workspace-switcher/mru";
 import { FloatingPlusLauncher } from "./floating-plus-launcher";
 
-const REGISTRY_STORAGE_KEY = "@paseo:daemon-registry";
-const E2E_STORAGE_KEY = "@paseo:e2e";
+const REGISTRY_STORAGE_KEY = "@corso:daemon-registry";
+const E2E_STORAGE_KEY = "@corso:e2e";
 const GESTURE_ROOT_STYLE = { width: 390, height: 600 } as const;
 
 function makeHostProfile(serverId: string, label: string, port: number): HostProfile {
@@ -273,9 +273,9 @@ describe("FloatingPlusLauncher", () => {
 
     sessionStore.setProjects("srv-dev", [
       makeProjectDescriptor({
-        projectId: "p-paseo",
-        projectDisplayName: "paseo",
-        projectRootPath: "/dev/paseo",
+        projectId: "p-corso",
+        projectDisplayName: "corso",
+        projectRootPath: "/dev/corso",
       }),
       makeProjectDescriptor({
         projectId: "p-game",
@@ -292,12 +292,12 @@ describe("FloatingPlusLauncher", () => {
       "srv-dev",
       new Map([
         [
-          "ws-paseo",
+          "ws-corso",
           makeWorkspaceDescriptor({
-            id: "ws-paseo",
-            projectId: "p-paseo",
-            projectDisplayName: "paseo",
-            projectRootPath: "/dev/paseo",
+            id: "ws-corso",
+            projectId: "p-corso",
+            projectDisplayName: "corso",
+            projectRootPath: "/dev/corso",
             activityAt: now,
           }),
         ],
@@ -331,7 +331,7 @@ describe("FloatingPlusLauncher", () => {
       }),
     ]);
 
-    recordWorkspaceVisit({ serverId: "srv-dev", workspaceId: "ws-paseo" });
+    recordWorkspaceVisit({ serverId: "srv-dev", workspaceId: "ws-corso" });
     recordWorkspaceVisit({ serverId: "srv-dev", workspaceId: "ws-leads" });
     recordWorkspaceVisit({ serverId: "srv-dev", workspaceId: "ws-game" });
 
@@ -344,10 +344,10 @@ describe("FloatingPlusLauncher", () => {
     expect(pills.map((pill) => pill.getAttribute("data-testid"))).toEqual([
       "floating-pill-srv-dev:p-game",
       "floating-pill-srv-dev:p-leads",
-      "floating-pill-srv-dev:p-paseo",
+      "floating-pill-srv-dev:p-corso",
     ]);
 
-    const iconTexts = ["srv-dev:p-game", "srv-dev:p-leads", "srv-dev:p-paseo"].map((key) => {
+    const iconTexts = ["srv-dev:p-game", "srv-dev:p-leads", "srv-dev:p-corso"].map((key) => {
       const iconNode = container.querySelector(`[data-testid="floating-pill-icon-${key}"]`);
       return iconNode?.textContent?.trim();
     });
@@ -367,9 +367,9 @@ describe("FloatingPlusLauncher", () => {
 
     sessionStore.setProjects("srv-dev", [
       makeProjectDescriptor({
-        projectId: "p-paseo",
-        projectDisplayName: "paseo",
-        projectRootPath: "/dev/paseo",
+        projectId: "p-corso",
+        projectDisplayName: "corso",
+        projectRootPath: "/dev/corso",
       }),
       makeProjectDescriptor({
         projectId: "p-leads",
@@ -381,12 +381,12 @@ describe("FloatingPlusLauncher", () => {
       "srv-dev",
       new Map([
         [
-          "ws-paseo",
+          "ws-corso",
           makeWorkspaceDescriptor({
-            id: "ws-paseo",
-            projectId: "p-paseo",
-            projectDisplayName: "paseo",
-            projectRootPath: "/dev/paseo",
+            id: "ws-corso",
+            projectId: "p-corso",
+            projectDisplayName: "corso",
+            projectRootPath: "/dev/corso",
             activityAt: now,
           }),
         ],
@@ -398,7 +398,7 @@ describe("FloatingPlusLauncher", () => {
     const pills = Array.from(container.querySelectorAll('[data-testid^="floating-pill-srv-"]'));
     expect(pills.map((pill) => pill.getAttribute("data-testid"))).toEqual([
       "floating-pill-srv-dev:p-leads",
-      "floating-pill-srv-dev:p-paseo",
+      "floating-pill-srv-dev:p-corso",
     ]);
     expect(container.querySelectorAll('[data-testid^="host-badge-"]')).toHaveLength(0);
   });

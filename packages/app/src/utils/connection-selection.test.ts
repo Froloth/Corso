@@ -32,7 +32,7 @@ function probes(input: Record<string, ConnectionProbeState>): Map<string, Connec
 describe("selectBestConnection", () => {
   it("picks the available connection with lowest latency regardless of transport", () => {
     const candidates: ConnectionCandidate[] = [
-      { connectionId: "direct:a", connection: makeDirect("direct:a", "a:6767") },
+      { connectionId: "direct:a", connection: makeDirect("direct:a", "a:7373") },
       {
         connectionId: "relay:b",
         connection: makeRelay("relay:b", "relay.example:443"),
@@ -52,8 +52,8 @@ describe("selectBestConnection", () => {
 
   it("picks the lowest-latency connection among mixed transport candidates", () => {
     const candidates: ConnectionCandidate[] = [
-      { connectionId: "direct:a", connection: makeDirect("direct:a", "a:6767") },
-      { connectionId: "direct:c", connection: makeDirect("direct:c", "c:6767") },
+      { connectionId: "direct:a", connection: makeDirect("direct:a", "a:7373") },
+      { connectionId: "direct:c", connection: makeDirect("direct:c", "c:7373") },
       {
         connectionId: "relay:b",
         connection: makeRelay("relay:b", "relay.example:443"),
@@ -74,12 +74,12 @@ describe("selectBestConnection", () => {
 
   it("ignores unavailable and pending probes", () => {
     const candidates: ConnectionCandidate[] = [
-      { connectionId: "direct:a", connection: makeDirect("direct:a", "a:6767") },
+      { connectionId: "direct:a", connection: makeDirect("direct:a", "a:7373") },
       {
         connectionId: "relay:b",
         connection: makeRelay("relay:b", "relay.example:443"),
       },
-      { connectionId: "direct:c", connection: makeDirect("direct:c", "c:6767") },
+      { connectionId: "direct:c", connection: makeDirect("direct:c", "c:7373") },
     ];
 
     const selected = selectBestConnection({
@@ -96,7 +96,7 @@ describe("selectBestConnection", () => {
 
   it("returns null when no candidates are available", () => {
     const candidates: ConnectionCandidate[] = [
-      { connectionId: "direct:a", connection: makeDirect("direct:a", "a:6767") },
+      { connectionId: "direct:a", connection: makeDirect("direct:a", "a:7373") },
       {
         connectionId: "relay:b",
         connection: makeRelay("relay:b", "relay.example:443"),
@@ -116,7 +116,7 @@ describe("selectBestConnection", () => {
 
   it("returns null when no probes are available even if candidates exist", () => {
     const candidates: ConnectionCandidate[] = [
-      { connectionId: "direct:a", connection: makeDirect("direct:a", "a:6767") },
+      { connectionId: "direct:a", connection: makeDirect("direct:a", "a:7373") },
       {
         connectionId: "relay:b",
         connection: makeRelay("relay:b", "relay.example:443"),
@@ -135,9 +135,9 @@ describe("selectBestConnection", () => {
   });
 
   it("prefers available local IPC over direct TCP even when TCP reports lower latency", () => {
-    const tcp = makeDirect("direct:localhost:6767", "localhost:6767");
+    const tcp = makeDirect("direct:localhost:7373", "localhost:7373");
     const socket = makeSocket("socket:/tmp/owner.sock", "/tmp/owner.sock");
-    const pipe = makePipe("pipe:\\\\.\\pipe\\paseo-owner-a", "\\\\.\\pipe\\paseo-owner-a");
+    const pipe = makePipe("pipe:\\\\.\\pipe\\corso-owner-a", "\\\\.\\pipe\\corso-owner-a");
 
     expect(
       selectBestConnection({
@@ -186,7 +186,7 @@ describe("selectBestConnection", () => {
       }),
     ).toBe(socketB.id);
 
-    const directA = makeDirect("direct:a", "a:6767");
+    const directA = makeDirect("direct:a", "a:7373");
     const relayB = makeRelay("relay:b", "relay.example:443");
     expect(
       selectBestConnection({
@@ -204,7 +204,7 @@ describe("selectBestConnection", () => {
   });
 
   it("still picks the lowest-latency network route even when another network route is preferred", () => {
-    const directA = makeDirect("direct:a", "a:6767");
+    const directA = makeDirect("direct:a", "a:7373");
     const relayB = makeRelay("relay:b", "relay.example:443");
 
     expect(
@@ -227,14 +227,14 @@ describe("isLocalIpcConnection", () => {
   it("identifies Unix sockets and Windows named pipes only", () => {
     expect(isLocalIpcConnection(makeSocket("socket:/tmp/a.sock", "/tmp/a.sock"))).toBe(true);
     expect(isLocalIpcConnection(makePipe("pipe:\\\\.\\pipe\\p", "\\\\.\\pipe\\p"))).toBe(true);
-    expect(isLocalIpcConnection(makeDirect("direct:localhost:6767", "localhost:6767"))).toBe(false);
+    expect(isLocalIpcConnection(makeDirect("direct:localhost:7373", "localhost:7373"))).toBe(false);
     expect(isLocalIpcConnection(makeRelay("relay:b", "relay.example:443"))).toBe(false);
   });
 });
 
 describe("orderConnectionsForProbe", () => {
   it("places preferred local IPC first, then other local IPC, then preferred network, then rest", () => {
-    const tcp = makeDirect("direct:localhost:6767", "localhost:6767");
+    const tcp = makeDirect("direct:localhost:7373", "localhost:7373");
     const relay = makeRelay("relay:a", "relay.example:443");
     const socketOther = makeSocket("socket:/tmp/old.sock", "/tmp/old.sock");
     const socketPreferred = makeSocket("socket:/tmp/owner.sock", "/tmp/owner.sock");
@@ -254,7 +254,7 @@ describe("orderConnectionsForProbe", () => {
 
 describe("selectPriorityUpgradeConnection", () => {
   it("upgrades an active network route to an available local IPC route", () => {
-    const tcp = makeDirect("direct:localhost:6767", "localhost:6767");
+    const tcp = makeDirect("direct:localhost:7373", "localhost:7373");
     const socket = makeSocket("socket:/tmp/owner.sock", "/tmp/owner.sock");
 
     expect(
@@ -288,7 +288,7 @@ describe("selectPriorityUpgradeConnection", () => {
   it("never upgrades from a healthy local IPC route to a network route or non-preferred IPC route", () => {
     const ownerSocket = makeSocket("socket:/tmp/owner.sock", "/tmp/owner.sock");
     const otherSocket = makeSocket("socket:/tmp/other.sock", "/tmp/other.sock");
-    const tcp = makeDirect("direct:localhost:6767", "localhost:6767");
+    const tcp = makeDirect("direct:localhost:7373", "localhost:7373");
 
     expect(
       selectPriorityUpgradeConnection({
@@ -304,8 +304,8 @@ describe("selectPriorityUpgradeConnection", () => {
   });
 
   it("returns null for non-IPC candidates even when one is preferredConnectionId", () => {
-    const tailscale = makeDirect("direct:100.64.0.1:6767", "100.64.0.1:6767");
-    const lan = makeDirect("direct:192.168.1.10:6767", "192.168.1.10:6767");
+    const tailscale = makeDirect("direct:100.64.0.1:7373", "100.64.0.1:7373");
+    const lan = makeDirect("direct:192.168.1.10:7373", "192.168.1.10:7373");
 
     expect(
       selectPriorityUpgradeConnection({

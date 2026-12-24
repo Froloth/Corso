@@ -1,0 +1,6 @@
+{
+  "id": "catppuccin",
+  "requirements": {
+    "corso": ">=0.16.0"
+  }
+}

@@ -10,7 +10,7 @@ import { readPluginManifest } from "../manifest.js";
 import { PluginRuntime } from "../runtime.js";
 import { createTestSessionHost } from "../test-fixtures/test-session-host.js";
 import { DaemonClient } from "../../test-utils/daemon-client.js";
-import { createTestPaseoDaemon } from "../../test-utils/paseo-daemon.js";
+import { createTestCorsoDaemon } from "../../test-utils/corso-daemon.js";
 import {
   BuiltinPluginLoader,
   builtinPlugins,
@@ -27,8 +27,8 @@ async function fixture(root: string, id: string, client = false): Promise<string
   const directory = path.join(root, id);
   await mkdir(directory, { recursive: true });
   await writeFile(
-    path.join(directory, "paseo-plugin.json"),
-    JSON.stringify({ id, requirements: { paseo: ">=0.9.2" } }),
+    path.join(directory, "corso-plugin.json"),
+    JSON.stringify({ id, requirements: { corso: ">=0.9.2" } }),
   );
   await writeFile(
     path.join(directory, "index.server.ts"),
@@ -70,7 +70,7 @@ export default function contribute(server) {
 }`;
 
 async function prebuiltFixture(client = false): Promise<{ id: string; directory: string }> {
-  const root = await mkdtemp(path.join(os.tmpdir(), "paseo-builtin-prebuilt-"));
+  const root = await mkdtemp(path.join(os.tmpdir(), "corso-builtin-prebuilt-"));
   roots.push(root);
   return { id: "prebuilt", directory: await fixture(root, "prebuilt", client) };
 }
@@ -141,7 +141,7 @@ test.each([
   },
 ])("a $name prebuilt bundle fails instead of compiling the source", async (prebuilt) => {
   const plugin = await prebuiltFixture();
-  await writeFile(path.join(plugin.directory, "paseo-plugin.bundles.json"), prebuilt.contents);
+  await writeFile(path.join(plugin.directory, "corso-plugin.bundles.json"), prebuilt.contents);
   const { runtime, compiled } = countingRuntime(plugin);
 
   await expect(runtime.startBuiltinPlugin(plugin)).rejects.toThrow(prebuilt.error);
@@ -152,19 +152,19 @@ test.each([
 test.each([
   {
     name: "an unsatisfied requirement",
-    manifest: { id: "prebuilt", requirements: { paseo: ">=99.0.0" } },
+    manifest: { id: "prebuilt", requirements: { corso: ">=99.0.0" } },
     error: /99\.0\.0/,
   },
   {
     name: "another plugin's ID",
-    manifest: { id: "other", requirements: { paseo: ">=0.9.2" } },
+    manifest: { id: "other", requirements: { corso: ">=0.9.2" } },
     error: /Built-in plugin prebuilt has manifest ID other/,
   },
 ])("a prebuilt built-in with $name is rejected like a compiled one", async (invalid) => {
   const plugin = await prebuiltFixture();
   await prebuildBuiltinPlugin(plugin, "0.9.2");
   await writeFile(
-    path.join(plugin.directory, "paseo-plugin.json"),
+    path.join(plugin.directory, "corso-plugin.json"),
     JSON.stringify(invalid.manifest),
   );
   const { runtime, compiled } = countingRuntime(plugin);
@@ -226,11 +226,11 @@ test("listed built-ins resolve to matching manifests and compile", async () => {
 });
 
 test("listed client bundle is published while plugins are disabled; unlisted directory is inert", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "paseo-builtin-fixture-"));
+  const root = await mkdtemp(path.join(os.tmpdir(), "corso-builtin-fixture-"));
   roots.push(root);
   await fixture(root, "listed", true);
   await fixture(root, "unlisted", true);
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestCorsoDaemon({
     daemonVersion: "0.9.2",
     pluginsEnabled: false,
     builtinPlugins: new BuiltinPluginLoader(root, ["listed"]),
@@ -249,7 +249,7 @@ test("listed client bundle is published while plugins are disabled; unlisted dir
 }, 60_000);
 
 test("a repeated catalog fetch leaves out the client bundle the client already holds", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "paseo-builtin-catalog-cache-"));
+  const root = await mkdtemp(path.join(os.tmpdir(), "corso-builtin-catalog-cache-"));
   roots.push(root);
   const directory = await fixture(root, "large", true);
   // About the size of a real plugin client bundle.
@@ -258,7 +258,7 @@ test("a repeated catalog fetch leaves out the client bundle the client already h
     `const payload = ${JSON.stringify("x".repeat(1_000_000))};
 export default function contribute() { void payload; return () => {}; }`,
   );
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestCorsoDaemon({
     daemonVersion: "0.9.2",
     pluginsEnabled: false,
     builtinPlugins: new BuiltinPluginLoader(root, ["large"]),
@@ -288,22 +288,22 @@ export default function contribute() { void payload; return () => {}; }`,
 }, 60_000);
 
 test("directory, Git, and npm installs reject a reserved ID", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "paseo-builtin-install-"));
+  const root = await mkdtemp(path.join(os.tmpdir(), "corso-builtin-install-"));
   roots.push(root);
   const directory = await fixture(root, "reserved");
   const gitDirectory = await fixture(root, "git-source");
   await writeFile(
-    path.join(gitDirectory, "paseo-plugin.json"),
-    JSON.stringify({ id: "reserved", requirements: { paseo: ">=0.9.2" } }),
+    path.join(gitDirectory, "corso-plugin.json"),
+    JSON.stringify({ id: "reserved", requirements: { corso: ">=0.9.2" } }),
   );
   execFileSync("git", ["init", "-q", gitDirectory]);
   execFileSync("git", [
     "-C",
     gitDirectory,
     "-c",
-    "user.name=Paseo Tests",
+    "user.name=Corso Tests",
     "-c",
-    "user.email=paseo@example.test",
+    "user.email=corso@example.test",
     "add",
     ".",
   ]);
@@ -311,14 +311,14 @@ test("directory, Git, and npm installs reject a reserved ID", async () => {
     "-C",
     gitDirectory,
     "-c",
-    "user.name=Paseo Tests",
+    "user.name=Corso Tests",
     "-c",
-    "user.email=paseo@example.test",
+    "user.email=corso@example.test",
     "commit",
     "-qm",
     "fixture",
   ]);
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestCorsoDaemon({
     daemonVersion: "0.9.2",
     pluginsEnabled: false,
     builtinPlugins: new BuiltinPluginLoader(root, ["reserved"]),
@@ -335,13 +335,13 @@ test("directory, Git, and npm installs reject a reserved ID", async () => {
     await expect(
       client.installPluginSource({ source: "npm:unused-fixture", id: "reserved" }),
     ).rejects.toThrow(/reserved for a built-in/);
-    // "paseo/<panel>" names Paseo's own panels, so no plugin can take the id.
-    await expect(client.installDirectoryPlugin(gitDirectory, "paseo")).rejects.toThrow(
-      /reserved for Paseo/,
+    // "corso/<panel>" names Corso's own panels, so no plugin can take the id.
+    await expect(client.installDirectoryPlugin(gitDirectory, "corso")).rejects.toThrow(
+      /reserved for Corso/,
     );
     await expect(
-      client.installPluginSource({ source: "npm:unused-fixture", id: "paseo" }),
-    ).rejects.toThrow(/reserved for Paseo/);
+      client.installPluginSource({ source: "npm:unused-fixture", id: "corso" }),
+    ).rejects.toThrow(/reserved for Corso/);
     expect(await client.listPlugins()).toEqual([]);
   } finally {
     await client.close();

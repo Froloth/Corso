@@ -31,7 +31,7 @@ Hub verifies the installation, saves it under **Integrations**, and opens the ou
 Invite the bot to each channel it watches or posts to:
 
 ```text
-/invite @Paseo
+/invite @Corso
 ```
 
 Socket Mode holds one live connection in the Hub process. Run one Hub process for Socket Mode and keep it running because events that arrive while Hub is stopped are missed.
@@ -48,8 +48,8 @@ Slack calls these Hub URLs:
 
 | Provider setting | Hub URL                                               |
 | ---------------- | ----------------------------------------------------- |
-| Redirect URL     | `<PASEO_HUB_APP_URL>/api/integrations/slack/callback` |
-| Request URL      | `<PASEO_HUB_APP_URL>/api/integrations/slack/events`   |
+| Redirect URL     | `<CORSO_HUB_APP_URL>/api/integrations/slack/callback` |
+| Request URL      | `<CORSO_HUB_APP_URL>/api/integrations/slack/events`   |
 
 ## Configure from environment
 

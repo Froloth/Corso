@@ -1,7 +1,7 @@
 /**
  * Zero-Zod wire parser for relay-only pairing offers.
  *
- * `serverId` is a stable daemon identifier scoped to `PASEO_HOME`. On legacy
+ * `serverId` is a stable daemon identifier scoped to `CORSO_HOME`. On legacy
  * v: 2 offers it is also the relay rendezvous slot; v: 3 offers carry a
  * separate rotatable `relay.routeId` (`rt-<52 base32lower>`).
  */
@@ -187,7 +187,7 @@ export function encodeConnectionOffer(offer: ConnectionOffer): string {
 }
 
 /**
- * Parse a pairing-offer URL of the form `https://app.paseo.sh/#offer=<base64url>`.
+ * Parse a pairing-offer URL of the form `https://app.corso.invalid/#offer=<base64url>`.
  *
  * Returns `null` if the input has no `#offer=` fragment. Throws if the fragment
  * exists but the payload is malformed or fails validation.

@@ -1,11 +1,11 @@
-import type { SubscriptionObserver } from "@getpaseo/client";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import type { ProviderSnapshotEntry } from "@getpaseo/protocol/agent-types";
-import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
-import { compactProviderSnapshot } from "@getpaseo/protocol/provider-snapshot-codec";
+import type { SubscriptionObserver } from "@corso/client";
+import type { DaemonClient } from "@corso/client/internal/daemon-client";
+import type { ProviderSnapshotEntry } from "@corso/protocol/agent-types";
+import type { SessionOutboundMessage } from "@corso/protocol/messages";
+import { compactProviderSnapshot } from "@corso/protocol/provider-snapshot-codec";
 import { providerSnapshotCache } from "@/data/provider-snapshot-cache";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createHostServerChannel, createServerPaseoApi } from "./server-channel";
+import { createHostServerChannel, createServerCorsoApi } from "./server-channel";
 
 type Observer = SubscriptionObserver<{ requestId: string; subscriptionId: string }>;
 type Snapshot = Awaited<ReturnType<DaemonClient["getProvidersSnapshot"]>>;
@@ -114,7 +114,7 @@ function connect(serverId: string) {
     },
     serverId,
   );
-  return { host, replaceClient, paseo: createServerPaseoApi({ channel, signal: lifetime.signal }) };
+  return { host, replaceClient, corso: createServerCorsoApi({ channel, signal: lifetime.signal }) };
 }
 
 const modelIds = (entries: ProviderSnapshotEntry[]) =>
@@ -122,18 +122,18 @@ const modelIds = (entries: ProviderSnapshotEntry[]) =>
 
 describe("provider snapshots for plugins on the app's connection", () => {
   it("are read decoded", async () => {
-    const { host, paseo } = connect("read");
+    const { host, corso } = connect("read");
     host.set(catalog("ready", "astra"), "ready");
-    expect(modelIds((await paseo.providers.snapshot()).entries)).toEqual(["astra"]);
+    expect(modelIds((await corso.providers.snapshot()).entries)).toEqual(["astra"]);
   });
 
   it("reads and follows the replacement client without resubscribing", async () => {
-    const { host, paseo, replaceClient } = connect("reconnect");
+    const { host, corso, replaceClient } = connect("reconnect");
     const updates: string[][] = [];
-    paseo.providers.subscribe(({ entries }) => updates.push(modelIds(entries)));
+    corso.providers.subscribe(({ entries }) => updates.push(modelIds(entries)));
     const next = replaceClient();
     next.set(catalog("ready", "astra"), "ready");
-    expect(modelIds((await paseo.providers.snapshot()).entries)).toEqual(["astra"]);
+    expect(modelIds((await corso.providers.snapshot()).entries)).toEqual(["astra"]);
     host.announce();
     next.set(catalog("ready", "borealis"), "changed");
     next.announce();
@@ -141,9 +141,9 @@ describe("provider snapshots for plugins on the app's connection", () => {
   });
 
   it("are waited for until discovery has finished", async () => {
-    const { host, paseo } = connect("wait");
+    const { host, corso } = connect("wait");
     let settled = false;
-    const waiting = paseo.providers.waitForReady().then((snapshot) => {
+    const waiting = corso.providers.waitForReady().then((snapshot) => {
       settled = true;
       return snapshot;
     });
@@ -156,9 +156,9 @@ describe("provider snapshots for plugins on the app's connection", () => {
   });
 
   it("arrive decoded when only their hash is announced", async () => {
-    const { host, paseo } = connect("push");
+    const { host, corso } = connect("push");
     const updates: { cwd?: string; models: string[] }[] = [];
-    paseo.providers.subscribe(({ cwd, entries }) =>
+    corso.providers.subscribe(({ cwd, entries }) =>
       updates.push({ cwd, models: modelIds(entries) }),
     );
     host.set(catalog("ready", "astra"), "ready");
@@ -167,9 +167,9 @@ describe("provider snapshots for plugins on the app's connection", () => {
   });
 
   it("keeps the identity of a newer body returned for an old announcement", async () => {
-    const { host, paseo } = connect("advanced");
+    const { host, corso } = connect("advanced");
     const updates: unknown[] = [];
-    paseo.providers.subscribe((update) => updates.push(update));
+    corso.providers.subscribe((update) => updates.push(update));
     host.announce();
     host.set(catalog("ready", "astra"), "ready");
     await vi.waitFor(() => expect(updates).toHaveLength(1));
@@ -180,9 +180,9 @@ describe("provider snapshots for plugins on the app's connection", () => {
   });
 
   it("skip an update a newer one has replaced", async () => {
-    const { host, paseo } = connect("newer");
+    const { host, corso } = connect("newer");
     const updates: string[][] = [];
-    paseo.providers.subscribe(({ entries }) => updates.push(modelIds(entries)));
+    corso.providers.subscribe(({ entries }) => updates.push(modelIds(entries)));
     const body = Promise.withResolvers<void>();
     host.holdBodies(body.promise);
     host.set(catalog("ready", "astra"), "first");
@@ -200,11 +200,11 @@ describe("provider snapshots for plugins on the app's connection", () => {
   });
 
   it("stop arriving after unsubscribing", async () => {
-    const { host, paseo } = connect("stop");
+    const { host, corso } = connect("stop");
     const updates: unknown[] = [];
     const body = Promise.withResolvers<void>();
     host.holdBodies(body.promise);
-    const unsubscribe = paseo.providers.subscribe((update) => updates.push(update));
+    const unsubscribe = corso.providers.subscribe((update) => updates.push(update));
     host.set(catalog("ready", "astra"), "ready");
     host.announce();
     await host.requested;

@@ -2,12 +2,12 @@ import {
   generateDeviceKeypair,
   parseDeviceKeypairJson,
   serializeDeviceKeypairJson,
-} from "@getpaseo/client";
+} from "@corso/client";
 import { describe, expect, it } from "vitest";
 import { createAppDeviceKeyStore, type DeviceKeyStorage } from "./device-key-store";
 import { inMemoryDeviceKeyStorage } from "@/test-utils/device-key-storage";
 
-const SHARED_KEY = "@paseo:device-keypair-v1";
+const SHARED_KEY = "@corso:device-keypair-v1";
 
 function storeSharedKey(items: Map<string, string>) {
   const shared = generateDeviceKeypair();
@@ -134,8 +134,8 @@ describe("createAppDeviceKeyStore", () => {
     const store = createAppDeviceKeyStore({ storage });
 
     const unknown = await store.getOrCreateKeypair();
-    const placeholder = await store.getOrCreateKeypair("local:direct:localhost:6767");
-    await store.perDaemon.saveKeypair("local:direct:localhost:6767", placeholder);
+    const placeholder = await store.getOrCreateKeypair("local:direct:localhost:7373");
+    await store.perDaemon.saveKeypair("local:direct:localhost:7373", placeholder);
 
     expect(placeholder.publicKeyB64).not.toBe(unknown.publicKeyB64);
     expect(items.size).toBe(0);
@@ -155,7 +155,7 @@ describe("createAppDeviceKeyStore", () => {
 
   it("treats a corrupted record as no key", async () => {
     const { items, storage } = inMemoryDeviceKeyStorage();
-    items.set("@paseo:host-device-keypair-v1:srv_a", "{");
+    items.set("@corso:host-device-keypair-v1:srv_a", "{");
     const store = createAppDeviceKeyStore({ storage });
 
     expect(await store.peekPublicKeyB64("srv_a")).toBeNull();

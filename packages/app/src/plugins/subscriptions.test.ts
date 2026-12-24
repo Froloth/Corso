@@ -1,9 +1,9 @@
-import { defineSubscription } from "@getpaseo/plugin";
-import type { PluginSubscriptionClosed } from "@getpaseo/plugin/client";
-import { subscribePluginRpc } from "@getpaseo/plugin/client/host";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import type { SubscriptionObserver } from "@getpaseo/client";
-import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
+import { defineSubscription } from "@corso/plugin";
+import type { PluginSubscriptionClosed } from "@corso/plugin/client";
+import { subscribePluginRpc } from "@corso/plugin/client/host";
+import type { DaemonClient } from "@corso/client/internal/daemon-client";
+import type { SubscriptionObserver } from "@corso/client";
+import type { SessionOutboundMessage } from "@corso/protocol/messages";
 import { expect, it } from "vitest";
 import { z } from "zod";
 import { createMutableServerChannel } from "./server-channel";

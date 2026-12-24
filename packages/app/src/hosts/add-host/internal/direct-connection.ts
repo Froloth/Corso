@@ -8,7 +8,7 @@ import {
   resolveDirectSchemeTls,
   type DirectConnectionHostLabels,
 } from "@/components/direct-connection-host";
-import { parseConnectionOfferFromUrl } from "@getpaseo/protocol/connection-offer";
+import { parseConnectionOfferFromUrl } from "@corso/protocol/connection-offer";
 import {
   connectionLinkTarget,
   leavesTarget,
@@ -64,7 +64,7 @@ export interface DirectConnectionLabels extends DirectConnectionHostLabels {
   emptyInvite: string;
 }
 
-const DEFAULT_PORT = "6767";
+const DEFAULT_PORT = "7373";
 
 export function openDirectConnection(): DirectConnectionForm {
   return { mode: "form", host: "", port: DEFAULT_PORT, useTls: false, password: "" };

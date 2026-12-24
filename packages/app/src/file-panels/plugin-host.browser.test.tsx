@@ -1,7 +1,7 @@
-import { createPaseoApi } from "@getpaseo/client";
-import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import type { PluginFilePanelProps } from "@getpaseo/plugin/client";
-import { PluginTranslationRuntime } from "@getpaseo/plugin/client/host";
+import { createCorsoApi } from "@corso/client";
+import { DaemonClient } from "@corso/client/internal/daemon-client";
+import type { PluginFilePanelProps } from "@corso/plugin/client";
+import { PluginTranslationRuntime } from "@corso/plugin/client/host";
 import { QueryClient } from "@tanstack/react-query";
 import React from "react";
 import { Text, View } from "react-native";
@@ -82,7 +82,7 @@ function createPluginFilePanel(
     locale: "en",
     i18n: new PluginTranslationRuntime({ getLocale: () => "en", subscribe: () => noop }),
     queryClient: new QueryClient(),
-    paseo: createPaseoApi(fakeDaemon),
+    corso: createCorsoApi(fakeDaemon),
     invoke: async () => undefined,
     subscribe: () => {
       throw new Error("Subscriptions are not used here");

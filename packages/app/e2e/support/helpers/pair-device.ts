@@ -14,7 +14,7 @@ import { wsRoutePatternForPort } from "./daemon-port";
 import { connectDaemonClient } from "./daemon-client-loader";
 import { decodeWsTextFrame, parseWsJsonFrame } from "./ws-frames";
 import { goToSetupStep, showSetupAgainFromSettings } from "./onboarding";
-import { parseConnectionOfferFromUrl } from "@getpaseo/protocol/connection-offer";
+import { parseConnectionOfferFromUrl } from "@corso/protocol/connection-offer";
 import { buildSettingsHostSectionRoute } from "@/utils/host-routes";
 
 interface PairingHostInput {
@@ -30,7 +30,7 @@ export async function prepareLocalPairingHost(
 ): Promise<void> {
   await page.addInitScript(
     ({ localServerId, desktopSettings }) => {
-      (window as unknown as { paseoDesktop: unknown }).paseoDesktop = {
+      (window as unknown as { corsoDesktop: unknown }).corsoDesktop = {
         platform: "darwin",
         invoke: async (command: string) => {
           if (command === "desktop_daemon_status") {
@@ -55,7 +55,7 @@ export async function prepareLocalPairingHost(
         events: { on: async () => () => undefined },
         opener: {
           openUrl: async (url: string) => {
-            localStorage.setItem("@paseo:e2e-opened-url", url);
+            localStorage.setItem("@corso:e2e-opened-url", url);
           },
         },
       };
@@ -598,7 +598,7 @@ export async function readPairingLink(page: Page): Promise<string> {
   return link.inputValue();
 }
 
-/** The shared link opens Paseo paired to this host and carries the invite the host just made. */
+/** The shared link opens Corso paired to this host and carries the invite the host just made. */
 export async function expectPairingOffer(page: Page, host: { serverId: string }): Promise<void> {
   await expect(page.getByRole("img", { name: "Pairing QR code" })).toBeVisible();
   const offer = parseConnectionOfferFromUrl(await readPairingLink(page));

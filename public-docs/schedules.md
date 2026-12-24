@@ -10,7 +10,7 @@ category: Features
 
 A **schedule** starts a new agent session on a cron cadence: at a set time, run a saved prompt in a project or directory with saved agent settings. A **heartbeat** sends a recurring prompt back into one existing agent session so it can check progress and continue the same conversation.
 
-Both run on a time cadence. To trigger agents from external events such as GitHub comments, Linear issues, Slack or Discord mentions, or webhooks, use [Paseo Hub](/docs/hub).
+Both run on a time cadence. To trigger agents from external events such as GitHub comments, Linear issues, Slack or Discord mentions, or webhooks, use [Corso Hub](/docs/hub).
 
 ## Schedules vs heartbeats
 
@@ -30,7 +30,7 @@ Both share the same cron engine, with different scopes and controls:
 
 In the app, open the **Schedules** view to create and manage schedules with a project, isolation choice, agent settings, cron cadence, and prompt. Heartbeats for a running agent session appear in the heartbeats pill above its composer.
 
-You can also ask any agent with Paseo tools enabled to manage schedules and heartbeats in chat through [`create_schedule`](/docs/reference/mcp#create_schedule) and [`create_heartbeat`](/docs/reference/mcp#create_heartbeat):
+You can also ask any agent with Corso tools enabled to manage schedules and heartbeats in chat through [`create_schedule`](/docs/reference/mcp#create_schedule) and [`create_heartbeat`](/docs/reference/mcp#create_heartbeat):
 
 - "Every weekday at 9am, triage new GitHub issues and PRs and summarize what needs attention."
 - "Check the release build every 5 minutes until it passes, and fix the cause if it fails."
@@ -40,12 +40,12 @@ The agent chooses the cadence, settings, and prompt from your request and report
 
 ## Create and manage from the CLI
 
-Use [`paseo schedule`](/docs/reference/cli#paseo-schedule) on headless machines and in scripts.
+Use [`corso schedule`](/docs/reference/cli#corso-schedule) on headless machines and in scripts.
 
 Watch a release build every 5 minutes, stopping after 24 runs:
 
 ```bash
-paseo schedule create \
+corso schedule create \
   --every 5m \
   --name build-watch \
   --provider claude/opus-4.7 \
@@ -57,7 +57,7 @@ paseo schedule create \
 Run weekday morning triage at 9:00 AM in New York across daylight saving time changes:
 
 ```bash
-paseo schedule create \
+corso schedule create \
   --cron "0 9 * * 1-5" \
   --timezone America/New_York \
   --name morning-triage \
@@ -69,46 +69,46 @@ paseo schedule create \
 Inspect and control existing schedules:
 
 ```bash
-paseo schedule ls
-paseo schedule inspect <id>
-paseo schedule pause <id>
-paseo schedule resume <id>
-paseo schedule run-once <id>
-paseo schedule delete <id>
+corso schedule ls
+corso schedule inspect <id>
+corso schedule pause <id>
+corso schedule resume <id>
+corso schedule run-once <id>
+corso schedule delete <id>
 ```
 
-Inside a running Paseo agent session, manage a heartbeat for that same conversation with [`paseo heartbeat`](/docs/reference/cli#paseo-heartbeat):
+Inside a running Corso agent session, manage a heartbeat for that same conversation with [`corso heartbeat`](/docs/reference/cli#corso-heartbeat):
 
 ```bash
-paseo heartbeat create \
+corso heartbeat create \
   --cron "*/20 * * * *" \
   --name heartbeat \
   "Check the current task state and continue with the next useful step."
 
-paseo heartbeat update <id> --cron "*/10 * * * *"
-paseo heartbeat delete <id>
+corso heartbeat update <id> --cron "*/10 * * * *"
+corso heartbeat delete <id>
 ```
 
-Heartbeat CLI commands require `PASEO_AGENT_ID`, which Paseo sets automatically inside agent sessions, and require a raw `--cron` expression.
+Heartbeat CLI commands require `CORSO_AGENT_ID`, which Corso sets automatically inside agent sessions, and require a raw `--cron` expression.
 
-When targeting a remote daemon, prefix commands with `paseo --host <target> schedule ...` and pass `--cwd` explicitly so the daemon does not assume your local working directory exists remotely.
+When targeting a remote daemon, prefix commands with `corso --host <target> schedule ...` and pass `--cwd` explicitly so the daemon does not assume your local working directory exists remotely.
 
 ## Cadence and time zones
 
 Cron is the canonical cadence format (`--cron "<5-field expr>"`). For new-agent schedules, `--every <duration>` accepts common presets such as `5m` or `1h` and compiles them to cron rather than storing a rolling interval anchored to creation time.
 
-Schedules default to UTC. Pass `--timezone <IANA>` (for example `America/New_York`) to evaluate cron fields in a local wall-clock time zone. Paseo stores `nextRunAt` as a UTC instant computed from that time zone so recurring runs stay at the same local time across daylight saving time transitions.
+Schedules default to UTC. Pass `--timezone <IANA>` (for example `America/New_York`) to evaluate cron fields in a local wall-clock time zone. Corso stores `nextRunAt` as a UTC instant computed from that time zone so recurring runs stay at the same local time across daylight saving time transitions.
 
 Schedules wait for the next matching cron tick by default. Pass `--run-now` on creation to start one immediate run.
 
 ## Keep run workspaces {#keep-run-workspaces}
 
-Each schedule run creates a workspace. **Archive on finish** is on by default: when the run ends, Paseo archives that workspace and its agent session, and removes a Paseo-managed worktree once its last active workspace is archived.
+Each schedule run creates a workspace. **Archive on finish** is on by default: when the run ends, Corso archives that workspace and its agent session, and removes a Corso-managed worktree once its last active workspace is archived.
 
 To keep run workspaces active until you archive them yourself, turn off **Archive on finish**:
 
 - **In the app:** open the schedule in the **Schedules** view, turn off **Archive on finish**, and save.
-- **In the CLI:** pass `--no-archive-on-finish` to `paseo schedule create` or `paseo schedule update`.
+- **In the CLI:** pass `--no-archive-on-finish` to `corso schedule create` or `corso schedule update`.
 - **Over MCP:** pass `archiveOnFinish: false` to [`create_schedule`](/docs/reference/mcp#create_schedule) or `update_schedule`.
 
 Runs that fail before creating an agent session are still cleaned up. With **Project directory** isolation, archiving the workspace leaves the project directory untouched.

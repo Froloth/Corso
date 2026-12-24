@@ -11,12 +11,12 @@ import { runGitCommand } from "../../utils/run-git-command.js";
 import { ManagedPluginSources } from "./managed-source.js";
 
 async function createRepository(): Promise<string> {
-  const repository = await createTempDir("paseo-plugin-git-repository-");
+  const repository = await createTempDir("corso-plugin-git-repository-");
   await runGitCommand(["init", "-b", "main"], { cwd: repository });
-  await runGitCommand(["config", "user.name", "Paseo Tests"], { cwd: repository });
-  await runGitCommand(["config", "user.email", "paseo@example.test"], { cwd: repository });
+  await runGitCommand(["config", "user.name", "Corso Tests"], { cwd: repository });
+  await runGitCommand(["config", "user.email", "corso@example.test"], { cwd: repository });
   await writeFile(
-    path.join(repository, "paseo-plugin.json"),
+    path.join(repository, "corso-plugin.json"),
     JSON.stringify({ id: "managed-example" }),
   );
   await writeFile(path.join(repository, "index.server.ts"), "export default () => () => {};\n");
@@ -171,7 +171,7 @@ describe("managed Git plugin sources", () => {
   it(
     "does not expose Git URL credentials when cloning fails",
     withoutCredentialHelpers(async () => {
-      const home = await createTempDir("paseo-plugin-git-home-");
+      const home = await createTempDir("corso-plugin-git-home-");
       const sources = new ManagedPluginSources(home);
 
       // Own the failure response instead of relying on a closed port and OS connect timing.
@@ -197,7 +197,7 @@ describe("managed Git plugin sources", () => {
 
   it("normalizes explicit GitHub and Git identifiers to the same Git source", async () => {
     const repository = await createRepository();
-    const home = await createTempDir("paseo-plugin-github-home-");
+    const home = await createTempDir("corso-plugin-github-home-");
     await withGitHubFixture(repository, async () => {
       const sources = new ManagedPluginSources(home);
       for (const source of ["github:fixture/repository", "git:fixture/repository"]) {
@@ -223,7 +223,7 @@ describe("managed Git plugin sources", () => {
     await commitAll(repository, "drop the asset");
     await runGitCommand(["config", "uploadpack.allowFilter", "true"], { cwd: repository });
     await runGitCommand(["config", "uploadpack.allowAnySHA1InWant", "true"], { cwd: repository });
-    const home = await createTempDir("paseo-plugin-git-home-");
+    const home = await createTempDir("corso-plugin-git-home-");
     const sources = new ManagedPluginSources(home);
 
     let candidate = await sources.prepareInstall({
@@ -246,13 +246,13 @@ describe("managed Git plugin sources", () => {
 
   it("fetches filtered checkout blobs for credentialed Git installs and updates", async () => {
     const repository = await createRepository();
-    const root = await createTempDir("paseo-plugin-smart-http-");
+    const root = await createTempDir("corso-plugin-smart-http-");
     await runGitCommand(["clone", "--bare", repository, "plugin.git"], { cwd: root });
     const bare = path.join(root, "plugin.git");
     await runGitCommand(["--git-dir", bare, "config", "uploadpack.allowFilter", "true"], {
       cwd: root,
     });
-    const home = await createTempDir("paseo-plugin-credential-filter-");
+    const home = await createTempDir("corso-plugin-credential-filter-");
     const previous = process.env.GIT_CONFIG_PARAMETERS;
     process.env.GIT_CONFIG_PARAMETERS = [previous, "'credential.helper='"]
       .filter(Boolean)
@@ -272,7 +272,7 @@ describe("managed Git plugin sources", () => {
         const installFetches = posts.length;
         const config = await readFile(path.join(candidate.directory, ".git", "config"), "utf8");
         expect(config).not.toContain(GIT_FIXTURE_CREDENTIALS);
-        expect(config).toContain("https://paseo.invalid/plugin.git");
+        expect(config).toContain("https://corso.invalid/plugin.git");
         expect(config).toContain("partialclonefilter = blob:none");
 
         await writeFile(
@@ -296,7 +296,7 @@ describe("managed Git plugin sources", () => {
   }, 30_000);
 
   it("handles early exit from git http-backend without an unhandled EPIPE", async () => {
-    const root = await createTempDir("paseo-plugin-smart-http-missing-");
+    const root = await createTempDir("corso-plugin-smart-http-missing-");
     await withGitFixtureServer(root, async ({ origin, authorization }) => {
       const response = await fetch(`${origin}/missing.git/git-upload-pack`, {
         method: "POST",
@@ -312,7 +312,7 @@ describe("managed Git plugin sources", () => {
 
   it("rejects updating to a reviewed commit after the remote amends it away", async () => {
     const repository = await createRepository();
-    const home = await createTempDir("paseo-plugin-git-home-");
+    const home = await createTempDir("corso-plugin-git-home-");
     const remote = pathToFileURL(repository).href;
     const sources = new ManagedPluginSources(home);
 
@@ -341,7 +341,7 @@ describe("managed Git plugin sources", () => {
 
   it("offers current default HEAD after installing a tag", async () => {
     const repository = await createRepository();
-    const home = await createTempDir("paseo-plugin-git-home-");
+    const home = await createTempDir("corso-plugin-git-home-");
     const remote = pathToFileURL(repository).href;
     const sources = new ManagedPluginSources(home);
 
@@ -409,7 +409,7 @@ describe("managed Git plugin sources", () => {
   }, 30_000);
   it("resolves branch, tag and commit installs against changed default HEAD and preserves the reviewed commit", async () => {
     const repository = await createRepository();
-    const home = await createTempDir("paseo-plugin-review-");
+    const home = await createTempDir("corso-plugin-review-");
     const remote = pathToFileURL(repository).href;
     const initial = (await runGitCommand(["rev-parse", "HEAD"], { cwd: repository })).stdout.trim();
     await runGitCommand(["tag", "v1"], { cwd: repository });
@@ -472,11 +472,11 @@ describe("managed Git plugin sources", () => {
       const repository = await createRepository();
       const nested = path.join(repository, "plugins", "review");
       await mkdir(nested, { recursive: true });
-      for (const name of ["paseo-plugin.json", "index.server.ts"])
+      for (const name of ["corso-plugin.json", "index.server.ts"])
         await rename(path.join(repository, name), path.join(nested, name));
       await commitAll(repository, "nested plugin");
       await runGitCommand(["update-server-info"], { cwd: repository });
-      const home = await createTempDir("paseo-plugin-credential-");
+      const home = await createTempDir("corso-plugin-credential-");
       const helper = path.join(home, "credential-helper.cjs");
       const helperCalls = path.join(home, "credential-helper-calls");
       const globalConfig = path.join(home, "gitconfig");
@@ -527,7 +527,7 @@ describe("managed Git plugin sources", () => {
           (
             await runGitCommand(["remote", "get-url", "origin"], { cwd: candidate.directory })
           ).stdout.trim(),
-        ).toBe("https://paseo.invalid/plugin.git");
+        ).toBe("https://corso.invalid/plugin.git");
         const before = await sources.describe("nested", candidate.directory);
         expect(before.identity).toEqual({
           kind: "git",
@@ -572,7 +572,7 @@ describe("managed Git plugin sources", () => {
 
 describe("registry plugin sources", () => {
   it("explains how to choose a revision when --ref is used with a registry id", async () => {
-    const home = await createTempDir("paseo-registry-ref-home-");
+    const home = await createTempDir("corso-registry-ref-home-");
     const sources = new ManagedPluginSources(home);
     await expect(
       sources.prepareInstall({ source: "fixture/example", ref: "main" }),
@@ -582,7 +582,7 @@ describe("registry plugin sources", () => {
   });
 
   it("names the registry URL and recovery steps when the registry fetch fails", async () => {
-    const home = await createTempDir("paseo-registry-offline-home-");
+    const home = await createTempDir("corso-registry-offline-home-");
     const server = createServer((request) => request.socket.destroy());
     await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
     const address = server.address();
@@ -599,7 +599,7 @@ describe("registry plugin sources", () => {
   });
 
   it("explains explicit local and GitHub sources when a registry ID is missing", async () => {
-    const home = await createTempDir("paseo-registry-missing-home-");
+    const home = await createTempDir("corso-registry-missing-home-");
     const requests: Array<string | undefined> = [];
     const server = createServer((request, response) => {
       requests.push(request.url);
@@ -623,7 +623,7 @@ describe("registry plugin sources", () => {
 
   it("keeps explicit Git sources and persisted Git installs independent of the registry", async () => {
     const repository = await createRepository();
-    const home = await createTempDir("paseo-registry-off-home-");
+    const home = await createTempDir("corso-registry-off-home-");
     const requests: Array<string | undefined> = [];
     const server = createServer((req, res) => {
       requests.push(req.url);
@@ -677,8 +677,8 @@ describe("registry plugin sources", () => {
     const repository = await createRepository();
     await mkdir(path.join(repository, "packages/example"), { recursive: true });
     await rename(
-      path.join(repository, "paseo-plugin.json"),
-      path.join(repository, "packages/example/paseo-plugin.json"),
+      path.join(repository, "corso-plugin.json"),
+      path.join(repository, "packages/example/corso-plugin.json"),
     );
     await rename(
       path.join(repository, "index.server.ts"),
@@ -687,7 +687,7 @@ describe("registry plugin sources", () => {
     await commitAll(repository, "move plugin into monorepo");
     const revision = await runGitCommand(["rev-parse", "HEAD"], { cwd: repository });
     const commit = revision.stdout.trim();
-    const home = await createTempDir("paseo-registry-home-");
+    const home = await createTempDir("corso-registry-home-");
     const requests: Array<{
       path: string | undefined;
       intent: string | string[] | undefined;
@@ -697,7 +697,7 @@ describe("registry plugin sources", () => {
     const server = createServer((req, res) => {
       requests.push({
         path: req.url,
-        intent: req.headers["x-paseo-install"],
+        intent: req.headers["x-corso-install"],
         authorization: req.headers.authorization,
       });
       if (missing) {
@@ -741,7 +741,7 @@ describe("registry plugin sources", () => {
       let candidate = await sources.prepareInstall({ source: "acme/example" });
       candidate = await sources.place("managed-example", candidate);
       expect(
-        JSON.parse(await readFile(path.join(candidate.directory, "paseo-plugin.json"), "utf8")).id,
+        JSON.parse(await readFile(path.join(candidate.directory, "corso-plugin.json"), "utf8")).id,
       ).toBe("managed-example");
       await sources.verifyCandidate("managed-example", candidate);
       sources.commit("managed-example", candidate.record);
@@ -789,12 +789,12 @@ describe("registry plugin sources", () => {
 });
 
 it("reads the registry directory and a listing with the registry's credentials, without install intent", async () => {
-  const home = await createTempDir("paseo-registry-browse-home-");
+  const home = await createTempDir("corso-registry-browse-home-");
   const listing = {
     id: "acme/example",
     name: "Example",
     description: "Test",
-    requirements: { paseo: ">=0.18.2", app: ">=0.12.0" },
+    requirements: { corso: ">=0.18.2", app: ">=0.12.0" },
     categories: ["tools"],
     author: { github: "acme" },
     repository: { url: "https://github.com/acme/example" },
@@ -827,7 +827,7 @@ it("reads the registry directory and a listing with the registry's credentials, 
   const server = createServer((req, res) => {
     requests.push({
       path: req.url,
-      intent: req.headers["x-paseo-install"],
+      intent: req.headers["x-corso-install"],
       authorization: req.headers.authorization,
     });
     const document = req.url ? documents[req.url] : undefined;
@@ -849,12 +849,12 @@ it("reads the registry directory and a listing with the registry's credentials, 
     });
     const index = await sources.listRegistry();
     expect(index.plugins.map((plugin) => plugin.id)).toEqual(["acme/example"]);
-    expect(index.plugins[0]?.requirements).toEqual({ paseo: ">=0.18.2", app: ">=0.12.0" });
+    expect(index.plugins[0]?.requirements).toEqual({ corso: ">=0.18.2", app: ">=0.12.0" });
     expect(index.plugins[0]?.artifact).toMatchObject({ kind: "git", tag: "v1.0.0" });
     expect(index.featured).toEqual(["acme/example"]);
     const detail = await sources.getRegistryPlugin("acme/example");
     expect(detail.readme).toBe("# Example");
-    expect(detail.requirements).toEqual({ paseo: ">=0.18.2", app: ">=0.12.0" });
+    expect(detail.requirements).toEqual({ corso: ">=0.18.2", app: ">=0.12.0" });
     expect(detail.artifact).toMatchObject({ kind: "git", tag: "v1.0.0" });
     await expect(sources.getRegistryPlugin("acme/other")).rejects.toThrow(
       "Registry returned a different plugin ID",
@@ -887,7 +887,7 @@ it("reads the registry directory and a listing with the registry's credentials, 
 });
 
 it("reports a misconfigured registry instead of asking the user to retry", async () => {
-  const home = await createTempDir("paseo-registry-browse-config-");
+  const home = await createTempDir("corso-registry-browse-config-");
   const sources = new ManagedPluginSources(home, {
     defaultUrl: "http://registry.example",
     registries: { "registry.example": { authorization: "Bearer test" } },
@@ -906,16 +906,16 @@ it("installs and updates only pinned npm artifacts when npm is configured to omi
   const previous = process.env.npm_config_userconfig;
   await writeFile(npm.userconfig, "omit-lockfile-registry-resolved=true\n", { flag: "a" });
   process.env.npm_config_userconfig = npm.userconfig;
-  const home = await createTempDir("paseo-registry-npm-");
+  const home = await createTempDir("corso-registry-npm-");
   const intents: Array<string | string[] | undefined> = [];
-  let pin = await resolveNpm("paseo-fixture-plugin", "1.0.0", home);
+  let pin = await resolveNpm("corso-fixture-plugin", "1.0.0", home);
   const server = createServer((request, response) => {
-    intents.push(request.headers["x-paseo-install"]);
+    intents.push(request.headers["x-corso-install"]);
     response.end(
       // Install reads only the ID and artifact, so the document omits the directory's display fields.
       JSON.stringify({
         id: "acme/example",
-        artifact: { kind: "npm", package: "paseo-fixture-plugin", ...pin },
+        artifact: { kind: "npm", package: "corso-fixture-plugin", ...pin },
       }),
     );
   });
@@ -933,7 +933,7 @@ it("installs and updates only pinned npm artifacts when npm is configured to omi
     sources.commit("example", candidate.record);
     expect((await sources.describe("example", candidate.directory)).currentRevision).toBe("1.0.0");
     expect((await sources.preview("example", candidate.directory)).outcome).toBe("current");
-    pin = await resolveNpm("paseo-fixture-plugin", "1.1.0", home);
+    pin = await resolveNpm("corso-fixture-plugin", "1.1.0", home);
     const restarted = new ManagedPluginSources(home, options);
     const preview = await restarted.preview("example", candidate.directory);
     expect(preview.target).toEqual({ kind: "npm", ...pin });
@@ -968,20 +968,20 @@ it("installs a registry npm pin through the configured npm mirror", async () => 
   // The public registry pins npmjs.org tarball URLs, which a mirror does not serve at the same path.
   const pin = {
     version: "1.0.0",
-    resolved: "https://registry.npmjs.org/paseo-fixture-plugin/-/paseo-fixture-plugin-1.0.0.tgz",
+    resolved: "https://registry.npmjs.org/corso-fixture-plugin/-/corso-fixture-plugin-1.0.0.tgz",
     integrity: "",
   };
   const server = createServer((_request, response) => {
     response.end(
       JSON.stringify({
         id: "acme/example",
-        artifact: { kind: "npm", package: "paseo-fixture-plugin", ...pin },
+        artifact: { kind: "npm", package: "corso-fixture-plugin", ...pin },
       }),
     );
   });
   try {
-    const home = await createTempDir("paseo-registry-npm-mirror-");
-    pin.integrity = (await resolveNpm("paseo-fixture-plugin", "1.0.0", home)).integrity;
+    const home = await createTempDir("corso-registry-npm-mirror-");
+    pin.integrity = (await resolveNpm("corso-fixture-plugin", "1.0.0", home)).integrity;
     await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
     const address = server.address();
     if (!address || typeof address === "string") throw new Error("Missing registry address");
@@ -996,7 +996,7 @@ it("installs a registry npm pin through the configured npm mirror", async () => 
     sources.commit("example", candidate.record);
     expect((await sources.describe("example", candidate.directory)).currentRevision).toBe("1.0.0");
     expect(
-      await readNpmArtifact(path.resolve(candidate.directory, "../.."), "paseo-fixture-plugin"),
+      await readNpmArtifact(path.resolve(candidate.directory, "../.."), "corso-fixture-plugin"),
     ).toEqual({ ...pin, resolved: `${mirror.url}/artifacts/1.tgz` });
   } finally {
     server.closeAllConnections();
@@ -1009,7 +1009,7 @@ it("installs a registry npm pin through the configured npm mirror", async () => 
 
 it("reports installed-newer for direct git ancestor HEAD, update for explicit ref, diverged HEAD, and forward updates", async () => {
   const repository = await createRepository();
-  const home = await createTempDir("paseo-direct-git-outcomes-");
+  const home = await createTempDir("corso-direct-git-outcomes-");
   const remote = pathToFileURL(repository).href;
   const c1 = (await runGitCommand(["rev-parse", "HEAD"], { cwd: repository })).stdout.trim();
   await writeFile(path.join(repository, "revision.txt"), "c2");
@@ -1052,7 +1052,7 @@ it("reports installed-newer for direct git ancestor HEAD, update for explicit re
 
 it("reports installed-newer when a registry git pin is an ancestor of installed, and update for forward", async () => {
   const repository = await createRepository();
-  const home = await createTempDir("paseo-registry-git-outcomes-");
+  const home = await createTempDir("corso-registry-git-outcomes-");
   const remote = pathToFileURL(repository).href;
   const c1 = (await runGitCommand(["rev-parse", "HEAD"], { cwd: repository })).stdout.trim();
   await writeFile(path.join(repository, "revision.txt"), "c2");
@@ -1115,14 +1115,14 @@ it("reports installed-newer when a registry npm pin is older than installed, and
     response.end(
       JSON.stringify({
         id: "acme/example",
-        artifact: { kind: "npm", package: "paseo-fixture-plugin", ...currentPin },
+        artifact: { kind: "npm", package: "corso-fixture-plugin", ...currentPin },
       }),
     );
   });
   try {
-    const home = await createTempDir("paseo-registry-npm-outcomes-");
-    const v1 = await resolveNpm("paseo-fixture-plugin", "1.0.0", home);
-    const v2 = await resolveNpm("paseo-fixture-plugin", "2.0.0", home);
+    const home = await createTempDir("corso-registry-npm-outcomes-");
+    const v1 = await resolveNpm("corso-fixture-plugin", "1.0.0", home);
+    const v2 = await resolveNpm("corso-fixture-plugin", "2.0.0", home);
     currentPin = v1;
 
     await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));

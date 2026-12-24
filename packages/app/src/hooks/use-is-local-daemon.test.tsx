@@ -22,13 +22,13 @@ beforeEach(() => {
 afterEach(() => {
   vi.useRealTimers();
   for (const client of queryClients.splice(0)) client.clear();
-  delete window.paseoDesktop;
+  delete window.corsoDesktop;
 });
 
 /** The desktop bridge, answering the status command the way the main process does. */
 function installDesktopDaemon(initial: { status: string; serverId: string }) {
   let current = initial;
-  window.paseoDesktop = {
+  window.corsoDesktop = {
     invoke: async () => current,
   };
   return {

@@ -257,7 +257,7 @@ describe("FileDropZone (GPUI)", () => {
 
     const store = createLocalFileAttachmentStore({
       storageType: "native-file",
-      baseDirectoryName: "paseo-native-attachments",
+      baseDirectoryName: "corso-native-attachments",
       fileSystem: gatedFs,
       resolvePreviewUrl: async (attachment) => `file://${attachment.storageKey}`,
     });

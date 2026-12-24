@@ -1,6 +1,6 @@
 # LegendList 3.7.1 for the native chat timeline (docs/agent-stream-disclosure.md).
 # Upstream: https://github.com/LegendApp/legend-list/issues/593 covers changes 1–12 below.
-# react-native.js and react-native.mjs carry the same hunks; each has a "Paseo patch" comment.
+# react-native.js and react-native.mjs carry the same hunks; each has a "Corso patch" comment.
 #
 # 1. getEstimatedItemSize (react-native.d.ts, getItemSize, LegendListInner props): a per-item
 #    estimate for an unmeasured row wins over the running average for its type.
@@ -32,7 +32,7 @@
 #    whose frame was unchanged when the tab showed again got no layout event to correct it.
 # 12. No Android clamp prediction for a size change (prepareMVCP): upstream measures the adjustment
 #    of a shrink past the end from the new end, assuming the scroll view clamped first. The app's
-#    scroll view clamps after the adjustment on both platforms (modules/paseo-scroll), so a
+#    scroll view clamps after the adjustment on both platforms (modules/corso-scroll), so a
 #    bottom-edge disclosure collapsing near the end landed at the end instead of in place.
 # 13. Recalculate the rendered range when drawDistance changes (LegendListInner). Chat uses
 #     a small window for initial placement and schedules expansion after initial reveal.
@@ -75,7 +75,7 @@
 # 23. nativeInitialEndPin (react-native.d.ts, measureBootstrapRevealState, trySettleNativeInitialEndPin,
 #     onContentSizeChangeInternal, handleBootstrapInitialScrollFooterLayout,
 #     evaluateBootstrapInitialScroll, handleLayout, LegendListInner props): when an external native ScrollView
-#     pins the initial offset to the end in its layout pass (paseo-initial-end-pin), settle the
+#     pins the initial offset to the end in its layout pass (corso-initial-end-pin), settle the
 #     bootstrap session synchronously once visible/buffered rows are measured and
 #     onContentSizeChange matches, skipping doScrollTo, onScroll wait, and fallback timers; empty data with an exact estimatedListSize still completes initial layout.
 #
@@ -90,7 +90,7 @@ index 983e937..23ab725 100644
       */
      getFixedItemSize?: (item: ItemT, index: number, type: TItemType) => number | undefined;
 +    /**
-+     * Paseo patch: estimated size of an item that has not been measured yet. Return undefined to
++     * Corso patch: estimated size of an item that has not been measured yet. Return undefined to
 +     * fall back to the average size for its type.
 +     */
 +    getEstimatedItemSize?: (item: ItemT, index: number, type: TItemType) => number | undefined;
@@ -102,18 +102,18 @@ index 983e937..23ab725 100644
       */
      maintainScrollAtEndThreshold?: number;
 +    /**
-+     * Paseo patch: project the virtualized window to the content end on data/size changes
++     * Corso patch: project the virtualized window to the content end on data/size changes
 +     * without issuing JS scrollToEnd() calls, for callers whose native ScrollView pins the end.
 +     */
 +    projectWindowToEnd?: boolean;
 +    /**
-+     * Paseo patch: settle an initialScrollAtEnd bootstrap synchronously once visible rows are
++     * Corso patch: settle an initialScrollAtEnd bootstrap synchronously once visible rows are
 +     * measured and native onContentSizeChange matches, for callers whose native ScrollView pins
 +     * the initial offset to the end in the layout pass.
 +     */
 +    nativeInitialEndPin?: boolean;
 +    /**
-+     * Paseo patch: show rows, header and footer before initial placement finishes, for callers
++     * Corso patch: show rows, header and footer before initial placement finishes, for callers
 +     * that already cover the list with their own opaque view.
 +     */
 +    suppressInitialHide?: boolean;
@@ -129,7 +129,7 @@ index eeb3fb0..97c6e48 100644
    }
    const itemType = (_b = resolved == null ? void 0 : resolved.itemType) != null ? _b : getItemType ? (_a3 = getItemType(data, index)) != null ? _a3 : "" : "";
 -  if (useAverageSize && !scrollingTo) {
-+  // Paseo patch: a caller estimate for an unmeasured item wins over the running average for its
++  // Corso patch: a caller estimate for an unmeasured item wins over the running average for its
 +  // type, so a row new to the list can be laid out near its real size before it is measured.
 +  if (state.props.getEstimatedItemSize) {
 +    const estimate = state.props.getEstimatedItemSize(data, index, itemType);
@@ -159,7 +159,7 @@ index eeb3fb0..97c6e48 100644
      return void 0;
    }
 -  const isExpired = now > lock.expiresAt;
-+  // Paseo patch: native keeps the anchor of a data change through the size passes that follow, as
++  // Corso patch: native keeps the anchor of a data change through the size passes that follow, as
 +  // web does. Upstream limits the lock to web (d24a9d93 "feat: (web) add MVCP anchor lock") without a
 +  // native reason. Without it, the pass that applies the measured sizes of prepended rows re-anchors
 +  // on the first row in view, which can be one of those rows, and its growth moves the rows below.
@@ -201,7 +201,7 @@ index eeb3fb0..97c6e48 100644
        targetId = (_b = scrollingTo == null ? void 0 : scrollingTo.key) != null ? _b : getId(state, scrollTarget);
      } else if (idsInView.length > 0 && state.didContainersLayout && !dataChanged) {
 -      targetId = idsInView.find((id) => indexByKey.get(id) !== void 0);
-+      // Paseo patch: a size change keeps only a row shouldRestorePosition accepts in place, as a data
++      // Corso patch: a size change keeps only a row shouldRestorePosition accepts in place, as a data
 +      // change does. Upstream keeps the first row in view, so a disclosure hold on a row cut off at
 +      // the top kept the row below it instead and moved the trigger by the row's size change.
 +      targetId = idsInView.find((id) => indexByKey.get(id) !== void 0 && canRestoreAnchorLock(state, id));
@@ -221,10 +221,10 @@ index eeb3fb0..97c6e48 100644
 -          positionDiff = targetScroll - maxScroll;
 -        }
 -      }
-+      // Paseo patch: no Android clamp prediction. Upstream assumes the scroll view clamped to the new
++      // Corso patch: no Android clamp prediction. Upstream assumes the scroll view clamped to the new
 +      // end before React Native adds the anchor's movement, and measures the adjustment from that
 +      // end. The app's scroll view defers the clamp until after the adjustment, as iOS does
-+      // (modules/paseo-scroll), so an adjustment measured from the end moved a shrinking row's
++      // (modules/corso-scroll), so an adjustment measured from the end moved a shrinking row's
 +      // anchor back to the end instead of keeping it in place.
        if (shouldQueueNativeMVCPAdjust(dataChanged, state, positionDiff, prevTotalSize, prevScroll, scrollTarget)) {
          state.pendingNativeMVCPAdjust = {
@@ -233,7 +233,7 @@ index eeb3fb0..97c6e48 100644
      }
    }
  }
-+// Paseo patch: the content that can hold an initial end offset often mounts after the scroll to it was sent, so
++// Corso patch: the content that can hold an initial end offset often mounts after the scroll to it was sent, so
 +// native clamped that scroll. Send it again as soon as native reports the content, instead of waiting for the
 +// fallback timer, which runs behind the mount work on a busy JS thread.
 +function canNativeContentHoldOffset(state, offset) {
@@ -291,7 +291,7 @@ index eeb3fb0..97c6e48 100644
 +    isReady: isFooterOnlyViewport || areMountedBufferedIndicesMeasured && areVisibleIndicesMeasured
 +  };
 +}
-+// Paseo patch: when EndPinnedScrollView owns initial end placement ("paseo-initial-end-pin"),
++// Corso patch: when EndPinnedScrollView owns initial end placement ("corso-initial-end-pin"),
 +// native has already set scrollY = maxScrollY in the layout pass that produced onContentSizeChange.
 +// Settle synchronously once visible rows are measured and native contentSize has caught up,
 +// skipping doScrollTo, onScroll wait, and checkFinishedScrollFallback.
@@ -359,7 +359,7 @@ index eeb3fb0..97c6e48 100644
      if (scrollingTo.isInitialScroll || state.initialScroll) {
        const isOffsetSession = ((_b = state.initialScrollSession) == null ? void 0 : _b.kind) === "offset";
 -      const shouldPreserveResizeTarget = !!scrollingTo.isInitialScroll && !state.clearPreservedInitialScrollOnNextFinish && state.props.data.length > 0 && ((_c = state.initialScroll) == null ? void 0 : _c.viewPosition) === 1;
-+      // Paseo patch: only a list that keeps its end keeps landing on the initial end after the
++      // Corso patch: only a list that keeps its end keeps landing on the initial end after the
 +      // initial scroll. Without maintainScrollAtEnd, the preserved target re-arms the initial scroll
 +      // on every data change, footer layout and viewport resize, and a stream never lets it clear.
 +      const shouldPreserveResizeTarget = !!state.props.maintainScrollAtEnd && !!scrollingTo.isInitialScroll && !state.clearPreservedInitialScrollOnNextFinish && state.props.data.length > 0 && ((_c = state.initialScroll) == null ? void 0 : _c.viewPosition) === 1;
@@ -370,7 +370,7 @@ index eeb3fb0..97c6e48 100644
        return;
      }
    }
-+  // Paseo patch: on native, once a non-animated initial scroll has observed alignment at the
++  // Corso patch: on native, once a non-animated initial scroll has observed alignment at the
 +  // resolved target, finish immediately instead of waiting an extra checkFinishedScrollFrame rAF.
 +  if (Platform.OS !== "web" && (scrollingTo == null ? void 0 : scrollingTo.isInitialScroll) && !scrollingTo.animated && !scrollingTo.waitForInitialScrollCompletionFrame && ctx.state.hasScrolled && getResolvedScrollCompletionState(ctx, scrollingTo).isAtResolvedTarget) {
 +    finishScrollTo(ctx);
@@ -384,7 +384,7 @@ index eeb3fb0..97c6e48 100644
        );
        const completionState = getResolvedScrollCompletionState(ctx, isStillScrollingTo);
 -      const canFinishAfterSilentNativeDispatch = Platform.OS === "android" && silentInitialDispatch && completionState.isAtResolvedTarget;
-+      // Paseo patch: iOS also emits no scroll event when the list already sits at the target. Finish it the same way,
++      // Corso patch: iOS also emits no scroll event when the list already sits at the target. Finish it the same way,
 +      // once native has reported content that can hold the target; before that, the scroll may have been clamped.
 +      const canFinishAfterSilentNativeDispatch = silentInitialDispatch && completionState.isAtResolvedTarget && (Platform.OS === "android" || Platform.OS === "ios" && canNativeContentHoldOffset(state, isStillScrollingTo.targetOffset));
        const shouldRetrySilentInitialNativeScroll = canFinishAfterSilentNativeDispatch && !initialScrollCompletion.didRetrySilentInitialScroll(state);
@@ -394,7 +394,7 @@ index eeb3fb0..97c6e48 100644
          const targetOffset = (_d = (_c = (_b = initialScrollWatchdog.get(state)) == null ? void 0 : _b.targetOffset) != null ? _c : isStillScrollingTo.targetOffset) != null ? _d : 0;
          const jiggleOffset = targetOffset >= SILENT_INITIAL_SCROLL_TARGET_EPSILON ? targetOffset - SILENT_INITIAL_SCROLL_TARGET_EPSILON : targetOffset + SILENT_INITIAL_SCROLL_TARGET_EPSILON;
          initialScrollCompletion.markSilentInitialScrollRetry(state);
-+        // Paseo patch: send the nudge and the return to the target in one task, so native applies both before
++        // Corso patch: send the nudge and the return to the target in one task, so native applies both before
 +        // it draws and the pair still emits the scroll event this retry exists for. Upstream returns on the next
 +        // frame, but the 16 ms check below can run first, finish the scroll and cancel that frame; the list then
 +        // revealed 1 dp short of its end and moved into place a frame later.
@@ -432,7 +432,7 @@ index eeb3fb0..97c6e48 100644
        footerSize,
        index: initialScrollAtEnd ? void 0 : initialScroll.index,
 -      preserveForFooterLayout: !!initialScroll.preserveForFooterLayout,
-+      // Paseo patch: the footer has reported its size, so the target stops waiting for it. Keeping the flag
++      // Corso patch: the footer has reported its size, so the target stops waiting for it. Keeping the flag
 +      // made every later bootstrap pass wait an extra frame to confirm a settled end.
 +      preserveForFooterLayout: false,
        stylePaddingEnd
@@ -448,7 +448,7 @@ index eeb3fb0..97c6e48 100644
        setInitialScrollTarget(ctx, updatedInitialScroll, {
          resetDidFinish: didFinishInitialScroll
        });
-+      // Paseo patch: the footer moves the end target, but native has often reported the content that holds it
++      // Corso patch: the footer moves the end target, but native has often reported the content that holds it
 +      // already. Nothing else reports after that, so settle now instead of re-arming for another frame.
 +      if (trySettleNativeInitialEndPin(ctx)) {
 +        return;
@@ -502,7 +502,7 @@ index eeb3fb0..97c6e48 100644
 +  if (shouldWaitForNativeInitialEndPin(ctx, initialScroll)) {
 +    return;
 +  }
-+  // Paseo patch: on native initialScrollAtEnd (without pending footer layout), once every mounted
++  // Corso patch: on native initialScrollAtEnd (without pending footer layout), once every mounted
 +  // buffered and visible row is measured and the resolved offset did not shift, skip the redundant
 +  // second confirmation rAF.
 +  const isSettledEndBootstrap = Platform.OS !== "web" && initialScroll.viewPosition === 1 && !initialScroll.preserveForFooterLayout;
@@ -522,7 +522,7 @@ index eeb3fb0..97c6e48 100644
    const state = ctx.state;
    clearBootstrapInitialScrollSession(state);
 -  const shouldPreserveResizeTarget = !state.clearPreservedInitialScrollOnNextFinish && state.props.data.length > 0 && ((_a3 = state.initialScroll) == null ? void 0 : _a3.viewPosition) === 1;
-+  // Paseo patch: see finishScrollTo; only a list that keeps its end preserves the initial end.
++  // Corso patch: see finishScrollTo; only a list that keeps its end preserves the initial end.
 +  const shouldPreserveResizeTarget = !!state.props.maintainScrollAtEnd && !state.clearPreservedInitialScrollOnNextFinish && state.props.data.length > 0 && ((_a3 = state.initialScroll) == null ? void 0 : _a3.viewPosition) === 1;
    finishInitialScroll(ctx, {
      preserveTarget: shouldPreserveResizeTarget,
@@ -531,7 +531,7 @@ index eeb3fb0..97c6e48 100644
    }
    checkFinishedScroll(ctx, { onlyIfAligned: true });
  }
-+// Paseo patch: shared target/footer preparation between Fabric useInit pre-seeding and normal mount.
++// Corso patch: shared target/footer preparation between Fabric useInit pre-seeding and normal mount.
 +function prepareInitialScrollTarget(ctx, options) {
 +  var _a3;
 +  const { hasFooterComponent, initialContentOffset, initialScrollAtEnd, useBootstrapInitialScroll } = options;
@@ -571,7 +571,7 @@ index eeb3fb0..97c6e48 100644
 +    useBootstrapInitialScroll
 +  });
    if (useBootstrapInitialScroll && initialScroll && ((_b = state.initialScrollSession) == null ? void 0 : _b.kind) !== "offset") {
-+    // Paseo patch: if useInit already seeded the bootstrap session for an estimatedListSize Fabric
++    // Corso patch: if useInit already seeded the bootstrap session for an estimatedListSize Fabric
 +    // mount, keep its state and only arm the watchdog frame ticker.
 +    if (state.didFinishInitialScroll || ((_a3 = state.scrollingTo) == null ? void 0 : _a3.isInitialScroll)) {
 +      return;
@@ -587,7 +587,7 @@ index eeb3fb0..97c6e48 100644
        const id = (_b = state.idCache[i]) != null ? _b : getId(state, i);
        idsInView.push(id);
      }
-+    // Paseo patch: a row whose top is above the viewport is still in view. Upstream starts the ids at
++    // Corso patch: a row whose top is above the viewport is still in view. Upstream starts the ids at
 +    // the first fully visible row, so a disclosure hold on a row cut off at the top finds no anchor
 +    // (shouldRestorePosition rejects every other row) and the next size pass keeps the row below it
 +    // in place instead. The partly visible rows go last, so the first fully visible row stays the
@@ -598,7 +598,7 @@ index eeb3fb0..97c6e48 100644
 +        idsInView.push(id);
 +      }
 +    }
-+    // Paseo patch: the row that starts at or below the end of the viewport goes last. A disclosure
++    // Corso patch: the row that starts at or below the end of the viewport goes last. A disclosure
 +    // whose trigger sits on the bottom edge of its row holds the row below it, whose top is that
 +    // edge, and that row is below the viewport whenever the held row's bottom is.
 +    const belowIndex = range.endNoBuffer + 1;
@@ -626,7 +626,7 @@ index eeb3fb0..97c6e48 100644
 +    const getProjectedEndOffset = () => Math.max(0, totalSize - scrollLength);
 +    const needsEndProjection = () => Math.abs(getProjectedEndOffset() - nativeScrollState) > 0.5;
 +    const skipCachedRangeForEndProjection = shouldProjectWindowToEnd && (positionRecalculationStartIndex !== void 0 || needsEndProjection());
-+    // Paseo patch: the cached range skips the first layout readiness check below.
++    // Corso patch: the cached range skips the first layout readiness check below.
 +    if (enableScrollForNextCalculateItemsInView && state.didContainersLayout && !suppressInitialScrollSideEffects && !dataChanged && !forceFullItemPositions && !skipCachedRangeForEndProjection && scrollForNextCalculateItemsInView) {
        const { top, bottom } = scrollForNextCalculateItemsInView;
        if (top === null && bottom === null) {
@@ -635,7 +635,7 @@ index eeb3fb0..97c6e48 100644
        updateScroll2(state.scroll);
        updateScrollRange();
      }
-+    // Paseo patch: when an external native end-pin owns scrolling (EndPinnedScrollView),
++    // Corso patch: when an external native end-pin owns scrolling (EndPinnedScrollView),
 +    // project the virtual window to the new end in this commit so bottom rows mount with
 +    // data or measured size changes instead of waiting for a native onScroll round-trip.
 +    if (shouldProjectWindowToEnd && (dataChanged || needsEndProjection())) {
@@ -651,7 +651,7 @@ index eeb3fb0..97c6e48 100644
      maybeEmitFirstVisibleItemChanged(state, visibleRange.startNoBuffer);
      if (!queuedInitialLayout && !state.didContainersLayout) {
 -      const isInitialLayoutReady = hasActiveInitialScroll(state) ? checkAllSizesKnown(state, state.startBuffered, state.endBuffered) : checkAllSizesKnown(state, state.startNoBuffer, state.endNoBuffer) || checkAllSizesKnown(state, state.startBuffered, state.endBuffered);
-+      // Paseo patch: empty data or a tall footer filling the viewport still finishes initial layout.
++      // Corso patch: empty data or a tall footer filling the viewport still finishes initial layout.
 +      const isRenderRangeEmpty = data.length === 0 || startBuffered === null;
 +      const isInitialLayoutReady = hasActiveInitialScroll(state) ? checkAllSizesKnown(state, state.startBuffered, state.endBuffered) : isRenderRangeEmpty || checkAllSizesKnown(state, state.startNoBuffer, state.endNoBuffer) || checkAllSizesKnown(state, state.startBuffered, state.endBuffered);
        if (isInitialLayoutReady) {
@@ -663,7 +663,7 @@ index eeb3fb0..97c6e48 100644
  }
 -function isNativeLayoutNoise(delta) {
 -  return isWithinEpsilon(delta);
-+// Paseo patch: sizesKnown holds roundSize values, floored to 1/8 dp, so the raw size behind a known
++// Corso patch: sizesKnown holds roundSize values, floored to 1/8 dp, so the raw size behind a known
 +// size lies in [known, known + 1/8). Upstream compares the raw size with the floored one, so a row
 +// whose pixel-snapped height changes by one pixel, plus the floor, reads as a resize. On a cold open
 +// that late resize moved every row a frame after the reveal.
@@ -677,7 +677,7 @@ index eeb3fb0..97c6e48 100644
    const result = {};
    const previousTotalSize = state.totalSize;
    for (const measurement of measurements) {
-+    // Paseo patch: a view inside a display: none ancestor measures 0 x 0. That is no measurement: a
++    // Corso patch: a view inside a display: none ancestor measures 0 x 0. That is no measurement: a
 +    // laid-out row is as wide as the list even when it has no height. Recording 0 there collapsed
 +    // the row, and when the list showed again a row whose frame had not changed got no layout event
 +    // to correct it, so the next row overlapped it.
@@ -709,13 +709,13 @@ index eeb3fb0..97c6e48 100644
    }, [readyToRender, transitionEpoch]);
 -  return Platform.OS === "web" ? readyToRender || hasPresentedContent.current : readyToRender && !isTransitionPending;
 +  const isRevealed = Platform.OS === "web" ? readyToRender || hasPresentedContent.current : readyToRender && !isTransitionPending;
-+  // Paseo patch: see suppressInitialHide.
++  // Corso patch: see suppressInitialHide.
 +  return suppressInitialHide || isRevealed;
  }
  
  // src/components/Containers.native.tsx
  var useCommittedMinSize = IsNewArchitecture ? () => useArr$(["totalSize"])[0] : () => void 0;
-+// Paseo patch: on the new architecture the content height comes from React state only. The
++// Corso patch: on the new architecture the content height comes from React state only. The
 +// JS-driven Animated height writes through setNativeProps, which Fabric commits synchronously
 +// mid-task, mounting React's estimated layout for a frame before the measured one.
 +var useContentSize = IsNewArchitecture ? useCommittedMinSize : () => useValue$("totalSize");
@@ -760,7 +760,7 @@ index eeb3fb0..97c6e48 100644
      null
    );
  });
-+// Paseo patch: the header and footer reveal with the rows. Upstream hides only the containers until
++// Corso patch: the header and footer reveal with the rows. Upstream hides only the containers until
 +// readyToRender, so a cold open paints the header and footer at their estimated place a frame or more
 +// before the rows appear around them.
 +var RevealedLayoutView = function RevealedLayoutView2({ freshDataTransitionEpoch, suppressInitialHide, style, ...rest }) {
@@ -823,7 +823,7 @@ index eeb3fb0..97c6e48 100644
      set$(ctx, "numContainersPooled", getInitialContainerPoolSize(data.length, numContainers));
 -    if (!IsNewArchitecture || state.lastLayout) {
 -      if (state.initialScroll) {
-+    // Paseo patch: when Fabric has a seeded viewport size (estimatedListSize), run the initial
++    // Corso patch: when Fabric has a seeded viewport size (estimatedListSize), run the initial
 +    // calculateItemsInView synchronously so the first commit mounts the initial viewport rows.
 +    const hasSeededViewportSize = IsNewArchitecture && state.scrollLength > 0 && (state.otherAxisSize || 0) > 0;
 +    if (!IsNewArchitecture || state.lastLayout || hasSeededViewportSize) {
@@ -836,7 +836,7 @@ index eeb3fb0..97c6e48 100644
        );
      }
 +  } else if (needsCalculate && !state.didContainersLayout && state.props.data.length === 0 && state.scrollLength > 0) {
-+    // Paseo patch: empty data with an exact estimatedListSize skips doInitialAllocateContainers
++    // Corso patch: empty data with an exact estimatedListSize skips doInitialAllocateContainers
 +    // and handleLayout's didChange branch, so still run initial layout to reveal empty chats.
 +    calculateItemsInView(ctx, { doMVCP: true });
    }
@@ -847,7 +847,7 @@ index eeb3fb0..97c6e48 100644
    if (stylePaddingTop !== void 0) {
      const prevStylePaddingTop = peek$(ctx, "stylePaddingTop") || 0;
 -    if (stylePaddingTop < prevStylePaddingTop) {
-+    // Paseo patch: only iOS compensates a shrinking top padding with a scroll adjust, which this
++    // Corso patch: only iOS compensates a shrinking top padding with a scroll adjust, which this
 +    // keeps the native clamp from doubling. Elsewhere the held height paints as blank space at the
 +    // end until the timer fires, and a scroll view that keeps its end scrolls into it.
 +    if (stylePaddingTop < prevStylePaddingTop && Platform.OS === "ios") {
@@ -884,7 +884,7 @@ index eeb3fb0..97c6e48 100644
      viewOffset: 0
    } : void 0;
 -  const [canRender, setCanRender] = React2__namespace.useState(!IsNewArchitecture);
-+  // Paseo patch: when the caller supplies a non-zero estimatedListSize on Fabric, mount initial
++  // Corso patch: when the caller supplies a non-zero estimatedListSize on Fabric, mount initial
 +  // containers in the first commit instead of waiting for an async ref.measure() round-trip.
 +  const hasEstimatedListSize = !!(estimatedListSize && estimatedListSize.width > 0 && estimatedListSize.height > 0);
 +  const [canRender, setCanRender] = React2__namespace.useState(!IsNewArchitecture || hasEstimatedListSize);
@@ -940,7 +940,7 @@ index eeb3fb0..97c6e48 100644
        doMaintainScrollAtEnd(ctx);
      }
    }, [!!maintainScrollAtEndConfig]);
-+  // Paseo patch: the chat fills its offscreen buffer after its initial reveal.
++  // Corso patch: the chat fills its offscreen buffer after its initial reveal.
 +  const previousDrawDistance = React2.useRef(drawDistance);
 +  React2.useLayoutEffect(() => {
 +    if (previousDrawDistance.current !== drawDistance) {
@@ -991,7 +991,7 @@ index fe5f415..7260095 100644
    }
    const itemType = (_b = resolved == null ? void 0 : resolved.itemType) != null ? _b : getItemType ? (_a3 = getItemType(data, index)) != null ? _a3 : "" : "";
 -  if (useAverageSize && !scrollingTo) {
-+  // Paseo patch: a caller estimate for an unmeasured item wins over the running average for its
++  // Corso patch: a caller estimate for an unmeasured item wins over the running average for its
 +  // type, so a row new to the list can be laid out near its real size before it is measured.
 +  if (state.props.getEstimatedItemSize) {
 +    const estimate = state.props.getEstimatedItemSize(data, index, itemType);
@@ -1021,7 +1021,7 @@ index fe5f415..7260095 100644
      return void 0;
    }
 -  const isExpired = now > lock.expiresAt;
-+  // Paseo patch: native keeps the anchor of a data change through the size passes that follow, as
++  // Corso patch: native keeps the anchor of a data change through the size passes that follow, as
 +  // web does. Upstream limits the lock to web (d24a9d93 "feat: (web) add MVCP anchor lock") without a
 +  // native reason. Without it, the pass that applies the measured sizes of prepended rows re-anchors
 +  // on the first row in view, which can be one of those rows, and its growth moves the rows below.
@@ -1063,7 +1063,7 @@ index fe5f415..7260095 100644
        targetId = (_b = scrollingTo == null ? void 0 : scrollingTo.key) != null ? _b : getId(state, scrollTarget);
      } else if (idsInView.length > 0 && state.didContainersLayout && !dataChanged) {
 -      targetId = idsInView.find((id) => indexByKey.get(id) !== void 0);
-+      // Paseo patch: a size change keeps only a row shouldRestorePosition accepts in place, as a data
++      // Corso patch: a size change keeps only a row shouldRestorePosition accepts in place, as a data
 +      // change does. Upstream keeps the first row in view, so a disclosure hold on a row cut off at
 +      // the top kept the row below it instead and moved the trigger by the row's size change.
 +      targetId = idsInView.find((id) => indexByKey.get(id) !== void 0 && canRestoreAnchorLock(state, id));
@@ -1083,10 +1083,10 @@ index fe5f415..7260095 100644
 -          positionDiff = targetScroll - maxScroll;
 -        }
 -      }
-+      // Paseo patch: no Android clamp prediction. Upstream assumes the scroll view clamped to the new
++      // Corso patch: no Android clamp prediction. Upstream assumes the scroll view clamped to the new
 +      // end before React Native adds the anchor's movement, and measures the adjustment from that
 +      // end. The app's scroll view defers the clamp until after the adjustment, as iOS does
-+      // (modules/paseo-scroll), so an adjustment measured from the end moved a shrinking row's
++      // (modules/corso-scroll), so an adjustment measured from the end moved a shrinking row's
 +      // anchor back to the end instead of keeping it in place.
        if (shouldQueueNativeMVCPAdjust(dataChanged, state, positionDiff, prevTotalSize, prevScroll, scrollTarget)) {
          state.pendingNativeMVCPAdjust = {
@@ -1095,7 +1095,7 @@ index fe5f415..7260095 100644
      }
    }
  }
-+// Paseo patch: the content that can hold an initial end offset often mounts after the scroll to it was sent, so
++// Corso patch: the content that can hold an initial end offset often mounts after the scroll to it was sent, so
 +// native clamped that scroll. Send it again as soon as native reports the content, instead of waiting for the
 +// fallback timer, which runs behind the mount work on a busy JS thread.
 +function canNativeContentHoldOffset(state, offset) {
@@ -1153,7 +1153,7 @@ index fe5f415..7260095 100644
 +    isReady: isFooterOnlyViewport || areMountedBufferedIndicesMeasured && areVisibleIndicesMeasured
 +  };
 +}
-+// Paseo patch: when EndPinnedScrollView owns initial end placement ("paseo-initial-end-pin"),
++// Corso patch: when EndPinnedScrollView owns initial end placement ("corso-initial-end-pin"),
 +// native has already set scrollY = maxScrollY in the layout pass that produced onContentSizeChange.
 +// Settle synchronously once visible rows are measured and native contentSize has caught up,
 +// skipping doScrollTo, onScroll wait, and checkFinishedScrollFallback.
@@ -1221,7 +1221,7 @@ index fe5f415..7260095 100644
      if (scrollingTo.isInitialScroll || state.initialScroll) {
        const isOffsetSession = ((_b = state.initialScrollSession) == null ? void 0 : _b.kind) === "offset";
 -      const shouldPreserveResizeTarget = !!scrollingTo.isInitialScroll && !state.clearPreservedInitialScrollOnNextFinish && state.props.data.length > 0 && ((_c = state.initialScroll) == null ? void 0 : _c.viewPosition) === 1;
-+      // Paseo patch: only a list that keeps its end keeps landing on the initial end after the
++      // Corso patch: only a list that keeps its end keeps landing on the initial end after the
 +      // initial scroll. Without maintainScrollAtEnd, the preserved target re-arms the initial scroll
 +      // on every data change, footer layout and viewport resize, and a stream never lets it clear.
 +      const shouldPreserveResizeTarget = !!state.props.maintainScrollAtEnd && !!scrollingTo.isInitialScroll && !state.clearPreservedInitialScrollOnNextFinish && state.props.data.length > 0 && ((_c = state.initialScroll) == null ? void 0 : _c.viewPosition) === 1;
@@ -1232,7 +1232,7 @@ index fe5f415..7260095 100644
        return;
      }
    }
-+  // Paseo patch: on native, once a non-animated initial scroll has observed alignment at the
++  // Corso patch: on native, once a non-animated initial scroll has observed alignment at the
 +  // resolved target, finish immediately instead of waiting an extra checkFinishedScrollFrame rAF.
 +  if (Platform.OS !== "web" && (scrollingTo == null ? void 0 : scrollingTo.isInitialScroll) && !scrollingTo.animated && !scrollingTo.waitForInitialScrollCompletionFrame && ctx.state.hasScrolled && getResolvedScrollCompletionState(ctx, scrollingTo).isAtResolvedTarget) {
 +    finishScrollTo(ctx);
@@ -1246,7 +1246,7 @@ index fe5f415..7260095 100644
        );
        const completionState = getResolvedScrollCompletionState(ctx, isStillScrollingTo);
 -      const canFinishAfterSilentNativeDispatch = Platform.OS === "android" && silentInitialDispatch && completionState.isAtResolvedTarget;
-+      // Paseo patch: iOS also emits no scroll event when the list already sits at the target. Finish it the same way,
++      // Corso patch: iOS also emits no scroll event when the list already sits at the target. Finish it the same way,
 +      // once native has reported content that can hold the target; before that, the scroll may have been clamped.
 +      const canFinishAfterSilentNativeDispatch = silentInitialDispatch && completionState.isAtResolvedTarget && (Platform.OS === "android" || Platform.OS === "ios" && canNativeContentHoldOffset(state, isStillScrollingTo.targetOffset));
        const shouldRetrySilentInitialNativeScroll = canFinishAfterSilentNativeDispatch && !initialScrollCompletion.didRetrySilentInitialScroll(state);
@@ -1256,7 +1256,7 @@ index fe5f415..7260095 100644
          const targetOffset = (_d = (_c = (_b = initialScrollWatchdog.get(state)) == null ? void 0 : _b.targetOffset) != null ? _c : isStillScrollingTo.targetOffset) != null ? _d : 0;
          const jiggleOffset = targetOffset >= SILENT_INITIAL_SCROLL_TARGET_EPSILON ? targetOffset - SILENT_INITIAL_SCROLL_TARGET_EPSILON : targetOffset + SILENT_INITIAL_SCROLL_TARGET_EPSILON;
          initialScrollCompletion.markSilentInitialScrollRetry(state);
-+        // Paseo patch: send the nudge and the return to the target in one task, so native applies both before
++        // Corso patch: send the nudge and the return to the target in one task, so native applies both before
 +        // it draws and the pair still emits the scroll event this retry exists for. Upstream returns on the next
 +        // frame, but the 16 ms check below can run first, finish the scroll and cancel that frame; the list then
 +        // revealed 1 dp short of its end and moved into place a frame later.
@@ -1294,7 +1294,7 @@ index fe5f415..7260095 100644
        footerSize,
        index: initialScrollAtEnd ? void 0 : initialScroll.index,
 -      preserveForFooterLayout: !!initialScroll.preserveForFooterLayout,
-+      // Paseo patch: the footer has reported its size, so the target stops waiting for it. Keeping the flag
++      // Corso patch: the footer has reported its size, so the target stops waiting for it. Keeping the flag
 +      // made every later bootstrap pass wait an extra frame to confirm a settled end.
 +      preserveForFooterLayout: false,
        stylePaddingEnd
@@ -1310,7 +1310,7 @@ index fe5f415..7260095 100644
        setInitialScrollTarget(ctx, updatedInitialScroll, {
          resetDidFinish: didFinishInitialScroll
        });
-+      // Paseo patch: the footer moves the end target, but native has often reported the content that holds it
++      // Corso patch: the footer moves the end target, but native has often reported the content that holds it
 +      // already. Nothing else reports after that, so settle now instead of re-arming for another frame.
 +      if (trySettleNativeInitialEndPin(ctx)) {
 +        return;
@@ -1364,7 +1364,7 @@ index fe5f415..7260095 100644
 +  if (shouldWaitForNativeInitialEndPin(ctx, initialScroll)) {
 +    return;
 +  }
-+  // Paseo patch: on native initialScrollAtEnd (without pending footer layout), once every mounted
++  // Corso patch: on native initialScrollAtEnd (without pending footer layout), once every mounted
 +  // buffered and visible row is measured and the resolved offset did not shift, skip the redundant
 +  // second confirmation rAF.
 +  const isSettledEndBootstrap = Platform.OS !== "web" && initialScroll.viewPosition === 1 && !initialScroll.preserveForFooterLayout;
@@ -1384,7 +1384,7 @@ index fe5f415..7260095 100644
    const state = ctx.state;
    clearBootstrapInitialScrollSession(state);
 -  const shouldPreserveResizeTarget = !state.clearPreservedInitialScrollOnNextFinish && state.props.data.length > 0 && ((_a3 = state.initialScroll) == null ? void 0 : _a3.viewPosition) === 1;
-+  // Paseo patch: see finishScrollTo; only a list that keeps its end preserves the initial end.
++  // Corso patch: see finishScrollTo; only a list that keeps its end preserves the initial end.
 +  const shouldPreserveResizeTarget = !!state.props.maintainScrollAtEnd && !state.clearPreservedInitialScrollOnNextFinish && state.props.data.length > 0 && ((_a3 = state.initialScroll) == null ? void 0 : _a3.viewPosition) === 1;
    finishInitialScroll(ctx, {
      preserveTarget: shouldPreserveResizeTarget,
@@ -1393,7 +1393,7 @@ index fe5f415..7260095 100644
    }
    checkFinishedScroll(ctx, { onlyIfAligned: true });
  }
-+// Paseo patch: shared target/footer preparation between Fabric useInit pre-seeding and normal mount.
++// Corso patch: shared target/footer preparation between Fabric useInit pre-seeding and normal mount.
 +function prepareInitialScrollTarget(ctx, options) {
 +  var _a3;
 +  const { hasFooterComponent, initialContentOffset, initialScrollAtEnd, useBootstrapInitialScroll } = options;
@@ -1433,7 +1433,7 @@ index fe5f415..7260095 100644
 +    useBootstrapInitialScroll
 +  });
    if (useBootstrapInitialScroll && initialScroll && ((_b = state.initialScrollSession) == null ? void 0 : _b.kind) !== "offset") {
-+    // Paseo patch: if useInit already seeded the bootstrap session for an estimatedListSize Fabric
++    // Corso patch: if useInit already seeded the bootstrap session for an estimatedListSize Fabric
 +    // mount, keep its state and only arm the watchdog frame ticker.
 +    if (state.didFinishInitialScroll || ((_a3 = state.scrollingTo) == null ? void 0 : _a3.isInitialScroll)) {
 +      return;
@@ -1449,7 +1449,7 @@ index fe5f415..7260095 100644
        const id = (_b = state.idCache[i]) != null ? _b : getId(state, i);
        idsInView.push(id);
      }
-+    // Paseo patch: a row whose top is above the viewport is still in view. Upstream starts the ids at
++    // Corso patch: a row whose top is above the viewport is still in view. Upstream starts the ids at
 +    // the first fully visible row, so a disclosure hold on a row cut off at the top finds no anchor
 +    // (shouldRestorePosition rejects every other row) and the next size pass keeps the row below it
 +    // in place instead. The partly visible rows go last, so the first fully visible row stays the
@@ -1460,7 +1460,7 @@ index fe5f415..7260095 100644
 +        idsInView.push(id);
 +      }
 +    }
-+    // Paseo patch: the row that starts at or below the end of the viewport goes last. A disclosure
++    // Corso patch: the row that starts at or below the end of the viewport goes last. A disclosure
 +    // whose trigger sits on the bottom edge of its row holds the row below it, whose top is that
 +    // edge, and that row is below the viewport whenever the held row's bottom is.
 +    const belowIndex = range.endNoBuffer + 1;
@@ -1488,7 +1488,7 @@ index fe5f415..7260095 100644
 +    const getProjectedEndOffset = () => Math.max(0, totalSize - scrollLength);
 +    const needsEndProjection = () => Math.abs(getProjectedEndOffset() - nativeScrollState) > 0.5;
 +    const skipCachedRangeForEndProjection = shouldProjectWindowToEnd && (positionRecalculationStartIndex !== void 0 || needsEndProjection());
-+    // Paseo patch: the cached range skips the first layout readiness check below.
++    // Corso patch: the cached range skips the first layout readiness check below.
 +    if (enableScrollForNextCalculateItemsInView && state.didContainersLayout && !suppressInitialScrollSideEffects && !dataChanged && !forceFullItemPositions && !skipCachedRangeForEndProjection && scrollForNextCalculateItemsInView) {
        const { top, bottom } = scrollForNextCalculateItemsInView;
        if (top === null && bottom === null) {
@@ -1497,7 +1497,7 @@ index fe5f415..7260095 100644
        updateScroll2(state.scroll);
        updateScrollRange();
      }
-+    // Paseo patch: when an external native end-pin owns scrolling (EndPinnedScrollView),
++    // Corso patch: when an external native end-pin owns scrolling (EndPinnedScrollView),
 +    // project the virtual window to the new end in this commit so bottom rows mount with
 +    // data or measured size changes instead of waiting for a native onScroll round-trip.
 +    if (shouldProjectWindowToEnd && (dataChanged || needsEndProjection())) {
@@ -1513,7 +1513,7 @@ index fe5f415..7260095 100644
      maybeEmitFirstVisibleItemChanged(state, visibleRange.startNoBuffer);
      if (!queuedInitialLayout && !state.didContainersLayout) {
 -      const isInitialLayoutReady = hasActiveInitialScroll(state) ? checkAllSizesKnown(state, state.startBuffered, state.endBuffered) : checkAllSizesKnown(state, state.startNoBuffer, state.endNoBuffer) || checkAllSizesKnown(state, state.startBuffered, state.endBuffered);
-+      // Paseo patch: empty data or a tall footer filling the viewport still finishes initial layout.
++      // Corso patch: empty data or a tall footer filling the viewport still finishes initial layout.
 +      const isRenderRangeEmpty = data.length === 0 || startBuffered === null;
 +      const isInitialLayoutReady = hasActiveInitialScroll(state) ? checkAllSizesKnown(state, state.startBuffered, state.endBuffered) : isRenderRangeEmpty || checkAllSizesKnown(state, state.startNoBuffer, state.endNoBuffer) || checkAllSizesKnown(state, state.startBuffered, state.endBuffered);
        if (isInitialLayoutReady) {
@@ -1525,7 +1525,7 @@ index fe5f415..7260095 100644
  }
 -function isNativeLayoutNoise(delta) {
 -  return isWithinEpsilon(delta);
-+// Paseo patch: sizesKnown holds roundSize values, floored to 1/8 dp, so the raw size behind a known
++// Corso patch: sizesKnown holds roundSize values, floored to 1/8 dp, so the raw size behind a known
 +// size lies in [known, known + 1/8). Upstream compares the raw size with the floored one, so a row
 +// whose pixel-snapped height changes by one pixel, plus the floor, reads as a resize. On a cold open
 +// that late resize moved every row a frame after the reveal.
@@ -1539,7 +1539,7 @@ index fe5f415..7260095 100644
    const result = {};
    const previousTotalSize = state.totalSize;
    for (const measurement of measurements) {
-+    // Paseo patch: a view inside a display: none ancestor measures 0 x 0. That is no measurement: a
++    // Corso patch: a view inside a display: none ancestor measures 0 x 0. That is no measurement: a
 +    // laid-out row is as wide as the list even when it has no height. Recording 0 there collapsed
 +    // the row, and when the list showed again a row whose frame had not changed got no layout event
 +    // to correct it, so the next row overlapped it.
@@ -1571,13 +1571,13 @@ index fe5f415..7260095 100644
    }, [readyToRender, transitionEpoch]);
 -  return Platform.OS === "web" ? readyToRender || hasPresentedContent.current : readyToRender && !isTransitionPending;
 +  const isRevealed = Platform.OS === "web" ? readyToRender || hasPresentedContent.current : readyToRender && !isTransitionPending;
-+  // Paseo patch: see suppressInitialHide.
++  // Corso patch: see suppressInitialHide.
 +  return suppressInitialHide || isRevealed;
  }
  
  // src/components/Containers.native.tsx
  var useCommittedMinSize = IsNewArchitecture ? () => useArr$(["totalSize"])[0] : () => void 0;
-+// Paseo patch: on the new architecture the content height comes from React state only. The
++// Corso patch: on the new architecture the content height comes from React state only. The
 +// JS-driven Animated height writes through setNativeProps, which Fabric commits synchronously
 +// mid-task, mounting React's estimated layout for a frame before the measured one.
 +var useContentSize = IsNewArchitecture ? useCommittedMinSize : () => useValue$("totalSize");
@@ -1622,7 +1622,7 @@ index fe5f415..7260095 100644
      null
    );
  });
-+// Paseo patch: the header and footer reveal with the rows. Upstream hides only the containers until
++// Corso patch: the header and footer reveal with the rows. Upstream hides only the containers until
 +// readyToRender, so a cold open paints the header and footer at their estimated place a frame or more
 +// before the rows appear around them.
 +var RevealedLayoutView = function RevealedLayoutView2({ freshDataTransitionEpoch, suppressInitialHide, style, ...rest }) {
@@ -1685,7 +1685,7 @@ index fe5f415..7260095 100644
      set$(ctx, "numContainersPooled", getInitialContainerPoolSize(data.length, numContainers));
 -    if (!IsNewArchitecture || state.lastLayout) {
 -      if (state.initialScroll) {
-+    // Paseo patch: when Fabric has a seeded viewport size (estimatedListSize), run the initial
++    // Corso patch: when Fabric has a seeded viewport size (estimatedListSize), run the initial
 +    // calculateItemsInView synchronously so the first commit mounts the initial viewport rows.
 +    const hasSeededViewportSize = IsNewArchitecture && state.scrollLength > 0 && (state.otherAxisSize || 0) > 0;
 +    if (!IsNewArchitecture || state.lastLayout || hasSeededViewportSize) {
@@ -1698,7 +1698,7 @@ index fe5f415..7260095 100644
        );
      }
 +  } else if (needsCalculate && !state.didContainersLayout && state.props.data.length === 0 && state.scrollLength > 0) {
-+    // Paseo patch: empty data with an exact estimatedListSize skips doInitialAllocateContainers
++    // Corso patch: empty data with an exact estimatedListSize skips doInitialAllocateContainers
 +    // and handleLayout's didChange branch, so still run initial layout to reveal empty chats.
 +    calculateItemsInView(ctx, { doMVCP: true });
    }
@@ -1709,7 +1709,7 @@ index fe5f415..7260095 100644
    if (stylePaddingTop !== void 0) {
      const prevStylePaddingTop = peek$(ctx, "stylePaddingTop") || 0;
 -    if (stylePaddingTop < prevStylePaddingTop) {
-+    // Paseo patch: only iOS compensates a shrinking top padding with a scroll adjust, which this
++    // Corso patch: only iOS compensates a shrinking top padding with a scroll adjust, which this
 +    // keeps the native clamp from doubling. Elsewhere the held height paints as blank space at the
 +    // end until the timer fires, and a scroll view that keeps its end scrolls into it.
 +    if (stylePaddingTop < prevStylePaddingTop && Platform.OS === "ios") {
@@ -1746,7 +1746,7 @@ index fe5f415..7260095 100644
      viewOffset: 0
    } : void 0;
 -  const [canRender, setCanRender] = React2.useState(!IsNewArchitecture);
-+  // Paseo patch: when the caller supplies a non-zero estimatedListSize on Fabric, mount initial
++  // Corso patch: when the caller supplies a non-zero estimatedListSize on Fabric, mount initial
 +  // containers in the first commit instead of waiting for an async ref.measure() round-trip.
 +  const hasEstimatedListSize = !!(estimatedListSize && estimatedListSize.width > 0 && estimatedListSize.height > 0);
 +  const [canRender, setCanRender] = React2.useState(!IsNewArchitecture || hasEstimatedListSize);
@@ -1802,7 +1802,7 @@ index fe5f415..7260095 100644
        doMaintainScrollAtEnd(ctx);
      }
    }, [!!maintainScrollAtEndConfig]);
-+  // Paseo patch: the chat fills its offscreen buffer after its initial reveal.
++  // Corso patch: the chat fills its offscreen buffer after its initial reveal.
 +  const previousDrawDistance = useRef(drawDistance);
 +  useLayoutEffect(() => {
 +    if (previousDrawDistance.current !== drawDistance) {

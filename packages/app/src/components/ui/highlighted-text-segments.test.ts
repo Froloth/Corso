@@ -66,7 +66,7 @@ describe("findHighlightRanges", () => {
     expect(
       marked("billing", findHighlightRanges("bulling", "billing", { typoTolerant: true })),
     ).toBe("[billing]");
-    expect(marked("paseo-babysit", findHighlightRanges("pasbab", "paseo-babysit"))).toBe(
+    expect(marked("corso-babysit", findHighlightRanges("pasbab", "corso-babysit"))).toBe(
       "[pas]eo-[bab]ysit",
     );
   });

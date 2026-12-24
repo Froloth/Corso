@@ -1,6 +1,6 @@
 import React, { act, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@corso/client/internal/daemon-client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AssistantFileLinkResolverProvider } from "@/assistant-file-links";
@@ -90,7 +90,7 @@ function row(
   serverId: string = SERVER_ID,
 ): SubagentRow {
   return {
-    kind: "paseo",
+    kind: "corso",
     address: { serverId, agentId: id },
     id,
     provider: "claude",

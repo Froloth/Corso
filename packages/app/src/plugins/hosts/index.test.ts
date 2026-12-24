@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import { DaemonClient } from "@corso/client/internal/daemon-client";
 import { createPluginHosts, type PluginHostsSource } from "./index";
 
 function registry() {
@@ -150,8 +150,8 @@ describe("plugin host access", () => {
   it("rejects unknown and disconnected targets without falling through to another host", () => {
     const h = registry();
     h.snapshots.set("a", { connectionStatus: "online", client: connection("a") });
-    expect(() => h.runtime.getPaseoClient("missing")).toThrow("Unknown Paseo host: missing");
-    expect(() => h.runtime.getPaseoClient("b")).toThrow("Paseo host is disconnected: b");
+    expect(() => h.runtime.getCorsoClient("missing")).toThrow("Unknown Corso host: missing");
+    expect(() => h.runtime.getCorsoClient("b")).toThrow("Corso host is disconnected: b");
     h.lifetime.abort();
   });
 
@@ -162,9 +162,9 @@ describe("plugin host access", () => {
     h.publish();
     const otherLifetime = new AbortController();
     const other = createPluginHosts(h.source, otherLifetime.signal);
-    const api = h.runtime.getPaseoClient("b");
-    expect(api).toBe(h.runtime.getPaseoClient("b"));
-    expect(api).not.toBe(other.getPaseoClient("b"));
+    const api = h.runtime.getCorsoClient("b");
+    expect(api).toBe(h.runtime.getCorsoClient("b"));
+    expect(api).not.toBe(other.getCorsoClient("b"));
     expect(api).not.toHaveProperty("connect");
     expect(api).not.toHaveProperty("close");
 
@@ -179,15 +179,15 @@ describe("plugin host access", () => {
     // Transient disconnect (offline with null client) rejects calls without disposing api.
     h.snapshots.set("b", { connectionStatus: "offline", client: null });
     h.publish();
-    expect(() => h.runtime.getPaseoClient("b")).toThrow("disconnected");
-    expect(() => api.config.get()).toThrow("Paseo host is disconnected: b");
+    expect(() => h.runtime.getCorsoClient("b")).toThrow("disconnected");
+    expect(() => api.config.get()).toThrow("Corso host is disconnected: b");
     await expect.poll(() => firstClient.activeObservations()).toBe(0);
 
     // Reconnect with a new DaemonClient C2 preserves the same API and routes calls & subscriptions to C2.
     const secondClient = connection("b-2");
     h.snapshots.set("b", { connectionStatus: "online", client: secondClient });
     h.publish();
-    expect(h.runtime.getPaseoClient("b")).toBe(api);
+    expect(h.runtime.getCorsoClient("b")).toBe(api);
     await expect(api.config.get()).resolves.toMatchObject({ requestId: "cfg-b-2" });
     expect(secondClient.activeObservations()).toBe(1);
     secondClient.emitEvent({
@@ -196,11 +196,11 @@ describe("plugin host access", () => {
     });
     expect(received).toHaveLength(1);
 
-    // Make-before-break C2 -> C3 directly also preserves the same API without throwing "Paseo connection changed".
+    // Make-before-break C2 -> C3 directly also preserves the same API without throwing "Corso connection changed".
     const thirdClient = connection("b-3");
     h.snapshots.set("b", { connectionStatus: "online", client: thirdClient });
     h.publish();
-    expect(h.runtime.getPaseoClient("b")).toBe(api);
+    expect(h.runtime.getCorsoClient("b")).toBe(api);
     await expect(api.config.get()).resolves.toMatchObject({ requestId: "cfg-b-3" });
     await expect.poll(() => secondClient.activeObservations()).toBe(0);
     expect(thirdClient.activeObservations()).toBe(1);
@@ -210,12 +210,12 @@ describe("plugin host access", () => {
     h.snapshots.delete("b");
     h.publish();
     expect(() => api.agents.subscribe(ignoreUpdate)).toThrow("disposed");
-    expect(() => api.config.get()).toThrow("Paseo client is released: b");
+    expect(() => api.config.get()).toThrow("Corso client is released: b");
     await expect.poll(() => thirdClient.activeObservations()).toBe(0);
-    expect(() => h.runtime.getPaseoClient("b")).toThrow("Unknown Paseo host: b");
+    expect(() => h.runtime.getCorsoClient("b")).toThrow("Unknown Corso host: b");
 
     h.lifetime.abort();
-    expect(() => h.runtime.getPaseoClient("a")).toThrow("Plugin has stopped");
+    expect(() => h.runtime.getCorsoClient("a")).toThrow("Plugin has stopped");
     otherLifetime.abort();
   });
 });
@@ -223,14 +223,14 @@ describe("plugin host access", () => {
 it("reacquires a fresh API after explicit disposal without affecting a later borrower", async () => {
   const h = registry();
   h.snapshots.set("b", { connectionStatus: "online", client: connection("b") });
-  const first = h.runtime.getPaseoClient("b");
+  const first = h.runtime.getCorsoClient("b");
   await first.dispose();
-  const second = h.runtime.getPaseoClient("b");
+  const second = h.runtime.getCorsoClient("b");
   expect(second).not.toBe(first);
   expect(() => second.agents.subscribe(ignoreUpdate)).not.toThrow();
-  expect(() => first.config.get()).toThrow("Paseo client is released: b");
+  expect(() => first.config.get()).toThrow("Corso client is released: b");
   await first.dispose();
-  expect(h.runtime.getPaseoClient("b")).toBe(second);
+  expect(h.runtime.getCorsoClient("b")).toBe(second);
   h.lifetime.abort();
   expect(() => second.agents.subscribe(ignoreUpdate)).toThrow("disposed");
 });
@@ -242,7 +242,7 @@ it("emits subscription_restored on timeline subscriptions before delivering upda
   h.snapshots.set("b", { connectionStatus: "online", client: c1 });
   h.publish();
 
-  const api = h.runtime.getPaseoClient("b");
+  const api = h.runtime.getCorsoClient("b");
   const events: Array<{ type: string; subscriptionId?: string }> = [];
   const sub = api.agents.ref("agent-1").timeline.subscribe((event) => {
     events.push({

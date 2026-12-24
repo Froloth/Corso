@@ -4,7 +4,7 @@ import validRange from "semver/ranges/valid.js";
 import satisfies from "semver/functions/satisfies.js";
 
 export function validatePluginRequirements(requirements: PluginRequirements | undefined): void {
-  for (const key of ["paseo", "app"] as const) {
+  for (const key of ["corso", "app"] as const) {
     const range = requirements?.[key];
     if (range !== undefined && (!range.trim() || validRange(range) === null)) {
       throw new Error(
@@ -23,23 +23,23 @@ interface PluginCompatibilityInput {
 
 export function assertPluginCompatibility(input: PluginCompatibilityInput): void {
   validatePluginRequirements(input.requirements);
-  // `requirements.app` splits the plugin's requirements: `paseo` then applies to the daemon only.
+  // `requirements.app` splits the plugin's requirements: `corso` then applies to the daemon only.
   const appRange = input.runtime === "app" ? input.requirements?.app : undefined;
   // COMPAT(plugin-requirements): added in v0.8.0-beta.1; remove after 2027-03-07 once pre-0.8 plugins and catalogs are unsupported. The legacy range excludes 0.8 prereleases and their stable core.
-  const range = appRange ?? input.requirements?.paseo ?? "<0.8.0";
+  const range = appRange ?? input.requirements?.corso ?? "<0.8.0";
   const version = input.version ? parse(input.version) : null;
   if (!version) {
     throw new Error(
-      `Cannot check plugin "${input.id}" requirements: Paseo ${input.runtime} version is unknown. Update the ${input.runtime}.`,
+      `Cannot check plugin "${input.id}" requirements: Corso ${input.runtime} version is unknown. Update the ${input.runtime}.`,
     );
   }
   const stableCore = `${version.major}.${version.minor}.${version.patch}`;
   if (satisfies(version, range) || satisfies(stableCore, range)) return;
   const action =
-    appRange === undefined && input.requirements?.paseo === undefined
-      ? "This plugin has no requirements.paseo and targets Paseo before 0.8. Ask its author to migrate it: https://paseo.sh/docs/plugins/migration"
+    appRange === undefined && input.requirements?.corso === undefined
+      ? "This plugin has no requirements.corso and targets Corso before 0.8. Ask its author to migrate it: https://corso.invalid/docs/plugins/migration"
       : `Use a compatible plugin version or update the ${input.runtime}.`;
-  const subject = appRange === undefined ? "Paseo" : "Paseo app";
+  const subject = appRange === undefined ? "Corso" : "Corso app";
   throw new Error(
     `Plugin "${input.id}" requires ${subject} ${range}. Your ${input.runtime} is ${input.version}. ${action}`,
   );

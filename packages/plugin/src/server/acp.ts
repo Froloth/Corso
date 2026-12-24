@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { stat } from "node:fs/promises";
 import type { InitializeResponse } from "@agentclientprotocol/sdk";
-import type { JsonValue } from "@getpaseo/protocol/agent-types";
+import type { JsonValue } from "@corso/protocol/agent-types";
 import type {
   ProviderCatalog,
   ProviderCatalogOptions,
@@ -21,7 +21,7 @@ import type {
 } from "./provider.js";
 import { createAcpProviderConnection } from "./acp-internal/connection.js";
 
-export { parseMcpToolName } from "@getpaseo/protocol/mcp-tool-name";
+export { parseMcpToolName } from "@corso/protocol/mcp-tool-name";
 
 interface RunAcpProviderBaseOptions {
   id: string;
@@ -171,7 +171,7 @@ export type AcpConfigChange =
 
 export interface AcpToolCallContext extends AcpContext {
   mcpServerNames?: readonly string[];
-  /** The call as Paseo last presented it, after every transformer. Absent on its first update. */
+  /** The call as Corso last presented it, after every transformer. Absent on its first update. */
   previous?: AcpToolCallSnapshot;
   /**
    * Set by the ACP runtime to `true` when the incoming update supplied a `content` field (either
@@ -190,7 +190,7 @@ export interface AcpToolCallSnapshot {
   id: string;
   name?: string;
   /**
-   * The MCP tool this call goes to. Paseo reads it from a `name` spelled `mcp__server__tool`,
+   * The MCP tool this call goes to. Corso reads it from a `name` spelled `mcp__server__tool`,
    * `mcp_server_tool` or `server.tool` for a server it supplied to the session.
    */
   mcp?: McpToolIdentity;
@@ -204,7 +204,7 @@ export interface AcpToolCallSnapshot {
   /** The call's ACP `content` blocks. An update that sends `content` replaces them. */
   content?: JsonValue;
   locations: readonly string[];
-  /** The row Paseo shows. Without it, Paseo builds the standard row for the call's ACP `kind`. */
+  /** The row Corso shows. Without it, Corso builds the standard row for the call's ACP `kind`. */
   detail?: ProviderToolCallDetail;
 }
 
@@ -273,9 +273,9 @@ export interface AcpTransformer {
     context: AcpDiscoveryContext,
   ): Promise<ProviderCatalog> | ProviderCatalog;
   configure?(change: AcpConfigChange, context: AcpConfigureContext): Promise<"handled" | "pass">;
-  /** Rewrites every session config snapshot before Paseo sees it. */
+  /** Rewrites every session config snapshot before Corso sees it. */
   config?(state: ProviderConfigState, context: AcpContext): ProviderConfigState;
-  /** Rewrites each advertised ACP slash command before Paseo sees it. */
+  /** Rewrites each advertised ACP slash command before Corso sees it. */
   command?(command: ProviderCommand, context: AcpContext): ProviderCommand;
   notification?(
     notification: { method: string; params: JsonValue },
@@ -295,7 +295,7 @@ export interface AcpTransformer {
     context: AcpToolCallContext,
   ): AcpToolCallTimelineResult | undefined;
   /**
-   * Inspects an agent reply that resolved without being canceled, before Paseo accepts it.
+   * Inspects an agent reply that resolved without being canceled, before Corso accepts it.
    * Return `{ state: "failed", error }` to report it as a failure. It can run more than once
    * in a turn, so keep it free of side effects.
    */

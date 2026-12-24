@@ -11,14 +11,14 @@ import { terminateChild } from "./process.ts";
  * The daemon binds a free port and publishes it in its PID record, so no other test can take it
  * first. Pass `listen` only when the address must stay the same across a worker restart.
  */
-export function startDevSupervisor(input: { paseoHome: string; listen?: string }) {
+export function startDevSupervisor(input: { corsoHome: string; listen?: string }) {
   const child = spawn(
     process.execPath,
     ["--import", "tsx", "../server/scripts/supervisor-entrypoint.ts", "--dev"],
     {
       cwd: join(import.meta.dirname, "..", ".."),
       env: isolatedDaemonEnv({
-        paseoHome: input.paseoHome,
+        corsoHome: input.corsoHome,
         listen: input.listen ?? "127.0.0.1:0",
       }),
       stdio: ["ignore", "pipe", "pipe"],
@@ -39,7 +39,7 @@ export function startDevSupervisor(input: { paseoHome: string; listen?: string }
     hasExited,
     kill: (signal: NodeJS.Signals) => void child.kill(signal),
     async logs(): Promise<string> {
-      const durable = await readFile(join(input.paseoHome, "daemon.log"), "utf8").catch(() => "");
+      const durable = await readFile(join(input.corsoHome, "daemon.log"), "utf8").catch(() => "");
       return `${recentOutput}\n${durable}`;
     },
     dispose: () => terminateChild(child),

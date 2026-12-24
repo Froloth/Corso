@@ -4,8 +4,8 @@
 import { i18n as testI18n } from "@/i18n/i18next";
 import React, { type ReactElement } from "react";
 import { act, fireEvent, waitFor } from "@testing-library/react";
-import type { WorkspaceScriptPayload } from "@getpaseo/protocol/messages";
-import type { TunnelProviderInfo } from "@getpaseo/protocol/tunnels";
+import type { WorkspaceScriptPayload } from "@corso/protocol/messages";
+import type { TunnelProviderInfo } from "@corso/protocol/tunnels";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createRoot } from "react-dom/client";
 import { resolveWorkspaceScriptLink } from "@/utils/workspace-script-links";

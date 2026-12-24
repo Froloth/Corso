@@ -40,7 +40,7 @@ export {
   isSameDaemonInstance,
   readDaemonConfigSummary,
   readDaemonInstance,
-  resolvePaseoHome,
+  resolveCorsoHome,
   waitForDaemonReady,
   type DaemonConfigSummary,
   type DaemonInstance,
@@ -48,10 +48,10 @@ export {
 export { daemonLaunchEnvironment } from "./config-environment.js";
 export { TerminalCleanupNotConfirmedError } from "../terminal/terminal-cleanup-error.js";
 
-export async function retryUnconfirmedTerminalCleanup(paseoHome: string): Promise<void> {
+export async function retryUnconfirmedTerminalCleanup(corsoHome: string): Promise<void> {
   const { retryUnconfirmedTerminalCleanup: retry } =
     await import("../terminal/terminal-worker-reaper.js");
-  await retry(paseoHome);
+  await retry(corsoHome);
 }
 
 function notReady(home: string, instance: PidLockInfo): Promise<DaemonInstanceError> {
@@ -214,7 +214,7 @@ async function closeLeftoverTerminals(
 ): Promise<void> {
   if (options.keepTerminals) return;
   const { reapTerminalWorkers } = await import("../terminal/terminal-worker-reaper.js");
-  await reapTerminalWorkers({ paseoHome: home, gracefulMs: options.forced ? 0 : undefined });
+  await reapTerminalWorkers({ corsoHome: home, gracefulMs: options.forced ? 0 : undefined });
 }
 
 export async function startDaemonInstance(input: {
@@ -240,7 +240,7 @@ export async function startDaemonInstance(input: {
     onAcquired = () => {},
     onReady = () => {},
   } = input;
-  // A background daemon outlives its caller. It starts in the Paseo home, a directory that
+  // A background daemon outlives its caller. It starts in the Corso home, a directory that
   // always exists, so deleting the caller's directory later cannot leave the daemon, its
   // supervisor, and every process they spawn holding a directory that no longer exists.
   if (!foreground) ensurePrivateDirectory(input.home);
@@ -302,7 +302,7 @@ export async function startDaemonInstance(input: {
         if (acquired) throw await notReady(input.home, acquired);
         throw new DaemonInstanceError(
           "DAEMON_NOT_READY",
-          `Supervisor PID ${child.pid} remains running but has not published its lock for ${input.home}. Logs: ${await daemonLogPath(input.home)}. Check paseo daemon status --home ${JSON.stringify(input.home)}. Stop with paseo daemon stop --home ${JSON.stringify(input.home)} once its lock is published, or signal this PID.`,
+          `Supervisor PID ${child.pid} remains running but has not published its lock for ${input.home}. Logs: ${await daemonLogPath(input.home)}. Check corso daemon status --home ${JSON.stringify(input.home)}. Stop with corso daemon stop --home ${JSON.stringify(input.home)} once its lock is published, or signal this PID.`,
         );
       }
       await delay(100, undefined, { signal });

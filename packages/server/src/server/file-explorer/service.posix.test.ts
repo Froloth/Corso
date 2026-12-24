@@ -14,7 +14,7 @@ async function createTempDir(prefix: string): Promise<string> {
 
 describe.skipIf(isPlatform("win32"))("service POSIX-only", () => {
   it("resolves the workspace root once while listing children through a symlink", async () => {
-    const root = await createTempDir("paseo-file-explorer-");
+    const root = await createTempDir("corso-file-explorer-");
     const lookups = vi.spyOn(fs, "realpath");
     try {
       await mkdir(path.join(root, "src"));
@@ -38,7 +38,7 @@ describe.skipIf(isPlatform("win32"))("service POSIX-only", () => {
   });
 
   it("lists a workspace opened through a symlinked root", async () => {
-    const temp = await createTempDir("paseo-file-explorer-");
+    const temp = await createTempDir("corso-file-explorer-");
     try {
       await mkdir(path.join(temp, "real", "src"), { recursive: true });
       await writeFile(path.join(temp, "real", "notes.txt"), "notes");
@@ -54,7 +54,7 @@ describe.skipIf(isPlatform("win32"))("service POSIX-only", () => {
   });
 
   it("lists directory entries even when a dangling symlink exists", async () => {
-    const root = await createTempDir("paseo-file-explorer-");
+    const root = await createTempDir("corso-file-explorer-");
 
     try {
       await mkdir(path.join(root, "packages", "server"), { recursive: true });
@@ -77,8 +77,8 @@ describe.skipIf(isPlatform("win32"))("service POSIX-only", () => {
   });
 
   it("rejects symlinked files that resolve outside the workspace", async () => {
-    const root = await createTempDir("paseo-file-explorer-");
-    const outsideRoot = await createTempDir("paseo-file-explorer-outside-");
+    const root = await createTempDir("corso-file-explorer-");
+    const outsideRoot = await createTempDir("corso-file-explorer-outside-");
 
     try {
       const externalFile = path.join(outsideRoot, "secret.txt");
@@ -98,8 +98,8 @@ describe.skipIf(isPlatform("win32"))("service POSIX-only", () => {
   });
 
   it("skips listed symlink entries that resolve outside the workspace", async () => {
-    const root = await createTempDir("paseo-file-explorer-");
-    const outsideRoot = await createTempDir("paseo-file-explorer-outside-");
+    const root = await createTempDir("corso-file-explorer-");
+    const outsideRoot = await createTempDir("corso-file-explorer-outside-");
 
     try {
       await writeFile(path.join(root, "visible.txt"), "visible\n", "utf-8");
@@ -119,7 +119,7 @@ describe.skipIf(isPlatform("win32"))("service POSIX-only", () => {
   });
 
   it("lists symlinks to directories as directories", async () => {
-    const root = await createTempDir("paseo-file-explorer-");
+    const root = await createTempDir("corso-file-explorer-");
 
     try {
       await mkdir(path.join(root, "private", "tmp"), { recursive: true });
@@ -145,7 +145,7 @@ describe.skipIf(isPlatform("win32"))("service POSIX-only", () => {
   it.skipIf(process.getuid?.() === 0)(
     "lists readable siblings when a child cannot be resolved",
     async () => {
-      const root = await createTempDir("paseo-file-explorer-");
+      const root = await createTempDir("corso-file-explorer-");
       const locked = path.join(root, "locked");
       try {
         await mkdir(locked);
@@ -174,7 +174,7 @@ describe.skipIf(isPlatform("win32"))("service POSIX-only", () => {
   );
 
   it("uses canonical paths for downloadable symlink targets inside the workspace", async () => {
-    const root = await createTempDir("paseo-file-explorer-");
+    const root = await createTempDir("corso-file-explorer-");
 
     try {
       const target = path.join(root, "safe.txt");

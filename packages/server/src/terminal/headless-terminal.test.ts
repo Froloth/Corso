@@ -84,23 +84,23 @@ describe("createTerminalVtEngineResolver", () => {
     };
   }
 
-  it("uses ghostty unless PASEO_TERMINAL_VT_ENGINE asks for xterm", () => {
+  it("uses ghostty unless CORSO_TERMINAL_VT_ENGINE asks for xterm", () => {
     const { resolve, warnings } = resolverWithRecorder();
 
     expect(resolve({})).toBe("ghostty");
-    expect(resolve({ PASEO_TERMINAL_VT_ENGINE: "" })).toBe("ghostty");
-    expect(resolve({ PASEO_TERMINAL_VT_ENGINE: "ghostty" })).toBe("ghostty");
-    expect(resolve({ PASEO_TERMINAL_VT_ENGINE: "xterm" })).toBe("xterm");
-    expect(resolve({ PASEO_TERMINAL_VT_ENGINE: " XTERM " })).toBe("xterm");
+    expect(resolve({ CORSO_TERMINAL_VT_ENGINE: "" })).toBe("ghostty");
+    expect(resolve({ CORSO_TERMINAL_VT_ENGINE: "ghostty" })).toBe("ghostty");
+    expect(resolve({ CORSO_TERMINAL_VT_ENGINE: "xterm" })).toBe("xterm");
+    expect(resolve({ CORSO_TERMINAL_VT_ENGINE: " XTERM " })).toBe("xterm");
     expect(warnings).toEqual([]);
   });
 
   it("warns once per unrecognized value and uses ghostty", () => {
     const { resolve, warnings } = resolverWithRecorder();
 
-    expect(resolve({ PASEO_TERMINAL_VT_ENGINE: "vte" })).toBe("ghostty");
-    expect(resolve({ PASEO_TERMINAL_VT_ENGINE: "vte" })).toBe("ghostty");
-    expect(resolve({ PASEO_TERMINAL_VT_ENGINE: "other" })).toBe("ghostty");
+    expect(resolve({ CORSO_TERMINAL_VT_ENGINE: "vte" })).toBe("ghostty");
+    expect(resolve({ CORSO_TERMINAL_VT_ENGINE: "vte" })).toBe("ghostty");
+    expect(resolve({ CORSO_TERMINAL_VT_ENGINE: "other" })).toBe("ghostty");
 
     expect(warnings).toHaveLength(2);
     expect(warnings[0]).toContain('"vte"');
@@ -111,8 +111,8 @@ describe("createTerminalVtEngineResolver", () => {
     const first = resolverWithRecorder();
     const second = resolverWithRecorder();
 
-    first.resolve({ PASEO_TERMINAL_VT_ENGINE: "vte" });
-    second.resolve({ PASEO_TERMINAL_VT_ENGINE: "vte" });
+    first.resolve({ CORSO_TERMINAL_VT_ENGINE: "vte" });
+    second.resolve({ CORSO_TERMINAL_VT_ENGINE: "vte" });
 
     expect(first.warnings).toHaveLength(1);
     expect(second.warnings).toHaveLength(1);
@@ -151,7 +151,7 @@ describe("retained history", () => {
 describe("engine option", () => {
   // DECXCPR carries a page number only in libghostty-vt's reply.
   async function privateCursorReply(engine: TerminalVtEngine, processEngine: string) {
-    vi.stubEnv("PASEO_TERMINAL_VT_ENGINE", processEngine);
+    vi.stubEnv("CORSO_TERMINAL_VT_ENGINE", processEngine);
     try {
       const replies: string[] = [];
       const terminal = await createEmulator(replies, engine);

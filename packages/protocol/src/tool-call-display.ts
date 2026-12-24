@@ -1,5 +1,5 @@
 import type { McpToolIdentity, ToolCallTimelineItem } from "./agent-types.js";
-import { buildPaseoToolDisplay } from "./paseo-tool-presentation/index.js";
+import { buildCorsoToolDisplay } from "./corso-tool-presentation/index.js";
 import { stripCwdPrefix } from "./path-utils.js";
 import { isSpeakToolName } from "./tool-name-normalization.js";
 
@@ -9,7 +9,7 @@ export type ToolCallDisplayInput = Pick<
 > & {
   mcp?: McpToolIdentity;
   cwd?: string;
-  /** Title of the agent a Paseo call targets, when the caller knows it. */
+  /** Title of the agent a Corso call targets, when the caller knows it. */
   targetAgentTitle?: string;
 };
 
@@ -150,7 +150,7 @@ function buildUnknownDetailOverride(input: ToolCallDisplayInput): DetailDisplay 
 
 /** The label for a call that no catalog entry or detail names. */
 function buildToolName(name: string, mcp: McpToolIdentity | undefined): string {
-  // Speak is Paseo's voice tool and reads as its own action on every provider.
+  // Speak is Corso's voice tool and reads as its own action on every provider.
   if (mcp && !isSpeakToolName(mcp.tool)) {
     return `${mcp.server}.${mcp.tool}`;
   }
@@ -159,16 +159,16 @@ function buildToolName(name: string, mcp: McpToolIdentity | undefined): string {
 
 export function buildToolCallDisplayModel(input: ToolCallDisplayInput): ToolCallDisplayModel {
   const errorText = input.status === "failed" ? formatErrorText(input.error) : undefined;
-  const paseoDisplay = buildPaseoToolDisplay({
+  const corsoDisplay = buildCorsoToolDisplay({
     toolName: input.name,
     mcp: input.mcp,
     detail: input.detail,
     targetAgentTitle: input.targetAgentTitle,
   });
-  if (paseoDisplay) {
+  if (corsoDisplay) {
     return {
-      displayName: paseoDisplay.displayName,
-      ...(paseoDisplay.summary ? { summary: paseoDisplay.summary } : {}),
+      displayName: corsoDisplay.displayName,
+      ...(corsoDisplay.summary ? { summary: corsoDisplay.summary } : {}),
       ...(errorText ? { errorText } : {}),
     };
   }

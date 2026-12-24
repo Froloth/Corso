@@ -1,4 +1,4 @@
-import { DaemonClient, DaemonConnectionError } from "@getpaseo/client/internal/daemon-client";
+import { DaemonClient, DaemonConnectionError } from "@corso/client/internal/daemon-client";
 import { afterEach, expect, test } from "vitest";
 import { createRemoteHost } from "../test-utils/remote-host.js";
 import { remoteRoute } from "../test-utils/remote-route.js";
@@ -239,7 +239,7 @@ async function connectCompatDiscoveryHost(options: {
                   currentBranch: null,
                   remoteUrl: null,
                   worktreeRoot: null,
-                  isPaseoOwnedWorktree: false,
+                  isCorsoOwnedWorktree: false,
                   mainRepoRoot: null,
                 },
               },
@@ -604,7 +604,7 @@ test("capable remote host routes listWorkspaces, inspectWorkspace, and listAgent
     title: "Relay Lead",
     labels: {
       role: "lead",
-      "paseo.open-agent-tab.client-1": "true",
+      "corso.open-agent-tab.client-1": "true",
     },
     archivedAt: null,
     requiresAttention: true,
@@ -634,7 +634,7 @@ test("capable remote host routes listWorkspaces, inspectWorkspace, and listAgent
       currentBranch: "feat/remote",
       remoteUrl: null,
       worktreeRoot: "/repo/modern/sub",
-      isPaseoOwnedWorktree: true,
+      isCorsoOwnedWorktree: true,
       mainRepoRoot: "/repo/modern",
     },
   };
@@ -841,7 +841,7 @@ test("older remote daemon fallback pages past 200 items and applies local filter
     pendingPermissions: [],
     persistence: null,
     title: i === 215 ? "Needle Agent" : `Agent ${i}`,
-    labels: i === 215 ? { "paseo.open-agent-tab.c1": "true", env: "prod" } : {},
+    labels: i === 215 ? { "corso.open-agent-tab.c1": "true", env: "prod" } : {},
     archivedAt: null,
     requiresAttention: false,
     attentionReason: null,
@@ -886,7 +886,7 @@ test("older remote daemon fallback pages past 200 items and applies local filter
             currentBranch: null,
             remoteUrl: null,
             worktreeRoot: null,
-            isPaseoOwnedWorktree: false,
+            isCorsoOwnedWorktree: false,
             mainRepoRoot: null,
           },
         },
@@ -1269,7 +1269,7 @@ test("routed host client advertises projectless_workspaces and rounds-trip isola
               projectId: null,
               projectDisplayName: null,
               projectRootPath: null,
-              workspaceDirectory: "/remote/paseo/workspaces/wks_managed_remote_1",
+              workspaceDirectory: "/remote/corso/workspaces/wks_managed_remote_1",
               projectKind: null,
               workspaceKind: "directory",
               name: (msg.title as string | undefined) ?? "New workspace",

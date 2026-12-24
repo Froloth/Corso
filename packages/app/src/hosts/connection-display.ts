@@ -38,7 +38,7 @@ export interface DescribeConnectionOptions {
 }
 
 // Standard secure/plain web ports carry no information in the host display, so
-// "relay.paseo.sh:443" reads as "relay.paseo.sh" while "127.0.0.1:6767" is kept.
+// "relay.corso.invalid:443" reads as "relay.corso.invalid" while "127.0.0.1:7373" is kept.
 export function formatConnectionEndpoint(endpoint: string): string {
   return endpoint.replace(/:(?:443|80)$/, "");
 }
@@ -98,7 +98,7 @@ export function isLoopbackEndpoint(endpoint: string): boolean {
 const WINDOWS_PIPE_PREFIX = /^\\\\\.\\pipe\\/i;
 
 // Socket paths live in a per-user temp directory, so only the last two segments identify the
-// route: "/var/folders/.../T/paseo-501/owner-a1b2.sock" reads as "…/paseo-501/owner-a1b2.sock".
+// route: "/var/folders/.../T/corso-501/owner-a1b2.sock" reads as "…/corso-501/owner-a1b2.sock".
 function shortenSocketPath(path: string): string {
   const segments = path.split(/[\\/]/).filter(Boolean);
   if (segments.length <= 2) return path;

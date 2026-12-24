@@ -26,7 +26,7 @@ export const UntrustedWorktreeSourceSchema = z.object({
 // baseRefName is the display name; baseRef is the checkout's current exact base
 // ("refs/remotes/upstream/main"). baseRef is optional because worktrees written before it
 // existed only have the name — there are no migrations, so readers fall back.
-const PaseoWorktreeMetadataV1Schema = z.object({
+const CorsoWorktreeMetadataV1Schema = z.object({
   version: z.literal(1),
   baseRefName: z.string().min(1),
   baseRef: z.string().min(1).optional(),
@@ -35,7 +35,7 @@ const PaseoWorktreeMetadataV1Schema = z.object({
   untrustedSource: UntrustedWorktreeSourceSchema.optional(),
 });
 
-const PaseoWorktreeMetadataV2Schema = z.object({
+const CorsoWorktreeMetadataV2Schema = z.object({
   version: z.literal(2),
   baseRefName: z.string().min(1),
   baseRef: z.string().min(1).optional(),
@@ -62,25 +62,25 @@ const PaseoWorktreeMetadataV2Schema = z.object({
     .optional(),
 });
 
-const PaseoWorktreeMetadataSchema = z.union([
-  PaseoWorktreeMetadataV1Schema,
-  PaseoWorktreeMetadataV2Schema,
+const CorsoWorktreeMetadataSchema = z.union([
+  CorsoWorktreeMetadataV1Schema,
+  CorsoWorktreeMetadataV2Schema,
 ]);
 
-export type PaseoWorktreeMetadata = z.infer<typeof PaseoWorktreeMetadataSchema>;
-export type PaseoWorktreeChangeRequestHint = z.infer<typeof ChangeRequestLookupTargetSchema>;
-export type PaseoWorktreeUntrustedSource = z.infer<typeof UntrustedWorktreeSourceSchema>;
+export type CorsoWorktreeMetadata = z.infer<typeof CorsoWorktreeMetadataSchema>;
+export type CorsoWorktreeChangeRequestHint = z.infer<typeof ChangeRequestLookupTargetSchema>;
+export type CorsoWorktreeUntrustedSource = z.infer<typeof UntrustedWorktreeSourceSchema>;
 
-export function createPaseoWorktreeChangeRequestHint(
-  input: PaseoWorktreeChangeRequestHint,
-): PaseoWorktreeChangeRequestHint {
+export function createCorsoWorktreeChangeRequestHint(
+  input: CorsoWorktreeChangeRequestHint,
+): CorsoWorktreeChangeRequestHint {
   return ChangeRequestLookupTargetSchema.parse(input);
 }
 
-export function getPaseoWorktreeChangeRequestHintForBranch(
-  metadata: PaseoWorktreeMetadata | null,
+export function getCorsoWorktreeChangeRequestHintForBranch(
+  metadata: CorsoWorktreeMetadata | null,
   currentBranch: string,
-): PaseoWorktreeChangeRequestHint | null {
+): CorsoWorktreeChangeRequestHint | null {
   const target = metadata?.changeRequestLookupTarget;
   if (!target) {
     return null;
@@ -109,19 +109,19 @@ function normalizeLegacyGitHubOwnerForBranch(owner: string): string | null {
   return /^[a-z0-9-]+$/.test(normalized) ? normalized : null;
 }
 
-export async function rebindPaseoWorktreeChangeRequestHint(
+export async function rebindCorsoWorktreeChangeRequestHint(
   worktreeRoot: string,
   previousBranch: string,
   currentBranch: string,
 ): Promise<boolean> {
   return mutateMetadata(worktreeRoot, async (root) => {
     const metadata = await readMetadataFile(root);
-    const target = getPaseoWorktreeChangeRequestHintForBranch(metadata, previousBranch);
+    const target = getCorsoWorktreeChangeRequestHintForBranch(metadata, previousBranch);
     if (!metadata || !target) {
       return false;
     }
 
-    await writePaseoWorktreeMetadataFile(root, {
+    await writeCorsoWorktreeMetadataFile(root, {
       ...metadata,
       changeRequestLookupTarget: {
         ...target,
@@ -137,7 +137,7 @@ export async function rebindPaseoWorktreeChangeRequestHint(
   });
 }
 
-export async function pinPaseoWorktreeBranchIdentityIfMissing(
+export async function pinCorsoWorktreeBranchIdentityIfMissing(
   worktreeRoot: string,
   branch: string,
 ): Promise<boolean> {
@@ -146,11 +146,11 @@ export async function pinPaseoWorktreeBranchIdentityIfMissing(
     if (!metadata || metadata.changeRequestLookupTarget) {
       return false;
     }
-    const target = createPaseoWorktreeChangeRequestHint({
+    const target = createCorsoWorktreeChangeRequestHint({
       headRef: branch,
       localBranchName: branch,
     });
-    await writePaseoWorktreeMetadataFile(root, {
+    await writeCorsoWorktreeMetadataFile(root, {
       ...metadata,
       changeRequestLookupTarget: target,
     });
@@ -190,13 +190,13 @@ export async function isMainCheckoutRoot(worktreeRoot: string): Promise<boolean>
   return dirs !== null && areEquivalentPaths(dirs.gitDir, dirs.commonDir);
 }
 
-export async function getPaseoWorktreeMetadataPath(worktreeRoot: string): Promise<string> {
+export async function getCorsoWorktreeMetadataPath(worktreeRoot: string): Promise<string> {
   const gitDir = await getGitDirForWorktreeRoot(worktreeRoot);
   return worktreeMetadataPathForGitDir(gitDir);
 }
 
 export function worktreeMetadataPathForGitDir(gitDir: string): string {
-  return join(gitDir, "paseo", "worktree.json");
+  return join(gitDir, "corso", "worktree.json");
 }
 
 export function isQualifiedRef(ref: string): boolean {
@@ -250,14 +250,14 @@ function assertValidBaseRef(value: string): void {
   }
 }
 
-export async function writePaseoWorktreeMetadata(
+export async function writeCorsoWorktreeMetadata(
   worktreeRoot: string,
   options: {
     baseRefName: string;
     baseRef?: string;
-    changeRequestLookupTarget?: PaseoWorktreeChangeRequestHint;
+    changeRequestLookupTarget?: CorsoWorktreeChangeRequestHint;
     worktreeManagerPluginId?: string;
-    untrustedSource?: PaseoWorktreeUntrustedSource;
+    untrustedSource?: CorsoWorktreeUntrustedSource;
   },
 ): Promise<void> {
   return mutateMetadata(worktreeRoot, async (root) => {
@@ -268,7 +268,7 @@ export async function writePaseoWorktreeMetadata(
       assertValidBaseRef(baseRef);
     }
 
-    const metadata: PaseoWorktreeMetadata = {
+    const metadata: CorsoWorktreeMetadata = {
       version: 1,
       baseRefName,
       ...(baseRef ? { baseRef } : {}),
@@ -280,16 +280,16 @@ export async function writePaseoWorktreeMetadata(
         : {}),
       ...(options.untrustedSource ? { untrustedSource: options.untrustedSource } : {}),
     };
-    await writePaseoWorktreeMetadataFile(root, metadata);
+    await writeCorsoWorktreeMetadataFile(root, metadata);
   });
 }
 
-export async function setPaseoWorktreeUntrustedSource(
+export async function setCorsoWorktreeUntrustedSource(
   worktreeRoot: string,
-  untrustedSource: PaseoWorktreeUntrustedSource | null,
+  untrustedSource: CorsoWorktreeUntrustedSource | null,
 ): Promise<boolean> {
   return mutateMetadata(worktreeRoot, async (root) => {
-    let current: PaseoWorktreeMetadata | null;
+    let current: CorsoWorktreeMetadata | null;
     try {
       current = await readMetadataFile(root);
     } catch (error) {
@@ -307,20 +307,20 @@ export async function setPaseoWorktreeUntrustedSource(
       return false;
     }
     const { untrustedSource: _previous, ...rest } = current;
-    const next: PaseoWorktreeMetadata = untrustedSource ? { ...rest, untrustedSource } : rest;
-    await writePaseoWorktreeMetadataFile(root, next);
+    const next: CorsoWorktreeMetadata = untrustedSource ? { ...rest, untrustedSource } : rest;
+    await writeCorsoWorktreeMetadataFile(root, next);
     return untrustedSource ? true : hadUntrustedSource;
   });
 }
 
-export async function setPaseoWorktreeBaseRef(input: {
+export async function setCorsoWorktreeBaseRef(input: {
   worktreeRoot: string;
   baseRef: string;
 }): Promise<void> {
   return mutateMetadata(input.worktreeRoot, async (root) => {
     const current = await readMetadataFile(root);
     if (!current) throw new Error("Cannot change base: missing worktree metadata");
-    await writePaseoWorktreeMetadataFile(root, {
+    await writeCorsoWorktreeMetadataFile(root, {
       ...current,
       baseRefName: branchNameFromRef(input.baseRef),
       baseRef: input.baseRef,
@@ -328,7 +328,7 @@ export async function setPaseoWorktreeBaseRef(input: {
   });
 }
 
-export async function writePaseoWorktreeRuntimeMetadata(
+export async function writeCorsoWorktreeRuntimeMetadata(
   worktreeRoot: string,
   options: { worktreePort: number },
 ): Promise<void> {
@@ -342,18 +342,18 @@ export async function writePaseoWorktreeRuntimeMetadata(
       throw new Error("Cannot persist worktree runtime metadata: missing base metadata");
     }
 
-    const next: PaseoWorktreeMetadata = {
+    const next: CorsoWorktreeMetadata = {
       ...current,
       version: 2,
       runtime: {
         worktreePort: options.worktreePort,
       },
     };
-    await writePaseoWorktreeMetadataFile(root, next);
+    await writeCorsoWorktreeMetadataFile(root, next);
   });
 }
 
-export async function writePaseoWorktreeFirstAgentBranchAutoNameMetadata(
+export async function writeCorsoWorktreeFirstAgentBranchAutoNameMetadata(
   worktreeRoot: string,
   options: { placeholderBranchName: string },
 ): Promise<void> {
@@ -370,7 +370,7 @@ export async function writePaseoWorktreeFirstAgentBranchAutoNameMetadata(
       );
     }
 
-    await writePaseoWorktreeMetadataFile(root, {
+    await writeCorsoWorktreeMetadataFile(root, {
       ...current,
       version: 2,
       firstAgentBranchAutoName: {
@@ -381,10 +381,10 @@ export async function writePaseoWorktreeFirstAgentBranchAutoNameMetadata(
   });
 }
 
-export async function markPaseoWorktreeFirstAgentBranchAutoNameAttempted(
+export async function markCorsoWorktreeFirstAgentBranchAutoNameAttempted(
   worktreeRoot: string,
   options: { attemptedAt?: string } = {},
-): Promise<PaseoWorktreeMetadata | null> {
+): Promise<CorsoWorktreeMetadata | null> {
   return mutateMetadata(worktreeRoot, async (root) => {
     const current = await readMetadataFile(root);
     if (
@@ -395,7 +395,7 @@ export async function markPaseoWorktreeFirstAgentBranchAutoNameAttempted(
       return current;
     }
 
-    const next: PaseoWorktreeMetadata = {
+    const next: CorsoWorktreeMetadata = {
       ...current,
       firstAgentBranchAutoName: {
         status: "attempted",
@@ -403,26 +403,26 @@ export async function markPaseoWorktreeFirstAgentBranchAutoNameAttempted(
         attemptedAt: options.attemptedAt ?? new Date().toISOString(),
       },
     };
-    await writePaseoWorktreeMetadataFile(root, next);
+    await writeCorsoWorktreeMetadataFile(root, next);
     return next;
   });
 }
 
-export async function hasPaseoWorktreeMetadata(worktreeRoot: string): Promise<boolean> {
+export async function hasCorsoWorktreeMetadata(worktreeRoot: string): Promise<boolean> {
   try {
-    return (await readPaseoWorktreeMetadata(worktreeRoot)) !== null;
+    return (await readCorsoWorktreeMetadata(worktreeRoot)) !== null;
   } catch {
     return false;
   }
 }
 
 /**
- * Filesystem-only search for a Paseo worktree root at or above cwd: the
+ * Filesystem-only search for a Corso worktree root at or above cwd: the
  * first directory containing a .git entry wins, and it only counts when
- * its git admin dir holds the paseo/worktree.json marker. Lets callers
+ * its git admin dir holds the corso/worktree.json marker. Lets callers
  * cheaply rule out plain directories before running git ownership checks.
  */
-export async function findPaseoWorktreeRootForCwd(cwd: string): Promise<string | null> {
+export async function findCorsoWorktreeRootForCwd(cwd: string): Promise<string | null> {
   let current = resolve(cwd);
   for (;;) {
     if (
@@ -431,7 +431,7 @@ export async function findPaseoWorktreeRootForCwd(cwd: string): Promise<string |
         () => false,
       )
     ) {
-      return (await hasPaseoWorktreeMetadata(current)) ? current : null;
+      return (await hasCorsoWorktreeMetadata(current)) ? current : null;
     }
     const parent = dirname(current);
     if (parent === current) {
@@ -441,18 +441,18 @@ export async function findPaseoWorktreeRootForCwd(cwd: string): Promise<string |
   }
 }
 
-export async function readPaseoWorktreeMetadata(
+export async function readCorsoWorktreeMetadata(
   worktreeRoot: string,
-): Promise<PaseoWorktreeMetadata | null> {
+): Promise<CorsoWorktreeMetadata | null> {
   const key = await resolveMetadataIdentity(worktreeRoot);
   await metadataMutations.get(key)?.catch(() => {});
   return metadataIo(() => readMetadataFile(key));
 }
 
-async function readMetadataFile(worktreeRoot: string): Promise<PaseoWorktreeMetadata | null> {
-  const metadataPath = await getPaseoWorktreeMetadataPath(worktreeRoot);
+async function readMetadataFile(worktreeRoot: string): Promise<CorsoWorktreeMetadata | null> {
+  const metadataPath = await getCorsoWorktreeMetadataPath(worktreeRoot);
   try {
-    return PaseoWorktreeMetadataSchema.parse(JSON.parse(await readBoundedFile(metadataPath)));
+    return CorsoWorktreeMetadataSchema.parse(JSON.parse(await readBoundedFile(metadataPath)));
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
     throw error;
@@ -467,7 +467,7 @@ async function readBoundedFile(path: string): Promise<string> {
     const info = await file.stat();
     const limit = MAX_WORKTREE_METADATA_BYTES;
     if (!info.isFile() || info.size > limit)
-      throw new Error(`Invalid Paseo worktree metadata file: ${path}`);
+      throw new Error(`Invalid Corso worktree metadata file: ${path}`);
     const buffer = Buffer.alloc(limit + 1);
     let length = 0;
     while (length < buffer.length) {
@@ -475,24 +475,24 @@ async function readBoundedFile(path: string): Promise<string> {
       if (bytesRead === 0) break;
       length += bytesRead;
     }
-    if (length > limit) throw new Error(`Invalid Paseo worktree metadata file: ${path}`);
+    if (length > limit) throw new Error(`Invalid Corso worktree metadata file: ${path}`);
     return buffer.toString("utf8", 0, length);
   } finally {
     await file.close();
   }
 }
 
-export async function requirePaseoWorktreeBaseRefName(worktreeRoot: string): Promise<string> {
-  const metadataPath = await getPaseoWorktreeMetadataPath(worktreeRoot);
-  const metadata = await readPaseoWorktreeMetadata(worktreeRoot);
+export async function requireCorsoWorktreeBaseRefName(worktreeRoot: string): Promise<string> {
+  const metadataPath = await getCorsoWorktreeMetadataPath(worktreeRoot);
+  const metadata = await readCorsoWorktreeMetadata(worktreeRoot);
   if (!metadata) {
-    throw new Error(`Missing Paseo worktree base metadata: ${metadataPath}`);
+    throw new Error(`Missing Corso worktree base metadata: ${metadataPath}`);
   }
   return metadata.baseRefName;
 }
 
-export async function readPaseoWorktreeRuntimePort(worktreeRoot: string): Promise<number | null> {
-  const metadata = await readPaseoWorktreeMetadata(worktreeRoot);
+export async function readCorsoWorktreeRuntimePort(worktreeRoot: string): Promise<number | null> {
+  const metadata = await readCorsoWorktreeMetadata(worktreeRoot);
   if (!metadata) {
     return null;
   }
@@ -502,18 +502,18 @@ export async function readPaseoWorktreeRuntimePort(worktreeRoot: string): Promis
   return null;
 }
 
-async function writePaseoWorktreeMetadataFile(
+async function writeCorsoWorktreeMetadataFile(
   worktreeRoot: string,
-  metadata: PaseoWorktreeMetadata,
+  metadata: CorsoWorktreeMetadata,
 ): Promise<void> {
-  const metadataPath = await getPaseoWorktreeMetadataPath(worktreeRoot);
+  const metadataPath = await getCorsoWorktreeMetadataPath(worktreeRoot);
   const contents = `${JSON.stringify(metadata, null, 2)}\n`;
   if (Buffer.byteLength(contents) > MAX_WORKTREE_METADATA_BYTES) {
-    throw new Error(`Invalid Paseo worktree metadata file: ${metadataPath}`);
+    throw new Error(`Invalid Corso worktree metadata file: ${metadataPath}`);
   }
   // Never recreate an archived Git directory while a queued mutation is pending.
   try {
-    await mkdir(join(await getGitDirForWorktreeRoot(worktreeRoot), "paseo"));
+    await mkdir(join(await getGitDirForWorktreeRoot(worktreeRoot), "corso"));
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
   }

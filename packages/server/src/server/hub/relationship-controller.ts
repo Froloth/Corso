@@ -164,7 +164,7 @@ export interface HubRelationshipRetryPolicy {
 }
 
 export interface HubRelationshipControllerOptions {
-  paseoHome: string;
+  corsoHome: string;
   hostname: string;
   serverId: string;
   daemonKeyFingerprint: string;
@@ -232,7 +232,7 @@ export class HubRelationshipController implements HubRelationshipManagement {
   private executionAgents: { daemonId: string; value: HubExecutionAgents } | null = null;
 
   constructor(private readonly options: HubRelationshipControllerOptions) {
-    this.filePath = path.join(options.paseoHome, FILE_NAME);
+    this.filePath = path.join(options.corsoHome, FILE_NAME);
     this.clock = options.clock ?? systemClock;
     this.retryPolicy = options.retryPolicy ?? new BoundedExponentialHubRetryPolicy();
     this.record = this.load();
@@ -596,7 +596,7 @@ export class HubRelationshipController implements HubRelationshipManagement {
     if (generation !== this.generation) return;
     if (code === 4403 && reason === "daemon session permissions do not match enrollment") {
       this.lastError =
-        "Hub and daemon permissions differ. Run `paseo hub permissions grant <permission>` or `paseo hub permissions revoke <permission>` on this daemon to reapply your intended permissions.";
+        "Hub and daemon permissions differ. Run `corso hub permissions grant <permission>` or `corso hub permissions revoke <permission>` on this daemon to reapply your intended permissions.";
       this.scheduleSocket(true);
       return;
     }

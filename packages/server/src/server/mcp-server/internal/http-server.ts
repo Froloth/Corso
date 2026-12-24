@@ -3,7 +3,7 @@ import express from "express";
 import type { Logger } from "pino";
 import { createMcpHandler, type McpServer } from "@modelcontextprotocol/server";
 import { toNodeHandler } from "@modelcontextprotocol/node";
-import type { DaemonPermission, McpServerAuthKind } from "@getpaseo/protocol/messages";
+import type { DaemonPermission, McpServerAuthKind } from "@corso/protocol/messages";
 import { ApprovalLimitError, type Approvals } from "./approvals.js";
 import { CredentialLimitError, type CredentialStore } from "./credential-store.js";
 import {
@@ -26,7 +26,7 @@ const CODE_PATH = "/oauth/authorize/code";
 
 /** How requests get their permissions. Read per request, so a change applies to the next one. */
 export interface McpServerAuth {
-  /** Tokens the owner created in Paseo work. */
+  /** Tokens the owner created in Corso work. */
   bearerTokens: boolean;
   /** Apps can sign in over OAuth, and the tokens they were issued work. */
   oauth: boolean;
@@ -127,9 +127,9 @@ function resolveAccess(req: IncomingMessage, deps: McpServerHttpDependencies): R
 }
 
 function deniedDescription(auth: McpServerAuth): string {
-  if (!auth.oauth) return "Provide a valid MCP Server token from Paseo Settings.";
-  if (!auth.bearerTokens) return "Sign in to Paseo first.";
-  return "Sign in to Paseo, or provide a valid MCP Server token from Paseo Settings.";
+  if (!auth.oauth) return "Provide a valid MCP Server token from Corso Settings.";
+  if (!auth.bearerTokens) return "Sign in to Corso first.";
+  return "Sign in to Corso, or provide a valid MCP Server token from Corso Settings.";
 }
 
 /**
@@ -266,7 +266,7 @@ export function createMcpServerRoutes(
       sendJson(res, 421, {
         error: "misdirected_request",
         error_description:
-          "This address is not one Paseo knows. Add it as a custom URL in Paseo's MCP Server settings.",
+          "This address is not one Corso knows. Add it as a custom URL in Corso's MCP Server settings.",
       });
       return;
     }
@@ -363,7 +363,7 @@ export function createMcpServerRoutes(
       // Anyone who reaches the server can fill the waiting slots. An approval code still works.
       renderCodePage(res, request, {
         status: 200,
-        notice: "Too many sign-ins are waiting in Paseo. Use an approval code instead.",
+        notice: "Too many sign-ins are waiting in Corso. Use an approval code instead.",
         error: null,
       });
     }

@@ -29,7 +29,7 @@ export function resolveProviderAndModel(
       code: "MISSING_PROVIDER",
       message: "Provider is required",
       details:
-        "Pass --provider <provider> or --provider <provider>/<model>. Use `paseo provider ls` to see providers and `paseo provider models <provider>` to see models.",
+        "Pass --provider <provider> or --provider <provider>/<model>. Use `corso provider ls` to see providers and `corso provider models <provider>` to see models.",
     };
     throw error;
   }

@@ -46,7 +46,7 @@ test("keeps the selected workspace visible when switching themes", async ({ page
     ]) {
       await test.step(`Start with ${name} saved and select the workspace`, async () => {
         await page.evaluate((theme) => {
-          localStorage.setItem("@paseo:app-settings", JSON.stringify({ theme }));
+          localStorage.setItem("@corso:app-settings", JSON.stringify({ theme }));
         }, preference);
 
         await gotoAppShell(page);
@@ -64,7 +64,7 @@ test("keeps the selected workspace visible when switching themes", async ({ page
 
 test("applies the interface font size to settings text", async ({ page }) => {
   await page.addInitScript(() => {
-    localStorage.setItem("@paseo:app-settings", JSON.stringify({ uiBaseFontSize: 21 }));
+    localStorage.setItem("@corso:app-settings", JSON.stringify({ uiBaseFontSize: 21 }));
   });
   await page.goto("/settings");
   await expect(page.getByTestId("settings-sidebar")).toBeVisible();
@@ -130,7 +130,7 @@ test("keeps agent tab menu labels whole at the largest interface font size", asy
 }, testInfo) => {
   test.setTimeout(120_000);
   await page.addInitScript(() => {
-    localStorage.setItem("@paseo:app-settings", JSON.stringify({ uiBaseFontSize: 21 }));
+    localStorage.setItem("@corso:app-settings", JSON.stringify({ uiBaseFontSize: 21 }));
   });
   const agent = await seedMockAgentWorkspace({
     repoPrefix: "tab-menu-font-size-",

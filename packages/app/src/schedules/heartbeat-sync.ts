@@ -1,5 +1,5 @@
 import type { QueryClient } from "@tanstack/react-query";
-import { isAgentTurnRunning } from "@getpaseo/protocol/agent-state-bucket";
+import { isAgentTurnRunning } from "@corso/protocol/agent-state-bucket";
 import { listChangedAgents } from "@/stores/session-agent-index";
 import { useSessionStore, type Agent } from "@/stores/session-store";
 import {

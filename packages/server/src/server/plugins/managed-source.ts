@@ -1,7 +1,7 @@
 import {
   PluginRegistryIdentitySchema,
   parsePluginRegistryReference,
-} from "@getpaseo/protocol/plugin-registry";
+} from "@corso/protocol/plugin-registry";
 import {
   getRegistryPlugin,
   listRegistryPlugins,
@@ -23,7 +23,7 @@ import {
   type PluginUpdateProposal,
   type PluginUpdateSelection,
   type PluginUpdateTarget,
-} from "@getpaseo/protocol/messages";
+} from "@corso/protocol/messages";
 import { runGitCommand } from "../../utils/run-git-command.js";
 import { renameWithWindowsRetry } from "../atomic-file.js";
 import { ensurePrivateDirectory, writePrivateFileAtomicSync } from "../private-files.js";
@@ -72,10 +72,10 @@ export class ManagedPluginSources {
   private readonly metadataPath: string;
   private readonly records: Record<string, ManagedPluginRecord>;
   constructor(
-    paseoHome: string,
+    corsoHome: string,
     private readonly registryOptions: RegistryOptions = {},
   ) {
-    this.root = path.resolve(paseoHome, "plugins");
+    this.root = path.resolve(corsoHome, "plugins");
     this.metadataPath = path.join(this.root, "sources.json");
     this.records = existsSync(this.metadataPath)
       ? z
@@ -517,7 +517,7 @@ function assertPluginPath(checkoutRoot: string, directory: string): void {
 
 function gitRemote(remote: string) {
   const publicRemote = redactRemoteCredentials(remote);
-  const cloneRemote = publicRemote === remote ? remote : "https://paseo.invalid/plugin.git";
+  const cloneRemote = publicRemote === remote ? remote : "https://corso.invalid/plugin.git";
   const envOverlay =
     cloneRemote === remote
       ? GIT_ENV

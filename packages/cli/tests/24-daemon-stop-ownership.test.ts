@@ -1,7 +1,7 @@
 #!/usr/bin/env npx tsx
 
 /**
- * Regressions: `paseo daemon stop` acts on the selected home's ownership record,
+ * Regressions: `corso daemon stop` acts on the selected home's ownership record,
  * and on nothing else.
  *
  * - no record: a daemon-like process is not discovered by `ps` heuristics
@@ -9,7 +9,7 @@
  * - a dead owner: a reachable worker the home does not own is left running
  * - a live owner, forced: its whole tree dies, including detached process groups
  *
- * Each case has its own PASEO_HOME.
+ * Each case has its own CORSO_HOME.
  */
 
 import assert from "node:assert";
@@ -19,14 +19,14 @@ import { mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir, uptime } from "node:os";
 import { join } from "node:path";
 import { connectToDaemon } from "../src/utils/client.js";
-import { envWithoutPaseo, isolatedDaemonEnv, removeDaemonHome } from "./helpers/daemon-env.ts";
-import { runLocalPaseo } from "./helpers/local-cli.ts";
+import { envWithoutCorso, isolatedDaemonEnv, removeDaemonHome } from "./helpers/daemon-env.ts";
+import { runLocalCorso } from "./helpers/local-cli.ts";
 import { getAvailablePort } from "./helpers/network.ts";
 import { isProcessRunning, terminateChild, waitUntil } from "./helpers/process.ts";
 
 async function withHome(name: string, run: (home: string) => Promise<void>): Promise<void> {
   console.log(`Case: ${name}`);
-  const home = await mkdtemp(join(tmpdir(), "paseo-stop-ownership-"));
+  const home = await mkdtemp(join(tmpdir(), "corso-stop-ownership-"));
   try {
     await run(home);
     console.log(`✓ ${name}\n`);
@@ -35,19 +35,19 @@ async function withHome(name: string, run: (home: string) => Promise<void>): Pro
   }
 }
 
-async function paseo(home: string, args: string[]) {
-  const result = await runLocalPaseo([...args, "--home", home, "--json"], { PASEO_HOME: home });
+async function corso(home: string, args: string[]) {
+  const result = await runLocalCorso([...args, "--home", home, "--json"], { CORSO_HOME: home });
   assert.strictEqual(
     result.exitCode,
     0,
-    `paseo ${args.join(" ")} failed:\nstdout:\n${result.stdout}\nstderr:\n${result.stderr}`,
+    `corso ${args.join(" ")} failed:\nstdout:\n${result.stdout}\nstderr:\n${result.stderr}`,
   );
   return JSON.parse(result.stdout);
 }
 
 async function writeLock(home: string, lock: Record<string, unknown>): Promise<void> {
   await writeFile(
-    join(home, "paseo.pid"),
+    join(home, "corso.pid"),
     JSON.stringify({
       startedAt: new Date().toISOString(),
       hostname: "fixture",
@@ -70,7 +70,7 @@ function spawnBystander(home: string, args: string[] = []) {
         `setTimeout(() => {}, 120_000);`,
       ...args,
     ],
-    { env: { ...envWithoutPaseo(), PASEO_HOME: home }, stdio: "ignore" },
+    { env: { ...envWithoutCorso(), CORSO_HOME: home }, stdio: "ignore" },
   );
   const { pid } = child;
   assert(pid, "bystander process should have a pid");
@@ -91,7 +91,7 @@ console.log("=== Daemon Stop Ownership Regressions ===\n");
 await withHome("a daemon-like process without an ownership record is left alone", async (home) => {
   const decoy = spawnBystander(home, ["supervisor-entrypoint.ts"]);
   try {
-    assert.strictEqual((await paseo(home, ["daemon", "stop"])).action, "not_running");
+    assert.strictEqual((await corso(home, ["daemon", "stop"])).action, "not_running");
     decoy.assertUntouched();
   } finally {
     decoy.kill();
@@ -108,10 +108,10 @@ await withHome("a lock left behind by a reboot reads as stopped", async (home) =
       desktopManaged: true,
       heartbeat: true,
     });
-    const status = await paseo(home, ["daemon", "status"]);
+    const status = await corso(home, ["daemon", "status"]);
     assert.strictEqual(status.localDaemon, "stopped");
     assert.strictEqual(status.pid, null, "status should not report the reused pid as the daemon");
-    await paseo(home, ["daemon", "stop"]);
+    await corso(home, ["daemon", "stop"]);
     bystander.assertUntouched();
   } finally {
     bystander.kill();
@@ -129,7 +129,7 @@ await withHome("a dead owner's reachable worker is left running", async (home) =
     ["--import", "tsx", "../server/src/server/daemon-worker.ts"],
     {
       cwd: join(import.meta.dirname, ".."),
-      env: isolatedDaemonEnv({ paseoHome: home, listen: host }),
+      env: isolatedDaemonEnv({ corsoHome: home, listen: host }),
       stdio: "ignore",
     },
   );
@@ -150,14 +150,14 @@ await withHome("a dead owner's reachable worker is left running", async (home) =
       "unowned worker did not become reachable in time",
       120_000,
     );
-    const status = await paseo(home, ["daemon", "status"]);
+    const status = await corso(home, ["daemon", "status"]);
     assert.strictEqual(status.pid, null, "status should not claim a dead owner is running");
 
-    const stop = await paseo(home, ["daemon", "stop"]);
+    const stop = await corso(home, ["daemon", "stop"]);
     assert.strictEqual(stop.action, "not_running");
     assert.strictEqual(stop.pid, stalePid);
     assert(isProcessRunning(worker.pid), "stop must not contact the stale endpoint");
-    assert.strictEqual(existsSync(join(home, "paseo.pid")), false, "stale pid file is removed");
+    assert.strictEqual(existsSync(join(home, "corso.pid")), false, "stale pid file is removed");
   } finally {
     await terminateChild(worker);
   }
@@ -202,7 +202,7 @@ if (process.platform !== "win32") {
         5_000,
       );
 
-      const stop = await paseo(home, [
+      const stop = await corso(home, [
         "daemon",
         "stop",
         "--timeout",

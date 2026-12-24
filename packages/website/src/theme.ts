@@ -2,7 +2,7 @@ import { useCallback, useEffect, useSyncExternalStore } from "react";
 
 export type Theme = "light" | "dark";
 
-export const THEME_STORAGE_KEY = "paseo-theme";
+export const THEME_STORAGE_KEY = "corso-theme";
 
 export const THEME_COLOR_META: Record<Theme, string> = {
   dark: "#000000",

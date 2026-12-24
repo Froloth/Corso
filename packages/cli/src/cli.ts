@@ -52,7 +52,7 @@ const COMMAND_MANIFEST: readonly CommandManifestEntry[] = [
   {
     name: "import",
     args: ["<id>"],
-    description: "Import an existing provider session as a Paseo agent",
+    description: "Import an existing provider session as a Corso agent",
     load: async () => {
       const { addImportOptions, runImportCommand } = await import("./commands/agent/import.js");
       return addJsonAndDaemonHostOptions(addImportOptions(new Command("import"))).action(
@@ -63,12 +63,12 @@ const COMMAND_MANIFEST: readonly CommandManifestEntry[] = [
   {
     name: "clone",
     args: ["<repo>"],
-    description: "Clone a GitHub repo and register it as a Paseo workspace",
+    description: "Clone a GitHub repo and register it as a Corso workspace",
     load: async () => {
       const { runCloneCommand } = await import("./commands/clone.js");
       return addJsonAndDaemonHostOptions(
         new Command("clone")
-          .description("Clone a GitHub repo and register it as a Paseo workspace")
+          .description("Clone a GitHub repo and register it as a Corso workspace")
           .argument("<repo>", "GitHub repo in owner/repo format or a full git remote URL")
           .requiredOption(
             "--dir <path>",
@@ -223,7 +223,7 @@ const COMMAND_MANIFEST: readonly CommandManifestEntry[] = [
   {
     name: "daemon",
     args: [],
-    description: "Manage the Paseo daemon",
+    description: "Manage the Corso daemon",
     load: async (subArgv) => {
       const mod = await import("./commands/daemon/index.js");
       return subArgv ? mod.createDaemonCommandForArgv(subArgv) : mod.createDaemonCommand();
@@ -232,7 +232,7 @@ const COMMAND_MANIFEST: readonly CommandManifestEntry[] = [
   {
     name: "hub",
     args: [],
-    description: "Manage Paseo Hub",
+    description: "Manage Corso Hub",
     load: async () => (await import("./commands/hub/index.js")).createHubCommand(),
   },
   {
@@ -318,7 +318,7 @@ const COMMAND_MANIFEST: readonly CommandManifestEntry[] = [
   {
     name: "worktree",
     args: [],
-    description: "Manage Paseo-managed git worktrees",
+    description: "Manage Corso-managed git worktrees",
     hidden: true,
     load: async () => (await import("./commands/worktree/index.js")).createWorktreeCommand(),
   },
@@ -332,8 +332,8 @@ function createRootProgram(): Command {
   const program = new Command();
 
   program
-    .name("paseo")
-    .description("Paseo CLI - control your AI coding agents from the command line")
+    .name("corso")
+    .description("Corso CLI - control your AI coding agents from the command line")
     .version(VERSION, "-v, --version", "output the version number");
   return addGlobalCliOptions(program);
 }
@@ -387,7 +387,7 @@ function resolveTargetCommand(
 ): { name: string; subArgv: readonly string[] } | null {
   const resolved = selectSubcommandWithCommander({
     argv: cliArgv,
-    parentName: "paseo",
+    parentName: "corso",
     options: getGlobalCliOptions(),
     subcommandNames: [...KNOWN_CLI_COMMANDS],
     version: VERSION,

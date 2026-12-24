@@ -22,7 +22,7 @@ const QUOTES = [
     handle: "@dongnaebi",
     avatar: "/social-proof/dongnaebi.jpg",
     url: "https://x.com/dongnaebi/status/2043162391941398735",
-    text: "Paseo is the best software I've used this year. Absolutely amazing!",
+    text: "Corso is the best software I've used this year. Absolutely amazing!",
   },
   {
     name: "Erik Sherman",
@@ -43,7 +43,7 @@ const QUOTES = [
     handle: "@arnoldgamboa",
     avatar: "/social-proof/arnoldgamboa.jpg",
     url: "https://x.com/arnoldgamboa/status/2059832028099436921",
-    text: "Paseo is a really good interface for Pi. It’s not the only thing it does, but that’s my current use case for now.",
+    text: "Corso is a really good interface for Pi. It’s not the only thing it does, but that’s my current use case for now.",
   },
   {
     name: "boris evstratov",
@@ -68,7 +68,7 @@ const QUOTES = [
   },
 ] as const;
 
-/** What developers have posted about Paseo, in their own words. */
+/** What developers have posted about Corso, in their own words. */
 export function QuotesSection() {
   const { t } = useTranslation();
   return (

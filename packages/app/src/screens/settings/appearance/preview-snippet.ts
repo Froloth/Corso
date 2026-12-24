@@ -4,7 +4,7 @@
 // before and after together. A test holds the result to the output of `highlightCode`, so a change
 // to the highlighter shows up there.
 
-import type { HighlightStyle, HighlightToken } from "@getpaseo/highlight/themes";
+import type { HighlightStyle, HighlightToken } from "@corso/highlight/themes";
 
 export type PreviewLine =
   | { kind: "context"; tokens: HighlightToken[] }

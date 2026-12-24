@@ -29,7 +29,7 @@ const originalEnv = {
 const tempDirs: string[] = [];
 
 function makeTempDir(): string {
-  const dir = mkdtempSync(path.join(os.tmpdir(), "paseo-executable-test-"));
+  const dir = mkdtempSync(path.join(os.tmpdir(), "corso-executable-test-"));
   tempDirs.push(dir);
   return dir;
 }
@@ -356,7 +356,7 @@ describe("findExecutable", () => {
     const first = makeTempDir();
     const second = makeTempDir();
     const empty = makeTempDir();
-    const cmdName = "paseo-win-path-case";
+    const cmdName = "corso-win-path-case";
     const originalPlatform = process.platform;
     const isWin = originalPlatform === "win32";
     const ext = isWin ? ".cmd" : "";
@@ -403,7 +403,7 @@ describe("findExecutable", () => {
     const dir = makeTempDir();
     prependPath(dir);
 
-    await expect(findExecutable("paseo-definitely-missing-command")).resolves.toBeNull();
+    await expect(findExecutable("corso-definitely-missing-command")).resolves.toBeNull();
   });
 
   test("Windows resolution skips literal path candidates that do not exist", async () => {
@@ -423,7 +423,7 @@ describe("findExecutable", () => {
   test("probe: false resolves executables without spawning them and preserves Windows WinGet fallback", async () => {
     const dir = makeTempDir();
     const marker = path.join(dir, "spawned.txt");
-    const cmdName = "paseo-no-probe-test";
+    const cmdName = "corso-no-probe-test";
     const binPath =
       process.platform === "win32" ? path.join(dir, `${cmdName}.cmd`) : path.join(dir, cmdName);
     if (process.platform === "win32") {
@@ -467,7 +467,7 @@ describe("findExecutable", () => {
     const emptyPathDir = makeTempDir();
     const primaryPathDir = makeTempDir();
     const fallbackDir = makeTempDir();
-    const cmdName = "paseo-fallback-cmd";
+    const cmdName = "corso-fallback-cmd";
     const fallbackBin = writeExecutable(
       path.join(fallbackDir, process.platform === "win32" ? `${cmdName}.cmd` : cmdName),
       process.platform === "win32" ? "@echo off\r\nexit /b 0\r\n" : "#!/bin/sh\nexit 0\n",

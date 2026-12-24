@@ -6,7 +6,7 @@ import type {
   ProviderLaunch,
   ProviderTimelineItem,
   ProviderToolCallDetail,
-} from "@getpaseo/plugin/server/provider";
+} from "@corso/plugin/server/provider";
 import { z } from "zod";
 import type { JsonValue } from "./tool-calls.js";
 

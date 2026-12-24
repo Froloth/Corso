@@ -11,20 +11,20 @@ import {
 } from "../agent/agent-storage.js";
 import { openDaemonDatabase, type DaemonDatabase } from "../database/index.js";
 
-/** Reads or seeds the agents a daemon keeps in `paseoHome`, over a connection of its own. */
+/** Reads or seeds the agents a daemon keeps in `corsoHome`, over a connection of its own. */
 export async function withHomeAgentStorage<T>(
-  paseoHome: string,
+  corsoHome: string,
   run: (storage: AgentStorage) => Promise<T>,
 ): Promise<T> {
-  mkdirSync(paseoHome, { recursive: true });
+  mkdirSync(corsoHome, { recursive: true });
   const logger = createTestLogger();
   const database = openDaemonDatabase({
-    path: path.join(paseoHome, "paseo.db"),
+    path: path.join(corsoHome, "corso.db"),
     modules: [agentStorageSchema],
     logger,
   });
   try {
-    return await run(new AgentStorage(path.join(paseoHome, "agents"), logger, { database }));
+    return await run(new AgentStorage(path.join(corsoHome, "agents"), logger, { database }));
   } finally {
     database.close();
   }

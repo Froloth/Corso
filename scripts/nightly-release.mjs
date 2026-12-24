@@ -30,7 +30,7 @@ export const NIGHTLY_PLATFORMS = [
   ...MOBILE_NIGHTLY_PLATFORMS,
   ...GPUI_NIGHTLY_PLATFORMS,
 ];
-export const GPUI_EXPERIMENTAL_PREFIX = "Paseo-GPUI-NATIVE-EXPERIMENTAL";
+export const GPUI_EXPERIMENTAL_PREFIX = "Corso-GPUI-NATIVE-EXPERIMENTAL";
 export const DESKTOP_PLATFORM_ARTIFACTS = {
   macos: ["desktop-macos-arm64", "desktop-macos-x64"],
   windows: ["desktop-windows"],
@@ -716,7 +716,7 @@ function renderGpuiSection(entry) {
   const hasLinux = Boolean(entry.platforms["gpui-linux"]);
   const lines = [
     "### ⚠️ GPUI Native — NATIVE-EXPERIMENTAL",
-    "**For testers only.** Features may be missing or broken. Bring a running Paseo daemon. Use Direct connection or paste a pairing link. QR scanning is unavailable. Download updates manually.",
+    "**For testers only.** Features may be missing or broken. Bring a running Corso daemon. Use Direct connection or paste a pairing link. QR scanning is unavailable. Download updates manually.",
     "",
   ];
 
@@ -730,12 +730,12 @@ function renderGpuiSection(entry) {
   );
   if (hasMacos) {
     lines.push(
-      `* Apple silicon, macOS 15+ (\`${names.macos}\`) · open the DMG and copy Paseo GPUI.app to Applications`,
+      `* Apple silicon, macOS 15+ (\`${names.macos}\`) · open the DMG and copy Corso GPUI.app to Applications`,
     );
   }
   if (hasLinux) {
     lines.push(
-      `* Linux x64, Ubuntu 24.04 test target (\`${names.linux}\`) · extract the tar.gz and run \`./paseo-gpui-linux-x64/paseo-gpui\` · requires a graphical desktop and Vulkan`,
+      `* Linux x64, Ubuntu 24.04 test target (\`${names.linux}\`) · extract the tar.gz and run \`./corso-gpui-linux-x64/corso-gpui\` · requires a graphical desktop and Vulkan`,
     );
   }
   return lines;
@@ -755,7 +755,7 @@ export function renderNightlyNotes(state, { repository, version }) {
   const tag = nightlyReleaseTag(entry.version);
 
   const lines = [
-    `A new Nightly is built from main on days it changes. Things may break. Choose Stable if you rely on Paseo for everyday work.`,
+    `A new Nightly is built from main on days it changes. Things may break. Choose Stable if you rely on Corso for everyday work.`,
     "",
     `**${tag}** from [\`${entry.commit.slice(0, 12)}\`](${source}/commit/${entry.commit}), built ${entry.createdAt}.`,
     "",
@@ -787,7 +787,7 @@ export function renderNightlyNotes(state, { repository, version }) {
   lines.push(
     "",
     "### Regular desktop downloads",
-    "[Download Electron Nightly](https://paseo.sh/download?channel=nightly) for the usual desktop experience.",
+    "[Download Electron Nightly](https://corso.invalid/download?channel=nightly) for the usual desktop experience.",
     "",
     "---",
     "",

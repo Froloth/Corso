@@ -7,7 +7,7 @@ index f2f0e67..9e174cf 100644
  * lexer state between chunks.
  */
 -var StreamTokenizer = class extends TransformStream {
-+// Paseo: a runtime without streams, such as GPUI, still imports the engine and pushes code into it.
++// Corso: a runtime without streams, such as GPUI, still imports the engine and pushes code into it.
 +var StreamTokenizer = class extends (globalThis.TransformStream ?? Object) {
  	#hl;
  	#langId;

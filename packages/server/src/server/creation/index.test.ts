@@ -8,7 +8,7 @@ import type {
   AgentSnapshotPayload,
   CreationSnapshot,
   WorkspaceDescriptorPayload,
-} from "@getpaseo/protocol/messages";
+} from "@corso/protocol/messages";
 import type { DaemonDatabase } from "../database/index.js";
 import { createTempDir } from "../../test-utils/temp-dir.js";
 import { interceptDatabase, type RecordedQuery } from "../test-utils/database.js";
@@ -76,12 +76,12 @@ const agent: AgentSnapshotPayload = {
   labels: {},
 };
 function openDatabase(directory: string): DaemonDatabase {
-  return openTestReceiptDatabase(join(directory, "paseo.db"));
+  return openTestReceiptDatabase(join(directory, "corso.db"));
 }
 /** What a daemon killed now would find. Copying the files of an open database can tear them. */
 function snapshotReceipts(from: string, to: string): void {
-  const source = new DatabaseSync(join(from, "paseo.db"));
-  source.prepare("VACUUM INTO ?").run(join(to, "paseo.db"));
+  const source = new DatabaseSync(join(from, "corso.db"));
+  source.prepare("VACUUM INTO ?").run(join(to, "corso.db"));
   source.close();
 }
 function createService(

@@ -1,17 +1,17 @@
-import { createPaseoApi, type PaseoApi } from "@getpaseo/client";
-import { createHostClient } from "@getpaseo/client/node";
+import { createCorsoApi, type CorsoApi } from "@corso/client";
+import { createHostClient } from "@corso/client/node";
 import { hashSync } from "bcryptjs";
 import { once } from "node:events";
 import {
   decodeTerminalStreamFrame,
   encodeTerminalStreamFrame,
   TerminalStreamOpcode,
-} from "@getpaseo/protocol/binary-frames/index";
+} from "@corso/protocol/binary-frames/index";
 import {
   getDaemonAuthFailureReason,
   DaemonClient as HostClient,
-} from "@getpaseo/client/internal/daemon-client";
-import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
+} from "@corso/client/internal/daemon-client";
+import type { SessionOutboundMessage } from "@corso/protocol/messages";
 import { describe, expect, test } from "vitest";
 import { withTimeout } from "../../utils/promise-timeout.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
@@ -27,14 +27,14 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 
 import { generateLocalPairingOffer } from "../pairing-offer.js";
-import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestCorsoDaemon } from "../test-utils/corso-daemon.js";
 import { FILE_EXPLORER_STREAM_CHUNK_BYTES } from "../file-explorer/service.js";
 import {
   createClientChannel,
   openClientSecureChannel,
   type SecureChannel,
   type Transport,
-} from "@getpaseo/relay/e2ee";
+} from "@corso/relay/e2ee";
 import {
   deriveSharedKey,
   decrypt,
@@ -42,10 +42,10 @@ import {
   exportPublicKey,
   generateKeyPair,
   importPublicKey,
-} from "@getpaseo/relay";
-import { buildRelayWebSocketUrl } from "@getpaseo/protocol/daemon-endpoints";
-import { ConnectionOfferSchema } from "@getpaseo/protocol/connection-offer";
-import { WSOutboundMessageSchema } from "@getpaseo/protocol/messages";
+} from "@corso/relay";
+import { buildRelayWebSocketUrl } from "@corso/protocol/daemon-endpoints";
+import { ConnectionOfferSchema } from "@corso/protocol/connection-offer";
+import { WSOutboundMessageSchema } from "@corso/protocol/messages";
 
 const nodeMajor = Number((process.versions.node ?? "0").split(".")[0] ?? "0");
 const shouldRunRelayE2e = process.env.FORCE_RELAY_E2E === "1" || nodeMajor < 25;
@@ -63,7 +63,7 @@ function createCapturingLogger() {
 }
 
 async function getPairingOfferUrl(args: {
-  paseoHome: string;
+  corsoHome: string;
   relayEnabled?: boolean;
   relayEndpoint?: string;
   relayPublicEndpoint?: string;
@@ -71,7 +71,7 @@ async function getPairingOfferUrl(args: {
   appBaseUrl?: string;
 }): Promise<string> {
   const pairing = await generateLocalPairingOffer({
-    paseoHome: args.paseoHome,
+    corsoHome: args.corsoHome,
     relayEnabled: args.relayEnabled,
     relayEndpoint: args.relayEndpoint,
     relayPublicEndpoint: args.relayPublicEndpoint,
@@ -337,9 +337,9 @@ async function waitForCapturedLog(
   let relayPort: number;
   let localRelay: { child: ChildProcess; closed: Promise<void> } | null = null;
   let relayStdoutLines: string[] = [];
-  // PASEO_RELAY_E2E_PORT points at an already-running relay (for example the
+  // CORSO_RELAY_E2E_PORT points at an already-running relay (for example the
   // Elixir relay) so the same daemon/client exchanges run against both.
-  const externalRelayPort = Number(process.env.PASEO_RELAY_E2E_PORT ?? "");
+  const externalRelayPort = Number(process.env.CORSO_RELAY_E2E_PORT ?? "");
   const usesExternalRelay = Number.isInteger(externalRelayPort) && externalRelayPort > 0;
 
   const startRelay = async (options: { useLocalRelay?: boolean; port?: number } = {}) => {
@@ -362,7 +362,7 @@ async function waitForCapturedLog(
       "--show-interactive-dev-session=false",
     ];
     if (options.useLocalRelay !== false) {
-      relayArgs.push("--var", "PASEO_RELAY_UPSTREAM:");
+      relayArgs.push("--var", "CORSO_RELAY_UPSTREAM:");
     }
     const relayProcess = spawn(
       process.execPath,
@@ -424,30 +424,30 @@ async function waitForCapturedLog(
   test.skipIf(usesExternalRelay)(
     "connected hosts route RPC and binary traffic through local E2EE relay and recover scopes",
     async () => {
-      let a: Awaited<ReturnType<typeof createTestPaseoDaemon>> | undefined;
-      let b: Awaited<ReturnType<typeof createTestPaseoDaemon>> | undefined;
+      let a: Awaited<ReturnType<typeof createTestCorsoDaemon>> | undefined;
+      let b: Awaited<ReturnType<typeof createTestCorsoDaemon>> | undefined;
       let origin: ReturnType<typeof createHostClient> | undefined;
-      let api: PaseoApi | undefined;
-      let remote: PaseoApi | undefined;
-      let sibling: PaseoApi | undefined;
+      let api: CorsoApi | undefined;
+      let remote: CorsoApi | undefined;
+      let sibling: CorsoApi | undefined;
       let terminalRoute: Awaited<ReturnType<typeof openConnectedHostTerminal>> | undefined;
       let wire: Awaited<ReturnType<typeof relayWire>> | undefined;
       try {
         await startRelay({ useLocalRelay: true });
         const port = relayPort;
-        b = await createTestPaseoDaemon({
+        b = await createTestCorsoDaemon({
           relayEnabled: true,
           relayEndpoint: `127.0.0.1:${port}`,
           relayUseTls: false,
           relayPublicUseTls: false,
           auth: { password: hashSync("relay-password", 4) },
         });
-        a = await createTestPaseoDaemon();
+        a = await createTestCorsoDaemon();
         origin = createHostClient(`127.0.0.1:${a.port}`, { clientId: crypto.randomUUID() });
         await origin.connect();
-        api = createPaseoApi(origin);
+        api = createCorsoApi(origin);
         const offerUrl = await getPairingOfferUrl({
-          paseoHome: b.paseoHome,
+          corsoHome: b.corsoHome,
           relayEnabled: true,
           relayEndpoint: b.config.relayEndpoint,
         });
@@ -543,7 +543,7 @@ async function waitForCapturedLog(
         });
         try {
           await direct.connect();
-          const directApi = createPaseoApi(direct);
+          const directApi = createCorsoApi(direct);
           expect((await directApi.workspaces.list()).entries).toHaveLength(1);
           await directApi.dispose();
         } finally {
@@ -565,11 +565,11 @@ async function waitForCapturedLog(
   );
 
   test("password-protected daemon refuses a relay client without the password", async () => {
-    let daemon: Awaited<ReturnType<typeof createTestPaseoDaemon>> | undefined;
+    let daemon: Awaited<ReturnType<typeof createTestCorsoDaemon>> | undefined;
     const clients: HostClient[] = [];
     try {
       await startRelay({ useLocalRelay: true });
-      daemon = await createTestPaseoDaemon({
+      daemon = await createTestCorsoDaemon({
         relayEnabled: true,
         relayEndpoint: `127.0.0.1:${relayPort}`,
         relayUseTls: false,
@@ -577,7 +577,7 @@ async function waitForCapturedLog(
         auth: { password: hashSync("relay-password", 4) },
       });
       const offerUrl = await getPairingOfferUrl({
-        paseoHome: daemon.paseoHome,
+        corsoHome: daemon.corsoHome,
         relayEnabled: true,
         relayEndpoint: daemon.config.relayEndpoint,
       });
@@ -603,7 +603,7 @@ async function waitForCapturedLog(
       await expect(connectOverRelay("wrong-password")).rejects.toThrow("Incorrect password");
 
       await connectOverRelay("relay-password");
-      expect((await createPaseoApi(clients.at(-1)!).workspaces.list()).entries).toEqual([]);
+      expect((await createCorsoApi(clients.at(-1)!).workspaces.list()).entries).toEqual([]);
     } finally {
       try {
         await Promise.all(clients.map((client) => client.close()));
@@ -618,7 +618,7 @@ async function waitForCapturedLog(
     "large messages cross the relay with unpaced upload admission preserved (supportsDrain=%s)",
     async (supportsDrain) => {
       await startRelay({ useLocalRelay: true });
-      const daemon = await createTestPaseoDaemon({
+      const daemon = await createTestCorsoDaemon({
         relayEnabled: true,
         relayEndpoint: `127.0.0.1:${relayPort}`,
         relayUseTls: false,
@@ -627,7 +627,7 @@ async function waitForCapturedLog(
       let client: HostClient | null = null;
       try {
         const offerUrl = await getPairingOfferUrl({
-          paseoHome: daemon.paseoHome,
+          corsoHome: daemon.corsoHome,
           relayEnabled: true,
           relayEndpoint: daemon.config.relayEndpoint,
         });
@@ -723,7 +723,7 @@ async function waitForCapturedLog(
 
   test("multi-photo >24 MiB batch crosses encrypted relay via file.upload.request with supportsDrain=false", async () => {
     await startRelay({ useLocalRelay: true });
-    const daemon = await createTestPaseoDaemon({
+    const daemon = await createTestCorsoDaemon({
       relayEnabled: true,
       relayEndpoint: `127.0.0.1:${relayPort}`,
       relayUseTls: false,
@@ -733,7 +733,7 @@ async function waitForCapturedLog(
     let maxOutboundFrameBytes = 0;
     try {
       const offerUrl = await getPairingOfferUrl({
-        paseoHome: daemon.paseoHome,
+        corsoHome: daemon.corsoHome,
         relayEnabled: true,
         relayEndpoint: daemon.config.relayEndpoint,
       });
@@ -828,12 +828,12 @@ async function waitForCapturedLog(
   }, 120000);
 
   test("daemon connects to relay and client ping/pong works through relay when protected security is opted out", async () => {
-    process.env.PASEO_PRIMARY_LAN_IP = "192.168.1.12";
+    process.env.CORSO_PRIMARY_LAN_IP = "192.168.1.12";
 
     const { logger, lines } = createCapturingLogger();
     await startRelay();
 
-    const daemon = await createTestPaseoDaemon({
+    const daemon = await createTestCorsoDaemon({
       listen: "127.0.0.1",
       logger,
       relayEnabled: true,
@@ -843,7 +843,7 @@ async function waitForCapturedLog(
 
     try {
       const offerUrl = await getPairingOfferUrl({
-        paseoHome: daemon.paseoHome,
+        corsoHome: daemon.corsoHome,
         relayEnabled: daemon.config.relayEnabled,
         relayEndpoint: daemon.config.relayEndpoint,
         relayPublicEndpoint: daemon.config.relayPublicEndpoint,
@@ -980,12 +980,12 @@ async function waitForCapturedLog(
   }, 90000);
 
   test("updated client negotiates protected endpoint security through the relay", async () => {
-    process.env.PASEO_PRIMARY_LAN_IP = "192.168.1.12";
+    process.env.CORSO_PRIMARY_LAN_IP = "192.168.1.12";
 
     const { logger, lines } = createCapturingLogger();
     await startRelay();
 
-    const daemon = await createTestPaseoDaemon({
+    const daemon = await createTestCorsoDaemon({
       listen: "127.0.0.1",
       logger,
       relayEnabled: true,
@@ -994,7 +994,7 @@ async function waitForCapturedLog(
 
     try {
       const offerUrl = await getPairingOfferUrl({
-        paseoHome: daemon.paseoHome,
+        corsoHome: daemon.corsoHome,
         relayEnabled: daemon.config.relayEnabled,
         relayEndpoint: daemon.config.relayEndpoint,
         relayPublicEndpoint: daemon.config.relayPublicEndpoint,
@@ -1055,12 +1055,12 @@ async function waitForCapturedLog(
   }, 90000);
 
   test("daemon defaults to requiring protected security: rejects a legacy relay client and admits an updated one", async () => {
-    process.env.PASEO_PRIMARY_LAN_IP = "192.168.1.12";
+    process.env.CORSO_PRIMARY_LAN_IP = "192.168.1.12";
 
     const { logger, lines } = createCapturingLogger();
     await startRelay();
 
-    const daemon = await createTestPaseoDaemon({
+    const daemon = await createTestCorsoDaemon({
       listen: "127.0.0.1",
       logger,
       relayEnabled: true,
@@ -1069,7 +1069,7 @@ async function waitForCapturedLog(
 
     try {
       const offerUrl = await getPairingOfferUrl({
-        paseoHome: daemon.paseoHome,
+        corsoHome: daemon.corsoHome,
         relayEnabled: daemon.config.relayEnabled,
         relayEndpoint: daemon.config.relayEndpoint,
         relayPublicEndpoint: daemon.config.relayPublicEndpoint,
@@ -1161,12 +1161,12 @@ async function waitForCapturedLog(
   test.skipIf(usesExternalRelay)(
     "daemon closes a relay client that sends an unsupported handshake key",
     async () => {
-      process.env.PASEO_PRIMARY_LAN_IP = "192.168.1.12";
+      process.env.CORSO_PRIMARY_LAN_IP = "192.168.1.12";
 
       const { logger, lines } = createCapturingLogger();
       await startRelay({ useLocalRelay: true });
 
-      const daemon = await createTestPaseoDaemon({
+      const daemon = await createTestCorsoDaemon({
         listen: "127.0.0.1",
         logger,
         relayEnabled: true,
@@ -1176,7 +1176,7 @@ async function waitForCapturedLog(
 
       try {
         const offerUrl = await getPairingOfferUrl({
-          paseoHome: daemon.paseoHome,
+          corsoHome: daemon.corsoHome,
           relayEnabled: daemon.config.relayEnabled,
           relayEndpoint: daemon.config.relayEndpoint,
           relayPublicEndpoint: daemon.config.relayPublicEndpoint,
@@ -1280,12 +1280,12 @@ async function waitForCapturedLog(
   );
 
   test("daemon keeps relay socket open while idle (no handshake timeout loop)", async () => {
-    process.env.PASEO_PRIMARY_LAN_IP = "192.168.1.12";
+    process.env.CORSO_PRIMARY_LAN_IP = "192.168.1.12";
 
     const { logger, lines } = createCapturingLogger();
     await startRelay();
 
-    const daemon = await createTestPaseoDaemon({
+    const daemon = await createTestCorsoDaemon({
       listen: "127.0.0.1",
       logger,
       relayEnabled: true,
@@ -1295,7 +1295,7 @@ async function waitForCapturedLog(
 
     try {
       const offerUrl = await getPairingOfferUrl({
-        paseoHome: daemon.paseoHome,
+        corsoHome: daemon.corsoHome,
         relayEnabled: daemon.config.relayEnabled,
         relayEndpoint: daemon.config.relayEndpoint,
         relayPublicEndpoint: daemon.config.relayPublicEndpoint,
@@ -1428,12 +1428,12 @@ async function waitForCapturedLog(
   }, 90000);
 
   test("daemon accepts a relay client that pipelines app hello after E2EE hello", async () => {
-    process.env.PASEO_PRIMARY_LAN_IP = "192.168.1.12";
+    process.env.CORSO_PRIMARY_LAN_IP = "192.168.1.12";
 
     const { logger, lines } = createCapturingLogger();
     await startRelay();
 
-    const daemon = await createTestPaseoDaemon({
+    const daemon = await createTestCorsoDaemon({
       listen: "127.0.0.1",
       logger,
       relayEnabled: true,
@@ -1443,7 +1443,7 @@ async function waitForCapturedLog(
 
     try {
       const offerUrl = await getPairingOfferUrl({
-        paseoHome: daemon.paseoHome,
+        corsoHome: daemon.corsoHome,
         relayEnabled: daemon.config.relayEnabled,
         relayEndpoint: daemon.config.relayEndpoint,
         relayPublicEndpoint: daemon.config.relayPublicEndpoint,
@@ -1570,10 +1570,10 @@ async function waitForCapturedLog(
   }, 90000);
 
   test("reads a workspace file over the E2EE relay session byte-for-byte", async () => {
-    process.env.PASEO_PRIMARY_LAN_IP = "192.168.1.12";
+    process.env.CORSO_PRIMARY_LAN_IP = "192.168.1.12";
 
     const { logger, lines } = createCapturingLogger();
-    let daemon: Awaited<ReturnType<typeof createTestPaseoDaemon>> | null = null;
+    let daemon: Awaited<ReturnType<typeof createTestCorsoDaemon>> | null = null;
     let workspaceDir: string | null = null;
     const fileName = "rapport données.bin";
     const source = randomBytes(4 * FILE_EXPLORER_STREAM_CHUNK_BYTES + 123);
@@ -1581,16 +1581,16 @@ async function waitForCapturedLog(
 
     try {
       await startRelay({ useLocalRelay: true });
-      daemon = await createTestPaseoDaemon({
+      daemon = await createTestCorsoDaemon({
         listen: "127.0.0.1",
         logger,
         relayEnabled: true,
         relayEndpoint: `127.0.0.1:${relayPort}`,
       });
-      workspaceDir = await mkdtemp(path.join(os.tmpdir(), "paseo-relay-download-"));
+      workspaceDir = await mkdtemp(path.join(os.tmpdir(), "corso-relay-download-"));
       await writeFile(path.join(workspaceDir, fileName), source);
       const offerUrl = await getPairingOfferUrl({
-        paseoHome: daemon.paseoHome,
+        corsoHome: daemon.corsoHome,
         relayEnabled: daemon.config.relayEnabled,
         relayEndpoint: daemon.config.relayEndpoint,
         relayPublicEndpoint: daemon.config.relayPublicEndpoint,

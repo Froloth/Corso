@@ -6,9 +6,9 @@ describe("supervisor lifecycle intents", () => {
     const source = readFileSync(new URL("./supervisor.ts", import.meta.url), "utf8");
     const legacyShutdownReason = ["cli", "shutdown"].join("_");
 
-    expect(source).toContain('"paseo:shutdown"');
-    expect(source).toContain('"paseo:restart"');
-    expect(source).toContain('"paseo:fatal"');
+    expect(source).toContain('"corso:shutdown"');
+    expect(source).toContain('"corso:restart"');
+    expect(source).toContain('"corso:fatal"');
     expect(source).not.toContain(legacyShutdownReason);
   });
 });

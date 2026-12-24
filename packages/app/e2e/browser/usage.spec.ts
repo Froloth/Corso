@@ -2,7 +2,7 @@ import { tmpdir } from "node:os";
 import { randomUUID } from "node:crypto";
 import path from "node:path";
 import type { Page } from "@playwright/test";
-import type { UsageReport, UsageReportEntry } from "@getpaseo/protocol/messages";
+import type { UsageReport, UsageReportEntry } from "@corso/protocol/messages";
 import { expect, test } from "../support/fixtures";
 import { gotoAppShell, openSettings } from "../support/helpers/app";
 import { gate } from "../support/helpers/context-window";
@@ -97,7 +97,7 @@ const WIDE = { width: 1440, height: 900 };
 const COMPACT = { width: 390, height: 844 };
 const ICON = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="currentColor"/></svg>';
 
-const emptyHome = path.join(tmpdir(), `paseo-usage-empty-${randomUUID()}`);
+const emptyHome = path.join(tmpdir(), `corso-usage-empty-${randomUUID()}`);
 test.use({
   e2eDaemonEnvironment: {
     HOME: emptyHome,
@@ -869,7 +869,7 @@ test.describe("usage modal and settings", () => {
       });
 
       await test.step("phone host selection switches from the primary host and keeps Usage open", async () => {
-        await removeStorageKey(page, "@paseo:app-settings");
+        await removeStorageKey(page, "@corso:app-settings");
         await page.setViewportSize({ width: 375, height: 812 });
         await gotoAppShell(page);
         await addConnectedHostAndReload(page, {

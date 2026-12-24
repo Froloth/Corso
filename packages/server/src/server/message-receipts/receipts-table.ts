@@ -26,7 +26,7 @@ export const messageReceiptsSchema: SchemaModule = {
   migrations: [{ up: (sql) => sql.exec(SCHEMA_V1) }],
 };
 
-/** Also the shape of the JSON file each receipt had before `paseo.db`. */
+/** Also the shape of the JSON file each receipt had before `corso.db`. */
 export const MessageReceiptSchema = z.object({
   fingerprint: z.string(),
   state: z.enum(["pending", "completed"]),
@@ -46,7 +46,7 @@ export interface ImportedReceipt {
   updatedAtMs: number;
 }
 
-/** Message delivery receipts as rows of `paseo.db`. */
+/** Message delivery receipts as rows of `corso.db`. */
 export class MessageReceiptsTable {
   constructor(private readonly database: DaemonDatabase) {}
 

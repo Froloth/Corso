@@ -1,5 +1,5 @@
 import { createSwitchDiagnostics } from "./workspace-switch";
-import type { DaemonClientTrace } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClientTrace } from "@corso/client/internal/daemon-client";
 
 type Fields = Record<string, string>;
 interface RenderSample {

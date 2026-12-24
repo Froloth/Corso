@@ -34,7 +34,7 @@ export const ProviderRuntimeSettingsSchema = z.object({
   disallowedTools: z.array(z.string()).optional(),
 });
 
-export const ProviderPaseoToolsPolicySchema = z.object({
+export const ProviderCorsoToolsPolicySchema = z.object({
   enabled: z.boolean().optional(),
   disabledTools: z.array(z.string()).optional(),
 });
@@ -211,7 +211,7 @@ export const ProviderOverrideSchema = z.object({
   additionalModels: z.array(ProviderProfileModelSchema).optional(),
   shownModels: z.array(z.string()).optional(),
   disallowedTools: z.array(z.string()).optional(),
-  paseoTools: ProviderPaseoToolsPolicySchema.optional(),
+  corsoTools: ProviderCorsoToolsPolicySchema.optional(),
   enabled: z.boolean().optional(),
   order: z.number().optional(),
   /** Non-secret values for the fields the base provider declares. Secrets never live here. */
@@ -275,7 +275,7 @@ export const AgentProviderRuntimeSettingsMapSchema = z
 
 export type ProviderCommand = z.infer<typeof ProviderCommandSchema>;
 export type ProviderRuntimeSettings = z.infer<typeof ProviderRuntimeSettingsSchema>;
-export type ProviderPaseoToolsPolicy = z.infer<typeof ProviderPaseoToolsPolicySchema>;
+export type ProviderCorsoToolsPolicy = z.infer<typeof ProviderCorsoToolsPolicySchema>;
 export type ProviderProfileModel = z.infer<typeof ProviderProfileModelSchema>;
 export type ProviderConfigField = z.infer<typeof ProviderConfigFieldSchema>;
 export type ProviderInstanceSettingsSnapshot = z.infer<

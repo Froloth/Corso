@@ -1,4 +1,4 @@
-import type { PaseoApi } from "@getpaseo/client";
+import type { CorsoApi } from "@corso/client";
 import type { ZodType, input as ZodInput, output as ZodOutput } from "zod";
 import type { PluginRpcContract, PluginSubscriptionContract, PluginWireInput } from "../rpc.js";
 import type { PluginCleanup } from "../contracts.js";
@@ -11,8 +11,8 @@ import type { TunnelProviderRegistration } from "./tunnel.js";
 import type { WorktreeManagerRegistration } from "./worktree.js";
 
 export interface PluginHandlerContext {
-  /** Caller-scoped Paseo API acting as the calling `Account` with its live permissions. */
-  readonly paseo: PaseoApi;
+  /** Caller-scoped Corso API acting as the calling `Account` with its live permissions. */
+  readonly corso: CorsoApi;
   /** The calling daemon account. */
   readonly account: PluginAccount;
   /** Where the call originated. */
@@ -53,7 +53,7 @@ export interface PluginServerHost {
   /** The daemon's server ID, the same value client code reads as `host.id`. */
   readonly id: string;
   /**
-   * The daemon's host name, as `paseo.hosts.list()` reports it. Each app can rename its saved
+   * The daemon's host name, as `corso.hosts.list()` reports it. Each app can rename its saved
    * hosts, so a client's `host.label` may differ.
    */
   readonly label: string;
@@ -62,18 +62,18 @@ export interface PluginServerHost {
 export interface PluginServerContext extends PluginLifecycleRegistration {
   readonly host: PluginServerHost;
   /**
-   * This plugin's writable directory on this daemon, `<PASEO_HOME>/plugin-data/<pluginId>`. It
-   * exists before the server entry runs. Paseo keeps it across reload, disable and remove.
+   * This plugin's writable directory on this daemon, `<CORSO_HOME>/plugin-data/<pluginId>`. It
+   * exists before the server entry runs. Corso keeps it across reload, disable and remove.
    */
   readonly dataDir: string;
   /**
    * The plugin's own `plugin:<id>` service-account client. Use for background timers, webhooks,
-   * or explicitly privileged actions; inside RPC and subscription handlers prefer `context.paseo`
+   * or explicitly privileged actions; inside RPC and subscription handlers prefer `context.corso`
    * so requests run with the calling account's identity and permissions.
    */
-  readonly paseo: PaseoApi;
+  readonly corso: CorsoApi;
   registerAuthenticationSource<
-    T extends import("@getpaseo/protocol/agent-types").JsonValue = never,
+    T extends import("@corso/protocol/agent-types").JsonValue = never,
   >(
     source: import("./authentication.js").AuthenticationSource<T>,
   ): { changed(): void };
@@ -116,7 +116,7 @@ export interface PluginServerContext extends PluginLifecycleRegistration {
 }
 
 /**
- * The server entry. Paseo waits for a returned promise before the plugin is ready, within its
+ * The server entry. Corso waits for a returned promise before the plugin is ready, within its
  * startup timeout.
  */
 export type PluginServerContribution = (

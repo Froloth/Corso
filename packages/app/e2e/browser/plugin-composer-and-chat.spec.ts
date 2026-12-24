@@ -1,4 +1,4 @@
-import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
+import type { SessionOutboundMessage } from "@corso/protocol/messages";
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "../support/fixtures";
 import { gotoAppShell } from "../support/helpers/app";
@@ -82,8 +82,8 @@ const COMPACT = { width: 390, height: 844 };
 function pillPluginSource(workspaceId: string, agentId: string): string {
   return `import React from "react";
 import { Pressable, Text, View } from "react-native";
-import { useWorkspace } from "@getpaseo/plugin/client";
-import { ComposerPill, ScrollView } from "@getpaseo/plugin/client/ui";
+import { useWorkspace } from "@corso/plugin/client";
+import { ComposerPill, ScrollView } from "@corso/plugin/client/ui";
 
 function InboxScreen({ theme, params }) {
   return (
@@ -546,7 +546,7 @@ interface EmbedComposer {
 function focusPluginSource(input: { agentIds: string[]; composer: EmbedComposer }): string {
   return `import { useCallback, useState } from "react";
 import { Pressable, Text, View } from "react-native";
-import { AgentChat, Modal, SidebarRow } from "@getpaseo/plugin/client/ui";
+import { AgentChat, Modal, SidebarRow } from "@corso/plugin/client/ui";
 
 const AGENT_IDS = ${JSON.stringify(input.agentIds)};
 const COMPOSER = ${JSON.stringify(input.composer)};

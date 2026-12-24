@@ -1,6 +1,6 @@
 import { resolve } from "node:path";
 
-import type { WorkspaceArchiveWarning } from "@getpaseo/protocol/messages";
+import type { WorkspaceArchiveWarning } from "@corso/protocol/messages";
 
 import { createRealpathAwarePathMatcher } from "../../utils/path.js";
 import { runWithGitCommandPriority } from "../../utils/run-git-command.js";
@@ -144,9 +144,9 @@ interface ResolvedArchiveTarget {
 
 export async function resolveWorkspaceBackingKey(
   workspace: ActiveWorkspaceRef,
-  dependencies: Pick<ArchiveDependencies, "paseoHome" | "paseoWorktreesBaseRoot">,
+  dependencies: Pick<ArchiveDependencies, "corsoHome" | "corsoWorktreesBaseRoot">,
 ): Promise<string> {
-  const knownPath = resolveKnownWorkspaceBackingPath(workspace, dependencies.paseoHome);
+  const knownPath = resolveKnownWorkspaceBackingPath(workspace, dependencies.corsoHome);
   if (knownPath !== null) {
     return backingKeyForPath(knownPath);
   }
@@ -156,9 +156,9 @@ export async function resolveWorkspaceBackingKey(
 
 export async function resolveWorkspaceBackingDirectoryPath(
   workspace: ActiveWorkspaceRef,
-  dependencies: Pick<ArchiveDependencies, "paseoHome" | "paseoWorktreesBaseRoot">,
+  dependencies: Pick<ArchiveDependencies, "corsoHome" | "corsoWorktreesBaseRoot">,
 ): Promise<string> {
-  const knownPath = resolveKnownWorkspaceBackingPath(workspace, dependencies.paseoHome);
+  const knownPath = resolveKnownWorkspaceBackingPath(workspace, dependencies.corsoHome);
   if (knownPath !== null) {
     return knownPath;
   }
@@ -244,7 +244,7 @@ export function createWorkspaceArchive(
         const descriptor = await resolveWorkspaceBackingDescriptor(record, dependencies);
         const { backing } = createBackingFromDescriptor(descriptor, dependencies);
         const willDispose =
-          backing.ownedByPaseo &&
+          backing.ownedByCorso &&
           (await isBackingUnreferenced(activeWorkspaces, backing.path, inspectedSet, dependencies));
         const warnings = await runArchiveChecks(
           checks,
@@ -287,7 +287,7 @@ export function createWorkspaceArchive(
       if (!request.force) {
         const willDispose =
           target.backing !== null &&
-          target.backing.ownedByPaseo &&
+          target.backing.ownedByCorso &&
           (await isBackingUnreferenced(
             target.activeWorkspaces,
             target.backing.path,
@@ -539,7 +539,7 @@ async function disposeBackingAfterRecordArchive(input: {
   if (prepared.status === "failed") {
     return { removedDirectory: false, directoryLeftBehind: prepared.directoryLeftBehind };
   }
-  if (!backing.ownedByPaseo) {
+  if (!backing.ownedByCorso) {
     return { removedDirectory: false };
   }
 
@@ -589,7 +589,7 @@ async function resolveScopeBackingKey(
 async function listActiveWorkspacesOnBacking(
   activeWorkspaces: readonly ActiveWorkspaceRef[],
   backingPath: string,
-  dependencies: Pick<ArchiveDependencies, "paseoHome" | "paseoWorktreesBaseRoot">,
+  dependencies: Pick<ArchiveDependencies, "corsoHome" | "corsoWorktreesBaseRoot">,
 ): Promise<ActiveWorkspaceRef[]> {
   const matchesBackingDirectory = createRealpathAwarePathMatcher(backingPath);
   return (

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DaemonRpcError } from "@getpaseo/client";
+import { DaemonRpcError } from "@corso/client";
 import { messageOf } from "./message-of";
 
 describe("messageOf", () => {

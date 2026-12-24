@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { setTimeout } from "node:timers/promises";
 import { app, Menu, BrowserWindow, ipcMain, webContents } from "electron";
-import { getActivePaseoBrowserWebContentsForHostWindow } from "./browser-webviews/index.js";
+import { getActiveCorsoBrowserWebContentsForHostWindow } from "./browser-webviews/index.js";
 
 interface ShowContextMenuInput {
   kind?: "terminal";
@@ -115,7 +115,7 @@ async function askAppToRunEditCommand(
   // A page that never answers gets Chromium's command, as if no editor had taken it.
   const silence = setTimeout(EDIT_COMMAND_REPLY_TIMEOUT_MS).then(() => false);
   try {
-    hostContents.send("paseo:event:edit-command", { command, requestId });
+    hostContents.send("corso:event:edit-command", { command, requestId });
     return await Promise.race([reply, silence]);
   } finally {
     pendingEditCommands.delete(requestId);
@@ -151,7 +151,7 @@ export function buildApplicationMenuTemplate(
   const zoomEnabled = !capturing;
   const closeWindowItem: Electron.MenuItemConstructorOptions = { role: "close" };
   if (!isMac) {
-    // Electron's Close role defaults to Ctrl+W, which Paseo uses to close tabs.
+    // Electron's Close role defaults to Ctrl+W, which Corso uses to close tabs.
     closeWindowItem.accelerator = "";
     closeWindowItem.registerAccelerator = false;
   }
@@ -233,7 +233,7 @@ export function buildApplicationMenuTemplate(
           click: withBrowserWindow((win) => {
             reloadActiveBrowserOrWindow({
               win,
-              getActiveBrowserContentsForHostWindow: getActivePaseoBrowserWebContentsForHostWindow,
+              getActiveBrowserContentsForHostWindow: getActiveCorsoBrowserWebContentsForHostWindow,
             });
           }),
         },
@@ -243,7 +243,7 @@ export function buildApplicationMenuTemplate(
           click: withBrowserWindow((win) => {
             reloadActiveBrowserOrWindow({
               win,
-              getActiveBrowserContentsForHostWindow: getActivePaseoBrowserWebContentsForHostWindow,
+              getActiveBrowserContentsForHostWindow: getActiveCorsoBrowserWebContentsForHostWindow,
               ignoreCache: true,
             });
           }),
@@ -281,7 +281,7 @@ export function setupApplicationMenu(options: ApplicationMenuOptions): void {
   applicationMenuOptions = options;
   rebuildApplicationMenu();
 
-  ipcMain.handle("paseo:menu:showContextMenu", (event, input?: ShowContextMenuInput) => {
+  ipcMain.handle("corso:menu:showContextMenu", (event, input?: ShowContextMenuInput) => {
     const win = BrowserWindow.fromWebContents(event.sender);
     if (!win) {
       return;
@@ -314,7 +314,7 @@ export function setupApplicationMenu(options: ApplicationMenuOptions): void {
   });
 
   ipcMain.handle(
-    "paseo:menu:edit-command-handled",
+    "corso:menu:edit-command-handled",
     (_event, input?: { requestId?: string; handled?: boolean }) => {
       if (input?.requestId) pendingEditCommands.get(input.requestId)?.(input.handled === true);
     },
@@ -322,7 +322,7 @@ export function setupApplicationMenu(options: ApplicationMenuOptions): void {
 
   // Disable the zoom accelerators while capturing a shortcut so combos like
   // Cmd+- / Cmd+= reach the renderer instead of zooming the window.
-  ipcMain.handle("paseo:menu:set-capturing-shortcut", (_event, capturing?: boolean) => {
+  ipcMain.handle("corso:menu:set-capturing-shortcut", (_event, capturing?: boolean) => {
     capturingShortcut = capturing === true;
     rebuildApplicationMenu();
   });

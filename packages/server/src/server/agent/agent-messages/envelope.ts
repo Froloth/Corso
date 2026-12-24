@@ -1,7 +1,7 @@
 import { renderPromptAttachmentAsText } from "../prompt-attachments.js";
 import { createHash, randomUUID } from "node:crypto";
 import { z } from "zod";
-import type { UserMessageAuthor } from "@getpaseo/protocol/agent-types";
+import type { UserMessageAuthor } from "@corso/protocol/agent-types";
 import type {
   AgentPromptContentBlock,
   AgentPromptInput,
@@ -62,10 +62,10 @@ const NOTIFICATION_TOOL_NAMES: Record<AgentNotificationEvent, string> = {
  * (a provider reads slash commands there) and the text needs no escaping. `length` bounds the
  * text, so marker syntax inside a body can never split it.
  */
-const MARKER_START = "\n\n<paseo-message ";
-const MARKER_PATTERN = /^<paseo-message((?:\s+[a-z-]+="[^"<>]*")+)\/>$/;
+const MARKER_START = "\n\n<corso-message ";
+const MARKER_PATTERN = /^<corso-message((?:\s+[a-z-]+="[^"<>]*")+)\/>$/;
 /** A person's prompt containing this syntax gets its own marker so it replays as their text. */
-const RESERVED_SYNTAX = /<paseo-(?:message|system)\b/;
+const RESERVED_SYNTAX = /<corso-(?:message|system)\b/;
 
 function escapeXml(value: string): string {
   return value.replace(/[&<>"']/g, (character) => {
@@ -126,7 +126,7 @@ export function formatAgentMessage(message: AgentMessage): string {
   const attributes = markerAttributes({ ...message, text })
     .map(([name, value]) => ` ${name}="${escapeXml(value)}"`)
     .join("");
-  return `${text}\n\n<paseo-message${attributes}/>`;
+  return `${text}\n\n<corso-message${attributes}/>`;
 }
 
 function parseAttributes(raw: string): Map<string, string> | null {
@@ -182,10 +182,10 @@ function parseMarkedMessages(text: string): AgentMessage[] | null {
   return messages.length ? messages : null;
 }
 
-// COMPAT(leadingPaseoSystemEnvelope): added in v0.18.1, remove after 2027-11-28. Provider
-// transcripts written before trailing markers open with a <paseo-system> envelope.
-const LEGACY_ENVELOPE = /^<paseo-system((?:\s+[a-z-]+="[^"<>]*")+)>\n([\s\S]*)\n<\/paseo-system>$/;
-const LEGACY_SCHEDULE_ENVELOPE = /^<paseo-system>\n([\s\S]*)\n<\/paseo-system>$/;
+// COMPAT(leadingCorsoSystemEnvelope): added in v0.18.1, remove after 2027-11-28. Provider
+// transcripts written before trailing markers open with a <corso-system> envelope.
+const LEGACY_ENVELOPE = /^<corso-system((?:\s+[a-z-]+="[^"<>]*")+)>\n([\s\S]*)\n<\/corso-system>$/;
+const LEGACY_SCHEDULE_ENVELOPE = /^<corso-system>\n([\s\S]*)\n<\/corso-system>$/;
 
 function parseLegacyEnvelope(text: string): AgentMessage | null {
   const envelope = LEGACY_ENVELOPE.exec(text);
@@ -209,7 +209,7 @@ function parseLegacyEnvelopes(text: string): AgentMessage[] | null {
   }
   // Bodies are XML escaped, so a literal closing tag unambiguously ends an entry.
   const messages = text
-    .split(/(?<=<\/paseo-system>)\n+(?=<paseo-system )/)
+    .split(/(?<=<\/corso-system>)\n+(?=<corso-system )/)
     .map(parseLegacyEnvelope);
   return messages.every((message) => message !== null) ? messages : null;
 }
@@ -341,8 +341,8 @@ export function projectAgentMessages(item: AgentTimelineItem): AgentTimelineItem
   return messages.map((message) => projectAgentMessage(item, message));
 }
 
-const AGENT_MESSAGE_CALL = "paseo-agent-message:";
-const CHANGE_REQUEST_CALL = "paseo-change-request:";
+const AGENT_MESSAGE_CALL = "corso-agent-message:";
+const CHANGE_REQUEST_CALL = "corso-change-request:";
 
 /** The delivery ids a timeline item stands for, as the projection below names them. */
 export function projectedMessageIds(item: AgentTimelineItem): string[] {
@@ -370,7 +370,7 @@ function projectAgentMessage(
     case "schedule":
       return {
         type: "tool_call",
-        callId: `paseo-system:${message.id}`,
+        callId: `corso-system:${message.id}`,
         name: "heartbeat",
         status: "completed",
         error: null,

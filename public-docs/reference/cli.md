@@ -1,6 +1,6 @@
 ---
 title: CLI commands
-description: Complete reference for Paseo CLI commands, flags, defaults, and global options.
+description: Complete reference for Corso CLI commands, flags, defaults, and global options.
 nav: CLI commands
 order: 70
 category: References
@@ -8,18 +8,18 @@ category: References
 
 # CLI commands
 
-Complete reference for Paseo CLI commands, subcommands, flags, and defaults. See [The CLI](/docs/cli) for target resolution, output formatting, and multi-agent scripting patterns.
+Complete reference for Corso CLI commands, subcommands, flags, and defaults. See [The CLI](/docs/cli) for target resolution, output formatting, and multi-agent scripting patterns.
 
 ## Agents {#agents}
 
-:::entry[`paseo run <prompt>` — Create and start an agent {#paseo-run}]
-Alias: `paseo agent run <prompt>`. Creates an agent with an initial task and waits for completion by default.
+:::entry[`corso run <prompt>` — Create and start an agent {#corso-run}]
+Alias: `corso agent run <prompt>`. Creates an agent with an initial task and waits for completion by default.
 
 | Flag                                | Description                                                                                                                 |
 | ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | `--provider <provider>`             | Agent provider, or `provider/model` (for example `codex` or `codex/gpt-5.4`).                                               |
 | `--model <model>`                   | Model ID to use for the run.                                                                                                |
-| `--thinking <id>`                   | Thinking option ID. List valid IDs with `paseo provider models <provider> --thinking`.                                      |
+| `--thinking <id>`                   | Thinking option ID. List valid IDs with `corso provider models <provider> --thinking`.                                      |
 | `--mode <mode>`                     | Provider-specific operational mode (for example `plan`, `default`, `bypass`).                                               |
 | `--title <title>`                   | Assign a display title to the agent.                                                                                        |
 | `--no-wait`                         | Return immediately without waiting for completion.                                                                          |
@@ -39,19 +39,19 @@ Alias: `paseo agent run <prompt>`. Creates an agent with an initial task and wai
 | `--wait-timeout <duration>`         | Maximum wait time (for example `30s`, `5m`, `1h`). Default: no limit.                                                       |
 | `--output-schema <schema>`          | Return only JSON matching a schema file path or inline JSON schema object. Cannot be combined with `--no-wait`.             |
 
-**Workspace placement order**: `--new-workspace` (cannot be combined with `--workspace`), then `--workspace <id>`, then the calling agent's workspace when `PASEO_AGENT_ID` is set (making the new agent its subagent), then `PASEO_WORKSPACE_ID`, and finally a new local workspace for `--cwd`.
+**Workspace placement order**: `--new-workspace` (cannot be combined with `--workspace`), then `--workspace <id>`, then the calling agent's workspace when `CORSO_AGENT_ID` is set (making the new agent its subagent), then `CORSO_WORKSPACE_ID`, and finally a new local workspace for `--cwd`.
 
 ```bash
-paseo run --provider codex/gpt-5.4 "fix the flaky test"
-paseo run --no-wait --workspace ws_123 "review the current diff"
-paseo run --new-workspace worktree --worktree-mode branch-off --new-branch feat/auth --base origin/main "implement auth"
-paseo run --output-schema schema.json "extract release notes"
+corso run --provider codex/gpt-5.4 "fix the flaky test"
+corso run --no-wait --workspace ws_123 "review the current diff"
+corso run --new-workspace worktree --worktree-mode branch-off --new-branch feat/auth --base origin/main "implement auth"
+corso run --output-schema schema.json "extract release notes"
 ```
 
 :::
 
-:::entry[`paseo ls` — List agents {#paseo-ls}]
-Alias: `paseo agent ls`. Lists active, non-archived agents in active workspaces by default.
+:::entry[`corso ls` — List agents {#corso-ls}]
+Alias: `corso agent ls`. Lists active, non-archived agents in active workspaces by default.
 
 | Flag                  | Description                                                                       |
 | --------------------- | --------------------------------------------------------------------------------- |
@@ -62,15 +62,15 @@ Alias: `paseo agent ls`. Lists active, non-archived agents in active workspaces 
 | `--thinking <id>`     | Filter by thinking option ID.                                                     |
 
 ```bash
-paseo ls
-paseo ls -a -g --json
-paseo ls --background --label team=core
+corso ls
+corso ls -a -g --json
+corso ls --background --label team=core
 ```
 
 :::
 
-:::entry[`paseo send <id> [prompt]` — Send a message to an agent {#paseo-send}]
-Alias: `paseo agent send <id> [prompt]`. Sends a follow-up prompt to an existing agent and waits up to 10 minutes for completion unless `--no-wait` is set. Provide exactly one of `[prompt]`, `--prompt`, or `--prompt-file`.
+:::entry[`corso send <id> [prompt]` — Send a message to an agent {#corso-send}]
+Alias: `corso agent send <id> [prompt]`. Sends a follow-up prompt to an existing agent and waits up to 10 minutes for completion unless `--no-wait` is set. Provide exactly one of `[prompt]`, `--prompt`, or `--prompt-file`.
 
 | Flag                                   | Description                                        |
 | -------------------------------------- | -------------------------------------------------- |
@@ -82,29 +82,29 @@ Alias: `paseo agent send <id> [prompt]`. Sends a follow-up prompt to an existing
 
 **`--behavior` defaults**:
 
-- When `PASEO_AGENT_ID` is set (agent sender): defaults to `steer`, which joins the running turn or falls back to `queue` if the provider cannot steer. Pass `queue` to wait for turn end, or `interrupt` to stop and replace the turn.
+- When `CORSO_AGENT_ID` is set (agent sender): defaults to `steer`, which joins the running turn or falls back to `queue` if the provider cannot steer. Pass `queue` to wait for turn end, or `interrupt` to stop and replace the turn.
 - From a human shell: defaults to `interrupt`. Pass `steer` to join the running turn (falls back to `interrupt` if the provider cannot steer), or `queue` to wait for turn end.
 
 ```bash
-paseo send abc123 "now run the tests"
-paseo send abc123 --behavior queue --no-wait "follow up after this turn"
-paseo send abc123 --prompt-file review.md --image screenshot.png
+corso send abc123 "now run the tests"
+corso send abc123 --behavior queue --no-wait "follow up after this turn"
+corso send abc123 --prompt-file review.md --image screenshot.png
 ```
 
 :::
 
-:::entry[`paseo attach <id>` — Stream live agent output {#paseo-attach}]
-Alias: `paseo agent attach <id>`. Prints the agent's existing timeline and streams live updates until `Ctrl+C`. `<id>` accepts a full agent ID or unambiguous prefix. With `--json`, emits one JSON timeline item per line (NDJSON) and prints status notices to stderr.
+:::entry[`corso attach <id>` — Stream live agent output {#corso-attach}]
+Alias: `corso agent attach <id>`. Prints the agent's existing timeline and streams live updates until `Ctrl+C`. `<id>` accepts a full agent ID or unambiguous prefix. With `--json`, emits one JSON timeline item per line (NDJSON) and prints status notices to stderr.
 
 ```bash
-paseo attach abc123
-paseo attach abc123 --json
+corso attach abc123
+corso attach abc123 --json
 ```
 
 :::
 
-:::entry[`paseo logs <id>` — View agent activity and timeline {#paseo-logs}]
-Alias: `paseo agent logs <id>`. Displays the curated timeline for an agent. `<id>` accepts a full agent ID or unambiguous prefix.
+:::entry[`corso logs <id>` — View agent activity and timeline {#corso-logs}]
+Alias: `corso agent logs <id>`. Displays the curated timeline for an agent. `<id>` accepts a full agent ID or unambiguous prefix.
 
 | Flag              | Description                                                                                                |
 | ----------------- | ---------------------------------------------------------------------------------------------------------- |
@@ -116,38 +116,38 @@ Alias: `paseo agent logs <id>`. Displays the curated timeline for an agent. `<id
 With `--json`, one-shot mode returns `{ agentId, items }` and follow mode streams NDJSON.
 
 ```bash
-paseo logs abc123 --tail 20
-paseo logs abc123 -f --filter tools
+corso logs abc123 --tail 20
+corso logs abc123 -f --filter tools
 ```
 
 :::
 
-:::entry[`paseo wait <id>` — Wait for an agent to finish {#paseo-wait}]
-Alias: `paseo agent wait <id>`. Blocks until the agent becomes idle, requests permission, errors, or reaches `--timeout`. Prints the last 5 activity items on `idle` or `timeout`.
+:::entry[`corso wait <id>` — Wait for an agent to finish {#corso-wait}]
+Alias: `corso agent wait <id>`. Blocks until the agent becomes idle, requests permission, errors, or reaches `--timeout`. Prints the last 5 activity items on `idle` or `timeout`.
 
 | Flag                   | Description                                                                                         |
 | ---------------------- | --------------------------------------------------------------------------------------------------- |
 | `--timeout <duration>` | Maximum wait time in seconds or duration syntax (for example `60`, `30s`, `5m`). Default: no limit. |
 
 ```bash
-paseo wait abc123
-paseo wait abc123 --timeout 60
+corso wait abc123
+corso wait abc123 --timeout 60
 ```
 
 :::
 
-:::entry[`paseo inspect <id>` — Inspect an agent {#paseo-inspect}]
-Alias: `paseo agent inspect <id>`. Prints detailed agent metadata: ID, name, provider, model, thinking option, status, archive state, mode, `cwd`, timestamps, last token usage and cost, capabilities, available modes, pending permissions, worktree, and parent agent ID.
+:::entry[`corso inspect <id>` — Inspect an agent {#corso-inspect}]
+Alias: `corso agent inspect <id>`. Prints detailed agent metadata: ID, name, provider, model, thinking option, status, archive state, mode, `cwd`, timestamps, last token usage and cost, capabilities, available modes, pending permissions, worktree, and parent agent ID.
 
 ```bash
-paseo inspect abc123
-paseo inspect abc123 --json
+corso inspect abc123
+corso inspect abc123 --json
 ```
 
 :::
 
-:::entry[`paseo stop [id]` — Interrupt a running agent {#paseo-stop}]
-Alias: `paseo agent stop [id]`. Interrupts a running agent's active turn. Idle agents are a no-op. Requires `[id]`, `--all`, or `--cwd`.
+:::entry[`corso stop [id]` — Interrupt a running agent {#corso-stop}]
+Alias: `corso agent stop [id]`. Interrupts a running agent's active turn. Idle agents are a no-op. Requires `[id]`, `--all`, or `--cwd`.
 
 | Flag           | Description                                                                  |
 | -------------- | ---------------------------------------------------------------------------- |
@@ -155,29 +155,29 @@ Alias: `paseo agent stop [id]`. Interrupts a running agent's active turn. Idle a
 | `--cwd <path>` | Interrupt all non-archived running agents in `<path>` or its subdirectories. |
 
 ```bash
-paseo stop abc123
-paseo stop --cwd ~/dev/my-app
-paseo stop --all
+corso stop abc123
+corso stop --cwd ~/dev/my-app
+corso stop --all
 ```
 
 :::
 
-:::entry[`paseo archive <id>` — Archive an agent {#paseo-archive}]
-Alias: `paseo agent archive <id>`. Soft-deletes an agent and removes it from active listings. `<id>` accepts an ID, prefix, or name. Fails with `AGENT_RUNNING` on a running agent unless `--force` is passed.
+:::entry[`corso archive <id>` — Archive an agent {#corso-archive}]
+Alias: `corso agent archive <id>`. Soft-deletes an agent and removes it from active listings. `<id>` accepts an ID, prefix, or name. Fails with `AGENT_RUNNING` on a running agent unless `--force` is passed.
 
 | Flag      | Description                                    |
 | --------- | ---------------------------------------------- |
 | `--force` | Interrupt a running agent before archiving it. |
 
 ```bash
-paseo archive abc123
-paseo archive abc123 --force
+corso archive abc123
+corso archive abc123 --force
 ```
 
 :::
 
-:::entry[`paseo delete [id]` — Permanently delete an agent {#paseo-delete}]
-Alias: `paseo agent delete [id]`. Interrupts running agents if needed and permanently removes them from daemon history. Requires `[id]`, `--all`, or `--cwd`.
+:::entry[`corso delete [id]` — Permanently delete an agent {#corso-delete}]
+Alias: `corso agent delete [id]`. Interrupts running agents if needed and permanently removes them from daemon history. Requires `[id]`, `--all`, or `--cwd`.
 
 | Flag           | Description                                                               |
 | -------------- | ------------------------------------------------------------------------- |
@@ -185,14 +185,14 @@ Alias: `paseo agent delete [id]`. Interrupts running agents if needed and perman
 | `--cwd <path>` | Delete all agents (including archived) in `<path>` or its subdirectories. |
 
 ```bash
-paseo delete abc123
-paseo delete --cwd ~/dev/my-app
+corso delete abc123
+corso delete --cwd ~/dev/my-app
 ```
 
 :::
 
-:::entry[`paseo import <id>` — Import a provider session {#paseo-import}]
-Alias: `paseo agent import <id>`. Imports an existing provider session or thread ID as a Paseo agent.
+:::entry[`corso import <id>` — Import a provider session {#corso-import}]
+Alias: `corso agent import <id>`. Imports an existing provider session or thread ID as a Corso agent.
 
 | Flag                    | Description                                                                         |
 | ----------------------- | ----------------------------------------------------------------------------------- |
@@ -201,46 +201,46 @@ Alias: `paseo agent import <id>`. Imports an existing provider session or thread
 | `--label <key=value>`   | Add a label to the imported agent (repeatable).                                     |
 
 ```bash
-paseo import --provider codex --cwd ~/dev/my-app thread_01abc
+corso import --provider codex --cwd ~/dev/my-app thread_01abc
 ```
 
 :::
 
-:::entry[`paseo agent <open|mode|reload|detach|update>` — Advanced agent operations {#paseo-agent}]
-Manages additional agent lifecycle actions. `paseo agent` also exposes subcommands for every top-level agent command (`ls`, `run`, `import`, `attach`, `logs`, `stop`, `delete`, `send`, `inspect`, `wait`, `archive`).
+:::entry[`corso agent <open|mode|reload|detach|update>` — Advanced agent operations {#corso-agent}]
+Manages additional agent lifecycle actions. `corso agent` also exposes subcommands for every top-level agent command (`ls`, `run`, `import`, `attach`, `logs`, `stop`, `delete`, `send`, `inspect`, `wait`, `archive`).
 
 | Subcommand                     | Flags and behavior                                                                                                                                                                                     |
 | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `paseo agent open <agent-id>`  | Open an existing agent in Paseo Desktop. `--server <server-id>` overrides the local daemon server ID.                                                                                                  |
-| `paseo agent mode <id> [mode]` | Switch an agent's operational mode. Pass `--list` to display available modes instead of changing it.                                                                                                   |
-| `paseo agent reload <id>`      | Restart the underlying provider process for an agent (accepts ID, prefix, or name).                                                                                                                    |
-| `paseo agent detach <id>`      | Make a subagent independent without stopping or moving it (accepts ID, prefix, or name).                                                                                                               |
-| `paseo agent update <id>`      | Update metadata (`--name <name>`, `--label <label>`, repeatable or comma-separated) or runtime thinking level (`--thinking <id>`). Do not combine `--thinking` with `--name` or `--label` in one call. |
+| `corso agent open <agent-id>`  | Open an existing agent in Corso Desktop. `--server <server-id>` overrides the local daemon server ID.                                                                                                  |
+| `corso agent mode <id> [mode]` | Switch an agent's operational mode. Pass `--list` to display available modes instead of changing it.                                                                                                   |
+| `corso agent reload <id>`      | Restart the underlying provider process for an agent (accepts ID, prefix, or name).                                                                                                                    |
+| `corso agent detach <id>`      | Make a subagent independent without stopping or moving it (accepts ID, prefix, or name).                                                                                                               |
+| `corso agent update <id>`      | Update metadata (`--name <name>`, `--label <label>`, repeatable or comma-separated) or runtime thinking level (`--thinking <id>`). Do not combine `--thinking` with `--name` or `--label` in one call. |
 
 ```bash
-paseo agent open abc123
-paseo agent mode abc123 --list
-paseo agent mode abc123 plan
-paseo agent reload abc123
-paseo agent detach abc123
-paseo agent update abc123 --name "API refactor" --label area=api
-paseo agent update abc123 --thinking high
+corso agent open abc123
+corso agent mode abc123 --list
+corso agent mode abc123 plan
+corso agent reload abc123
+corso agent detach abc123
+corso agent update abc123 --name "API refactor" --label area=api
+corso agent update abc123 --thinking high
 ```
 
 :::
 
 ## Workspaces, projects, and scripts {#workspaces-projects-and-scripts}
 
-:::entry[`paseo workspace <create|ls|rename|archive|setup>` — Manage workspaces {#paseo-workspace}]
+:::entry[`corso workspace <create|ls|rename|archive|setup>` — Manage workspaces {#corso-workspace}]
 Creates, lists, renames, sets up, and archives workspaces.
 
 | Subcommand                                      | Description                                                                               |
 | ----------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `paseo workspace create`                        | Create a workspace backed by a managed directory, local directory, or git worktree.       |
-| `paseo workspace ls`                            | List active workspaces. Pass `--background` to include background workspaces.             |
-| `paseo workspace rename <workspace-id> [title]` | Set a workspace title, or pass `--reset` to revert to the branch or directory name.       |
-| `paseo workspace archive <workspace-id>`        | Archive a workspace and its sessions. Pass `--force` to proceed despite archive warnings. |
-| `paseo workspace setup <workspace-id>`          | Allow and run workspace setup for a workspace.                                            |
+| `corso workspace create`                        | Create a workspace backed by a managed directory, local directory, or git worktree.       |
+| `corso workspace ls`                            | List active workspaces. Pass `--background` to include background workspaces.             |
+| `corso workspace rename <workspace-id> [title]` | Set a workspace title, or pass `--reset` to revert to the branch or directory name.       |
+| `corso workspace archive <workspace-id>`        | Archive a workspace and its sessions. Pass `--force` to proceed despite archive warnings. |
+| `corso workspace setup <workspace-id>`          | Allow and run workspace setup for a workspace.                                            |
 
 **`workspace create` flags**:
 
@@ -261,37 +261,37 @@ Creates, lists, renames, sets up, and archives workspaces.
 | `--no-background`                        | Force a visible workspace instead of inheriting background visibility from a calling agent.                                                        |
 
 ```bash
-paseo workspace create
-paseo workspace create --isolation local --path ~/dev/my-app --title main
-paseo workspace create --isolation worktree --path ~/dev/my-app --mode branch-off --new-branch feat/auth --base origin/main
-paseo workspace ls --background
-paseo workspace rename ws_123 "Auth rework"
-paseo workspace archive ws_123
+corso workspace create
+corso workspace create --isolation local --path ~/dev/my-app --title main
+corso workspace create --isolation worktree --path ~/dev/my-app --mode branch-off --new-branch feat/auth --base origin/main
+corso workspace ls --background
+corso workspace rename ws_123 "Auth rework"
+corso workspace archive ws_123
 ```
 
 :::
 
-:::entry[`paseo project <create|ls|rename|delete>` — Manage projects {#paseo-project}]
+:::entry[`corso project <create|ls|rename|delete>` — Manage projects {#corso-project}]
 Registers and manages project roots on the selected daemon.
 
 | Subcommand                                 | Flags and behavior                                                                                                                                                                                                   |
 | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `paseo project create [path]`              | Register a directory as a project. Defaults to the current directory (pass a daemon-local path when using `--host`).                                                                                                 |
-| `paseo project ls`                         | List projects known to the daemon.                                                                                                                                                                                   |
-| `paseo project rename <project-id> [name]` | Set a custom project display name, or pass `--reset` to revert to the directory name.                                                                                                                                |
-| `paseo project delete <project-id>`        | Archive active workspaces, dispose Paseo-managed worktrees, and remove the project without deleting the project directory. Exits `1` with `PROJECT_REMOVE_BLOCKED` on workspace warnings unless `--force` is passed. |
+| `corso project create [path]`              | Register a directory as a project. Defaults to the current directory (pass a daemon-local path when using `--host`).                                                                                                 |
+| `corso project ls`                         | List projects known to the daemon.                                                                                                                                                                                   |
+| `corso project rename <project-id> [name]` | Set a custom project display name, or pass `--reset` to revert to the directory name.                                                                                                                                |
+| `corso project delete <project-id>`        | Archive active workspaces, dispose Corso-managed worktrees, and remove the project without deleting the project directory. Exits `1` with `PROJECT_REMOVE_BLOCKED` on workspace warnings unless `--force` is passed. |
 
 ```bash
-paseo project create ~/dev/my-app
-paseo project ls
-paseo project rename prj_0123456789abcdef "My app"
-paseo project delete prj_0123456789abcdef --force
+corso project create ~/dev/my-app
+corso project ls
+corso project rename prj_0123456789abcdef "My app"
+corso project delete prj_0123456789abcdef --force
 ```
 
 :::
 
-:::entry[`paseo clone <repo>` — Clone a repository into a workspace {#paseo-clone}]
-Clones a GitHub `owner/repo` shorthand or full git remote URL into a target parent directory and registers it as a Paseo workspace.
+:::entry[`corso clone <repo>` — Clone a repository into a workspace {#corso-clone}]
+Clones a GitHub `owner/repo` shorthand or full git remote URL into a target parent directory and registers it as a Corso workspace.
 
 | Flag                      | Description                                                 |
 | ------------------------- | ----------------------------------------------------------- |
@@ -299,19 +299,19 @@ Clones a GitHub `owner/repo` shorthand or full git remote URL into a target pare
 | `--protocol <https\|ssh>` | Transport protocol for `owner/repo` shorthand repositories. |
 
 ```bash
-paseo clone getpaseo/paseo --dir ~/dev --protocol ssh
+corso clone bbdyno/Corso --dir ~/dev --protocol ssh
 ```
 
 :::
 
-:::entry[`paseo script <ls|start|stop>` — Manage workspace scripts {#paseo-script}]
-Lists, starts, and stops scripts and services configured in a workspace's `paseo.json`.
+:::entry[`corso script <ls|start|stop>` — Manage workspace scripts {#corso-script}]
+Lists, starts, and stops scripts and services configured in a workspace's `corso.json`.
 
 | Subcommand                  | Description                                                                                                                      |
 | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `paseo script ls`           | List configured scripts with lifecycle, supervised terminal ID, service port, local URL (`http://localhost:<port>`), and health. |
-| `paseo script start <name>` | Start a configured script through Paseo's managed launcher.                                                                      |
-| `paseo script stop <name>`  | Stop a running script through its supervised terminal.                                                                           |
+| `corso script ls`           | List configured scripts with lifecycle, supervised terminal ID, service port, local URL (`http://localhost:<port>`), and health. |
+| `corso script start <name>` | Start a configured script through Corso's managed launcher.                                                                      |
+| `corso script stop <name>`  | Stop a running script through its supervised terminal.                                                                           |
 
 **Shared selection flags**:
 
@@ -321,50 +321,50 @@ Lists, starts, and stops scripts and services configured in a workspace's `paseo
 | `--workspace <workspace-id>` | Explicit workspace ID (required when multiple workspaces share a directory). |
 
 ```bash
-paseo script ls --workspace ws_123
-paseo script start web
-paseo script stop web
+corso script ls --workspace ws_123
+corso script start web
+corso script stop web
 ```
 
 :::
 
-:::entry[`paseo terminal <ls|create|kill|capture|send-keys>` — Manage workspace terminals {#paseo-terminal}]
+:::entry[`corso terminal <ls|create|kill|capture|send-keys>` — Manage workspace terminals {#corso-terminal}]
 Creates, lists, reads, drives, and kills workspace-scoped PTY terminals.
 
 | Subcommand                                         | Flags and behavior                                                                                                                                                                    |
 | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `paseo terminal ls`                                | List terminals. `--all` lists across all workspaces (conflicts with `--cwd` and `--workspace`); `--workspace <id>` filters by workspace; `--cwd <path>` filters by directory.         |
-| `paseo terminal create`                            | Create a terminal. `--workspace <id>` sets the owning workspace; `--cwd <path>` sets the process directory (defaults to the workspace directory); `--name <name>` names the terminal. |
-| `paseo terminal kill <terminal-id>`                | Kill a terminal by ID, ID prefix, or name.                                                                                                                                            |
-| `paseo terminal capture <terminal-id>`             | Capture output lines. `--start <n>`, `--end <n>`, `-S, --scrollback` (start from beginning of scrollback), `--ansi` (preserve ANSI escape codes), `--json`.                           |
-| `paseo terminal send-keys <terminal-id> <keys...>` | Send key tokens (`Enter`, `C-c`, `Up`, and so on) or text. `-l, --literal` sends raw text without interpreting special tokens; `--json`.                                              |
+| `corso terminal ls`                                | List terminals. `--all` lists across all workspaces (conflicts with `--cwd` and `--workspace`); `--workspace <id>` filters by workspace; `--cwd <path>` filters by directory.         |
+| `corso terminal create`                            | Create a terminal. `--workspace <id>` sets the owning workspace; `--cwd <path>` sets the process directory (defaults to the workspace directory); `--name <name>` names the terminal. |
+| `corso terminal kill <terminal-id>`                | Kill a terminal by ID, ID prefix, or name.                                                                                                                                            |
+| `corso terminal capture <terminal-id>`             | Capture output lines. `--start <n>`, `--end <n>`, `-S, --scrollback` (start from beginning of scrollback), `--ansi` (preserve ANSI escape codes), `--json`.                           |
+| `corso terminal send-keys <terminal-id> <keys...>` | Send key tokens (`Enter`, `C-c`, `Up`, and so on) or text. `-l, --literal` sends raw text without interpreting special tokens; `--json`.                                              |
 
 ```bash
-paseo terminal create --workspace ws_123 --name Development
-paseo terminal send-keys term_1 -l "npm test"
-paseo terminal send-keys term_1 Enter
-paseo terminal capture term_1 --scrollback
-paseo terminal kill term_1
+corso terminal create --workspace ws_123 --name Development
+corso terminal send-keys term_1 -l "npm test"
+corso terminal send-keys term_1 Enter
+corso terminal capture term_1 --scrollback
+corso terminal kill term_1
 ```
 
 :::
 
 ## Schedules and heartbeats {#schedules-and-heartbeats}
 
-:::entry[`paseo schedule <create|ls|inspect|logs|pause|resume|run-once|update|delete>` — Manage schedules {#paseo-schedule}]
+:::entry[`corso schedule <create|ls|inspect|logs|pause|resume|run-once|update|delete>` — Manage schedules {#corso-schedule}]
 Manages recurring cron schedules that start a fresh agent on every run. Run workspaces are archived when each run ends by default; pass `--no-archive-on-finish` to `create` or `update` to [keep subsequent run workspaces](/docs/schedules#keep-run-workspaces) active (the **Archive on finish** option in the app).
 
 | Subcommand                       | Description                                                                            |
 | -------------------------------- | -------------------------------------------------------------------------------------- |
-| `paseo schedule create <prompt>` | Create a new-agent schedule.                                                           |
-| `paseo schedule ls`              | List new-agent schedules. Pass `--all` to include schedules targeting existing agents. |
-| `paseo schedule inspect <id>`    | Show schedule configuration and run summary.                                           |
-| `paseo schedule logs <id>`       | Show recent runs and output for a schedule.                                            |
-| `paseo schedule pause <id>`      | Pause an active schedule.                                                              |
-| `paseo schedule resume <id>`     | Resume a paused schedule.                                                              |
-| `paseo schedule run-once <id>`   | Trigger one immediate run without changing the schedule's cadence.                     |
-| `paseo schedule update <id>`     | Update an existing schedule in place.                                                  |
-| `paseo schedule delete <id>`     | Permanently delete a schedule.                                                         |
+| `corso schedule create <prompt>` | Create a new-agent schedule.                                                           |
+| `corso schedule ls`              | List new-agent schedules. Pass `--all` to include schedules targeting existing agents. |
+| `corso schedule inspect <id>`    | Show schedule configuration and run summary.                                           |
+| `corso schedule logs <id>`       | Show recent runs and output for a schedule.                                            |
+| `corso schedule pause <id>`      | Pause an active schedule.                                                              |
+| `corso schedule resume <id>`     | Resume a paused schedule.                                                              |
+| `corso schedule run-once <id>`   | Trigger one immediate run without changing the schedule's cadence.                     |
+| `corso schedule update <id>`     | Update an existing schedule in place.                                                  |
+| `corso schedule delete <id>`     | Permanently delete a schedule.                                                         |
 
 **`schedule create` and `schedule update` flags**:
 
@@ -389,40 +389,40 @@ Manages recurring cron schedules that start a fresh agent on every run. Run work
 | `--no-expires-in`         | `update`           | Clear the expiration time.                                                            |
 
 ```bash
-paseo schedule create --every 30m --name overnight-refactor --provider codex/gpt-5.4 --cwd ~/dev/my-app --max-runs 16 --expires-in 10h "Continue the refactor."
-paseo schedule create --cron "0 9 * * 1-5" --timezone America/New_York --no-archive-on-finish --cwd ~/dev/my-app "Triage overnight CI failures."
-paseo schedule update sched_123 --every 10m --no-max-runs
+corso schedule create --every 30m --name overnight-refactor --provider codex/gpt-5.4 --cwd ~/dev/my-app --max-runs 16 --expires-in 10h "Continue the refactor."
+corso schedule create --cron "0 9 * * 1-5" --timezone America/New_York --no-archive-on-finish --cwd ~/dev/my-app "Triage overnight CI failures."
+corso schedule update sched_123 --every 10m --no-max-runs
 ```
 
 :::
 
-:::entry[`paseo heartbeat <create|update|delete>` — Manage agent heartbeats {#paseo-heartbeat}]
-Creates, updates, or deletes recurring cron prompts sent back into the calling agent's own conversation. Requires `PASEO_AGENT_ID` (must run inside a Paseo agent). Heartbeats require a raw five-field `--cron` expression and do not support `--every`.
+:::entry[`corso heartbeat <create|update|delete>` — Manage agent heartbeats {#corso-heartbeat}]
+Creates, updates, or deletes recurring cron prompts sent back into the calling agent's own conversation. Requires `CORSO_AGENT_ID` (must run inside a Corso agent). Heartbeats require a raw five-field `--cron` expression and do not support `--every`.
 
 | Subcommand                        | Flags and behavior                                                                                             |
 | --------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `paseo heartbeat create <prompt>` | `--cron <expr>` (required), `--timezone <iana>`, `--name <name>`, `--max-runs <n>`, `--expires-in <duration>`. |
-| `paseo heartbeat update <id>`     | `--cron <expr>` (required), `--timezone <iana>`. Changes cadence only; target and prompt stay fixed.           |
-| `paseo heartbeat delete <id>`     | Delete a heartbeat owned by the calling agent.                                                                 |
+| `corso heartbeat create <prompt>` | `--cron <expr>` (required), `--timezone <iana>`, `--name <name>`, `--max-runs <n>`, `--expires-in <duration>`. |
+| `corso heartbeat update <id>`     | `--cron <expr>` (required), `--timezone <iana>`. Changes cadence only; target and prompt stay fixed.           |
+| `corso heartbeat delete <id>`     | Delete a heartbeat owned by the calling agent.                                                                 |
 
 ```bash
-paseo heartbeat create --cron "*/20 * * * *" --name build-watch "Check CI status and report blockers."
-paseo heartbeat update hb_123 --cron "*/10 * * * *"
-paseo heartbeat delete hb_123
+corso heartbeat create --cron "*/20 * * * *" --name build-watch "Check CI status and report blockers."
+corso heartbeat update hb_123 --cron "*/10 * * * *"
+corso heartbeat delete hb_123
 ```
 
 :::
 
 ## Daemon and server {#daemon-and-server}
 
-:::entry[`paseo onboard` — Run first-time setup {#paseo-onboard}]
-Runs first-time setup, persists configuration, starts the local daemon (or reloads if already running), and prints pairing instructions. Running bare `paseo` (or `paseo --relay` / `paseo --no-relay`) invokes `paseo onboard`. Running `paseo <directory>` opens Paseo Desktop at that directory instead. Local-only (rejects `--host`).
+:::entry[`corso onboard` — Run first-time setup {#corso-onboard}]
+Runs first-time setup, persists configuration, starts the local daemon (or reloads if already running), and prints pairing instructions. Running bare `corso` (or `corso --relay` / `corso --no-relay`) invokes `corso onboard`. Running `corso <directory>` opens Corso Desktop at that directory instead. Local-only (rejects `--host`).
 
 | Flag                             | Description                                                                                                                                                                                                                          |
 | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `--home <path>`                  | Local daemon home (default `~/.paseo`).                                                                                                                                                                                              |
+| `--home <path>`                  | Local daemon home (default `~/.corso`).                                                                                                                                                                                              |
 | `--listen <listen>`              | Listen target (`host:port`, port, or Unix socket path). Cannot be combined with `--port`.                                                                                                                                            |
-| `--port <port>`                  | TCP port to listen on (default `6767`). Cannot be combined with `--listen`.                                                                                                                                                          |
+| `--port <port>`                  | TCP port to listen on (default `7373`). Cannot be combined with `--listen`.                                                                                                                                                          |
 | `--relay`                        | Enable relay connection without prompting.                                                                                                                                                                                           |
 | `--no-relay`                     | Disable relay connection and skip pairing output.                                                                                                                                                                                    |
 | `--no-mcp`                       | Set legacy `daemon.mcp.enabled` to `false`. Ignored if `daemon.tools.enabled` is explicitly `true` (set `daemon.tools.enabled: false` directly instead). Does not disable the external HTTP MCP server (`daemon.mcpServer.enabled`). |
@@ -431,226 +431,226 @@ Runs first-time setup, persists configuration, starts the local daemon (or reloa
 | `--voice <ask\|enable\|disable>` | Voice feature setup mode (default `ask`; non-TTY defaults to disabled).                                                                                                                                                              |
 
 ```bash
-paseo onboard --port 6767 --no-relay
-paseo ~/dev/my-app
+corso onboard --port 7373 --no-relay
+corso ~/dev/my-app
 ```
 
 :::
 
-:::entry[`paseo daemon <start|run|stop|status|restart|reload|pair|config|set-password>` — Manage the daemon {#paseo-daemon}]
-Controls local and remote Paseo daemons. Root aliases exist for `paseo start`, `paseo status`, `paseo restart`, `paseo reload`, and `paseo pair` (root `paseo run` and `paseo stop` remain agent commands).
+:::entry[`corso daemon <start|run|stop|status|restart|reload|pair|config|set-password>` — Manage the daemon {#corso-daemon}]
+Controls local and remote Corso daemons. Root aliases exist for `corso start`, `corso status`, `corso restart`, `corso reload`, and `corso pair` (root `corso run` and `corso stop` remain agent commands).
 
 | Subcommand                              | Scope             | Flags and behavior                                                                                                                                                                                                                                                               |
 | --------------------------------------- | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `paseo daemon start`                    | Local (`--home`)  | Start a managed background daemon from `config.json`. Ignores inherited daemon-setting env overrides (`PORT`, `PASEO_LISTEN`, relay, voice, web UI). `--timeout <seconds>` sets the readiness deadline (default `600`).                                                          |
-| `paseo daemon run`                      | Local (`--home`)  | Run the daemon in the foreground for deployments, honoring environment overrides such as `PASEO_LISTEN` and `PASEO_RELAY_ENABLED`. Returns `already_running` if a live supervisor owns the home.                                                                                 |
-| `paseo daemon stop`                     | Local or `--host` | Stop the daemon. `--timeout <seconds>` (default `15`), `--force` (local `--home` only; permits forced process-tree cleanup; cannot combine with `--keep-terminals`), `--keep-terminals` (leave terminals running for the next daemon), `--kill-timeout <seconds>` (default `3`). |
-| `paseo daemon status`                   | Local or `--host` | Report local supervisor state, published endpoint, configured listen address, and RPC reachability.                                                                                                                                                                              |
-| `paseo daemon restart`                  | Local or `--host` | Request a replacement worker from the existing supervisor while retaining launch arguments. `--timeout <seconds>` (default `600`), `--kill-terminals` (close terminals instead of preserving them).                                                                              |
-| `paseo daemon reload`                   | Local or `--host` | Validate and apply runtime-safe `config.json` changes without restarting. Reports `appliedPaths`, `restartRequiredPaths`, and `overrideControlledPaths`.                                                                                                                         |
-| `paseo daemon pair`                     | Local or `--host` | Print the pairing QR code, link, and relay connection URI. Fails with `RELAY_DISABLED` when relay is off unless `--relay` is passed.                                                                                                                                             |
-| `paseo daemon config <get\|set\|unset>` | Local (`--home`)  | Read or edit `config.json` and reload if running: `get [path]`, `set <path> <value>` (`--string` prevents JSON parsing), `unset <path>`. Sensitive keys are redacted in `get`.                                                                                                   |
-| `paseo daemon set-password`             | Local (`--home`)  | Set or change the daemon password interactively. Pass `--remove` to clear it.                                                                                                                                                                                                    |
+| `corso daemon start`                    | Local (`--home`)  | Start a managed background daemon from `config.json`. Ignores inherited daemon-setting env overrides (`PORT`, `CORSO_LISTEN`, relay, voice, web UI). `--timeout <seconds>` sets the readiness deadline (default `600`).                                                          |
+| `corso daemon run`                      | Local (`--home`)  | Run the daemon in the foreground for deployments, honoring environment overrides such as `CORSO_LISTEN` and `CORSO_RELAY_ENABLED`. Returns `already_running` if a live supervisor owns the home.                                                                                 |
+| `corso daemon stop`                     | Local or `--host` | Stop the daemon. `--timeout <seconds>` (default `15`), `--force` (local `--home` only; permits forced process-tree cleanup; cannot combine with `--keep-terminals`), `--keep-terminals` (leave terminals running for the next daemon), `--kill-timeout <seconds>` (default `3`). |
+| `corso daemon status`                   | Local or `--host` | Report local supervisor state, published endpoint, configured listen address, and RPC reachability.                                                                                                                                                                              |
+| `corso daemon restart`                  | Local or `--host` | Request a replacement worker from the existing supervisor while retaining launch arguments. `--timeout <seconds>` (default `600`), `--kill-terminals` (close terminals instead of preserving them).                                                                              |
+| `corso daemon reload`                   | Local or `--host` | Validate and apply runtime-safe `config.json` changes without restarting. Reports `appliedPaths`, `restartRequiredPaths`, and `overrideControlledPaths`.                                                                                                                         |
+| `corso daemon pair`                     | Local or `--host` | Print the pairing QR code, link, and relay connection URI. Fails with `RELAY_DISABLED` when relay is off unless `--relay` is passed.                                                                                                                                             |
+| `corso daemon config <get\|set\|unset>` | Local (`--home`)  | Read or edit `config.json` and reload if running: `get [path]`, `set <path> <value>` (`--string` prevents JSON parsing), `unset <path>`. Sensitive keys are redacted in `get`.                                                                                                   |
+| `corso daemon set-password`             | Local (`--home`)  | Set or change the daemon password interactively. Pass `--remove` to clear it.                                                                                                                                                                                                    |
 
 ```bash
-paseo daemon config set daemon.listen 127.0.0.1:6799 --home ~/paseo-test
-paseo daemon start --home ~/paseo-test
-PASEO_LISTEN=127.0.0.1:6799 PASEO_RELAY_ENABLED=false paseo daemon run --home ~/paseo-test
-paseo daemon reload
-paseo daemon restart --kill-terminals
-paseo daemon stop --keep-terminals
-paseo daemon pair --relay
+corso daemon config set daemon.listen 127.0.0.1:6799 --home ~/corso-test
+corso daemon start --home ~/corso-test
+CORSO_LISTEN=127.0.0.1:6799 CORSO_RELAY_ENABLED=false corso daemon run --home ~/corso-test
+corso daemon reload
+corso daemon restart --kill-terminals
+corso daemon stop --keep-terminals
+corso daemon pair --relay
 ```
 
 :::
 
 ## Connected hosts and access {#connected-hosts-and-access}
 
-:::entry[`paseo host <ls|add|inspect|update|enable|disable|rm>` — Manage connected hosts {#paseo-host}]
+:::entry[`corso host <ls|add|inspect|update|enable|disable|rm>` — Manage connected hosts {#corso-host}]
 Manages remote daemon connections saved on the selected daemon. Targets are addressed by `registrationId`, not by label. Credentials are omitted from JSON output.
 
 | Subcommand                             | Flags and behavior                                                                                                                                                                                                                      |
 | -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `paseo host ls`                        | List saved host registrations, including disabled and failed entries.                                                                                                                                                                   |
-| `paseo host add <connection>`          | Save a host connection (TCP/`host:port`, `ws://`/`wss://`, socket/pipe, `ssh://`, or relay/pairing URL). `--label <name>`, `--meta <key=value>` (repeatable).                                                                           |
-| `paseo host inspect <registration-id>` | Show safe connection details, status, and recovery guidance.                                                                                                                                                                            |
-| `paseo host update <registration-id>`  | Update registration fields: `--label <name>`, `--connection <connection>`, `--replace-identity` (accept a changed destination identity), `--meta <key=value>` (repeatable; replaces supplied keys), `--remove-meta <key>` (repeatable). |
-| `paseo host enable <registration-id>`  | Enable a disabled host registration.                                                                                                                                                                                                    |
-| `paseo host disable <registration-id>` | Disable a host registration without removing it.                                                                                                                                                                                        |
-| `paseo host rm <registration-id>`      | Remove a saved registration. Running agents and workspaces on that host continue running.                                                                                                                                               |
+| `corso host ls`                        | List saved host registrations, including disabled and failed entries.                                                                                                                                                                   |
+| `corso host add <connection>`          | Save a host connection (TCP/`host:port`, `ws://`/`wss://`, socket/pipe, `ssh://`, or relay/pairing URL). `--label <name>`, `--meta <key=value>` (repeatable).                                                                           |
+| `corso host inspect <registration-id>` | Show safe connection details, status, and recovery guidance.                                                                                                                                                                            |
+| `corso host update <registration-id>`  | Update registration fields: `--label <name>`, `--connection <connection>`, `--replace-identity` (accept a changed destination identity), `--meta <key=value>` (repeatable; replaces supplied keys), `--remove-meta <key>` (repeatable). |
+| `corso host enable <registration-id>`  | Enable a disabled host registration.                                                                                                                                                                                                    |
+| `corso host disable <registration-id>` | Disable a host registration without removing it.                                                                                                                                                                                        |
+| `corso host rm <registration-id>`      | Remove a saved registration. Running agents and workspaces on that host continue running.                                                                                                                                               |
 
 ```bash
-paseo host add 'ssh://deploy@build-box' --label build-box --meta team=infra
-paseo host ls --json
-paseo host update hst_123 --connection 'ssh://deploy@new-box' --replace-identity
-paseo host rm hst_123
+corso host add 'ssh://deploy@build-box' --label build-box --meta team=infra
+corso host ls --json
+corso host update hst_123 --connection 'ssh://deploy@new-box' --replace-identity
+corso host rm hst_123
 ```
 
 :::
 
-:::entry[`paseo access <status|enable|disable|require-relay-invites|invite|ls|revoke>` — Manage daemon access control {#paseo-access}]
-Turns access control on or off and manages accounts, paired devices, and single-use invitations. Works against a running daemon or directly against `paseo.db` when the local daemon is stopped.
+:::entry[`corso access <status|enable|disable|require-relay-invites|invite|ls|revoke>` — Manage daemon access control {#corso-access}]
+Turns access control on or off and manages accounts, paired devices, and single-use invitations. Works against a running daemon or directly against `corso.db` when the local daemon is stopped.
 
 | Subcommand                           | Flags and behavior                                                                                                                                                                                                                         |
 | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `paseo access status`                | Show whether access control is on, whether the relay requires invitations, and which account you are using.                                                                                                                                |
-| `paseo access enable`                | Require paired devices, invitations, or the daemon password. Also requires invitations over the relay.                                                                                                                                     |
-| `paseo access disable`               | Let direct network clients connect without pairing. Fails while a daemon password is set.                                                                                                                                                  |
-| `paseo access require-relay-invites` | Require invitations over the relay and leave direct connections open. Cannot be undone.                                                                                                                                                    |
-| `paseo access invite`                | Create a single-use invitation. `--account <name>` invites a new person; `--add-device <accountId>` adds a device to an existing account; `--role <collaborator\|owner>` (default `collaborator`); `--expires <duration>` (default `24h`). |
-| `paseo access ls`                    | List accounts, paired devices, and pending invitations.                                                                                                                                                                                    |
-| `paseo access revoke <id>`           | Revoke an account (`acc_`), device (`cred_`), or invitation (`inv_`). Disconnects active sessions immediately.                                                                                                                             |
+| `corso access status`                | Show whether access control is on, whether the relay requires invitations, and which account you are using.                                                                                                                                |
+| `corso access enable`                | Require paired devices, invitations, or the daemon password. Also requires invitations over the relay.                                                                                                                                     |
+| `corso access disable`               | Let direct network clients connect without pairing. Fails while a daemon password is set.                                                                                                                                                  |
+| `corso access require-relay-invites` | Require invitations over the relay and leave direct connections open. Cannot be undone.                                                                                                                                                    |
+| `corso access invite`                | Create a single-use invitation. `--account <name>` invites a new person; `--add-device <accountId>` adds a device to an existing account; `--role <collaborator\|owner>` (default `collaborator`); `--expires <duration>` (default `24h`). |
+| `corso access ls`                    | List accounts, paired devices, and pending invitations.                                                                                                                                                                                    |
+| `corso access revoke <id>`           | Revoke an account (`acc_`), device (`cred_`), or invitation (`inv_`). Disconnects active sessions immediately.                                                                                                                             |
 
 ```bash
-paseo access enable
-paseo access invite --account Alex --role collaborator --expires 1h
-paseo access invite --add-device owner
-paseo access ls
-paseo access revoke cred_123
+corso access enable
+corso access invite --account Alex --role collaborator --expires 1h
+corso access invite --add-device owner
+corso access ls
+corso access revoke cred_123
 ```
 
 :::
 
-:::entry[`paseo permit <ls|allow|deny>` — Manage permission requests {#paseo-permit}]
+:::entry[`corso permit <ls|allow|deny>` — Manage permission requests {#corso-permit}]
 Lists, approves, or denies pending tool-permission requests from agents.
 
 | Subcommand                            | Flags and behavior                                                                                                                                         |
 | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `paseo permit ls`                     | List all pending permission requests across agents.                                                                                                        |
-| `paseo permit allow <agent> [req_id]` | Approve a request. `--all` approves all pending requests for `<agent>`; `--input <json>` passes modified tool input parameters.                            |
-| `paseo permit deny <agent> [req_id]`  | Deny a request. `--all` denies all pending requests for `<agent>`; `--message <msg>` provides a denial reason; `--interrupt` stops the agent after denial. |
+| `corso permit ls`                     | List all pending permission requests across agents.                                                                                                        |
+| `corso permit allow <agent> [req_id]` | Approve a request. `--all` approves all pending requests for `<agent>`; `--input <json>` passes modified tool input parameters.                            |
+| `corso permit deny <agent> [req_id]`  | Deny a request. `--all` denies all pending requests for `<agent>`; `--message <msg>` provides a denial reason; `--interrupt` stops the agent after denial. |
 
 ```bash
-paseo permit ls
-paseo permit allow abc123 --all
-paseo permit deny abc123 req_456 --message "Do not push directly" --interrupt
+corso permit ls
+corso permit allow abc123 --all
+corso permit deny abc123 req_456 --message "Do not push directly" --interrupt
 ```
 
 :::
 
 ## Providers, usage, and plugins {#providers-usage-and-plugins}
 
-:::entry[`paseo provider <ls|models|diagnostic>` — Inspect agent providers {#paseo-provider}]
+:::entry[`corso provider <ls|models|diagnostic>` — Inspect agent providers {#corso-provider}]
 Inspects configured agent providers, available models, and daemon runtime diagnostics.
 
 | Subcommand                             | Flags and behavior                                                                                                               |
 | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `paseo provider ls`                    | List configured providers and availability status.                                                                               |
-| `paseo provider models <provider>`     | List models for a provider. Pass `--thinking` to include thinking option IDs per model.                                          |
-| `paseo provider diagnostic <provider>` | Report configured command, daemon `PATH` and shell, matching binaries, resolved path, version, model count, and provider status. |
+| `corso provider ls`                    | List configured providers and availability status.                                                                               |
+| `corso provider models <provider>`     | List models for a provider. Pass `--thinking` to include thinking option IDs per model.                                          |
+| `corso provider diagnostic <provider>` | Report configured command, daemon `PATH` and shell, matching binaries, resolved path, version, model count, and provider status. |
 
 ```bash
-paseo provider ls
-paseo provider models codex --thinking
-paseo provider diagnostic claude --json
+corso provider ls
+corso provider models codex --thinking
+corso provider diagnostic claude --json
 ```
 
 :::
 
-:::entry[`paseo usage [ls|inspect]` — Show account usage reports {#paseo-usage}]
-Shows account quotas and balances reported by the host's usage sources. Bare `paseo usage` is equivalent to `paseo usage ls`. Uses the host's five-minute cache unless `--refresh` is passed.
+:::entry[`corso usage [ls|inspect]` — Show account usage reports {#corso-usage}]
+Shows account quotas and balances reported by the host's usage sources. Bare `corso usage` is equivalent to `corso usage ls`. Uses the host's five-minute cache unless `--refresh` is passed.
 
 | Subcommand                        | Flags and behavior                                                                                                                                                                          |
 | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `paseo usage ls`                  | List account usage reports. `--agent <id>` selects the account quota associated with that agent (not token consumption); `--refresh` bypasses the cache.                                    |
-| `paseo usage inspect <report-id>` | Show the complete report for an exact opaque Report ID, including reset times, balances, plan details, and login errors. `--refresh` bypasses the cache. Cannot be combined with `--agent`. |
+| `corso usage ls`                  | List account usage reports. `--agent <id>` selects the account quota associated with that agent (not token consumption); `--refresh` bypasses the cache.                                    |
+| `corso usage inspect <report-id>` | Show the complete report for an exact opaque Report ID, including reset times, balances, plan details, and login errors. `--refresh` bypasses the cache. Cannot be combined with `--agent`. |
 
 ```bash
-paseo usage
-paseo usage ls --agent abc123 --refresh
-paseo usage inspect claude:default --json
+corso usage
+corso usage ls --agent abc123 --refresh
+corso usage inspect claude:default --json
 ```
 
 :::
 
-:::entry[`paseo plugin <init|ls|logs|install|update|reload|enable|disable|require|unrequire|remove>` — Manage plugins {#paseo-plugin}]
+:::entry[`corso plugin <init|ls|logs|install|update|reload|enable|disable|require|unrequire|remove>` — Manage plugins {#corso-plugin}]
 Scaffolds and manages trusted, unsandboxed plugins on a daemon. `install` has the alias `add`.
 
 | Subcommand                      | Flags and behavior                                                                                                                                                                                                                                                |
 | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `paseo plugin init <directory>` | Scaffold a typecheckable local plugin. `--id <id>` sets the manifest ID (defaults to directory name); `--server-only` omits client UI files and React dependencies.                                                                                               |
-| `paseo plugin ls [id]`          | List configured plugins (or one plugin by ID) without contacting remote sources.                                                                                                                                                                                  |
-| `paseo plugin logs <id>`        | Show recent daemon-side stdout and stderr for a plugin.                                                                                                                                                                                                           |
-| `paseo plugin install <source>` | Alias `add`. Trust and install from registry (`owner/slug`), local directory (`./plugin`), Git (`git:owner/repo` or URL, optional `:subdir`), or `npm:`. `--id <id>` overrides the runtime ID; `--ref <ref>` pins a Git ref; `--path <path>` sets a subdirectory. |
-| `paseo plugin update [id]`      | Review and apply updates. `--all` checks all plugins; `--check` lists updates without installing; `--yes` applies without prompting; `--ref <ref>` applies a Git ref; `--version <version>` applies an npm version, tag, or range.                                |
-| `paseo plugin reload <id>`      | Stop and restart a plugin, waiting behind queued plugin work.                                                                                                                                                                                                     |
-| `paseo plugin enable <id>`      | Enable a disabled plugin.                                                                                                                                                                                                                                         |
-| `paseo plugin disable <id>`     | Disable a plugin without removing its configuration.                                                                                                                                                                                                              |
-| `paseo plugin require <id>`     | Mark a plugin as required for the daemon to start and stay running. Pass `--offline` to edit local `config.json` directly when the daemon is stopped.                                                                                                             |
-| `paseo plugin unrequire <id>`   | Clear the required flag from a plugin. Pass `--offline` when the local daemon is stopped.                                                                                                                                                                         |
-| `paseo plugin remove <id>`      | Remove a plugin's configuration from the daemon.                                                                                                                                                                                                                  |
+| `corso plugin init <directory>` | Scaffold a typecheckable local plugin. `--id <id>` sets the manifest ID (defaults to directory name); `--server-only` omits client UI files and React dependencies.                                                                                               |
+| `corso plugin ls [id]`          | List configured plugins (or one plugin by ID) without contacting remote sources.                                                                                                                                                                                  |
+| `corso plugin logs <id>`        | Show recent daemon-side stdout and stderr for a plugin.                                                                                                                                                                                                           |
+| `corso plugin install <source>` | Alias `add`. Trust and install from registry (`owner/slug`), local directory (`./plugin`), Git (`git:owner/repo` or URL, optional `:subdir`), or `npm:`. `--id <id>` overrides the runtime ID; `--ref <ref>` pins a Git ref; `--path <path>` sets a subdirectory. |
+| `corso plugin update [id]`      | Review and apply updates. `--all` checks all plugins; `--check` lists updates without installing; `--yes` applies without prompting; `--ref <ref>` applies a Git ref; `--version <version>` applies an npm version, tag, or range.                                |
+| `corso plugin reload <id>`      | Stop and restart a plugin, waiting behind queued plugin work.                                                                                                                                                                                                     |
+| `corso plugin enable <id>`      | Enable a disabled plugin.                                                                                                                                                                                                                                         |
+| `corso plugin disable <id>`     | Disable a plugin without removing its configuration.                                                                                                                                                                                                              |
+| `corso plugin require <id>`     | Mark a plugin as required for the daemon to start and stay running. Pass `--offline` to edit local `config.json` directly when the daemon is stopped.                                                                                                             |
+| `corso plugin unrequire <id>`   | Clear the required flag from a plugin. Pass `--offline` when the local daemon is stopped.                                                                                                                                                                         |
+| `corso plugin remove <id>`      | Remove a plugin's configuration from the daemon.                                                                                                                                                                                                                  |
 
 ```bash
-paseo plugin init ./my-plugin --server-only
-paseo plugin install owner/slug
-paseo plugin update --all --check
-paseo plugin require my-plugin --offline
+corso plugin init ./my-plugin --server-only
+corso plugin install owner/slug
+corso plugin update --all --check
+corso plugin require my-plugin --offline
 ```
 
 :::
 
-:::entry[`paseo auth <ls|login|start|observe|input|cancel|disconnect|revoke>` — Manage plugin authentication sources {#paseo-auth}]
-Signs in to, observes, and disconnects plugin [authentication sources](/docs/reference/plugins#authentication-sources) on the selected host. Independent of agent providers and daemon pairing. Keep the same target and `PASEO_HOME` across a sign-in journey because `PASEO_HOME/cli-client-id` owns attempt observation and input.
+:::entry[`corso auth <ls|login|start|observe|input|cancel|disconnect|revoke>` — Manage plugin authentication sources {#corso-auth}]
+Signs in to, observes, and disconnects plugin [authentication sources](/docs/reference/plugins#authentication-sources) on the selected host. Independent of agent providers and daemon pairing. Keep the same target and `CORSO_HOME` across a sign-in journey because `CORSO_HOME/cli-client-id` owns attempt observation and input.
 
 | Subcommand                          | Flags and behavior                                                                                                                                                                                                             |
 | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `paseo auth ls`                     | List authentication sources, method IDs, status, and any environment variable override (`via: "env_override"`, `envKey`).                                                                                                      |
-| `paseo auth login <source-id>`      | Interactive sign-in. `--method <method-id>` selects a method when more than one exists; `--no-open` keeps browser links closed and sets `isLocalClient: false` for headless or remote clients. Ctrl-C cancels and exits `130`. |
-| `paseo auth start <source-id>`      | Start an attempt asynchronously and return a receipt immediately. `--method <method-id>`.                                                                                                                                      |
-| `paseo auth observe <attempt-id>`   | Return the current attempt snapshot and next commands. Pass `--wait` to wait for completion (returns exit code `2` when a non-interactive caller must supply input; resumes interactive prompts on a human terminal).          |
-| `paseo auth input <attempt-id>`     | Submit prompt input (max 16384 chars; one trailing line ending stripped). `--prompt <prompt-id>` (required), plus either `--file <path>` (UTF-8 file) or `--stdin` (pipe). Never pass secrets as positional arguments.         |
-| `paseo auth cancel <attempt-id>`    | Request cancellation. Reports `cancelled`, `terminal`, or `too_late` (exit code `2` once the host admits a credential save).                                                                                                   |
-| `paseo auth disconnect <source-id>` | Clear the local saved login for `<source-id>`. Existing sessions can keep credentials already issued to them.                                                                                                                  |
-| `paseo auth revoke <source-id>`     | Available when the source supports remote revocation. Revokes remotely before clearing the local login; retains local state if remote revocation fails.                                                                        |
+| `corso auth ls`                     | List authentication sources, method IDs, status, and any environment variable override (`via: "env_override"`, `envKey`).                                                                                                      |
+| `corso auth login <source-id>`      | Interactive sign-in. `--method <method-id>` selects a method when more than one exists; `--no-open` keeps browser links closed and sets `isLocalClient: false` for headless or remote clients. Ctrl-C cancels and exits `130`. |
+| `corso auth start <source-id>`      | Start an attempt asynchronously and return a receipt immediately. `--method <method-id>`.                                                                                                                                      |
+| `corso auth observe <attempt-id>`   | Return the current attempt snapshot and next commands. Pass `--wait` to wait for completion (returns exit code `2` when a non-interactive caller must supply input; resumes interactive prompts on a human terminal).          |
+| `corso auth input <attempt-id>`     | Submit prompt input (max 16384 chars; one trailing line ending stripped). `--prompt <prompt-id>` (required), plus either `--file <path>` (UTF-8 file) or `--stdin` (pipe). Never pass secrets as positional arguments.         |
+| `corso auth cancel <attempt-id>`    | Request cancellation. Reports `cancelled`, `terminal`, or `too_late` (exit code `2` once the host admits a credential save).                                                                                                   |
+| `corso auth disconnect <source-id>` | Clear the local saved login for `<source-id>`. Existing sessions can keep credentials already issued to them.                                                                                                                  |
+| `corso auth revoke <source-id>`     | Available when the source supports remote revocation. Revokes remotely before clearing the local login; retains local state if remote revocation fails.                                                                        |
 
 **Exit codes**: `0` for success or an active one-shot receipt, `1` for a failed, expired, or cancelled attempt or command error, `2` for required non-interactive input or `too_late` cancellation, and `130` for Ctrl-C during observation or method selection.
 
 ```bash
-paseo auth ls
-paseo auth login synthetic-auth --no-open
-paseo auth start <source-id> --method <method-id> --json
-secret-manager read <entry> | paseo auth input <attempt-id> --prompt <prompt-id> --stdin --json
-paseo auth observe <attempt-id> --wait --json
-paseo auth disconnect <source-id>
+corso auth ls
+corso auth login synthetic-auth --no-open
+corso auth start <source-id> --method <method-id> --json
+secret-manager read <entry> | corso auth input <attempt-id> --prompt <prompt-id> --stdin --json
+corso auth observe <attempt-id> --wait --json
+corso auth disconnect <source-id>
 ```
 
 :::
 
-:::entry[`paseo hooks <agent> <event>` — Report terminal agent activity {#paseo-hooks}]
-Reports terminal agent lifecycle events back to the daemon for terminal activity indicators. Reads `PASEO_TERMINAL_ID`, `PASEO_ACTIVITY_TOKEN`, and `PASEO_TERMINAL_ACTIVITY_URL` from the environment (plus optional event JSON on stdin) and exits silently when those variables are unset.
+:::entry[`corso hooks <agent> <event>` — Report terminal agent activity {#corso-hooks}]
+Reports terminal agent lifecycle events back to the daemon for terminal activity indicators. Reads `CORSO_TERMINAL_ID`, `CORSO_ACTIVITY_TOKEN`, and `CORSO_TERMINAL_ACTIVITY_URL` from the environment (plus optional event JSON on stdin) and exits silently when those variables are unset.
 
 ```bash
-paseo hooks claude stop
+corso hooks claude stop
 ```
 
 :::
 
-## Paseo Hub {#hub}
+## Corso Hub {#hub}
 
-:::entry[`paseo hub <login|init|connect|status|disconnect|permissions|projects|export|deploy|run|logout>` — Manage Paseo Hub {#paseo-hub}]
-Authenticates with Paseo Hub, enrolls daemons, manages daemon permissions, and exports, deploys, or runs Hub triggers.
+:::entry[`corso hub <login|init|connect|status|disconnect|permissions|projects|export|deploy|run|logout>` — Manage Corso Hub {#corso-hub}]
+Authenticates with Corso Hub, enrolls daemons, manages daemon permissions, and exports, deploys, or runs Hub triggers.
 
 | Subcommand                                    | Flags and behavior                                                                                                                                                                                                                                       |
 | --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `paseo hub login [origin]`                    | Open the Hub approval page and store an organization-scoped CLI credential under `PASEO_HOME`.                                                                                                                                                           |
-| `paseo hub init`                              | Interactive TTY wizard that signs in, connects the daemon, and writes a starter trigger under `.paseo/triggers/`.                                                                                                                                        |
-| `paseo hub connect [origin]`                  | Enroll the selected daemon with a Hub. `--api-key <secret>`, `--permission <permission...>` (grant daemon permissions during enrollment).                                                                                                                |
-| `paseo hub status`                            | Show the selected daemon's current Hub relationship.                                                                                                                                                                                                     |
-| `paseo hub disconnect`                        | Disconnect the daemon from its Hub. `--force` removes local authority without notifying the Hub.                                                                                                                                                         |
-| `paseo hub permissions <list\|grant\|revoke>` | `list` shows granted daemon permissions; `grant <permission>` and `revoke <permission>` update them (for example `hub.execute`).                                                                                                                         |
-| `paseo hub projects`                          | List legacy projects in the authenticated organization. `--hub <origin>`, `--api-key <secret>`.                                                                                                                                                          |
-| `paseo hub export [directory]`                | Export active Hub triggers as one YAML file per trigger (default directory: `.paseo/triggers`). `--hub <origin>`, `--api-key <secret>`, `--force` (overwrite differing files).                                                                           |
-| `paseo hub deploy`                            | Validate and install `.paseo/triggers/*.yml` from the repository root. `--dry-run` validates without installing; `-p, --project <slug>` deploys a legacy project bundle; `--hub <origin>`, `--api-key <secret>`.                                         |
-| `paseo hub run [trigger] [prompt]`            | Dispatch a `manual.run` trigger. `-i, --input <name=value>` (repeatable), `--prompt-file <path>`, `--actor <name>` (default `paseo-cli`), `--delivery-key <key>` (idempotent retry key), `-p, --project <slug>`, `--hub <origin>`, `--api-key <secret>`. |
-| `paseo hub logout`                            | Remove the stored Hub CLI login. `--disconnect-daemon` also disconnects a daemon on the same Hub; `--force` removes daemon authority without notifying the Hub.                                                                                          |
+| `corso hub login [origin]`                    | Open the Hub approval page and store an organization-scoped CLI credential under `CORSO_HOME`.                                                                                                                                                           |
+| `corso hub init`                              | Interactive TTY wizard that signs in, connects the daemon, and writes a starter trigger under `.corso/triggers/`.                                                                                                                                        |
+| `corso hub connect [origin]`                  | Enroll the selected daemon with a Hub. `--api-key <secret>`, `--permission <permission...>` (grant daemon permissions during enrollment).                                                                                                                |
+| `corso hub status`                            | Show the selected daemon's current Hub relationship.                                                                                                                                                                                                     |
+| `corso hub disconnect`                        | Disconnect the daemon from its Hub. `--force` removes local authority without notifying the Hub.                                                                                                                                                         |
+| `corso hub permissions <list\|grant\|revoke>` | `list` shows granted daemon permissions; `grant <permission>` and `revoke <permission>` update them (for example `hub.execute`).                                                                                                                         |
+| `corso hub projects`                          | List legacy projects in the authenticated organization. `--hub <origin>`, `--api-key <secret>`.                                                                                                                                                          |
+| `corso hub export [directory]`                | Export active Hub triggers as one YAML file per trigger (default directory: `.corso/triggers`). `--hub <origin>`, `--api-key <secret>`, `--force` (overwrite differing files).                                                                           |
+| `corso hub deploy`                            | Validate and install `.corso/triggers/*.yml` from the repository root. `--dry-run` validates without installing; `-p, --project <slug>` deploys a legacy project bundle; `--hub <origin>`, `--api-key <secret>`.                                         |
+| `corso hub run [trigger] [prompt]`            | Dispatch a `manual.run` trigger. `-i, --input <name=value>` (repeatable), `--prompt-file <path>`, `--actor <name>` (default `corso-cli`), `--delivery-key <key>` (idempotent retry key), `-p, --project <slug>`, `--hub <origin>`, `--api-key <secret>`. |
+| `corso hub logout`                            | Remove the stored Hub CLI login. `--disconnect-daemon` also disconnects a daemon on the same Hub; `--force` removes daemon authority without notifying the Hub.                                                                                          |
 
-**Destination and credential precedence**: origin resolves from `[origin]` / `--hub`, then `PASEO_HUB_URL`, then the active stored login, then `https://hub.paseo.sh`. Credentials resolve from `--api-key`, then `PASEO_HUB_API_KEY`, then a stored login matching the exact origin.
+**Destination and credential precedence**: origin resolves from `[origin]` / `--hub`, then `CORSO_HUB_URL`, then the active stored login, then `https://hub.corso.invalid`. Credentials resolve from `--api-key`, then `CORSO_HUB_API_KEY`, then a stored login matching the exact origin.
 
 ```bash
-paseo hub login
-paseo hub connect --permission hub.execute
-paseo hub deploy --dry-run
-paseo hub run deploy -i environment=staging "ship the hotfix"
+corso hub login
+corso hub connect --permission hub.execute
+corso hub deploy --dry-run
+corso hub run deploy -i environment=staging "ship the hotfix"
 ```
 
 :::
@@ -667,7 +667,7 @@ Global options can be placed before or after the command name.
 | `-q, --quiet`                      | `false`    | Minimal output (IDs only).                                                                                                                                    |
 | `--no-headers`                     | `false`    | Omit table header rows.                                                                                                                                       |
 | `--no-color`                       | `false`    | Disable ANSI colors in terminal output.                                                                                                                       |
-| `--host <host>`                    | —          | Explicit daemon endpoint (`host:port`, `ws://`/`wss://`, Unix socket, Windows pipe, `ssh://`, or pairing offer URL). Overrides `PASEO_HOST` and `PASEO_HOME`. |
-| `--home <path>`                    | `~/.paseo` | Local daemon home directory. Overrides `PASEO_HOME` and `PASEO_HOST`.                                                                                         |
+| `--host <host>`                    | —          | Explicit daemon endpoint (`host:port`, `ws://`/`wss://`, Unix socket, Windows pipe, `ssh://`, or pairing offer URL). Overrides `CORSO_HOST` and `CORSO_HOME`. |
+| `--home <path>`                    | `~/.corso` | Local daemon home directory. Overrides `CORSO_HOME` and `CORSO_HOST`.                                                                                         |
 
-Passing both `--home` and `--host`, conflicting duplicates of either flag, or setting both `PASEO_HOME` and `PASEO_HOST` without a CLI flag fails with `TARGET_AMBIGUOUS`. Local-only commands (`onboard`, `start`, `daemon run`, `daemon config`, `daemon set-password`) reject `--host` and ignore `PASEO_HOST`.
+Passing both `--home` and `--host`, conflicting duplicates of either flag, or setting both `CORSO_HOME` and `CORSO_HOST` without a CLI flag fails with `TARGET_AMBIGUOUS`. Local-only commands (`onboard`, `start`, `daemon run`, `daemon config`, `daemon set-password`) reject `--host` and ignore `CORSO_HOST`.

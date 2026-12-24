@@ -8,25 +8,25 @@ const VSCODE_SDK_OPEN_URL = "vscode://vscode-remote/ssh-remote+qa-box/home/user/
 const CURSOR_CANCELLED_URL = "cursor://file/tmp/cancelled.ts";
 const BLOCKED_FILE_URL = "file:///etc/passwd";
 const BLOCKED_MSDT_URL = "ms-msdt:/id%20PCWDiagnostic";
-const BLOCKED_PASEO_PAIR_URL = "paseo://pair#offer=evil-token";
-const INTERNAL_SETTINGS_URL = "paseo://settings/general";
-const INTERNAL_OPEN_PROJECT_URL = "paseo://open-project";
-const INTERNAL_SCHEDULES_URL = "paseo://schedules";
+const BLOCKED_CORSO_PAIR_URL = "corso://pair#offer=evil-token";
+const INTERNAL_SETTINGS_URL = "corso://settings/general";
+const INTERNAL_OPEN_PROJECT_URL = "corso://open-project";
+const INTERNAL_SCHEDULES_URL = "corso://schedules";
 
-export function seedPluginLinks(paseoHome, workspaceId, url, remoteWorkspaceId) {
-  const directory = path.join(paseoHome, "link-plugin");
+export function seedPluginLinks(corsoHome, workspaceId, url, remoteWorkspaceId) {
+  const directory = path.join(corsoHome, "link-plugin");
   fs.mkdirSync(directory, { recursive: true });
   fs.writeFileSync(
-    path.join(directory, "paseo-plugin.json"),
-    JSON.stringify({ id: "link-check", requirements: { paseo: ">=0.8.0" } }),
+    path.join(directory, "corso-plugin.json"),
+    JSON.stringify({ id: "link-check", requirements: { corso: ">=0.8.0" } }),
   );
   fs.writeFileSync(
     path.join(directory, "index.client.tsx"),
     `
 import { useState } from "react";
 import { Linking, View, Text, Pressable } from "react-native";
-import { openExternalUrl } from "@getpaseo/plugin/client";
-import { ExternalLink } from "@getpaseo/plugin/client/ui";
+import { openExternalUrl } from "@corso/plugin/client";
+import { ExternalLink } from "@corso/plugin/client/ui";
 function Links({ navigation }) {
   const [result, setResult] = useState("Ready");
   const [showSandboxEscape, setShowSandboxEscape] = useState(false);
@@ -38,20 +38,20 @@ function Links({ navigation }) {
     {ExternalLink ? <ExternalLink href={${JSON.stringify(url)}}>Documentation link</ExternalLink> : null}
     <Pressable accessibilityRole="button" onPress={() => { window.location.href = ${JSON.stringify(url)}; }}><Text>Navigate cross-origin via location</Text></Pressable>
     <Pressable accessibilityRole="button" onPress={() => { window.location.href = ${JSON.stringify(VSCODE_LOCATION_URL)}; }}><Text>Open vscode via location</Text></Pressable>
-    <Pressable accessibilityRole="button" onPress={() => { window.open(${JSON.stringify(VSCODE_WINDOW_OPEN_URL)}, "paseo-remote-editor"); }}><Text>Open vscode via window.open</Text></Pressable>
+    <Pressable accessibilityRole="button" onPress={() => { window.open(${JSON.stringify(VSCODE_WINDOW_OPEN_URL)}, "corso-remote-editor"); }}><Text>Open vscode via window.open</Text></Pressable>
     <Pressable accessibilityRole="button" onPress={() => openExternalUrl(${JSON.stringify(VSCODE_SDK_OPEN_URL)})}><Text>Open vscode via openExternalUrl</Text></Pressable>
     <Pressable accessibilityRole="button" onPress={() => { window.location.href = ${JSON.stringify(CURSOR_CANCELLED_URL)}; }}><Text>Open cursor via location</Text></Pressable>
     <Pressable accessibilityRole="button" onPress={() => openExternalUrl(${JSON.stringify(INTERNAL_SETTINGS_URL)})}><Text>Open internal settings via openExternalUrl</Text></Pressable>
     <Pressable accessibilityRole="button" onPress={() => { window.open(${JSON.stringify(INTERNAL_OPEN_PROJECT_URL)}, "_blank"); }}><Text>Open internal home via window.open</Text></Pressable>
     <Pressable accessibilityRole="button" onPress={() => { window.location.href = ${JSON.stringify(INTERNAL_SCHEDULES_URL)}; }}><Text>Open internal schedules via location</Text></Pressable>
-    <Pressable accessibilityRole="button" onPress={() => openExternalUrl(${JSON.stringify(BLOCKED_PASEO_PAIR_URL)})}><Text>Open blocked paseo pair via openExternalUrl</Text></Pressable>
-    <Pressable accessibilityRole="button" onPress={() => { window.open(${JSON.stringify(BLOCKED_PASEO_PAIR_URL)}, "_blank"); }}><Text>Open blocked paseo pair via window.open</Text></Pressable>
+    <Pressable accessibilityRole="button" onPress={() => openExternalUrl(${JSON.stringify(BLOCKED_CORSO_PAIR_URL)})}><Text>Open blocked corso pair via openExternalUrl</Text></Pressable>
+    <Pressable accessibilityRole="button" onPress={() => { window.open(${JSON.stringify(BLOCKED_CORSO_PAIR_URL)}, "_blank"); }}><Text>Open blocked corso pair via window.open</Text></Pressable>
     <Pressable accessibilityRole="button" onPress={() => { window.location.href = ${JSON.stringify(BLOCKED_FILE_URL)}; }}><Text>Open blocked file via location</Text></Pressable>
     <Pressable accessibilityRole="button" onPress={() => { window.open(${JSON.stringify(BLOCKED_FILE_URL)}, "_blank"); }}><Text>Open blocked file via window.open</Text></Pressable>
     <Pressable accessibilityRole="button" onPress={() => { window.open(${JSON.stringify(BLOCKED_MSDT_URL)}, "_blank"); }}><Text>Open blocked ms-msdt via window.open</Text></Pressable>
     <Pressable accessibilityRole="button" onPress={() => setShowSandboxEscape(true)}><Text>Trigger sandboxed iframe external link</Text></Pressable>
     {showSandboxEscape ? <iframe title="sandbox-escape" sandbox="allow-scripts" src="data:text/html,${encodeURIComponent('<script>window.location.href="vscode://sandbox/escape";</script>')}" style={{ width: 1, height: 1, border: 0 }} /> : null}
-    {showSandboxEscape ? <iframe title="sandbox-paseo-escape" sandbox="allow-scripts" src="data:text/html,${encodeURIComponent('<script>window.location.href="paseo://settings/general";</script>')}" style={{ width: 1, height: 1, border: 0 }} /> : null}
+    {showSandboxEscape ? <iframe title="sandbox-corso-escape" sandbox="allow-scripts" src="data:text/html,${encodeURIComponent('<script>window.location.href="corso://settings/general";</script>')}" style={{ width: 1, height: 1, border: 0 }} /> : null}
     <Pressable accessibilityRole="button" onPress={() => navigation.openBrowser({ url: ${JSON.stringify(url)}, workspaceId: ${JSON.stringify(remoteWorkspaceId)}, serverId: "plugin-links-remote" })}><Text>Open remote workspace browser</Text></Pressable>
     <Text role="status">{navigation.openBrowser ? "Browser available" : "Browser unavailable"}</Text>
     <Pressable accessibilityRole="button" onPress={() => navigation.openBrowser({ url: ${JSON.stringify(url)}, workspaceId: ${JSON.stringify(workspaceId)} })}><Text>Open workspace browser</Text></Pressable>
@@ -60,7 +60,7 @@ function Links({ navigation }) {
 export default function(client) { client.addSurface("main", Links); client.addSidebarItem({ id: "links", title: "Plugin links QA", icon: "Link", surface: "main" }); return () => {}; }
 `,
   );
-  const configPath = path.join(paseoHome, "config.json");
+  const configPath = path.join(corsoHome, "config.json");
   const config = JSON.parse(fs.readFileSync(configPath, "utf8"));
   config.pluginsEnabled = true;
   config.plugins = { "link-check": { source: "directory", path: directory, enabled: true } };
@@ -80,7 +80,7 @@ export async function runPluginLinksRegression({
   const pluginEntry = page.getByRole("button", { name: "Plugin links QA", exact: true });
   await expect(pluginEntry).toBeVisible({ timeout: 90_000 });
   await page.evaluate((port) => {
-    const key = "@paseo:daemon-registry";
+    const key = "@corso:daemon-registry";
     const registry = JSON.parse(localStorage.getItem(key));
     const endpoint = `127.0.0.1:${port}`;
     const connection = { id: `direct:${endpoint}`, type: "directTcp", endpoint };
@@ -104,7 +104,7 @@ export async function runPluginLinksRegression({
   await clickPluginLink(page, "Open externally");
   await expect(page.getByText("Opened externally", { exact: true })).toBeVisible();
   await page.getByRole("link", { name: "Documentation link", exact: true }).click();
-  // Cross-origin main-window navigation is prevented and opens externally without leaving Paseo.
+  // Cross-origin main-window navigation is prevented and opens externally without leaving Corso.
   await clickLocationLink(page, "Navigate cross-origin via location");
   const expectedWebUrls = [url, url, url, url, url];
   await expectExternalLinkHandoffs({
@@ -157,11 +157,11 @@ async function runCustomProtocolConsentChecks({
 
   await evaluateMain(`
     const electron = process.mainModule.require("electron");
-    globalThis.__paseoTestOriginalShowMessageBox = electron.dialog.showMessageBox.bind(electron.dialog);
-    globalThis.__paseoTestExternalPrompts = [];
+    globalThis.__corsoTestOriginalShowMessageBox = electron.dialog.showMessageBox.bind(electron.dialog);
+    globalThis.__corsoTestExternalPrompts = [];
     electron.dialog.showMessageBox = async (winOrOptions, maybeOptions) => {
       const options = maybeOptions ?? winOrOptions;
-      globalThis.__paseoTestExternalPrompts.push({
+      globalThis.__corsoTestExternalPrompts.push({
         title: options.title,
         message: options.message,
         detail: options.detail,
@@ -183,7 +183,7 @@ async function runCustomProtocolConsentChecks({
     const appOrigin = await page.evaluate(() => window.location.origin);
     await clickLocationLink(page, "Open vscode via location");
     await expect
-      .poll(() => evaluateMain("return globalThis.__paseoTestExternalPrompts.length;"))
+      .poll(() => evaluateMain("return globalThis.__corsoTestExternalPrompts.length;"))
       .toBe(1);
     const afterFirstVscode = [...baseUrls, VSCODE_LOCATION_URL];
     await expectExternalLinkHandoffs({
@@ -205,30 +205,30 @@ async function runCustomProtocolConsentChecks({
       expectedUrls: afterRememberedVscode,
       popups,
     });
-    expect(await evaluateMain("return globalThis.__paseoTestExternalPrompts.length;")).toBe(1);
+    expect(await evaluateMain("return globalThis.__corsoTestExternalPrompts.length;")).toBe(1);
 
     // 3. Cancelled custom scheme prompts once and never reaches the OS.
     await clickLocationLink(page, "Open cursor via location");
     await expect
-      .poll(() => evaluateMain("return globalThis.__paseoTestExternalPrompts.length;"))
+      .poll(() => evaluateMain("return globalThis.__corsoTestExternalPrompts.length;"))
       .toBe(2);
 
-    // 4. Hard-blocked schemes, unroutable paseo://pair, and sandboxed iframes never prompt, navigate, or reach the OS.
-    await clickPluginLink(page, "Open blocked paseo pair via openExternalUrl");
-    await clickPluginLink(page, "Open blocked paseo pair via window.open");
+    // 4. Hard-blocked schemes, unroutable corso://pair, and sandboxed iframes never prompt, navigate, or reach the OS.
+    await clickPluginLink(page, "Open blocked corso pair via openExternalUrl");
+    await clickPluginLink(page, "Open blocked corso pair via window.open");
     await clickLocationLink(page, "Open blocked file via location");
     await clickPluginLink(page, "Open blocked file via window.open");
     await clickPluginLink(page, "Open blocked ms-msdt via window.open");
     await clickPluginLink(page, "Trigger sandboxed iframe external link");
     await page.waitForTimeout(400);
-    expect(await evaluateMain("return globalThis.__paseoTestExternalPrompts.length;")).toBe(2);
+    expect(await evaluateMain("return globalThis.__corsoTestExternalPrompts.length;")).toBe(2);
     await expectExternalLinkHandoffs({
       externalOpenLog,
       expectedUrls: afterRememberedVscode,
       popups,
     });
 
-    // 5. Navigable paseo:// links route in-app via openExternalUrl, window.open, and location without leaving the app origin.
+    // 5. Navigable corso:// links route in-app via openExternalUrl, window.open, and location without leaving the app origin.
     await clickPluginLink(page, "Open internal settings via openExternalUrl");
     await expect(page).toHaveURL(/\/settings\/general$/);
     expect(await page.evaluate(() => window.location.origin)).toBe(appOrigin);
@@ -248,7 +248,7 @@ async function runCustomProtocolConsentChecks({
     await page.goBack();
     await expect(page).toHaveURL(/\/plugin\/link-check\//);
 
-    expect(await evaluateMain("return globalThis.__paseoTestExternalPrompts.length;")).toBe(2);
+    expect(await evaluateMain("return globalThis.__corsoTestExternalPrompts.length;")).toBe(2);
     await expectExternalLinkHandoffs({
       externalOpenLog,
       expectedUrls: afterRememberedVscode,
@@ -272,7 +272,7 @@ async function runCustomProtocolConsentChecks({
 
     await clickPluginLink(page, "Open vscode via openExternalUrl");
     await expect
-      .poll(() => evaluateMain("return globalThis.__paseoTestExternalPrompts.length;"))
+      .poll(() => evaluateMain("return globalThis.__corsoTestExternalPrompts.length;"))
       .toBe(3);
     const afterResetVscode = [...afterRememberedVscode, VSCODE_SDK_OPEN_URL];
     await expectExternalLinkHandoffs({
@@ -281,7 +281,7 @@ async function runCustomProtocolConsentChecks({
       popups,
     });
 
-    const prompts = await evaluateMain("return globalThis.__paseoTestExternalPrompts;");
+    const prompts = await evaluateMain("return globalThis.__corsoTestExternalPrompts;");
     expect(prompts).toHaveLength(3);
     expect(prompts[0]).toMatchObject({
       detail: VSCODE_LOCATION_URL,
@@ -301,15 +301,15 @@ async function runCustomProtocolConsentChecks({
     return prompts;
   } finally {
     await page
-      .evaluate(() => window.paseoDesktop?.opener?.resetAllowedProtocols?.())
+      .evaluate(() => window.corsoDesktop?.opener?.resetAllowedProtocols?.())
       .catch(() => undefined);
     await evaluateMain(`
       const electron = process.mainModule.require("electron");
-      if (globalThis.__paseoTestOriginalShowMessageBox) {
-        electron.dialog.showMessageBox = globalThis.__paseoTestOriginalShowMessageBox;
-        delete globalThis.__paseoTestOriginalShowMessageBox;
+      if (globalThis.__corsoTestOriginalShowMessageBox) {
+        electron.dialog.showMessageBox = globalThis.__corsoTestOriginalShowMessageBox;
+        delete globalThis.__corsoTestOriginalShowMessageBox;
       }
-      delete globalThis.__paseoTestExternalPrompts;
+      delete globalThis.__corsoTestExternalPrompts;
     `);
   }
 }

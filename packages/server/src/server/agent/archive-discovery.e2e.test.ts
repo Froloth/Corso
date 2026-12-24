@@ -6,9 +6,9 @@ import { expect, test } from "vitest";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { z } from "zod";
-import { AgentSnapshotPayloadSchema } from "@getpaseo/protocol/messages";
+import { AgentSnapshotPayloadSchema } from "@corso/protocol/messages";
 import { AgentDiscoveryItemSchema } from "./discovery-projections.js";
-import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestCorsoDaemon } from "../test-utils/corso-daemon.js";
 import { ownerRequest } from "../test-utils/owner-request.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { createTestAgentClients } from "../test-utils/fake-agent-client.js";
@@ -16,7 +16,7 @@ import { CodexAppServerAgentClient } from "./providers/codex-app-server-agent.js
 import { ClaudeAgentClient } from "./providers/claude/agent.js";
 
 // Opt in to the same workflow with the installed providers instead of test clients.
-const real = process.env.PASEO_ARCHIVE_REAL === "1";
+const real = process.env.CORSO_ARCHIVE_REAL === "1";
 const StatusSchema = z.object({ snapshot: AgentSnapshotPayloadSchema });
 const ListSchema = z.object({ agents: z.array(AgentDiscoveryItemSchema) });
 
@@ -25,7 +25,7 @@ test.each(["codex", "claude"] as const)(
   async (provider) => {
     const cwd = await mkdtemp(path.join(os.tmpdir(), "archive-discovery-"));
     const logger = pino({ level: "silent" });
-    const daemon = await createTestPaseoDaemon({
+    const daemon = await createTestCorsoDaemon({
       agentClients: real
         ? {
             [provider]:

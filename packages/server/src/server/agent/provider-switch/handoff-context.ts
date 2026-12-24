@@ -1,4 +1,4 @@
-import type { AgentAttachment } from "@getpaseo/protocol/messages";
+import type { AgentAttachment } from "@corso/protocol/messages";
 import type {
   AgentPromptInput,
   AgentProvider,
@@ -43,7 +43,7 @@ function wrapHandoffContextText(input: {
   cwd?: string | null;
 }): string {
   const header = [
-    `Chat history from this Paseo conversation before switching from ${input.fromProvider} to ${input.toProvider}.`,
+    `Chat history from this Corso conversation before switching from ${input.fromProvider} to ${input.toProvider}.`,
   ];
   const agentTitle = trimMetadata(input.agentTitle);
   const cwd = trimMetadata(input.cwd);

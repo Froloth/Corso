@@ -7,11 +7,11 @@ import { openSettingsSection } from "../../app/e2e/support/helpers/settings";
 
 // Settings > Keyboard Shortcuts is desktop-only (`desktopOnly` in
 // settings-screen.tsx), and the gate reads `getIsElectronRuntime()`, which only
-// checks for `window.paseoDesktop` -- so this belongs in the desktop suite even
+// checks for `window.corsoDesktop` -- so this belongs in the desktop suite even
 // though no `.electron.*` module sits in the surface's import path.
-const SHORTCUTS_ROW = "paseo/shortcuts-dialog.toggle";
-const INTERRUPT_ROW = "paseo/agent.interrupt";
-const JUMP_TO_TAB_ROW = "paseo/workspace.tab.navigate.index";
+const SHORTCUTS_ROW = "corso/shortcuts-dialog.toggle";
+const INTERRUPT_ROW = "corso/agent.interrupt";
+const JUMP_TO_TAB_ROW = "corso/workspace.tab.navigate.index";
 
 function shortcutRow(page: Page, action: string) {
   return page.getByTestId(`shortcut-row-${action}`);
@@ -27,7 +27,7 @@ async function installDesktopBridge(
   platform: "darwin" | "win32" = "darwin",
 ): Promise<void> {
   await page.addInitScript((desktopPlatform) => {
-    window.paseoDesktop = {
+    window.corsoDesktop = {
       platform: desktopPlatform,
       events: { on: () => () => {} },
       invoke: async (command: string) => {
@@ -210,8 +210,8 @@ for (const { platform, keys, label, firstCombo, secondCombo } of [
     page,
   }) => {
     await openShortcutsSettings(page, platform);
-    await clearShortcut(page, "Archive workspace", "paseo/workspace.archive");
-    await captureShortcut(page, "Interrupt agent", "paseo/agent.interrupt", keys);
+    await clearShortcut(page, "Archive workspace", "corso/workspace.archive");
+    await captureShortcut(page, "Interrupt agent", "corso/agent.interrupt", keys);
     await expectInterruptShortcut(page, label);
     await finishInterruptCapture(page, "Done");
     await expectInterruptShortcut(page, label);
@@ -288,7 +288,7 @@ async function completeNumberShortcut(page: Page, action: string) {
 
 for (const { label, action } of [
   { label: "Jump to tab", action: JUMP_TO_TAB_ROW },
-  { label: "Jump to workspace", action: "paseo/workspace.navigate.index" },
+  { label: "Jump to workspace", action: "corso/workspace.navigate.index" },
 ]) {
   test(`${label} requires a final number before a recorded shortcut can be saved`, async ({
     page,

@@ -1,0 +1,1 @@
+{ "id": "hermes-provider", "requirements": { "corso": ">=0.17.3" } }

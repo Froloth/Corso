@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
-import type { PluginListing } from "@getpaseo/protocol/plugin-registry";
+import type { PluginListing } from "@corso/protocol/plugin-registry";
 import { Button } from "@/components/ui/button";
 import { usePluginActivity } from "./host-copy";
 import { PluginHostMenu } from "./host-menu";

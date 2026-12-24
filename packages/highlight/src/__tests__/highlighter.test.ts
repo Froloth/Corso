@@ -36,7 +36,7 @@ const RUBY_FILE_NAMES = [
 ];
 
 describe("language lookup", () => {
-  it("lists the extensions it highlights, Paseo's aliases included", () => {
+  it("lists the extensions it highlights, Corso's aliases included", () => {
     const extensions = getSupportedExtensions();
 
     expect(extensions).toEqual(expect.arrayContaining(["ts", "tsx", "rs", "rake", "conf", "tf"]));
@@ -63,7 +63,7 @@ describe("language lookup", () => {
     ["config/service.conf", "a.ini", "[db]\nhost = localhost"],
     ["paper.sty", "a.tex", "\\usepackage{x} % c"],
     ["article.cls", "a.tex", "\\usepackage{x} % c"],
-    ["app/CMakeLists.txt", "a.cmake", "project(Paseo) # c"],
+    ["app/CMakeLists.txt", "a.cmake", "project(Corso) # c"],
     ["docker/DOCKERFILE", "a.dockerfile", "FROM alpine"],
     ["src/Makefile", "a.makefile", "all: build # c"],
     ["GNUmakefile", "a.makefile", "all: build # c"],

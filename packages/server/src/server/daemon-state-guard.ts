@@ -4,34 +4,34 @@ import {
   isPathInsideRoot,
   normalizePathForIdentity,
 } from "../utils/path.js";
-import { resolvePaseoWorktreesBaseRoot } from "../utils/worktree.js";
+import { resolveCorsoWorktreesBaseRoot } from "../utils/worktree.js";
 import { expandUserPath, resolvePathFromBase } from "./path-utils.js";
 
-export const DAEMON_STATE_ACCESS_MESSAGE = "Access to Paseo daemon state is not allowed";
+export const DAEMON_STATE_ACCESS_MESSAGE = "Access to Corso daemon state is not allowed";
 
 /**
- * Directories under `$PASEO_HOME` that hold user content clients read back:
+ * Directories under `$CORSO_HOME` that hold user content clients read back:
  * pasted uploads, provider image outputs, desktop composer attachments,
- * agent-written plans that users open from chat links, and Paseo-managed
+ * agent-written plans that users open from chat links, and Corso-managed
  * projectless workspace directories.
  * The managed worktrees root is added separately because it is configurable.
  */
 const USER_CONTENT_DIRECTORIES = [
   "uploads",
-  "paseo-attachments",
+  "corso-attachments",
   "desktop-attachments",
   "plans",
   "workspaces",
 ];
 
 /**
- * Top-level secret directories under `$PASEO_HOME` refused for every client,
+ * Top-level secret directories under `$CORSO_HOME` refused for every client,
  * including owners (e.g. terminal-worker holds per-worker secrets and sockets).
  */
 const SECRET_TOP_LEVEL_DIRECTORIES = new Set(["terminal-worker"]);
 
 /**
- * Top-level secret files under `$PASEO_HOME` refused for every client,
+ * Top-level secret files under `$CORSO_HOME` refused for every client,
  * including owners. Stripping one optional leading dot and matching `<prefix>`
  * or `<prefix>.` covers atomic temporary files (`.daemon-keypair.json.<pid>.<id>`,
  * `local-credential.<id>.tmp`) and quarantine copies (`hub-relationship.invalid-*.json`).
@@ -58,8 +58,8 @@ function isBlanketBannedSecret(relativeToHome: string): boolean {
 }
 
 export interface DaemonStateGuardOptions {
-  paseoHome: string;
-  /** The configured worktrees root, absolute or relative to `paseoHome`. */
+  corsoHome: string;
+  /** The configured worktrees root, absolute or relative to `corsoHome`. */
   worktreesRoot?: string;
   /**
    * Whether the caller has owner-level daemon authority (`daemon.manage` and
@@ -70,7 +70,7 @@ export interface DaemonStateGuardOptions {
 }
 
 /**
- * Protects daemon state and secrets under `$PASEO_HOME` from client file
+ * Protects daemon state and secrets under `$CORSO_HOME` from client file
  * operations.
  *
  * - Secret files and directories (credentials, keys, host links, terminal
@@ -80,21 +80,21 @@ export interface DaemonStateGuardOptions {
  *   refused for scoped principals, except for the managed worktrees root and
  *   user-content directories.
  * - Paths are compared after `..` and symlinks resolve, so a link from a
- *   workspace into `$PASEO_HOME` follows the same rule.
+ *   workspace into `$CORSO_HOME` follows the same rule.
  */
 export class DaemonStateGuard {
-  private readonly paseoHome: string;
+  private readonly corsoHome: string;
   private readonly readableRoots: string[];
   private readonly canAccessDaemonState: () => boolean;
 
   constructor(options: DaemonStateGuardOptions) {
-    this.paseoHome = path.resolve(options.paseoHome);
+    this.corsoHome = path.resolve(options.corsoHome);
     this.readableRoots = [
-      resolvePaseoWorktreesBaseRoot({
-        paseoHome: this.paseoHome,
+      resolveCorsoWorktreesBaseRoot({
+        corsoHome: this.corsoHome,
         worktreesRoot: options.worktreesRoot,
       }),
-      ...USER_CONTENT_DIRECTORIES.map((name) => path.join(this.paseoHome, name)),
+      ...USER_CONTENT_DIRECTORIES.map((name) => path.join(this.corsoHome, name)),
     ];
     this.canAccessDaemonState = options.canAccessDaemonState ?? (() => false);
   }
@@ -108,7 +108,7 @@ export class DaemonStateGuard {
 
   private isDaemonState(requested: string): boolean {
     // Directories can be created after the daemon starts, so resolve them per check.
-    const home = normalizePathForIdentity(this.paseoHome);
+    const home = normalizePathForIdentity(this.corsoHome);
     const target = normalizePathForIdentity(requested);
     const relative = getRelativePathInsideRoot(home, target);
     if (relative === null) return false;

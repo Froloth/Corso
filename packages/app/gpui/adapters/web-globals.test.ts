@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { decodeOfferFragmentPayload } from "@getpaseo/protocol/connection-offer";
+import { decodeOfferFragmentPayload } from "@corso/protocol/connection-offer";
 
 // GPUI's V8 runtime has no atob or btoa. Remove them, load the adapter, and
 // compare it with the platform's own implementation.
@@ -23,7 +23,7 @@ test("pairing links decode where the runtime has no atob", () => {
     v: 2,
     serverId: "srv_1",
     daemonPublicKeyB64: "a2V5",
-    relay: { endpoint: "relay.paseo.sh:443" },
+    relay: { endpoint: "relay.corso.invalid:443" },
   };
   const encoded = Buffer.from(JSON.stringify(offer)).toString("base64url");
   expect(globalThis.atob).not.toBe(nativeAtob);

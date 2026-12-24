@@ -6,7 +6,7 @@ import type {
   CheckoutPrMergeMethod,
   CheckoutStatusResponse,
   PullRequestMergeable,
-} from "@getpaseo/protocol/messages";
+} from "@corso/protocol/messages";
 
 import type { MergeCapability } from "./merge-capability";
 
@@ -113,18 +113,18 @@ function canMergeIntoLegacyLocalBase(currentBranch: string, baseRef: string): bo
 export type GitUpstreamState = NonNullable<CheckoutStatusPayload["upstreamState"]>;
 
 export function readUpstreamState(
-  status: Pick<CheckoutStatusPayload, "upstreamState" | "aheadOfOrigin" | "isPaseoOwnedWorktree">,
+  status: Pick<CheckoutStatusPayload, "upstreamState" | "aheadOfOrigin" | "isCorsoOwnedWorktree">,
 ): GitUpstreamState {
   if (status.upstreamState !== undefined) {
     return status.upstreamState;
   }
   // COMPAT(checkoutUpstreamState): added in v0.17.4, remove after 2027-05-23 once the daemon
   // floor reports upstreamState. Older daemons send a null upstream for both a never-pushed and
-  // a deleted remote branch. Only a Paseo worktree's null was trusted as never pushed.
+  // a deleted remote branch. Only a Corso worktree's null was trusted as never pushed.
   if (status.aheadOfOrigin !== null) {
     return "tracked";
   }
-  return status.isPaseoOwnedWorktree ? "none" : "unknown";
+  return status.isCorsoOwnedWorktree ? "none" : "unknown";
 }
 
 export interface SyncRemotes {
@@ -143,7 +143,7 @@ export function readSyncRemotes(
     | "firstPushRemote"
     | "upstreamState"
     | "aheadOfOrigin"
-    | "isPaseoOwnedWorktree"
+    | "isCorsoOwnedWorktree"
   >,
 ): SyncRemotes {
   if (status.pullRemote !== undefined && status.pushRemote !== undefined) {
@@ -151,10 +151,10 @@ export function readSyncRemotes(
   }
   // COMPAT(checkoutSyncRemotes): added in v0.17.5, remove after 2027-05-24 once the daemon floor
   // reports pullRemote and pushRemote. Older daemons pull and push only in checkouts that have
-  // origin. They make a first push from a Paseo worktree, and from a regular checkout only where
+  // origin. They make a first push from a Corso worktree, and from a regular checkout only where
   // they report firstPushRemote.
   const isFirstPush = readUpstreamState(status) === "none";
-  const canFirstPush = status.isPaseoOwnedWorktree || (status.firstPushRemote ?? null) !== null;
+  const canFirstPush = status.isCorsoOwnedWorktree || (status.firstPushRemote ?? null) !== null;
   return {
     hasPullRemote: status.hasRemote,
     hasPushRemote: status.hasRemote && (!isFirstPush || canFirstPush),
@@ -177,7 +177,7 @@ export interface BuildGitActionsInput extends SyncRemotes {
   pullRequestMergeable: PullRequestMergeable;
   mergeCapability: MergeCapability | null;
   upstream: GitUpstreamState;
-  isPaseoOwnedWorktree: boolean;
+  isCorsoOwnedWorktree: boolean;
   isOnBaseBranch: boolean;
   canMergeLocally: boolean;
   hasUncommittedChanges: boolean;
@@ -471,9 +471,9 @@ function getPrimaryActionId(input: BuildGitActionsInput): GitActionId | null {
     return "pr";
   }
 
-  // Only Paseo-owned worktrees get Archive as a fallback primary action.
+  // Only Corso-owned worktrees get Archive as a fallback primary action.
   // Regular Git checkouts should not show the destructive archive CTA by default.
-  if (input.isPaseoOwnedWorktree) {
+  if (input.isCorsoOwnedWorktree) {
     return "archive-workspace";
   }
 
@@ -651,10 +651,10 @@ function hasPushableCommits(input: BuildGitActionsInput): boolean {
     case "gone":
     case "unknown":
       // The branch has an upstream that is deleted or unreadable, so nothing counts the commits
-      // left to send. Paseo worktrees publish whenever the branch is ahead of its base, for
+      // left to send. Corso worktrees publish whenever the branch is ahead of its base, for
       // example after a merged PR. Regular checkouts do not: Push would re-create a branch that
       // was deleted.
-      return input.isPaseoOwnedWorktree && input.aheadCount > 0;
+      return input.isCorsoOwnedWorktree && input.aheadCount > 0;
   }
 }
 

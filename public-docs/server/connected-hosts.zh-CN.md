@@ -1,57 +1,57 @@
 ---
 title: 互联主机
-description: 在本地 daemon 上注册远程 Paseo daemon，使 Agent、SDK 客户端和插件能够跨机器执行任务。
+description: 在本地 daemon 上注册远程 Corso daemon，使 Agent、SDK 客户端和插件能够跨机器执行任务。
 nav: 互联主机
 ---
 
 # 互联主机 {#connected-hosts}
 
-互联主机让一台 Paseo daemon（daemon A）与另一台 Paseo daemon（daemon B）保持持久连接。连接到 daemon A 的 Agent、CLI 命令、使用 [`client.hosts`](/docs/reference/sdk#clienthosts) 的 SDK 客户端以及使用[插件 API](/docs/reference/plugins) 的服务端插件可以在 daemon B 上创建工作区、启动 Agent 会话并订阅远程活动，无需在每个调用方单独保存每台机器的凭据。
+互联主机让一台 Corso daemon（daemon A）与另一台 Corso daemon（daemon B）保持持久连接。连接到 daemon A 的 Agent、CLI 命令、使用 [`client.hosts`](/docs/reference/sdk#clienthosts) 的 SDK 客户端以及使用[插件 API](/docs/reference/plugins) 的服务端插件可以在 daemon B 上创建工作区、启动 Agent 会话并订阅远程活动，无需在每个调用方单独保存每台机器的凭据。
 
-已保存的互联主机归存储它们的 daemon 所有，保存在 `$PASEO_HOME/hosts.json` 中（POSIX 系统下权限为 `0600`）。该列表与 Paseo 桌面端或移动应用中保存的客户端主机配置相互独立。
+已保存的互联主机归存储它们的 daemon 所有，保存在 `$CORSO_HOME/hosts.json` 中（POSIX 系统下权限为 `0600`）。该列表与 Corso 桌面端或移动应用中保存的客户端主机配置相互独立。
 
 ## 注册互联主机 {#register-a-connected-host}
 
-使用 `paseo host add` 添加一台远程 daemon：
+使用 `corso host add` 添加一台远程 daemon：
 
 ```bash
-paseo host add ssh://dev@buildbox --label "Build box"
+corso host add ssh://dev@buildbox --label "Build box"
 ```
 
 通过可重复传入的 `--meta key=value` 附加用于筛选的元数据，例如架构或环境：
 
 ```bash
-paseo host add ssh://dev@gpu-box --label "GPU box" --meta gpu=a100 --meta region=eu
+corso host add ssh://dev@gpu-box --label "GPU box" --meta gpu=a100 --meta region=eu
 ```
 
 ### 支持的连接目标 {#supported-connection-targets}
 
-daemon A 可以通过任意标准 Paseo daemon 端点连接到 daemon B：
+daemon A 可以通过任意标准 Corso daemon 端点连接到 daemon B：
 
 | 目标格式                   | 示例                                             |
 | -------------------------- | ------------------------------------------------ |
-| `host:port`                | `100.64.0.12:6767`                               |
-| `tcp://`                   | `tcp://100.64.0.12:6767`                         |
-| `ws://` 或 `wss://`        | `wss://paseo.example.com/ws`                     |
-| Unix 套接字 / Windows 管道 | `/run/paseo/daemon.sock` 或 `\\.\pipe\paseo`     |
-| `ssh://`                   | `ssh://dev@buildbox:2222?daemonPort=6767`        |
-| `relay://`                 | `relay://...`（来自 `paseo daemon pair --json`） |
-| 配对 URL                   | `https://app.paseo.sh/#offer=...`                |
+| `host:port`                | `100.64.0.12:7373`                               |
+| `tcp://`                   | `tcp://100.64.0.12:7373`                         |
+| `ws://` 或 `wss://`        | `wss://corso.example.com/ws`                     |
+| Unix 套接字 / Windows 管道 | `/run/corso/daemon.sock` 或 `\\.\pipe\corso`     |
+| `ssh://`                   | `ssh://dev@buildbox:2222?daemonPort=7373`        |
+| `relay://`                 | `relay://...`（来自 `corso daemon pair --json`） |
+| 配对 URL                   | `https://app.corso.invalid/#offer=...`                |
 
-连接 URI 中提供的凭据会保存在 `$PASEO_HOME/hosts.json` 中，读取 API 永远不会返回它们。备份 daemon 状态或收集诊断信息时，请保持 `$PASEO_HOME/hosts.json` 私密。
+连接 URI 中提供的凭据会保存在 `$CORSO_HOME/hosts.json` 中，读取 API 永远不会返回它们。备份 daemon 状态或收集诊断信息时，请保持 `$CORSO_HOME/hosts.json` 私密。
 
 ## 管理已保存的主机 {#manage-saved-hosts}
 
-每条注册记录在 daemon B 可达之前就会获得一个稳定的 `registrationId`（`hst_<uuid>`）。[`paseo host`](/docs/reference/cli#paseo-host) 管理命令使用 `registrationId`，而路由 API 或 Agent 调用使用连接后学到的目标 `serverId`。
+每条注册记录在 daemon B 可达之前就会获得一个稳定的 `registrationId`（`hst_<uuid>`）。[`corso host`](/docs/reference/cli#corso-host) 管理命令使用 `registrationId`，而路由 API 或 Agent 调用使用连接后学到的目标 `serverId`。
 
 ```bash
-paseo host ls
-paseo host inspect hst_...
-paseo host disable hst_...
-paseo host enable hst_...
-paseo host update hst_... --label "Primary build box" --meta tier=fast
-paseo host update hst_... --remove-meta tier
-paseo host rm hst_...
+corso host ls
+corso host inspect hst_...
+corso host disable hst_...
+corso host enable hst_...
+corso host update hst_... --label "Primary build box" --meta tier=fast
+corso host update hst_... --remove-meta tier
+corso host rm hst_...
 ```
 
 移除主机会终止路由到该主机的活动订阅，并通知已订阅的 Agent 该主机不可用。禁用主机会关闭连接，同时保留注册记录和禁用状态。
@@ -64,12 +64,12 @@ paseo host rm hst_...
 
 - `self_host`：目标解析到了 daemon A 自身。
 - `duplicate_host`：daemon A 上的另一条注册记录已经固定了同一个 `serverId`。
-- `server_id_mismatch`：目标返回的 `serverId` 与已固定的值不同（例如在 daemon B 上重新安装或重置了 Paseo）。
+- `server_id_mismatch`：目标返回的 `serverId` 与已固定的值不同（例如在 daemon B 上重新安装或重置了 Corso）。
 
 如果你有意重置了 daemon B 并希望接受新身份，请带上 `--replace-identity` 更新该注册记录：
 
 ```bash
-paseo host update hst_... --connection ssh://dev@buildbox --replace-identity
+corso host update hst_... --connection ssh://dev@buildbox --replace-identity
 ```
 
 临时网络中断和 SSH 错误（例如 SSH agent 未解锁或主机暂时不可达）会使主机保持 `offline` 状态，并按带上限的退避策略自动重试。
@@ -91,7 +91,7 @@ paseo host update hst_... --connection ssh://dev@buildbox --replace-identity
 
 生成的虚拟会话仅拥有两组中同时存在的权限。如果父级凭据的权限发生变更或被撤销，daemon B 会关闭现有的虚拟通道，使后续重连按最新权限重新准入。
 
-在 daemon A 上，在 Paseo 的[访问与权限](/docs/server/access-and-permissions)模型下，修改主机标签以及启用或禁用注册记录需要 `tunnel.manage` 权限，修改归属其他创建者的连接目标或元数据需要原创建者身份或 `access.manage` 权限。
+在 daemon A 上，在 Corso 的[访问与权限](/docs/server/access-and-permissions)模型下，修改主机标签以及启用或禁用注册记录需要 `tunnel.manage` 权限，修改归属其他创建者的连接目标或元数据需要原创建者身份或 `access.manage` 权限。
 
 ## 跨主机委派任务 {#delegating-work-across-hosts}
 

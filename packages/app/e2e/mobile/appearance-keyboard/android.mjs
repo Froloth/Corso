@@ -6,7 +6,7 @@ import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 
-const [, , session, metroUrl, serverId, appId = "sh.paseo.debug"] = process.argv;
+const [, , session, metroUrl, serverId, appId = "dev.bbdyno.corso.debug"] = process.argv;
 assert(
   session && metroUrl && serverId,
   "Pass the agent-device session, Metro URL and connected host ID",
@@ -77,9 +77,9 @@ ad("cdp", "target", "select", targets[0].split(/\s+/)[0]);
 
 try {
   evaluate(`(${reactNative}).Keyboard.dismiss()`);
-  ad("open", appId, "paseo://settings", "--platform", "android", "--no-test-ime");
+  ad("open", appId, "corso://settings", "--platform", "android", "--no-test-ime");
   ad("wait", "text", "Appearance", "5000");
-  ad("open", appId, "paseo://settings/appearance", "--platform", "android", "--no-test-ime");
+  ad("open", appId, "corso://settings/appearance", "--platform", "android", "--no-test-ime");
   ad("wait", "text", "Code size", "5000");
   const snapshot = JSON.parse(ad("snapshot", "-i", "--json"));
   const numericFields = snapshot.data.nodes.filter(
@@ -103,7 +103,7 @@ try {
   console.log("PASS: focusing Code size reveals the whole field above the keyboard");
 
   evaluate(`(${reactNative}).Keyboard.dismiss()`);
-  ad("open", appId, "paseo://plugins", "--platform", "android", "--no-test-ime");
+  ad("open", appId, "corso://plugins", "--platform", "android", "--no-test-ime");
   // The source field lives in the Install from source sheet, behind the page's menu.
   ad("wait", 'label="More plugin actions"', "5000");
   ad("press", 'label="More plugin actions"');

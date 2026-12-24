@@ -2,14 +2,14 @@ import type {
   McpServerApproval,
   McpServerCredential,
   McpServerStatus,
-} from "@getpaseo/protocol/messages";
+} from "@corso/protocol/messages";
 
 export function fakeStatus(overrides: Partial<McpServerStatus> = {}): McpServerStatus {
   return {
     enabled: true,
     tunnel: null,
     publicUrl: null,
-    mcpUrls: ["http://127.0.0.1:6767/mcp"],
+    mcpUrls: ["http://127.0.0.1:7373/mcp"],
     auth: { bearerTokens: true, oauth: false, defaultPermissions: [] },
     ...overrides,
   };
@@ -28,7 +28,7 @@ export function fakeTunnelStatus(
       detail: null,
       error: null,
     },
-    mcpUrls: [`${url}/mcp`, "http://127.0.0.1:6767/mcp"],
+    mcpUrls: [`${url}/mcp`, "http://127.0.0.1:7373/mcp"],
   });
 }
 

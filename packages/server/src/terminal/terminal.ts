@@ -17,13 +17,13 @@ import {
   isWindowsCommandScript,
   windowsCommandLine,
   windowsCommandShell,
-} from "@getpaseo/plugin/internal/windows-command";
-import { createExternalProcessEnv } from "../server/paseo-env.js";
+} from "@corso/plugin/internal/windows-command";
+import { createExternalProcessEnv } from "../server/corso-env.js";
 import {
   resolveExternalProcessPath,
-  resolvePaseoCliBinDir,
-  resolvePaseoCliExecutablePath,
-} from "./paseo-cli-path.js";
+  resolveCorsoCliBinDir,
+  resolveCorsoCliExecutablePath,
+} from "./corso-cli-path.js";
 import { writePrivateFileAtomicSync } from "../server/private-files.js";
 import {
   findExecutable,
@@ -41,10 +41,10 @@ import {
   type CaptureTerminalLinesResult,
 } from "./terminal-capture.js";
 import type { TerminalReplayOptions, TerminalReplayMetadata } from "./terminal-replay.js";
-import type { TerminalDefaultColors } from "@getpaseo/protocol/messages";
+import type { TerminalDefaultColors } from "@corso/protocol/messages";
 import { TerminalActivityTracker } from "./activity/terminal-activity-tracker.js";
 import { resolveDefaultTerminalShell } from "./default-terminal-shell.js";
-import type { TerminalActivity, TerminalActivityState } from "@getpaseo/protocol/terminal-activity";
+import type { TerminalActivity, TerminalActivityState } from "@corso/protocol/terminal-activity";
 import { resolveTerminalPalette } from "./terminal-palette.js";
 
 const require = createRequire(import.meta.url);
@@ -144,9 +144,9 @@ export interface CreateTerminalOptions {
   args?: string[];
   // Environment the terminal starts from instead of this process's own. A detached terminal
   // worker outlives the daemon that launched it, so each create carries the controlling
-  // daemon's environment and its resolved Paseo CLI path.
+  // daemon's environment and its resolved Corso CLI path.
   baseEnv?: Record<string, string>;
-  paseoCliPath?: string | null;
+  corsoCliPath?: string | null;
 }
 
 function toTerminalActivity(snapshot: {
@@ -178,8 +178,8 @@ interface BuildTerminalEnvironmentInput {
   defaultColors?: TerminalDefaultColors;
   baseEnv?: Record<string, string>;
   zshShellIntegrationDir?: string;
-  paseoCliBinDir?: string | null;
-  paseoHookCliPath?: string | null;
+  corsoCliBinDir?: string | null;
+  corsoHookCliPath?: string | null;
 }
 
 interface EnsureNodePtySpawnHelperExecutableOptions {
@@ -327,7 +327,7 @@ export async function resolveTerminalSpawnCommand(
   return { command: resolved, args };
 }
 
-export { resolvePaseoCliBinDir, resolvePaseoCliExecutablePath };
+export { resolveCorsoCliBinDir, resolveCorsoCliExecutablePath };
 
 export function resolveZshShellIntegrationDir(): string {
   return fileURLToPath(new URL("./shell-integration/zsh", import.meta.url));
@@ -340,7 +340,7 @@ function resolveZshShellIntegrationRuntimeDir(): string {
   } catch {
     // keep fallback
   }
-  return join(tmpdir(), `${username}-paseo-zsh-${process.pid}`);
+  return join(tmpdir(), `${username}-corso-zsh-${process.pid}`);
 }
 
 function prepareZshShellIntegrationRuntimeDir(sourceDir = resolveZshShellIntegrationDir()): string {
@@ -353,8 +353,8 @@ function prepareZshShellIntegrationRuntimeDir(sourceDir = resolveZshShellIntegra
     readFileSync(join(readableSourceDir, ".zshenv")),
   );
   writePrivateFileAtomicSync(
-    join(runtimeDir, "paseo-integration.zsh"),
-    readFileSync(join(readableSourceDir, "paseo-integration.zsh")),
+    join(runtimeDir, "corso-integration.zsh"),
+    readFileSync(join(readableSourceDir, "corso-integration.zsh")),
   );
   return runtimeDir;
 }
@@ -377,13 +377,13 @@ export function buildTerminalEnvironment(
     input.env,
     terminalOverrides,
   );
-  const envWithAgentHooks = prependPaseoCliToPath(
+  const envWithAgentHooks = prependCorsoCliToPath(
     baseEnv,
-    input.paseoCliBinDir === undefined ? resolvePaseoCliBinDir() : input.paseoCliBinDir,
+    input.corsoCliBinDir === undefined ? resolveCorsoCliBinDir() : input.corsoCliBinDir,
   );
-  const envWithHookCli = injectPaseoHookCli(
+  const envWithHookCli = injectCorsoHookCli(
     envWithAgentHooks,
-    input.paseoHookCliPath === undefined ? resolvePaseoCliExecutablePath() : input.paseoHookCliPath,
+    input.corsoHookCliPath === undefined ? resolveCorsoCliExecutablePath() : input.corsoHookCliPath,
   );
 
   if (basename(input.shell) !== "zsh") {
@@ -393,12 +393,12 @@ export function buildTerminalEnvironment(
   const originalZdotdir = envWithHookCli.ZDOTDIR ?? "";
   return {
     ...envWithHookCli,
-    PASEO_ZSH_ZDOTDIR: originalZdotdir,
+    CORSO_ZSH_ZDOTDIR: originalZdotdir,
     ZDOTDIR: prepareZshShellIntegrationRuntimeDir(input.zshShellIntegrationDir),
   };
 }
 
-function injectPaseoHookCli(
+function injectCorsoHookCli(
   env: Record<string, string>,
   cliPath: string | null,
 ): Record<string, string> {
@@ -408,28 +408,28 @@ function injectPaseoHookCli(
 
   return {
     ...env,
-    PASEO_HOOK_CLI: resolvePath(resolveExternalProcessPath(cliPath)),
+    CORSO_HOOK_CLI: resolvePath(resolveExternalProcessPath(cliPath)),
   };
 }
 
 // The environment and CLI path a terminal starts from: the caller's when it sends them (the
 // daemon controlling a detached worker does), this process's otherwise.
 function resolveTerminalEnvironmentSource(
-  input: Pick<CreateTerminalOptions, "baseEnv" | "paseoCliPath">,
-): Pick<BuildTerminalEnvironmentInput, "baseEnv" | "paseoCliBinDir" | "paseoHookCliPath"> {
+  input: Pick<CreateTerminalOptions, "baseEnv" | "corsoCliPath">,
+): Pick<BuildTerminalEnvironmentInput, "baseEnv" | "corsoCliBinDir" | "corsoHookCliPath"> {
   const source: Pick<
     BuildTerminalEnvironmentInput,
-    "baseEnv" | "paseoCliBinDir" | "paseoHookCliPath"
+    "baseEnv" | "corsoCliBinDir" | "corsoHookCliPath"
   > = {};
   if (input.baseEnv) source.baseEnv = input.baseEnv;
-  if (input.paseoCliPath !== undefined) {
-    source.paseoCliBinDir = input.paseoCliPath ? dirname(input.paseoCliPath) : null;
-    source.paseoHookCliPath = input.paseoCliPath;
+  if (input.corsoCliPath !== undefined) {
+    source.corsoCliBinDir = input.corsoCliPath ? dirname(input.corsoCliPath) : null;
+    source.corsoHookCliPath = input.corsoCliPath;
   }
   return source;
 }
 
-function prependPaseoCliToPath(
+function prependCorsoCliToPath(
   env: Record<string, string>,
   cliBinDir: string | null,
 ): Record<string, string> {
@@ -671,7 +671,7 @@ export async function createTerminal(
     command,
     args = [],
     baseEnv,
-    paseoCliPath,
+    corsoCliPath,
   } = options;
   const resolvedShell = shell ?? resolveDefaultTerminalShell({ env: baseEnv });
 
@@ -714,10 +714,10 @@ export async function createTerminal(
     env: {
       ...env,
       ...activityEnv,
-      PASEO_WORKSPACE_ID: workspaceId,
+      CORSO_WORKSPACE_ID: workspaceId,
     },
     ...(defaultColors ? { defaultColors } : {}),
-    ...resolveTerminalEnvironmentSource({ baseEnv, paseoCliPath }),
+    ...resolveTerminalEnvironmentSource({ baseEnv, corsoCliPath }),
   });
 
   await assertTerminalCommandCanStart({ command, cwd, env: terminalEnv });

@@ -2,9 +2,9 @@ import { useCallback, useEffect, useMemo, useRef, type ReactElement, type RefObj
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { withUnistyles } from "react-native-unistyles";
-import type { PluginAttachmentItem, PluginSerializableIcon } from "@getpaseo/plugin";
+import type { PluginAttachmentItem, PluginSerializableIcon } from "@corso/plugin";
 import type { PluginAttachmentSourceContribution } from "../types";
-import { searchPluginAttachments } from "@getpaseo/plugin/client/host";
+import { searchPluginAttachments } from "@corso/plugin/client/host";
 import type { UserComposerAttachment } from "@/attachments/types";
 import type { AttachmentMenuItem } from "@/composer/input/input";
 import { Combobox, type ComboboxOption } from "@/components/ui/combobox";

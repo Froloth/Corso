@@ -14,7 +14,7 @@ export type DictationStatus =
 export interface UseDictationOptions {
   /** What is being dictated to. Changing it abandons the recording or transcription in flight. */
   targetKey: string;
-  client: import("@getpaseo/client/internal/daemon-client").DaemonClient | null;
+  client: import("@corso/client/internal/daemon-client").DaemonClient | null;
   onTranscript: (text: string, meta: { requestId: string }) => void;
   onPartialTranscript?: (text: string, meta: { requestId: string }) => void;
   onError?: (error: Error) => void;

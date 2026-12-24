@@ -4,7 +4,7 @@ import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import {
   createDaemonTestContext,
-  createTestPaseoDaemon,
+  createTestCorsoDaemon,
   DaemonClient,
 } from "./test-utils/index.js";
 import { createGitFixture } from "../test-utils/git-fixture.js";
@@ -67,7 +67,7 @@ test("inherited literal pathspecs preserve checkout, streamed and commit patches
 test("a rename-only commit returns zero added or deleted lines through the client", async () => {
   const cwd = (await createGitFixture()).dir;
   const git = (...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
-  const daemon = await createTestPaseoDaemon({ agentClients: {} });
+  const daemon = await createTestCorsoDaemon({ agentClients: {} });
   const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
   try {
     writeFileSync(join(cwd, "old.txt"), "same\n");
@@ -116,7 +116,7 @@ test.skipIf(process.platform === "win32")(
       expect.objectContaining({ type: "remove", content: "before" }),
       expect.objectContaining({ type: "add", content: "after" }),
     ]);
-    const daemon = await createTestPaseoDaemon({ agentClients: {} });
+    const daemon = await createTestCorsoDaemon({ agentClients: {} });
     const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
     try {
       git("config", "core.quotepath", "false");
@@ -154,14 +154,14 @@ test.skipIf(process.platform === "win32")(
 
 test("streamed Changes preserves BOM-prefixed paths and highlighted content", async () => {
   const cwd = createTempDirSync("stream-bom-diff-");
-  const daemon = await createTestPaseoDaemon({ agentClients: {} });
+  const daemon = await createTestCorsoDaemon({ agentClients: {} });
   const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
   try {
     execFileSync("git", ["init", "-b", "main"], { cwd });
     writeFileSync(join(cwd, "\uFEFFbom.ts"), "\uFEFFexport const value = 1;\n");
     writeFileSync(join(cwd, "other.txt"), "other edit\n");
     await client.connect();
-    const states: import("@getpaseo/client").DiffState[] = [];
+    const states: import("@corso/client").DiffState[] = [];
     const observation = client.observeDiff({
       cwd,
       base: { kind: "empty" },
@@ -198,7 +198,7 @@ test("checkout refresh from a subdirectory updates a pinned streamed comparison"
   const { mkdirSync } = await import("node:fs");
   const workspace = join(cwd, "workspace");
   const git = (...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
-  const daemon = await createTestPaseoDaemon({ agentClients: {} });
+  const daemon = await createTestCorsoDaemon({ agentClients: {} });
   const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
   try {
     git("init", "-b", "main");
@@ -208,7 +208,7 @@ test("checkout refresh from a subdirectory updates a pinned streamed comparison"
     commitInFreshRepo(git, "base");
     const head = git("rev-parse", "HEAD");
     await client.connect();
-    const states: import("@getpaseo/client").DiffState[] = [];
+    const states: import("@corso/client").DiffState[] = [];
     const observation = client.observeDiff({
       cwd: workspace,
       base: { kind: "empty" },
@@ -252,14 +252,14 @@ test("refreshing a non-Git workspace succeeds while a Git comparison is open", a
   const cwd = (await createGitFixture()).dir;
   const plain = createTempDirSync("stream-refresh-plain-");
   const git = (...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
-  const daemon = await createTestPaseoDaemon({ agentClients: {} });
+  const daemon = await createTestCorsoDaemon({ agentClients: {} });
   const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
   try {
     writeFileSync(join(cwd, "file.txt"), "committed content\n");
     git("add", ".");
     git("-c", "commit.gpgsign=false", "commit", "-m", "base");
     await client.connect();
-    const states: import("@getpaseo/client").DiffState[] = [];
+    const states: import("@corso/client").DiffState[] = [];
     const observation = client.observeDiff({
       cwd,
       base: { kind: "empty" },

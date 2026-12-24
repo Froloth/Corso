@@ -1,13 +1,13 @@
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { ArchivedAgentHead, ArchivedWorkspaceHead } from "@getpaseo/protocol/sync/resources";
+import { ArchivedAgentHead, ArchivedWorkspaceHead } from "@corso/protocol/sync/resources";
 import type {
   SyncCollectionDelta,
   SyncCollectionSnapshot,
   SyncResponsePayload,
   SyncUpdatePayload,
-} from "@getpaseo/protocol/sync/descriptor";
+} from "@corso/protocol/sync/descriptor";
 import type {
   ArchivedAgentHeadItem,
   ArchivedWorkspaceHeadItem,
@@ -47,7 +47,7 @@ import { createArchiveHeads, listArchivedWorkspaces, type ArchiveHeads } from ".
 // sync handler, over the in-memory transport the sync library's own tests use. Workspaces and
 // agents are named by what the user sees: a workspace's title, an agent's title.
 
-const PROJECT_ID = "project-paseo";
+const PROJECT_ID = "project-corso";
 const START = Date.parse("2026-01-01T00:00:00.000Z");
 
 type Kind = "user" | "background";
@@ -171,11 +171,11 @@ export async function archiveHost(
 
   async function open(): Promise<HostState> {
     const database = openDaemonDatabase({
-      path: path.join(home, "paseo.db"),
+      path: path.join(home, "corso.db"),
       modules: [workspaceRegistrySchema, agentStorageSchema],
       logger,
     });
-    const workspaces = createTestWorkspaceRegistry({ paseoHome: home, logger, database });
+    const workspaces = createTestWorkspaceRegistry({ corsoHome: home, logger, database });
     const projects = new FileBackedProjectRegistry(path.join(home, "projects.json"), logger);
     const agents = new AgentStorage(path.join(home, "agents"), logger, { database });
     await Promise.all([workspaces.initialize(), projects.initialize(), agents.initialize()]);
@@ -190,7 +190,7 @@ export async function archiveHost(
       projectId: PROJECT_ID,
       rootPath: home,
       kind: "non_git",
-      displayName: "paseo",
+      displayName: "corso",
       createdAt: at,
       updatedAt: at,
     }),

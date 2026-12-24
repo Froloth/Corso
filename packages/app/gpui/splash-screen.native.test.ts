@@ -8,9 +8,9 @@ import {
   type GpuiDriver,
 } from "./driver-client";
 
-const endpoint = process.env.PASEO_GPUI_TEST_URL;
-const token = process.env.PASEO_GPUI_TEST_TOKEN;
-const splashScene = process.env.PASEO_GPUI_TEST_SCENE === "splash-screen";
+const endpoint = process.env.CORSO_GPUI_TEST_URL;
+const token = process.env.CORSO_GPUI_TEST_TOKEN;
+const splashScene = process.env.CORSO_GPUI_TEST_SCENE === "splash-screen";
 const screenshotDirectory = path.resolve(
   import.meta.dirname,
   "../../../.artifacts/gpui/splash-screen",
@@ -27,7 +27,7 @@ let driver: GpuiDriver;
 
 beforeAll(async () => {
   if (!endpoint || !splashScene) return;
-  if (!token) throw new Error("PASEO_GPUI_TEST_TOKEN is required");
+  if (!token) throw new Error("CORSO_GPUI_TEST_TOKEN is required");
   driver = await connectGpuiDriver({ endpoint, token });
 });
 

@@ -13,7 +13,7 @@ interface ManifestEntry {
   $: Record<string, string>;
 }
 
-const originalFdroidFlag = process.env.PASEO_FDROID_BUILD;
+const originalFdroidFlag = process.env.CORSO_FDROID_BUILD;
 
 async function resolveAndroidMods() {
   const { exp } = await getPrebuildConfigAsync(__dirname, { platforms: ["android"] });
@@ -52,9 +52,9 @@ async function resolveAndroidAppThemeItems(): Promise<Record<string, string>> {
 describe("Android app config", () => {
   afterEach(() => {
     if (originalFdroidFlag === undefined) {
-      delete process.env.PASEO_FDROID_BUILD;
+      delete process.env.CORSO_FDROID_BUILD;
     } else {
-      process.env.PASEO_FDROID_BUILD = originalFdroidFlag;
+      process.env.CORSO_FDROID_BUILD = originalFdroidFlag;
     }
   });
 
@@ -64,7 +64,7 @@ describe("Android app config", () => {
   ])(
     "%s build installs on devices without a camera",
     async (_build, fdroidFlag) => {
-      process.env.PASEO_FDROID_BUILD = fdroidFlag;
+      process.env.CORSO_FDROID_BUILD = fdroidFlag;
       const manifest = (await resolveAndroidMods()).manifest.manifest;
       const permissions = (manifest["uses-permission"] ?? []).map(
         (entry: ManifestEntry) => entry.$["android:name"],
@@ -94,7 +94,7 @@ describe("Android app config", () => {
   ])(
     "%s release enables code and resource shrinking through prebuild",
     async (_build, fdroidFlag) => {
-      process.env.PASEO_FDROID_BUILD = fdroidFlag;
+      process.env.CORSO_FDROID_BUILD = fdroidFlag;
       const android = await resolveAndroidMods();
 
       expect(android.gradleProperties).toEqual(
@@ -120,7 +120,7 @@ it("allows all orientations on iPhone and iPad", async () => {
   const { mkdtemp, rm } = await import("node:fs/promises");
   const { tmpdir } = await import("node:os");
   const { join } = await import("node:path");
-  const root = await mkdtemp(join(tmpdir(), "paseo-ios-config-"));
+  const root = await mkdtemp(join(tmpdir(), "corso-ios-config-"));
   try {
     const { exp } = await getPrebuildConfigAsync(__dirname, { platforms: ["ios"] });
     await compileModsAsync(exp, {
@@ -148,12 +148,12 @@ describe("hardware keyboard scene integration", () => {
   it("installs observation after Expo creates the scene window and is idempotent", () => {
     const {
       configureHardwareKeyboardAppDelegate,
-    } = require("./modules/paseo-hardware-keyboard/app.plugin.js");
+    } = require("./modules/corso-hardware-keyboard/app.plugin.js");
     const source =
       "import Expo\nclass Scene {\n  super.scene(scene, willConnectTo: session, options: connectionOptions)\n}\n";
     const configured = configureHardwareKeyboardAppDelegate(source);
-    expect(configured).toContain("import PaseoHardwareKeyboard");
-    expect(configured).toContain("PaseoHardwareKeyboardWindow.observing(window)");
+    expect(configured).toContain("import CorsoHardwareKeyboard");
+    expect(configured).toContain("CorsoHardwareKeyboardWindow.observing(window)");
     expect(configured.indexOf("super.scene")).toBeLessThan(
       configured.indexOf(".observing(window)"),
     );
@@ -170,9 +170,9 @@ describe("Android Bold text opt-out", () => {
   } = require("./plugins/with-android-ignore-bold-text.js");
   const {
     configureDisplayMetricsActivity,
-  } = require("./modules/paseo-display-metrics/app.plugin.js");
+  } = require("./modules/corso-display-metrics/app.plugin.js");
   const mainActivity = [
-    "package sh.paseo",
+    "package dev.bbdyno.corso",
     "import expo.modules.splashscreen.SplashScreenManager",
     "",
     "import android.os.Build",
@@ -220,7 +220,7 @@ describe("Android Bold text opt-out", () => {
         "override fun onConfigurationChanged(newConfig: android.content.res.Configuration)",
       );
       expect(configured).toContain(
-        "sh.paseo.displaymetrics.PaseoDisplayMetrics.syncWithWindow(this)",
+        "dev.bbdyno.corso.displaymetrics.CorsoDisplayMetrics.syncWithWindow(this)",
       );
       expect(configureIgnoreBoldTextMainActivity(configured)).toBe(configured);
       expect(configureDisplayMetricsActivity(configured)).toBe(configured);
@@ -228,7 +228,7 @@ describe("Android Bold text opt-out", () => {
   });
 
   it("fails the prebuild when the MainActivity template changes shape", () => {
-    expect(() => configureIgnoreBoldTextMainActivity("package sh.paseo\n")).toThrow(
+    expect(() => configureIgnoreBoldTextMainActivity("package dev.bbdyno.corso\n")).toThrow(
       /MainActivity class declaration/,
     );
   });
@@ -257,18 +257,18 @@ describe("app icons", () => {
     const { tmpdir } = await import("node:os");
     const { join, resolve } = await import("node:path");
     const prevCwd = process.cwd();
-    const root = mkdtempSync(join(tmpdir(), "paseo-ios-icons-"));
+    const root = mkdtempSync(join(tmpdir(), "corso-ios-icons-"));
     try {
       symlinkSync(resolve(__dirname, "assets"), join(root, "assets"));
-      mkdirSync(join(root, "ios/Paseo.xcodeproj"), { recursive: true });
-      mkdirSync(join(root, "ios/Paseo"), { recursive: true });
-      writeFileSync(join(root, "ios/Paseo/AppDelegate.swift"), "import Expo\n");
-      writeFileSync(join(root, "ios/Paseo/Paseo-Bridging-Header.h"), "");
+      mkdirSync(join(root, "ios/Corso.xcodeproj"), { recursive: true });
+      mkdirSync(join(root, "ios/Corso"), { recursive: true });
+      writeFileSync(join(root, "ios/Corso/AppDelegate.swift"), "import Expo\n");
+      writeFileSync(join(root, "ios/Corso/Corso-Bridging-Header.h"), "");
       writeFileSync(join(root, "ios/Podfile"), "");
       writeFileSync(join(root, "ios/Podfile.properties.json"), "{}");
 
       const { exp } = await getPrebuildConfigAsync(__dirname, { platforms: ["ios"] });
-      expect(exp.ios?.icon).toBe("./assets/images/Paseo.icon");
+      expect(exp.ios?.icon).toBe("./assets/images/Corso.icon");
       expect(exp.icon).toBe("./assets/images/icon.png");
       exp.mods = { ios: { dangerous: exp.mods.ios.dangerous } };
       process.chdir(root);
@@ -278,7 +278,7 @@ describe("app icons", () => {
         assertMissingModProviders: false,
       });
 
-      const copiedBundle = join(root, "ios/Paseo/Paseo.icon");
+      const copiedBundle = join(root, "ios/Corso/Corso.icon");
       const iconJson = JSON.parse(readFileSync(join(copiedBundle, "icon.json"), "utf8"));
       const layer = iconJson.groups?.[0]?.layers?.[0]?.["image-name"];
       expect(layer).toBe("butterfly.svg");
@@ -296,19 +296,19 @@ describe("app icons", () => {
     const { tmpdir } = await import("node:os");
     const { join, resolve } = await import("node:path");
     const prevCwd = process.cwd();
-    const root = mkdtempSync(join(tmpdir(), "paseo-android-icons-"));
+    const root = mkdtempSync(join(tmpdir(), "corso-android-icons-"));
     try {
       symlinkSync(resolve(__dirname, "assets"), join(root, "assets"));
       mkdirSync(join(root, "android/app/src/main/res/values"), { recursive: true });
-      mkdirSync(join(root, "android/app/src/main/java/sh/paseo"), { recursive: true });
+      mkdirSync(join(root, "android/app/src/main/java/dev/bbdyno/corso"), { recursive: true });
       writeFileSync(
         join(root, "android/app/src/main/res/values/colors.xml"),
         "<resources></resources>\n",
       );
       writeFileSync(join(root, "android/app/proguard-rules.pro"), "");
       writeFileSync(
-        join(root, "android/app/src/main/java/sh/paseo/MainApplication.kt"),
-        "package sh.paseo\nclass MainApplication\n",
+        join(root, "android/app/src/main/java/dev/bbdyno/corso/MainApplication.kt"),
+        "package dev.bbdyno.corso\nclass MainApplication\n",
       );
 
       const { exp } = await getPrebuildConfigAsync(__dirname, { platforms: ["android"] });
@@ -382,7 +382,7 @@ describe("F-Droid shared-root Android autolinking", () => {
 
   const APP_BUILD_GRADLE_TEMPLATE = [
     "android {",
-    '    namespace "sh.paseo"',
+    '    namespace "dev.bbdyno.corso"',
     "    defaultConfig {",
     "        versionCode 21003",
     "    }",
@@ -392,9 +392,9 @@ describe("F-Droid shared-root Android autolinking", () => {
 
   afterEach(() => {
     if (originalFdroidFlag === undefined) {
-      delete process.env.PASEO_FDROID_BUILD;
+      delete process.env.CORSO_FDROID_BUILD;
     } else {
-      process.env.PASEO_FDROID_BUILD = originalFdroidFlag;
+      process.env.CORSO_FDROID_BUILD = originalFdroidFlag;
     }
   });
 
@@ -404,11 +404,11 @@ describe("F-Droid shared-root Android autolinking", () => {
     const { tmpdir } = await import("node:os");
     const { join, resolve } = await import("node:path");
 
-    const workspaceRoot = mkdtempSync(join(tmpdir(), "paseo-fdroid-autolinking-"));
+    const workspaceRoot = mkdtempSync(join(tmpdir(), "corso-fdroid-autolinking-"));
     const appDir = join(workspaceRoot, "packages/app");
     const androidDir = join(appDir, "android");
     mkdirSync(join(androidDir, "app/src/main/res/values"), { recursive: true });
-    mkdirSync(join(androidDir, "app/src/main/java/sh/paseo"), { recursive: true });
+    mkdirSync(join(androidDir, "app/src/main/java/dev/bbdyno/corso"), { recursive: true });
 
     symlinkSync(resolve(__dirname, "../../node_modules"), join(workspaceRoot, "node_modules"));
     symlinkSync(resolve(__dirname, "node_modules"), join(appDir, "node_modules"));
@@ -429,8 +429,8 @@ describe("F-Droid shared-root Android autolinking", () => {
       "<resources></resources>\n",
     );
     writeFileSync(
-      join(androidDir, "app/src/main/java/sh/paseo/MainApplication.kt"),
-      "package sh.paseo\nclass MainApplication\n",
+      join(androidDir, "app/src/main/java/dev/bbdyno/corso/MainApplication.kt"),
+      "package dev.bbdyno.corso\nclass MainApplication\n",
     );
 
     return { workspaceRoot, appDir, androidDir };
@@ -440,9 +440,9 @@ describe("F-Droid shared-root Android autolinking", () => {
     const { execFileSync } = await import("node:child_process");
     const env = { ...process.env };
     if (fdroidFlag === undefined) {
-      delete env.PASEO_FDROID_BUILD;
+      delete env.CORSO_FDROID_BUILD;
     } else {
-      env.PASEO_FDROID_BUILD = fdroidFlag;
+      env.CORSO_FDROID_BUILD = fdroidFlag;
     }
 
     const script = `
@@ -536,7 +536,7 @@ describe("F-Droid shared-root Android autolinking", () => {
       const appBuildGradle = readFileSync(join(androidDir, "app/build.gradle"), "utf8");
       expect(appBuildGradle).toContain("includeInApk = false");
       expect(appBuildGradle).toContain("includeInBundle = false");
-      expect(appBuildGradle).toContain("// Paseo F-Droid single-ABI version codes");
+      expect(appBuildGradle).toContain("// Corso F-Droid single-ABI version codes");
 
       const fdroidResolved = await resolveAndroidAutolinking(androidDir);
       const fdroidModuleNames = fdroidResolved.modules.map((m) => m.packageName).sort();
@@ -581,7 +581,7 @@ describe("F-Droid shared-root Android autolinking", () => {
       );
       const normalAppBuildGradle = readFileSync(join(androidDir, "app/build.gradle"), "utf8");
       expect(normalAppBuildGradle).not.toContain("dependenciesInfo");
-      expect(normalAppBuildGradle).not.toContain("// Paseo F-Droid single-ABI version codes");
+      expect(normalAppBuildGradle).not.toContain("// Corso F-Droid single-ABI version codes");
 
       const afterNormal = await resolveAndroidAutolinking(androidDir);
       expect(afterNormal.modules.map((m) => m.packageName).sort()).toEqual(

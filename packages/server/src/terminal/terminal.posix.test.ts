@@ -1,5 +1,5 @@
 import { expectPaletteColor, readTerminalState } from "./test-utils/terminal-state.js";
-import type { TerminalState } from "@getpaseo/protocol/messages";
+import type { TerminalState } from "@corso/protocol/messages";
 // POSIX-only: node-pty + POSIX shell assertions
 /* eslint-disable max-nested-callbacks */
 import { describe, it, expect, afterEach } from "vitest";
@@ -335,7 +335,7 @@ async function runAtPrompt(session: TerminalSession, command: string): Promise<v
 }
 
 function removeZshShellIntegrationRuntimeDir(): void {
-  rmSync(join(tmpdir(), `${userInfo().username || "unknown"}-paseo-zsh-${process.pid}`), {
+  rmSync(join(tmpdir(), `${userInfo().username || "unknown"}-corso-zsh-${process.pid}`), {
     recursive: true,
     force: true,
   });
@@ -346,28 +346,28 @@ describe.skipIf(isPlatform("win32"))("terminal POSIX-only", () => {
     const resolvedEnv = buildTerminalEnvironment({
       shell: "/bin/zsh",
       env: {
-        HOME: "/tmp/paseo-home",
-        ZDOTDIR: "/tmp/paseo-zdotdir",
+        HOME: "/tmp/corso-home",
+        ZDOTDIR: "/tmp/corso-zdotdir",
       },
     });
 
     expect(resolvedEnv.TERM).toBe("xterm-256color");
     expect(resolvedEnv.TERM_PROGRAM).toBe("kitty");
-    expect(resolvedEnv.PASEO_ZSH_ZDOTDIR).toBe("/tmp/paseo-zdotdir");
+    expect(resolvedEnv.CORSO_ZSH_ZDOTDIR).toBe("/tmp/corso-zdotdir");
     expect(resolvedEnv.ZDOTDIR).toBe(
-      join(tmpdir(), `${userInfo().username || "unknown"}-paseo-zsh-${process.pid}`),
+      join(tmpdir(), `${userInfo().username || "unknown"}-corso-zsh-${process.pid}`),
     );
     expect(existsSync(join(resolvedEnv.ZDOTDIR, ".zshenv"))).toBe(true);
-    expect(existsSync(join(resolvedEnv.ZDOTDIR, "paseo-integration.zsh"))).toBe(true);
+    expect(existsSync(join(resolvedEnv.ZDOTDIR, "corso-integration.zsh"))).toBe(true);
   });
 
   it("reuses zsh shell integration copied from read-only source files", () => {
-    const integrationSourceDir = mkdtempSync(join(tmpdir(), "paseo-zsh-readonly-source-"));
-    const tmpHome = mkdtempSync(join(tmpdir(), "paseo-zsh-readonly-home-"));
+    const integrationSourceDir = mkdtempSync(join(tmpdir(), "corso-zsh-readonly-source-"));
+    const tmpHome = mkdtempSync(join(tmpdir(), "corso-zsh-readonly-home-"));
     temporaryDirs.push(integrationSourceDir, tmpHome);
     cpSync(resolveZshShellIntegrationDir(), integrationSourceDir, { recursive: true });
     chmodSync(join(integrationSourceDir, ".zshenv"), 0o444);
-    chmodSync(join(integrationSourceDir, "paseo-integration.zsh"), 0o444);
+    chmodSync(join(integrationSourceDir, "corso-integration.zsh"), 0o444);
     removeZshShellIntegrationRuntimeDir();
 
     const buildEnvironment = () =>
@@ -465,14 +465,14 @@ describe.skipIf(isPlatform("win32"))("terminal POSIX-only", () => {
       temporaryDirs.push(homeDir);
       const realZdotdir = join(homeDir, ".config", "zsh");
       mkdirSync(realZdotdir, { recursive: true });
-      writeFileSync(join(realZdotdir, ".zshenv"), "export PASEO_TEST_REAL_ZDOTDIR=1\n");
+      writeFileSync(join(realZdotdir, ".zshenv"), "export CORSO_TEST_REAL_ZDOTDIR=1\n");
 
       const session = trackSession(
         await createTerminal({
           workspaceId: "ws-test",
           cwd: homeDir,
           command: "/bin/zsh",
-          args: ["-c", 'printf \'%s\\n%s\\n\' "${ZDOTDIR-}" "${PASEO_TEST_REAL_ZDOTDIR-}"'],
+          args: ["-c", 'printf \'%s\\n%s\\n\' "${ZDOTDIR-}" "${CORSO_TEST_REAL_ZDOTDIR-}"'],
           env: {
             HOME: homeDir,
             ZDOTDIR: realZdotdir,
@@ -697,14 +697,14 @@ describe.skipIf(isPlatform("win32"))("terminal POSIX-only", () => {
     it.skipIf(!hasZsh)("loads the user's zsh prompt when the integration dir is packaged", () => {
       const homeDir = mkdtempSync(join(tmpdir(), "terminal-zsh-packaged-home-"));
       temporaryDirs.push(homeDir);
-      writeFileSync(join(homeDir, ".zshrc"), "PS1='PASEO_CUSTOM_PROMPT> '\n");
+      writeFileSync(join(homeDir, ".zshrc"), "PS1='CORSO_CUSTOM_PROMPT> '\n");
 
-      const fakeAppRoot = join(homeDir, "Paseo.app", "Contents", "Resources");
+      const fakeAppRoot = join(homeDir, "Corso.app", "Contents", "Resources");
       const inaccessiblePackagedIntegrationDir = join(
         fakeAppRoot,
         "app.asar",
         "node_modules",
-        "@getpaseo",
+        "@bbdyno",
         "server",
         "dist",
         "server",
@@ -716,7 +716,7 @@ describe.skipIf(isPlatform("win32"))("terminal POSIX-only", () => {
         fakeAppRoot,
         "app.asar.unpacked",
         "node_modules",
-        "@getpaseo",
+        "@bbdyno",
         "server",
         "dist",
         "server",
@@ -743,7 +743,7 @@ describe.skipIf(isPlatform("win32"))("terminal POSIX-only", () => {
       });
 
       expect(result.status).toBe(0);
-      expect(result.stdout.split(/\r?\n/)).toContain("PASEO_CUSTOM_PROMPT> ");
+      expect(result.stdout.split(/\r?\n/)).toContain("CORSO_CUSTOM_PROMPT> ");
     });
 
     it.skipIf(!hasZsh)("emits zsh shell integration command completion", async () => {
@@ -1126,7 +1126,7 @@ describe.skipIf(isPlatform("win32"))("terminal POSIX-only", () => {
             env: { PS1: "$ " },
             baseEnv: {
               PATH: process.env.PATH ?? "/usr/bin:/bin",
-              PASEO_TERMINAL_VT_ENGINE: engine,
+              CORSO_TERMINAL_VT_ENGINE: engine,
             },
           }),
         );

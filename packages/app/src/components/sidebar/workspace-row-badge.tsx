@@ -1,5 +1,5 @@
 import { sidebarMetrics } from "@/components/sidebar/sidebar-metrics";
-import type { WorkspaceRowBadgeTone } from "@getpaseo/plugin/client/ui";
+import type { WorkspaceRowBadgeTone } from "@corso/plugin/client/ui";
 import type { ReactNode } from "react";
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";

@@ -5,7 +5,7 @@ import {
   reconcileResumedModel,
 } from "../resume-model.js";
 import { TimelineDeliveryHistory } from "../../timeline-delivery.js";
-import type { ProviderOptions } from "@getpaseo/protocol/agent-types";
+import type { ProviderOptions } from "@corso/protocol/agent-types";
 import { mapCustomMessageToToolCall } from "../custom-message.js";
 import {
   MessageContentStream,
@@ -59,7 +59,7 @@ import {
   type McpToolIdentity,
 } from "../../agent-sdk-types.js";
 import type { AgentBackgroundWorkInput } from "../../background-work/index.js";
-import type { PaseoToolCatalog } from "../../tools/types.js";
+import type { CorsoToolCatalog } from "../../tools/types.js";
 import { importSessionFromPersistence } from "../../provider-session-import.js";
 import { runProviderRefreshActivity } from "../../provider-refresh-deadline.js";
 import { runProviderTurn } from "../provider-runner.js";
@@ -271,7 +271,7 @@ interface OmpAgentSessionOptions {
   providerIdleDeadlineMs?: number;
   /** Shared by every session of the client so a relaunched agent keeps its ledger. */
   mountNotices: OmpMountNoticeLedgers;
-  /** The Paseo agent whose projection this session feeds; absent for direct client use. */
+  /** The Corso agent whose projection this session feeds; absent for direct client use. */
   agentId?: string;
   /**
    * When false (resumed sessions), replayed session events are dropped until
@@ -473,7 +473,7 @@ function withOmpCapabilities(): AgentCapabilityFlags {
   return {
     ...OMP_CORE_CAPABILITIES,
     supportsMcpServers: true,
-    supportsNativePaseoTools: true,
+    supportsNativeCorsoTools: true,
   };
 }
 
@@ -828,7 +828,7 @@ export class OmpAgentSession implements AgentSession {
       if (!this.closed && runtime === this.runtimeSession) this.handleRuntimeEvent(event);
     });
     // OMP repeats the whole accumulated message in every message_update unless the host asks
-    // for deltas. Paseo reassembles text from deltas, so the snapshots are pure volume: a long
+    // for deltas. Corso reassembles text from deltas, so the snapshots are pure volume: a long
     // thinking or tool-call stream otherwise writes O(n²) bytes and can fill OMP's 128 MiB RPC
     // output spool while the daemon falls behind, which exits the runtime with code 1.
     // COMPAT(ompEventFilter): added in v0.22.0, remove after 2027-06-14 once the supported OMP
@@ -2272,7 +2272,7 @@ export class OmpAgentSession implements AgentSession {
     // completeTurnAfterProviderIdle enforces the deadline from here on.
     this.suspendProviderSilenceWatchdog();
     // A state request is processed after OMP's RPC loop becomes promptable,
-    // so do not advertise Paseo idle until it reports that transition.
+    // so do not advertise Corso idle until it reports that transition.
     void this.completeTurnAfterProviderIdle(turnId, terminalMessages);
   }
 
@@ -2824,16 +2824,16 @@ export class OmpAgentClient implements AgentClient {
     );
   }
 
-  private async configureNativePaseoTools(
+  private async configureNativeCorsoTools(
     runtimeSession: OmpRuntimeSession,
-    catalog: PaseoToolCatalog | undefined,
+    catalog: CorsoToolCatalog | undefined,
     config: AgentSessionConfig,
     launch: Pick<OmpStartSessionInput, "env" | "wrap">,
   ): Promise<OmpHostToolRouter | undefined> {
     if (!catalog && !config.mcpServers) {
       return;
     }
-    // Paseo starts stdio MCP servers for OMP, so they run behind the agent's wrap as OMP does.
+    // Corso starts stdio MCP servers for OMP, so they run behind the agent's wrap as OMP does.
     const bridge = await OmpMcpBridge.connect({
       servers: config.mcpServers,
       cwd: config.cwd,
@@ -2896,9 +2896,9 @@ export class OmpAgentClient implements AgentClient {
     );
     let hostTools: OmpHostToolRouter | undefined;
     try {
-      hostTools = await this.configureNativePaseoTools(
+      hostTools = await this.configureNativeCorsoTools(
         runtimeSession,
-        launchContext?.paseoTools,
+        launchContext?.corsoTools,
         config,
         startInput,
       );
@@ -2979,9 +2979,9 @@ export class OmpAgentClient implements AgentClient {
     const runtimeSession = await this.startResumeRuntime({ resumeConfig, startInput });
     let hostTools: OmpHostToolRouter | undefined;
     try {
-      hostTools = await this.configureNativePaseoTools(
+      hostTools = await this.configureNativeCorsoTools(
         runtimeSession,
-        launchContext?.paseoTools,
+        launchContext?.corsoTools,
         resumeConfig,
         startInput,
       );
@@ -3131,9 +3131,9 @@ export class OmpAgentClient implements AgentClient {
       });
       let hostTools: OmpHostToolRouter | undefined;
       try {
-        hostTools = await this.configureNativePaseoTools(
+        hostTools = await this.configureNativeCorsoTools(
           next,
-          launchContext?.paseoTools,
+          launchContext?.corsoTools,
           config,
           startInput,
         );

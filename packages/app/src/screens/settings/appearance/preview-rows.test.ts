@@ -1,4 +1,4 @@
-import { highlightCode } from "@getpaseo/highlight";
+import { highlightCode } from "@corso/highlight";
 import { describe, expect, it } from "vitest";
 import { buildPreviewRows } from "./preview-rows";
 import { PREVIEW_LINES, type PreviewLine } from "./preview-snippet";

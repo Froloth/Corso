@@ -1,26 +1,26 @@
 import type { AgentSessionConfig, McpServerConfig } from "./agent-sdk-types.js";
 
-export const PASEO_MCP_SERVER_NAME = "paseo";
-const PASEO_MCP_PATHNAMES = new Set(["/_internal/mcp/agents", "/mcp/agents"]);
+export const CORSO_MCP_SERVER_NAME = "corso";
+const CORSO_MCP_PATHNAMES = new Set(["/_internal/mcp/agents", "/mcp/agents"]);
 
-export function hasInternalPaseoMcpServer(config: AgentSessionConfig): boolean {
-  const paseoServer = config.mcpServers?.[PASEO_MCP_SERVER_NAME];
-  return paseoServer !== undefined && isInternalPaseoMcpServer(paseoServer);
+export function hasInternalCorsoMcpServer(config: AgentSessionConfig): boolean {
+  const corsoServer = config.mcpServers?.[CORSO_MCP_SERVER_NAME];
+  return corsoServer !== undefined && isInternalCorsoMcpServer(corsoServer);
 }
 
-export function stripInternalPaseoMcpServer(config: AgentSessionConfig): AgentSessionConfig {
+export function stripInternalCorsoMcpServer(config: AgentSessionConfig): AgentSessionConfig {
   const mcpServers = config.mcpServers;
   if (!mcpServers) {
     return config;
   }
 
-  const paseoServer = mcpServers[PASEO_MCP_SERVER_NAME];
-  if (!paseoServer || !isInternalPaseoMcpServer(paseoServer)) {
+  const corsoServer = mcpServers[CORSO_MCP_SERVER_NAME];
+  if (!corsoServer || !isInternalCorsoMcpServer(corsoServer)) {
     return config;
   }
 
   const nextMcpServers = { ...mcpServers };
-  delete nextMcpServers[PASEO_MCP_SERVER_NAME];
+  delete nextMcpServers[CORSO_MCP_SERVER_NAME];
 
   const next = { ...config };
   if (Object.keys(nextMcpServers).length > 0) {
@@ -31,7 +31,7 @@ export function stripInternalPaseoMcpServer(config: AgentSessionConfig): AgentSe
   return next;
 }
 
-export function withRuntimePaseoMcpServer(params: {
+export function withRuntimeCorsoMcpServer(params: {
   config: AgentSessionConfig;
   mcpBaseUrl: string | null;
   /**
@@ -40,15 +40,15 @@ export function withRuntimePaseoMcpServer(params: {
    */
   mcpAuthToken: string | null;
 }): AgentSessionConfig {
-  const storedConfig = stripInternalPaseoMcpServer(params.config);
-  if (!params.mcpBaseUrl || storedConfig.mcpServers?.[PASEO_MCP_SERVER_NAME]) {
+  const storedConfig = stripInternalCorsoMcpServer(params.config);
+  if (!params.mcpBaseUrl || storedConfig.mcpServers?.[CORSO_MCP_SERVER_NAME]) {
     return storedConfig;
   }
 
   return {
     ...storedConfig,
     mcpServers: {
-      [PASEO_MCP_SERVER_NAME]: {
+      [CORSO_MCP_SERVER_NAME]: {
         type: "http",
         url: params.mcpBaseUrl,
         ...(params.mcpAuthToken
@@ -60,13 +60,13 @@ export function withRuntimePaseoMcpServer(params: {
   };
 }
 
-function isInternalPaseoMcpServer(config: McpServerConfig): boolean {
+function isInternalCorsoMcpServer(config: McpServerConfig): boolean {
   if (config.type !== "http" && config.type !== "sse") {
     return false;
   }
 
   try {
-    return PASEO_MCP_PATHNAMES.has(new URL(config.url).pathname);
+    return CORSO_MCP_PATHNAMES.has(new URL(config.url).pathname);
   } catch {
     return false;
   }

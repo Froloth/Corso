@@ -75,7 +75,7 @@ const STYLE_JSON: &str = r##"{
 fn build_realistic_reply(target_bytes: usize) -> String {
     let section_prose = "\n## Module Analysis and Data Flow\n\n\
 The renderer translates snapshots from `packages/react-native-enriched-markdown/cpp/GpuiMarkdownBridge.cpp` into \
-**GPUI elements** with *inline styles* and links such as [protocol docs](https://paseo.sh/docs/protocol). \
+**GPUI elements** with *inline styles* and links such as [protocol docs](https://corso.invalid/docs/protocol). \
 When a streaming token arrives, React commits the updated `markdown` string and re-measures the node.\n\n\
 - Preserves AST structure for headings, paragraphs, emphasis, and `inline_code`\n\
 - Highlights fenced code blocks using Tree-sitter grammars\n\

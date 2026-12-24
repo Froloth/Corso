@@ -1,5 +1,5 @@
-import { parseHostTarget } from "@getpaseo/protocol/host-target";
-import { resolvePaseoHome } from "@getpaseo/server/daemon-files";
+import { parseHostTarget } from "@corso/protocol/host-target";
+import { resolveCorsoHome } from "@corso/server/daemon-files";
 
 export type DaemonTarget = { kind: "instance"; home: string } | { kind: "endpoint"; host: string };
 
@@ -22,19 +22,19 @@ export function selectDaemonTarget(
       };
     return {
       kind: "instance",
-      home: resolvePaseoHome({ PASEO_HOME: options.home ?? env.PASEO_HOME }),
+      home: resolveCorsoHome({ CORSO_HOME: options.home ?? env.CORSO_HOME }),
     };
   }
   if (options.home !== undefined)
-    return { kind: "instance", home: resolvePaseoHome({ PASEO_HOME: options.home }) };
+    return { kind: "instance", home: resolveCorsoHome({ CORSO_HOME: options.home }) };
   if (options.host !== undefined) return { kind: "endpoint", host: options.host };
-  if (env.PASEO_HOME && env.PASEO_HOST)
+  if (env.CORSO_HOME && env.CORSO_HOST)
     throw {
       code: "TARGET_AMBIGUOUS",
-      message: "PASEO_HOME and PASEO_HOST are both set. Choose --home or --host explicitly.",
+      message: "CORSO_HOME and CORSO_HOST are both set. Choose --home or --host explicitly.",
     };
-  if (env.PASEO_HOST) return { kind: "endpoint", host: env.PASEO_HOST };
-  return { kind: "instance", home: resolvePaseoHome({ PASEO_HOME: env.PASEO_HOME }) };
+  if (env.CORSO_HOST) return { kind: "endpoint", host: env.CORSO_HOST };
+  return { kind: "instance", home: resolveCorsoHome({ CORSO_HOME: env.CORSO_HOME }) };
 }
 
 export function describeDaemonTarget(target: DaemonTarget): string {

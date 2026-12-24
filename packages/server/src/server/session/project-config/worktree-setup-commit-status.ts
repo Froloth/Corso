@@ -1,9 +1,9 @@
 import { resolve } from "node:path";
 import {
-  PaseoConfigRawSchema,
+  CorsoConfigRawSchema,
   normalizeLifecycleCommands,
-  type PaseoConfigRaw,
-} from "@getpaseo/protocol/paseo-config-schema";
+  type CorsoConfigRaw,
+} from "@corso/protocol/corso-config-schema";
 import {
   readValidatedHeadState,
   resolveGitDirsFromAncestors,
@@ -60,11 +60,11 @@ async function readCommittedSetupFromGit(
   revision: string,
 ): Promise<readonly string[]> {
   try {
-    const { stdout } = await runGitCommand(["show", `${revision}:./paseo.json`], {
+    const { stdout } = await runGitCommand(["show", `${revision}:./corso.json`], {
       cwd: repoRoot,
       envOverlay: GIT_SHOW_ENV,
     });
-    const parsed = PaseoConfigRawSchema.parse(parseConfigText(stdout));
+    const parsed = CorsoConfigRawSchema.parse(parseConfigText(stdout));
     return normalizeLifecycleCommands(parsed.worktree?.setup);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
@@ -114,11 +114,11 @@ async function resolveCommittedWorktreeSetup(repoRoot: string): Promise<readonly
 }
 
 /**
- * Compares the normalized `worktree.setup` commands in `currentConfig` against `HEAD:./paseo.json`.
+ * Compares the normalized `worktree.setup` commands in `currentConfig` against `HEAD:./corso.json`.
  */
 export async function hasUncommittedWorktreeSetupChanges(input: {
   repoRoot: string;
-  currentConfig: PaseoConfigRaw | null;
+  currentConfig: CorsoConfigRaw | null;
 }): Promise<boolean> {
   const currentSetup = normalizeLifecycleCommands(input.currentConfig?.worktree?.setup);
   const committedSetup = await resolveCommittedWorktreeSetup(input.repoRoot);

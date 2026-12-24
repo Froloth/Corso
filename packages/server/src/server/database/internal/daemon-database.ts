@@ -63,7 +63,7 @@ export class DatabaseOpenError extends Error {
     readonly path: string,
     cause: unknown,
   ) {
-    super(`Cannot open the Paseo database at ${path}: ${describeError(cause)}`, { cause });
+    super(`Cannot open the Corso database at ${path}: ${describeError(cause)}`, { cause });
     this.name = "DatabaseOpenError";
   }
 }
@@ -77,9 +77,9 @@ export class DatabaseSchemaTooNewError extends Error {
     readonly knownVersion: number,
   ) {
     super(
-      `The Paseo database at ${path} was changed by a newer Paseo: store '${module}' needs ` +
+      `The Corso database at ${path} was changed by a newer Corso: store '${module}' needs ` +
         `schema version ${minReaderVersion}, this daemon knows version ${knownVersion}. ` +
-        "Update Paseo to use it.",
+        "Update Corso to use it.",
     );
     this.name = "DatabaseSchemaTooNewError";
   }
@@ -374,7 +374,7 @@ export class SqliteDaemonDatabase implements DaemonDatabase {
   }
 
   private savepoint<T>(fn: (sql: WriteSql) => T): T {
-    const name = `paseo_${++this.savepoints}`;
+    const name = `corso_${++this.savepoints}`;
     this.connection.exec(`SAVEPOINT ${name}`);
     try {
       const result = this.scoped(fn);

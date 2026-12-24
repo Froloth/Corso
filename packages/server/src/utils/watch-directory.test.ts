@@ -13,7 +13,7 @@ afterEach(async () => {
 });
 
 async function createWatchedDirectory(): Promise<string> {
-  const parent = await mkdtemp(join(tmpdir(), "paseo-watch-directory-"));
+  const parent = await mkdtemp(join(tmpdir(), "corso-watch-directory-"));
   parents.push(parent);
   const directory = join(parent, "watched");
   await mkdir(directory);
@@ -60,7 +60,7 @@ test.each([false, true])(
 test.runIf(process.platform === "darwin")(
   "keeps watching the filesystem root, where children are reported by absolute path",
   async () => {
-    const parent = await mkdtemp(join(tmpdir(), "paseo-watch-directory-"));
+    const parent = await mkdtemp(join(tmpdir(), "corso-watch-directory-"));
     parents.push(parent);
     const marker = join(parent, "marker.txt");
     const filenames: Array<string | null> = [];

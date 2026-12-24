@@ -1,9 +1,9 @@
 // The app's connection leaves provider snapshots encoded (`providerSnapshots: "wire"`) and
 // its own screens decode them through the catalog cache. Plugins share that connection, so what
 // they read and observe goes through the same decoder.
-import type { OwnedSubscription } from "@getpaseo/client";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
+import type { OwnedSubscription } from "@corso/client";
+import type { DaemonClient } from "@corso/client/internal/daemon-client";
+import type { SessionOutboundMessage } from "@corso/protocol/messages";
 import { fetchProvidersSnapshot, normalizeProvidersSnapshotCwd } from "@/data/providers-snapshot";
 
 type SnapshotClient = Pick<DaemonClient, "getProvidersSnapshot">;

@@ -2,7 +2,7 @@ import {
   buildConnectionOffer,
   RELAY_ROUTE_ID_PATTERN,
   type ConnectionOffer,
-} from "@getpaseo/protocol/connection-offer";
+} from "@corso/protocol/connection-offer";
 import {
   normalizeHostPort,
   normalizeLoopbackToLocalhost,
@@ -10,17 +10,17 @@ import {
   serializeConnectionUri,
   serializeRelayConnectionUri,
   shouldUseTlsForDefaultHostedRelay,
-} from "@getpaseo/protocol/daemon-endpoints";
+} from "@corso/protocol/daemon-endpoints";
 import {
   DirectTcpHostConnectionSchema,
   type DirectTcpHostConnection as WireDirectTcpHostConnection,
-} from "@getpaseo/protocol/host-connection-schema";
+} from "@corso/protocol/host-connection-schema";
 import {
   DEFAULT_SSH_DAEMON_PORT,
   serializeSshTransportUri,
   validatePort,
   validateSshHost,
-} from "@getpaseo/protocol/ssh-transport";
+} from "@corso/protocol/ssh-transport";
 import {
   type HostAppearance,
   defaultHostAppearance,
@@ -393,7 +393,7 @@ export function upsertHostConnectionInProfiles(input: {
     findReplacedRelayKey(savedConnections, normalizedConnection.daemonPublicKeyB64) !== null;
   const isRandomWindowsOwnerPipe =
     normalizedConnection.type === "directPipe" &&
-    normalizedConnection.path.startsWith("\\\\.\\pipe\\paseo-owner-");
+    normalizedConnection.path.startsWith("\\\\.\\pipe\\corso-owner-");
   const keptConnections = (
     identityReplaced
       ? savedConnections.filter((connection) => connection.type !== "relay")
@@ -402,7 +402,7 @@ export function upsertHostConnectionInProfiles(input: {
     (connection) =>
       !isRandomWindowsOwnerPipe ||
       connection.type !== "directPipe" ||
-      !connection.path.startsWith("\\\\.\\pipe\\paseo-owner-") ||
+      !connection.path.startsWith("\\\\.\\pipe\\corso-owner-") ||
       connection.id === normalizedConnection.id,
   );
   const nextConnections = upsertHostConnectionById(keptConnections, normalizedConnection);
@@ -506,7 +506,7 @@ export function connectionFromListen(listen: string): HostConnection | null {
 }
 
 /**
- * The host connection string (`@getpaseo/protocol/host-target` grammar) that dials
+ * The host connection string (`@corso/protocol/host-target` grammar) that dials
  * this connection, or null for a routed connection, which has no address of its own.
  */
 export function hostConnectionUri(connection: HostConnection, serverId: string): string | null {

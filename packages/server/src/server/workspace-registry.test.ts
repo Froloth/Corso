@@ -16,7 +16,7 @@ import {
 
 import { beforeEach, afterEach, describe, expect, test } from "vitest";
 
-import { seedPaseoHome } from "../../../../scripts/seed-dev-home.mjs";
+import { seedCorsoHome } from "../../../../scripts/seed-dev-home.mjs";
 import { createTestLogger } from "../test-utils/test-logger.js";
 import { writeJsonFileAtomic } from "./atomic-file.js";
 import type { DaemonDatabase } from "./database/index.js";
@@ -102,7 +102,7 @@ describe("workspace registries", () => {
     projectFilePath = path.join(tmpDir, "projects", "projects.json");
     projectRegistry = new FileBackedProjectRegistry(projectFilePath, logger);
     database = openTestWorkspaceDatabase();
-    workspaceRegistry = createTestWorkspaceRegistry({ paseoHome: tmpDir, database });
+    workspaceRegistry = createTestWorkspaceRegistry({ corsoHome: tmpDir, database });
   });
 
   afterEach(() => {
@@ -434,13 +434,13 @@ describe("workspace registries", () => {
   test("reuses an active project for Windows lexical-equivalent root spellings", async () => {
     await projectRegistry.initialize();
     const first = await projectRegistry.getOrCreateActiveByRoot({
-      rootPath: "C:\\Users\\Paseo\\Repo",
+      rootPath: "C:\\Users\\Corso\\Repo",
       kind: "git",
       displayName: "Repo",
       timestamp: "2026-03-01T00:00:00.000Z",
     });
     const second = await projectRegistry.getOrCreateActiveByRoot({
-      rootPath: "c:/users/paseo/repo/.",
+      rootPath: "c:/users/corso/repo/.",
       kind: "git",
       displayName: "Repo",
       timestamp: "2026-03-02T00:00:00.000Z",
@@ -594,7 +594,7 @@ describe("workspace registries", () => {
       beforeWrite: () => void (writes += 1),
       onQuery: () => void (queries += 1),
     });
-    const registry = createTestWorkspaceRegistry({ paseoHome: tmpDir, database: counted });
+    const registry = createTestWorkspaceRegistry({ corsoHome: tmpDir, database: counted });
     await registry.initialize();
     await registry.upsert(
       createPersistedWorkspaceRecord({
@@ -657,7 +657,7 @@ describe("workspace registries", () => {
       ]),
     ).toEqual([true, false]);
     expect(events.map((event) => event.kind)).toEqual(["archive"]);
-    const reloaded = createTestWorkspaceRegistry({ paseoHome: tmpDir, database });
+    const reloaded = createTestWorkspaceRegistry({ corsoHome: tmpDir, database });
     expect(await reloaded.get("workspace-one")).toMatchObject({
       archivedAt: "2026-03-02T00:00:00.000Z",
       updatedAt: "2026-03-02T00:00:00.000Z",
@@ -682,7 +682,7 @@ describe("workspace registries", () => {
       autoArchivedChangeRequestUrl: "https://github.com/acme/repo/pull/123",
     });
 
-    const reloaded = createTestWorkspaceRegistry({ paseoHome: tmpDir, database });
+    const reloaded = createTestWorkspaceRegistry({ corsoHome: tmpDir, database });
     await reloaded.initialize();
     expect(await reloaded.get("workspace-auto-archive")).toMatchObject({
       archivedAt: "2026-03-02T00:00:00.000Z",
@@ -717,7 +717,7 @@ describe("workspace registries", () => {
       })),
     ]);
 
-    const reloadedRegistry = createTestWorkspaceRegistry({ paseoHome: tmpDir, database });
+    const reloadedRegistry = createTestWorkspaceRegistry({ corsoHome: tmpDir, database });
     await reloadedRegistry.initialize();
     expect(await reloadedRegistry.get("ws-1")).toMatchObject({
       title: "Payments work",
@@ -954,7 +954,7 @@ function ids(records: readonly { workspaceId: string }[]): string[] {
   return records.map((record) => record.workspaceId);
 }
 
-describe("workspace registry in paseo.db", () => {
+describe("workspace registry in corso.db", () => {
   let home: string;
   let database: DaemonDatabase;
 
@@ -969,7 +969,7 @@ describe("workspace registry in paseo.db", () => {
   });
 
   function open(over: DaemonDatabase = database): SqliteWorkspaceRegistry {
-    return createTestWorkspaceRegistry({ paseoHome: home, database: over });
+    return createTestWorkspaceRegistry({ corsoHome: home, database: over });
   }
 
   test("keeps registry order across updates, archive and unarchive", async () => {
@@ -1400,7 +1400,7 @@ describe("workspace registry import from JSON", () => {
   });
 
   function open(over: DaemonDatabase = database): SqliteWorkspaceRegistry {
-    return createTestWorkspaceRegistry({ paseoHome: home, database: over });
+    return createTestWorkspaceRegistry({ corsoHome: home, database: over });
   }
 
   function writeLegacy(filePath: string, content: unknown): string {
@@ -1418,7 +1418,7 @@ describe("workspace registry import from JSON", () => {
     expect(existsSync(v2Path)).toBe(false);
     expect(JSON.parse(read(markerPath))).toMatchObject({
       migratedToSqlite: true,
-      database: "paseo.db",
+      database: "corso.db",
       backupFile,
     });
   }
@@ -1633,7 +1633,7 @@ describe("workspace registry import from JSON", () => {
     { migratedToSqlite: true },
     {
       migratedToSqlite: true,
-      database: "paseo.db",
+      database: "corso.db",
       backupFile: "workspaces.v2.json.migrated",
       migratedAt: "2026-12-22T16:31:50.503Z",
       message: "An older version starts only after the backup is copied over this file.",
@@ -1666,7 +1666,7 @@ describe("workspace registry import from JSON", () => {
     expect(read(v2Path)).toBe(raw);
   });
 
-  test("a moved home without its paseo.db fails closed and points at the backup", async () => {
+  test("a moved home without its corso.db fails closed and points at the backup", async () => {
     writeLegacy(v2Path, [active]);
     await open().initialize();
     const tombstone = read(markerPath);
@@ -1728,15 +1728,15 @@ describe("workspace registry import from JSON", () => {
   });
 
   test("a dev home seeded from a moved home loads its workspaces", async () => {
-    const source = openTestWorkspaceDatabase(path.join(home, "paseo.db"));
+    const source = openTestWorkspaceDatabase(path.join(home, "corso.db"));
     writeLegacy(v2Path, [active, archived]);
     await open(source).initialize();
     await open(source).upsert(workspace("wks_new"));
     const target = path.join(home, "seeded");
 
-    seedPaseoHome(home, target);
+    seedCorsoHome(home, target);
 
-    const seeded = createTestWorkspaceRegistry({ paseoHome: target, database });
+    const seeded = createTestWorkspaceRegistry({ corsoHome: target, database });
     expect(ids(await seeded.listAll())).toEqual(["wks_active", "wks_archived", "wks_new"]);
     source.close();
   });

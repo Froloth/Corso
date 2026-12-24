@@ -1,6 +1,6 @@
 ---
 title: MCP 工具
-description: 全部 71 个内置 Paseo MCP 工具的作用域、参数、默认值与浏览器错误码的完整参考。
+description: 全部 71 个内置 Corso MCP 工具的作用域、参数、默认值与浏览器错误码的完整参考。
 nav: MCP 工具
 order: 71
 category: References
@@ -8,10 +8,10 @@ category: References
 
 # MCP 工具
 
-Paseo 全部 71 个内置工具的完整参考，分为两个作用域：
+Corso 全部 71 个内置工具的完整参考，分为两个作用域：
 
-- **`both`（40 个工具）**：对 Paseo 内部运行的 Agent 以及外部 `/mcp` 客户端均可用（受客户端访问权限预设和 daemon 工具组配置限制）。
-- **`agent`（31 个工具）**：仅对 Paseo 内部运行的 Agent 可用（订阅、heartbeat、变更请求监听、语音和浏览器自动化）。
+- **`both`（40 个工具）**：对 Corso 内部运行的 Agent 以及外部 `/mcp` 客户端均可用（受客户端访问权限预设和 daemon 工具组配置限制）。
+- **`agent`（31 个工具）**：仅对 Corso 内部运行的 Agent 可用（订阅、heartbeat、变更请求监听、语音和浏览器自动化）。
 
 关于配置、Provider 策略、Bearer Token 和 OAuth，请参阅 [MCP 服务器](/docs/mcp)；关于启用浏览器自动化，请参阅 [浏览器](/docs/browser)。
 
@@ -76,7 +76,7 @@ Paseo 全部 71 个内置工具的完整参考，分为两个作用域：
 :::entry[`create_workspace` — 创建工作区 {#create_workspace}]
 **作用域**：`both` · **分组**：`orchestration` · **权限**：`workspace.manage`
 
-基于已有本地目录、新的 Paseo 托管 git worktree 或不归属项目的独立 Paseo 托管目录创建工作区。
+基于已有本地目录、新的 Corso 托管 git worktree 或不归属项目的独立 Corso 托管目录创建工作区。
 
 | 参数           | 类型                                                 | 必填     | 说明                                                                                                                                           |
 | -------------- | ---------------------------------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -359,7 +359,7 @@ Paseo 全部 71 个内置工具的完整参考，分为两个作用域：
 :::entry[`list_workspace_scripts` — 列出已配置的工作区脚本 {#list_workspace_scripts}]
 **作用域**：`both` · **分组**：`orchestration` · **权限**：`workspace.read`
 
-列出工作区 `paseo.json` 中声明的脚本与服务，包括生命周期、受管终端 ID、服务端口、活跃隧道和健康状态。
+列出工作区 `corso.json` 中声明的脚本与服务，包括生命周期、受管终端 ID、服务端口、活跃隧道和健康状态。
 
 | 参数          | 类型     | 必填 | 说明                    |
 | ------------- | -------- | ---- | ----------------------- |
@@ -370,12 +370,12 @@ Paseo 全部 71 个内置工具的完整参考，分为两个作用域：
 :::entry[`start_workspace_script` — 启动工作区脚本 {#start_workspace_script}]
 **作用域**：`both` · **分组**：`orchestration` · **权限**：`workspace.write`
 
-通过 Paseo 受管启动器启动 `paseo.json` 中配置的脚本。
+通过 Corso 受管启动器启动 `corso.json` 中配置的脚本。
 
 | 参数          | 类型     | 必填 | 说明                            |
 | ------------- | -------- | ---- | ------------------------------- |
 | `workspaceId` | `string` | 是   | 包含该脚本的工作区 ID。         |
-| `scriptName`  | `string` | 是   | `paseo.json` 中配置的脚本名称。 |
+| `scriptName`  | `string` | 是   | `corso.json` 中配置的脚本名称。 |
 
 :::
 
@@ -387,7 +387,7 @@ Paseo 全部 71 个内置工具的完整参考，分为两个作用域：
 | 参数          | 类型     | 必填 | 说明                            |
 | ------------- | -------- | ---- | ------------------------------- |
 | `workspaceId` | `string` | 是   | 包含该脚本的工作区 ID。         |
-| `scriptName`  | `string` | 是   | `paseo.json` 中配置的脚本名称。 |
+| `scriptName`  | `string` | 是   | `corso.json` 中配置的脚本名称。 |
 
 :::
 
@@ -629,7 +629,7 @@ Paseo 全部 71 个内置工具的完整参考，分为两个作用域：
 :::entry[`speak` — 通过 Daemon 语音播报文本 {#speak}]
 **作用域**：`agent` · **分组**：`voice` · **权限**：`workspace.write`
 
-通过 daemon 托管的 TTS 向用户播报文本，并阻塞直到播放结束。仅在启用语音的会话中可用，不受 `daemon.tools.enabled` 与 Provider `paseoTools` 策略影响。
+通过 daemon 托管的 TTS 向用户播报文本，并阻塞直到播放结束。仅在启用语音的会话中可用，不受 `daemon.tools.enabled` 与 Provider `corsoTools` 策略影响。
 
 | 参数   | 类型     | 必填 | 说明                            |
 | ------ | -------- | ---- | ------------------------------- |
@@ -659,7 +659,7 @@ Paseo 全部 71 个内置工具的完整参考，分为两个作用域：
 :::entry[`browser_list_hosts` — 列出已连接的浏览器主机 {#browser_list_hosts}]
 **作用域**：`agent` · **分组**：`browser` · **权限**：`workspace.read`
 
-按名称和 `browserHostId` 列出已连接的 Paseo 浏览器主机（包含暂无标签页的主机）。无参数。
+按名称和 `browserHostId` 列出已连接的 Corso 浏览器主机（包含暂无标签页的主机）。无参数。
 :::
 
 :::entry[`browser_list_tabs` — 列出工作区浏览器标签页 {#browser_list_tabs}]

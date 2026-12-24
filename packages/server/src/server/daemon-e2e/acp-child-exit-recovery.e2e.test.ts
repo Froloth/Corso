@@ -5,7 +5,7 @@ import { afterEach, expect, test } from "vitest";
 
 import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
-import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestCorsoDaemon } from "../test-utils/corso-daemon.js";
 
 const cleanups: Array<() => Promise<void>> = [];
 
@@ -14,11 +14,11 @@ afterEach(async () => {
 });
 
 async function startAcpEchoDaemon(fixtureArgs: string[] = []) {
-  const root = await createTempDir("paseo-acp-child-exit-", { cleanup: "manual" });
+  const root = await createTempDir("corso-acp-child-exit-", { cleanup: "manual" });
   cleanups.push(() => removeTempDir(root));
   const pidFile = path.join(root, "acp-pids");
   const logLines: string[] = [];
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestCorsoDaemon({
     logger: pino({ level: "warn" }, { write: (line: string) => logLines.push(line) }),
     pluginsEnabled: false,
     mcpEnabled: false,

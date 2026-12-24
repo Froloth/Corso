@@ -51,12 +51,12 @@ test("markStale flags a cwd for re-hydration without erasing the displayed snaps
 });
 
 test("retains refreshed Git changes without a workspace subscription", async () => {
-  const root = realpathSync(mkdtempSync(path.join(tmpdir(), "paseo-runtime-store-")));
+  const root = realpathSync(mkdtempSync(path.join(tmpdir(), "corso-runtime-store-")));
   const repo = path.join(root, "repo");
   let now = Date.now();
   const service = new WorkspaceGitServiceImpl({
     logger: pino({ enabled: false }),
-    paseoHome: path.join(root, "home"),
+    corsoHome: path.join(root, "home"),
     deps: { now: () => new Date(now) },
   });
   const store = createWorkspaceRuntimeStore();

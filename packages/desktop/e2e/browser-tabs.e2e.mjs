@@ -143,7 +143,7 @@ function writeJson(filePath, value) {
   fs.writeFileSync(filePath, `${JSON.stringify(value, null, 2)}\n`);
 }
 
-function seedPaseoHome(paseoHome, listen, workspaceRoot, useSiblingWorkspace = false) {
+function seedCorsoHome(corsoHome, listen, workspaceRoot, useSiblingWorkspace = false) {
   const timestamp = "2026-01-01T00:00:00.000Z";
   const projects = workspaceIds.map((workspaceId, index) => {
     const cwd = path.join(workspaceRoot, `workspace-${index + 1}`);
@@ -174,7 +174,7 @@ function seedPaseoHome(paseoHome, listen, workspaceRoot, useSiblingWorkspace = f
     pinnedAt: null,
   }));
 
-  writeJson(path.join(paseoHome, "config.json"), {
+  writeJson(path.join(corsoHome, "config.json"), {
     version: 1,
     daemon: {
       listen,
@@ -184,8 +184,8 @@ function seedPaseoHome(paseoHome, listen, workspaceRoot, useSiblingWorkspace = f
       cors: { allowedOrigins: ["*"] },
     },
   });
-  writeJson(path.join(paseoHome, "projects", "projects.json"), projects);
-  writeJson(path.join(paseoHome, "projects", "workspaces.json"), workspaces);
+  writeJson(path.join(corsoHome, "projects", "projects.json"), projects);
+  writeJson(path.join(corsoHome, "projects", "workspaces.json"), workspaces);
 }
 
 function spawnLogged(name, command, args, options, logDir) {
@@ -237,8 +237,8 @@ async function waitForDesktopStatus(page) {
   while (Date.now() < deadline) {
     try {
       const status = await page.evaluate(async () => {
-        if (typeof window.paseoDesktop?.invoke !== "function") return null;
-        return await window.paseoDesktop.invoke("desktop_daemon_status");
+        if (typeof window.corsoDesktop?.invoke !== "function") return null;
+        return await window.corsoDesktop.invoke("desktop_daemon_status");
       });
       if (typeof status?.serverId === "string") return status;
     } catch (error) {
@@ -445,17 +445,17 @@ async function callBrowserTool(client, name, args = {}) {
   return mcpPayload(await client.callTool({ name, args }), name);
 }
 
-function ownerRequest(paseoHome) {
-  const pidLock = JSON.parse(fs.readFileSync(path.join(paseoHome, "paseo.pid"), "utf8"));
+function ownerRequest(corsoHome) {
+  const pidLock = JSON.parse(fs.readFileSync(path.join(corsoHome, "corso.pid"), "utf8"));
   return { dispatcher: new IpcAgent({ socketPath: pidLock.ownerEndpoint }) };
 }
 
-async function connectBrowserToolClient(daemonPort, paseoHome, callerAgentId) {
+async function connectBrowserToolClient(daemonPort, corsoHome, callerAgentId) {
   const transport = new StreamableHTTPClientTransport(
     new URL(
       `http://127.0.0.1:${daemonPort}/_internal/mcp/agents?callerAgentId=${encodeURIComponent(callerAgentId)}`,
     ),
-    { requestInit: ownerRequest(paseoHome) },
+    { requestInit: ownerRequest(corsoHome) },
   );
   return experimental_createMCPClient({ transport });
 }
@@ -517,7 +517,7 @@ async function verifyCloseTabShortcut({ page, inspectorPort, workspaceKey }) {
 
 async function openSecondDesktopWindow(page) {
   const nextWindow = page.context().waitForEvent("page", { timeout: timeoutMs });
-  await page.evaluate(() => window.paseoDesktop.window.openNew());
+  await page.evaluate(() => window.corsoDesktop.window.openNew());
   return nextWindow;
 }
 
@@ -586,7 +586,7 @@ async function waitForGuestSelector(client, browserId) {
   while (Date.now() < deadline) {
     const evaluated = await callBrowserTool(client, "browser_evaluate", {
       browserId,
-      function: "() => Boolean(globalThis.__paseoSelector)",
+      function: "() => Boolean(globalThis.__corsoSelector)",
     });
     if (JSON.parse(evaluated.resultJson) === true) {
       return true;
@@ -774,10 +774,10 @@ async function verifyLocalUploadContainment({ client, targetUrl, workspaceDir, r
   }
 }
 
-async function createCallerAgent(daemonPort, paseoHome, workspaceId = workspaceIds[0]) {
+async function createCallerAgent(daemonPort, corsoHome, workspaceId = workspaceIds[0]) {
   const transport = new StreamableHTTPClientTransport(
     new URL(`http://127.0.0.1:${daemonPort}/_internal/mcp/agents`),
-    { requestInit: ownerRequest(paseoHome) },
+    { requestInit: ownerRequest(corsoHome) },
   );
   const client = await experimental_createMCPClient({ transport });
   try {
@@ -810,7 +810,7 @@ async function createCallerAgent(daemonPort, paseoHome, workspaceId = workspaceI
 
 async function readGuest(page, browserId) {
   return await page.evaluate((id) => {
-    const webview = document.querySelector(`[data-paseo-browser-id="${id}"]`);
+    const webview = document.querySelector(`[data-corso-browser-id="${id}"]`);
     if (!(webview instanceof HTMLElement) || typeof webview.getWebContentsId !== "function") {
       return null;
     }
@@ -825,12 +825,12 @@ async function readGuest(page, browserId) {
 
 async function readPresentation(page, browserId) {
   return await page.evaluate((id) => {
-    const surface = document.querySelector(`[data-paseo-browser-surface="${id}"]`);
+    const surface = document.querySelector(`[data-corso-browser-surface="${id}"]`);
     const clip = document.querySelector(`[data-testid="browser-webview-clip-${id}"]`);
     if (!(surface instanceof HTMLElement) || !(clip instanceof HTMLElement)) return null;
     const surfaceRect = surface.getBoundingClientRect();
     const clipRect = clip.getBoundingClientRect();
-    const webview = surface.querySelector(`[data-paseo-browser-id="${id}"]`);
+    const webview = surface.querySelector(`[data-corso-browser-id="${id}"]`);
     if (!(webview instanceof HTMLElement)) return null;
     const webviewRect = webview.getBoundingClientRect();
     const outsidePoint = {
@@ -881,7 +881,7 @@ async function clickGuestElement(page, client, browserId, selector) {
   });
   const elementRect = JSON.parse(evaluated.resultJson);
   assert(elementRect, `Guest element ${selector} was unavailable`);
-  await page.locator(`[data-paseo-browser-id="${browserId}"]`).click({
+  await page.locator(`[data-corso-browser-id="${browserId}"]`).click({
     position: {
       x: elementRect.x + elementRect.width / 2,
       y: elementRect.y + elementRect.height / 2,
@@ -1209,7 +1209,7 @@ async function runRegression({
   await originalDeck.getByTestId(`workspace-tab-browser_${browserId}`).click();
   await page.waitForFunction(
     (id) => {
-      const webview = document.querySelector(`[data-paseo-browser-id="${id}"]`);
+      const webview = document.querySelector(`[data-corso-browser-id="${id}"]`);
       const surface = webview?.parentElement;
       return (
         surface?.getAttribute("aria-hidden") === "false" && surface.style.pointerEvents === "auto"
@@ -1233,7 +1233,7 @@ async function runRegression({
     "Physical browser click did not focus the guest input",
   );
   const focusedGuest = await page.evaluate(
-    (id) => window.paseoDesktop?.browser?.focus?.(id),
+    (id) => window.corsoDesktop?.browser?.focus?.(id),
     browserId,
   );
   assert(focusedGuest === true, "Electron did not focus the registered browser guest");
@@ -1278,7 +1278,7 @@ async function runRegression({
   );
   await page.waitForFunction(
     ({ id, width, height }) => {
-      const webview = document.querySelector(`[data-paseo-browser-id="${id}"]`);
+      const webview = document.querySelector(`[data-corso-browser-id="${id}"]`);
       return (
         webview instanceof HTMLElement &&
         Math.round(webview.getBoundingClientRect().width) === width &&
@@ -1328,9 +1328,9 @@ async function runRegression({
   await originalDeck.getByTestId(`workspace-tab-agent_${callerAgentId}`).click();
   await page.waitForFunction(
     ({ id, webContentsId }) => {
-      const webview = document.querySelector(`[data-paseo-browser-id="${id}"]`);
+      const webview = document.querySelector(`[data-corso-browser-id="${id}"]`);
       return (
-        webview?.parentElement?.getAttribute("data-paseo-browser-surface") === id &&
+        webview?.parentElement?.getAttribute("data-corso-browser-surface") === id &&
         webview.parentElement.style.width === "1px" &&
         webview.parentElement.style.pointerEvents === "none" &&
         webview.getWebContentsId() === webContentsId
@@ -1340,8 +1340,8 @@ async function runRegression({
     { timeout: timeoutMs },
   );
   const parkedAppRegions = await page.evaluate((id) => {
-    const surface = document.querySelector(`[data-paseo-browser-surface="${id}"]`);
-    const webview = document.querySelector(`[data-paseo-browser-id="${id}"]`);
+    const surface = document.querySelector(`[data-corso-browser-surface="${id}"]`);
+    const webview = document.querySelector(`[data-corso-browser-id="${id}"]`);
     const shadowIframe = webview?.shadowRoot?.querySelector("iframe") ?? null;
     return [surface, webview, shadowIframe]
       .filter((node) => node instanceof Element)
@@ -1371,19 +1371,19 @@ async function runRegression({
   await callBrowserTool(client, "browser_evaluate", {
     browserId,
     function: `() => {
-      globalThis.__paseoFocusContinuity = ${JSON.stringify(focusContinuitySentinel)};
-      globalThis.__paseoViewportTransitions = [{ width: innerWidth, height: innerHeight }];
+      globalThis.__corsoFocusContinuity = ${JSON.stringify(focusContinuitySentinel)};
+      globalThis.__corsoViewportTransitions = [{ width: innerWidth, height: innerHeight }];
       addEventListener('resize', () => {
-        globalThis.__paseoViewportTransitions.push({ width: innerWidth, height: innerHeight });
+        globalThis.__corsoViewportTransitions.push({ width: innerWidth, height: innerHeight });
       });
-      return globalThis.__paseoFocusContinuity;
+      return globalThis.__corsoFocusContinuity;
     }`,
   });
   await page.evaluate((id) => {
-    const webview = document.querySelector(`[data-paseo-browser-id="${id}"]`);
+    const webview = document.querySelector(`[data-corso-browser-id="${id}"]`);
     if (!webview) throw new Error(`Browser webview ${id} was unavailable`);
     const events = [];
-    globalThis.__paseoBrowserReactivationEvents = events;
+    globalThis.__corsoBrowserReactivationEvents = events;
     for (const name of [
       "did-start-loading",
       "did-navigate-in-page",
@@ -1403,9 +1403,9 @@ async function runRegression({
   await originalDeck.getByTestId(`workspace-tab-browser_${browserId}`).click();
   await page.waitForFunction(
     ({ id, webContentsId }) => {
-      const webview = document.querySelector(`[data-paseo-browser-id="${id}"]`);
+      const webview = document.querySelector(`[data-corso-browser-id="${id}"]`);
       return (
-        webview?.parentElement?.getAttribute("data-paseo-browser-surface") === id &&
+        webview?.parentElement?.getAttribute("data-corso-browser-surface") === id &&
         webview.parentElement.style.pointerEvents === "auto" &&
         webview.getWebContentsId() === webContentsId
       );
@@ -1415,7 +1415,7 @@ async function runRegression({
   );
   await page.waitForTimeout(1_500);
   const reactivationEvents = await page.evaluate(
-    () => globalThis.__paseoBrowserReactivationEvents ?? [],
+    () => globalThis.__corsoBrowserReactivationEvents ?? [],
   );
   const unexpectedReactivationCommits = reactivationEvents.filter(
     (event) => event.name === "did-navigate-in-page" || event.name === "load-commit",
@@ -1426,7 +1426,7 @@ async function runRegression({
   );
   const viewportTransitionsResult = await callBrowserTool(client, "browser_evaluate", {
     browserId,
-    function: "() => globalThis.__paseoViewportTransitions ?? []",
+    function: "() => globalThis.__corsoViewportTransitions ?? []",
   });
   const viewportTransitions = JSON.parse(viewportTransitionsResult.resultJson);
   const collapsedViewport = viewportTransitions.find(
@@ -1438,7 +1438,7 @@ async function runRegression({
   );
   const continuityResult = await callBrowserTool(client, "browser_evaluate", {
     browserId,
-    function: "() => globalThis.__paseoFocusContinuity ?? null",
+    function: "() => globalThis.__corsoFocusContinuity ?? null",
   });
   const continuityValue = JSON.parse(continuityResult.resultJson);
   if (continuityValue !== focusContinuitySentinel) {
@@ -1456,9 +1456,9 @@ async function runRegression({
 
   await page.waitForFunction(
     ({ id, previousWebContentsId }) => {
-      const webview = document.querySelector(`[data-paseo-browser-id="${id}"]`);
+      const webview = document.querySelector(`[data-corso-browser-id="${id}"]`);
       return (
-        webview?.parentElement?.getAttribute("data-paseo-browser-surface") === id &&
+        webview?.parentElement?.getAttribute("data-corso-browser-surface") === id &&
         webview.parentElement.style.width === "1px" &&
         typeof webview.getWebContentsId === "function" &&
         webview.getWebContentsId() === previousWebContentsId
@@ -1504,9 +1504,9 @@ async function runRegression({
   await originalDeck.getByTestId(`workspace-tab-browser_${browserId}`).click();
   await page.waitForFunction(
     ({ id, webContentsId }) => {
-      const webview = document.querySelector(`[data-paseo-browser-id="${id}"]`);
+      const webview = document.querySelector(`[data-corso-browser-id="${id}"]`);
       return (
-        webview?.parentElement?.getAttribute("data-paseo-browser-surface") === id &&
+        webview?.parentElement?.getAttribute("data-corso-browser-surface") === id &&
         webview.parentElement.style.pointerEvents === "auto" &&
         webview.getWebContentsId() === webContentsId
       );
@@ -1523,9 +1523,9 @@ async function runRegression({
 
   const annotateButton = originalDeck.getByRole("button", { name: "Annotate element" });
   await page.evaluate((id) => {
-    const webview = document.querySelector(`[data-paseo-browser-id="${id}"]`);
+    const webview = document.querySelector(`[data-corso-browser-id="${id}"]`);
     if (!(webview instanceof HTMLElement)) throw new Error(`Browser webview ${id} was unavailable`);
-    globalThis.__paseoOriginalIsLoadingDescriptor = Object.getOwnPropertyDescriptor(
+    globalThis.__corsoOriginalIsLoadingDescriptor = Object.getOwnPropertyDescriptor(
       webview,
       "isLoading",
     );
@@ -1542,7 +1542,7 @@ async function runRegression({
   );
   const selectorDuringLoad = await callBrowserTool(client, "browser_evaluate", {
     browserId,
-    function: "() => Boolean(globalThis.__paseoSelector)",
+    function: "() => Boolean(globalThis.__corsoSelector)",
   });
   assert(
     JSON.parse(selectorDuringLoad.resultJson) === false,
@@ -1553,12 +1553,12 @@ async function runRegression({
     "Element selector loading failure was not visible",
   );
   await page.evaluate((id) => {
-    const webview = document.querySelector(`[data-paseo-browser-id="${id}"]`);
+    const webview = document.querySelector(`[data-corso-browser-id="${id}"]`);
     if (!(webview instanceof HTMLElement)) throw new Error(`Browser webview ${id} was unavailable`);
-    const descriptor = globalThis.__paseoOriginalIsLoadingDescriptor;
+    const descriptor = globalThis.__corsoOriginalIsLoadingDescriptor;
     if (descriptor) Object.defineProperty(webview, "isLoading", descriptor);
     else delete webview.isLoading;
-    delete globalThis.__paseoOriginalIsLoadingDescriptor;
+    delete globalThis.__corsoOriginalIsLoadingDescriptor;
   }, browserId);
 
   const readyStateResult = await callBrowserTool(client, "browser_evaluate", {
@@ -1573,7 +1573,7 @@ async function runRegression({
   // Reproduce the report's mismatch: the guest is complete, but the pane's
   // last loading signal says it is not ready.
   await page.evaluate((id) => {
-    const webview = document.querySelector(`[data-paseo-browser-id="${id}"]`);
+    const webview = document.querySelector(`[data-corso-browser-id="${id}"]`);
     if (!(webview instanceof HTMLElement)) {
       throw new Error(`Browser webview ${id} was unavailable`);
     }
@@ -1598,7 +1598,7 @@ async function runRegression({
   await delay(20_500);
   const selectorAfterPriorTimeout = await callBrowserTool(client, "browser_evaluate", {
     browserId,
-    function: "() => Boolean(globalThis.__paseoSelector)",
+    function: "() => Boolean(globalThis.__corsoSelector)",
   });
   if (JSON.parse(selectorAfterPriorTimeout.resultJson) !== true) {
     failures.push("a previous selector timeout does not destroy the current selector session");
@@ -1730,42 +1730,42 @@ function requireXdotool() {
 
 function resolveArtifactDir() {
   return (
-    process.env.PASEO_DESKTOP_BROWSER_E2E_ARTIFACT_DIR ??
-    fs.mkdtempSync(path.join(os.tmpdir(), "paseo-desktop-browser-e2e-artifacts-"))
+    process.env.CORSO_DESKTOP_BROWSER_E2E_ARTIFACT_DIR ??
+    fs.mkdtempSync(path.join(os.tmpdir(), "corso-desktop-browser-e2e-artifacts-"))
   );
 }
 
 async function main() {
   const only = {
-    browserProfiles: process.env.PASEO_DESKTOP_BROWSER_PROFILES_ONLY === "1",
-    browserTabDrag: process.env.PASEO_DESKTOP_BROWSER_TAB_DRAG_ONLY === "1",
-    browserPermissions: process.env.PASEO_DESKTOP_BROWSER_PERMISSIONS_ONLY === "1",
-    browserFocus: process.env.PASEO_DESKTOP_BROWSER_FOCUS_ONLY === "1",
-    workspaceSwitcher: process.env.PASEO_DESKTOP_WORKSPACE_SWITCHER_ONLY === "1",
-    pluginLinks: process.env.PASEO_DESKTOP_PLUGIN_LINKS_ONLY === "1",
-    settingsMemory: process.env.PASEO_DESKTOP_SETTINGS_MEMORY_ONLY === "1",
+    browserProfiles: process.env.CORSO_DESKTOP_BROWSER_PROFILES_ONLY === "1",
+    browserTabDrag: process.env.CORSO_DESKTOP_BROWSER_TAB_DRAG_ONLY === "1",
+    browserPermissions: process.env.CORSO_DESKTOP_BROWSER_PERMISSIONS_ONLY === "1",
+    browserFocus: process.env.CORSO_DESKTOP_BROWSER_FOCUS_ONLY === "1",
+    workspaceSwitcher: process.env.CORSO_DESKTOP_WORKSPACE_SWITCHER_ONLY === "1",
+    pluginLinks: process.env.CORSO_DESKTOP_PLUGIN_LINKS_ONLY === "1",
+    settingsMemory: process.env.CORSO_DESKTOP_SETTINGS_MEMORY_ONLY === "1",
   };
   const runCloseTabShortcut = process.platform === "linux" && !Object.values(only).some(Boolean);
   if (runCloseTabShortcut) requireXdotool();
 
   const artifactDir = resolveArtifactDir();
-  const runtimeDir = fs.mkdtempSync(path.join(os.tmpdir(), "paseo-desktop-browser-e2e-"));
+  const runtimeDir = fs.mkdtempSync(path.join(os.tmpdir(), "corso-desktop-browser-e2e-"));
   fs.mkdirSync(artifactDir, { recursive: true });
-  const paseoHome = path.join(runtimeDir, "paseo-home");
+  const corsoHome = path.join(runtimeDir, "corso-home");
   const userData = path.join(runtimeDir, "electron-user-data");
   const workspaceRoot = path.join(runtimeDir, "workspaces");
-  fs.mkdirSync(paseoHome, { recursive: true });
+  fs.mkdirSync(corsoHome, { recursive: true });
 
   // The target page binds port 0, so it starts before the ports are reserved.
   const target = await startTargetPage();
   const [daemonPort, expoPort, cdpPort, inspectorPort, remotePort] = await reservePorts(5);
   const listen = `127.0.0.1:${daemonPort}`;
   // The profile journey needs two workspaces in one project; the other regressions do not mind.
-  seedPaseoHome(paseoHome, listen, workspaceRoot, true);
-  seedPluginLinks(paseoHome, workspaceIds[0], target.url, workspaceIds[1]);
-  seedAuthenticationFixtures(paseoHome, rootDir);
+  seedCorsoHome(corsoHome, listen, workspaceRoot, true);
+  seedPluginLinks(corsoHome, workspaceIds[0], target.url, workspaceIds[1]);
+  seedAuthenticationFixtures(corsoHome, rootDir);
   const remoteHome = path.join(runtimeDir, "remote-home");
-  seedPaseoHome(remoteHome, `127.0.0.1:${remotePort}`, path.join(runtimeDir, "remote-workspaces"));
+  seedCorsoHome(remoteHome, `127.0.0.1:${remotePort}`, path.join(runtimeDir, "remote-workspaces"));
   const children = [];
   let browser = null;
   let client = null;
@@ -1774,13 +1774,13 @@ async function main() {
   try {
     const commonEnv = {
       ...process.env,
-      PASEO_HOME: paseoHome,
-      PASEO_LISTEN: listen,
-      PASEO_DAEMON_ENDPOINT: `localhost:${daemonPort}`,
-      PASEO_CORS_ORIGINS: "*",
-      PASEO_LOCAL_SPEECH_AUTO_DOWNLOAD: "0",
-      PASEO_DICTATION_ENABLED: "0",
-      PASEO_VOICE_MODE_ENABLED: "0",
+      CORSO_HOME: corsoHome,
+      CORSO_LISTEN: listen,
+      CORSO_DAEMON_ENDPOINT: `localhost:${daemonPort}`,
+      CORSO_CORS_ORIGINS: "*",
+      CORSO_LOCAL_SPEECH_AUTO_DOWNLOAD: "0",
+      CORSO_DICTATION_ENABLED: "0",
+      CORSO_VOICE_MODE_ENABLED: "0",
       FORCE_COLOR: "0",
       NO_COLOR: "1",
     };
@@ -1788,7 +1788,7 @@ async function main() {
       "daemon",
       process.execPath,
       ["--import", "tsx", path.join(rootDir, "packages/server/scripts/dev-runner.ts")],
-      { cwd: rootDir, env: { ...commonEnv, PASEO_NODE_ENV: "development" } },
+      { cwd: rootDir, env: { ...commonEnv, CORSO_NODE_ENV: "development" } },
       artifactDir,
     );
     children.push(daemon.child);
@@ -1802,10 +1802,10 @@ async function main() {
         cwd: rootDir,
         env: {
           ...commonEnv,
-          PASEO_HOME: remoteHome,
-          PASEO_LISTEN: `127.0.0.1:${remotePort}`,
-          PASEO_SERVER_ID: "plugin-links-remote",
-          PASEO_NODE_ENV: "development",
+          CORSO_HOME: remoteHome,
+          CORSO_LISTEN: `127.0.0.1:${remotePort}`,
+          CORSO_SERVER_ID: "plugin-links-remote",
+          CORSO_NODE_ENV: "development",
         },
       },
       artifactDir,
@@ -1823,7 +1823,7 @@ async function main() {
       fs.writeFileSync(externalOpenLog, "");
       fs.writeFileSync(
         path.join(openerDirectory, "xdg-open"),
-        '#!/bin/sh\nprintf "%s\\n" "$1" >> "$PASEO_TEST_EXTERNAL_OPEN_LOG"\n',
+        '#!/bin/sh\nprintf "%s\\n" "$1" >> "$CORSO_TEST_EXTERNAL_OPEN_LOG"\n',
         { mode: 0o755 },
       );
 
@@ -1834,7 +1834,7 @@ async function main() {
       });
       desktopEnv.SHELL = loginShell;
       desktopEnv.PATH = `${openerDirectory}${path.delimiter}${process.env.PATH}`;
-      desktopEnv.PASEO_TEST_EXTERNAL_OPEN_LOG = externalOpenLog;
+      desktopEnv.CORSO_TEST_EXTERNAL_OPEN_LOG = externalOpenLog;
     }
 
     const prepared = await prepareDesktopLaunch({ expoPort, inspectorPort });
@@ -1853,9 +1853,9 @@ async function main() {
             EXPO_UNSTABLE_HEADLESS: "1",
             EXPO_PORT: String(rendererPort),
             EXPO_DEV_URL: `http://localhost:${rendererPort}`,
-            PASEO_ELECTRON_REMOTE_DEBUGGING_PORT: String(cdpPort),
-            PASEO_ELECTRON_USER_DATA_DIR: userData,
-            PASEO_ELECTRON_FLAGS: `--remote-debugging-address=127.0.0.1 --remote-debugging-port=${cdpPort}`,
+            CORSO_ELECTRON_REMOTE_DEBUGGING_PORT: String(cdpPort),
+            CORSO_ELECTRON_USER_DATA_DIR: userData,
+            CORSO_ELECTRON_FLAGS: `--remote-debugging-address=127.0.0.1 --remote-debugging-port=${cdpPort}`,
           },
         },
         artifactDir,
@@ -1872,8 +1872,8 @@ async function main() {
     }
     const { page, status } = await launchDesktop({ approveSeededPlugin: true });
     async function checkProfiles() {
-      const caller = await createCallerAgent(daemonPort, paseoHome);
-      const profileClient = await connectBrowserToolClient(daemonPort, paseoHome, caller);
+      const caller = await createCallerAgent(daemonPort, corsoHome);
+      const profileClient = await connectBrowserToolClient(daemonPort, corsoHome, caller);
       const inspect = (expression) => evaluateDesktopWindow(inspectorPort, expression);
       try {
         return await runProfileJourney({
@@ -1927,7 +1927,7 @@ async function main() {
         artifactDir,
       });
 
-    if (process.env.PASEO_DESKTOP_AUTHENTICATION_ONLY === "1") {
+    if (process.env.CORSO_DESKTOP_AUTHENTICATION_ONLY === "1") {
       const authentication = await checkAuthentication();
       writeJson(path.join(artifactDir, "result.json"), { authentication });
       console.log("Desktop provider authentication external browser passed.");
@@ -1968,8 +1968,8 @@ async function main() {
       });
     const checkTabDrag = async () => {
       const workspaceId = workspaceIds[2];
-      const agentId = await createCallerAgent(daemonPort, paseoHome, workspaceId);
-      const dragClient = await connectBrowserToolClient(daemonPort, paseoHome, agentId);
+      const agentId = await createCallerAgent(daemonPort, corsoHome, workspaceId);
+      const dragClient = await connectBrowserToolClient(daemonPort, corsoHome, agentId);
       try {
         return await runBrowserTabDragRegression({
           page,
@@ -1993,28 +1993,28 @@ async function main() {
       return;
     }
     if (only.browserPermissions) {
-      const callerAgentId = await createCallerAgent(daemonPort, paseoHome);
-      client = await connectBrowserToolClient(daemonPort, paseoHome, callerAgentId);
+      const callerAgentId = await createCallerAgent(daemonPort, corsoHome);
+      client = await connectBrowserToolClient(daemonPort, corsoHome, callerAgentId);
       const permissions = await checkPermissions(client);
       writeJson(path.join(artifactDir, "result.json"), { permissions });
       console.log("Desktop browser permissions regression passed.");
       return;
     }
     if (only.browserFocus) {
-      const callerAgentId = await createCallerAgent(daemonPort, paseoHome);
+      const callerAgentId = await createCallerAgent(daemonPort, corsoHome);
       const typingAgent = {
         workspaceId: workspaceIds.at(-1),
-        agentId: await createCallerAgent(daemonPort, paseoHome, workspaceIds.at(-1)),
+        agentId: await createCallerAgent(daemonPort, corsoHome, workspaceIds.at(-1)),
       };
-      client = await connectBrowserToolClient(daemonPort, paseoHome, callerAgentId);
+      client = await connectBrowserToolClient(daemonPort, corsoHome, callerAgentId);
       const focusIsolation = await checkFocusIsolation(client, callerAgentId, typingAgent);
       writeJson(path.join(artifactDir, "result.json"), { focusIsolation });
       console.log("Desktop browser focus isolation regression passed.");
       return;
     }
     if (only.workspaceSwitcher) {
-      const callerAgentId = await createCallerAgent(daemonPort, paseoHome);
-      client = await connectBrowserToolClient(daemonPort, paseoHome, callerAgentId);
+      const callerAgentId = await createCallerAgent(daemonPort, corsoHome);
+      client = await connectBrowserToolClient(daemonPort, corsoHome, callerAgentId);
       const workspaceSwitcher = await runWorkspaceSwitcherDesktopRegression({
         page,
         call: (name, args) => callBrowserTool(client, name, args),
@@ -2052,12 +2052,12 @@ async function main() {
 
     const adaptiveTheme = await runAdaptiveThemeRegression(artifactDir);
 
-    const callerAgentId = await createCallerAgent(daemonPort, paseoHome);
+    const callerAgentId = await createCallerAgent(daemonPort, corsoHome);
     const typingAgent = {
       workspaceId: workspaceIds.at(-1),
-      agentId: await createCallerAgent(daemonPort, paseoHome, workspaceIds.at(-1)),
+      agentId: await createCallerAgent(daemonPort, corsoHome, workspaceIds.at(-1)),
     };
-    client = await connectBrowserToolClient(daemonPort, paseoHome, callerAgentId);
+    client = await connectBrowserToolClient(daemonPort, corsoHome, callerAgentId);
     const report = await runRegression({
       page,
       client,
@@ -2088,7 +2088,7 @@ async function main() {
     const tabDrag = await checkTabDrag();
     const routingClient = await connectBrowserToolClient(
       daemonPort,
-      paseoHome,
+      corsoHome,
       typingAgent.agentId,
     );
     try {

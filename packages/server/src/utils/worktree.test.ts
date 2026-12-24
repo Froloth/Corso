@@ -2,17 +2,17 @@ import { describe, it, expect, beforeEach, afterAll } from "vitest";
 import {
   createWorktree as createWorktreePrimitive,
   deriveWorktreeProjectHash,
-  deletePaseoWorktree as deletePaseoWorktreePrimitive,
+  deleteCorsoWorktree as deleteCorsoWorktreePrimitive,
   readWorktreeHead,
-  isPaseoOwnedWorktreeCwd,
-  listPaseoWorktrees,
+  isCorsoOwnedWorktreeCwd,
+  listCorsoWorktrees,
   mapWorkspaceCwdToWorktree,
   runWorktreeSetupCommands as runWorktreeSetupCommandsPrimitive,
   runWorktreeTeardownCommands as runWorktreeTeardownCommandsPrimitive,
   slugify,
   WorktreeSetupError,
   type CreateWorktreeOptions,
-  type DeletePaseoWorktreeOptions,
+  type DeleteCorsoWorktreeOptions,
   type WorktreeConfig,
 } from "./worktree";
 import { createTestProjectConfigStore } from "../test-utils/project-config-store.js";
@@ -49,12 +49,12 @@ function runWorktreeTeardownCommands(
   });
 }
 
-function deletePaseoWorktree(
-  options: Omit<DeletePaseoWorktreeOptions, "projectConfigStore"> & {
-    projectConfigStore?: DeletePaseoWorktreeOptions["projectConfigStore"];
+function deleteCorsoWorktree(
+  options: Omit<DeleteCorsoWorktreeOptions, "projectConfigStore"> & {
+    projectConfigStore?: DeleteCorsoWorktreeOptions["projectConfigStore"];
   },
 ) {
-  return deletePaseoWorktreePrimitive({
+  return deleteCorsoWorktreePrimitive({
     ...options,
     projectConfigStore: options.projectConfigStore ?? createTestProjectConfigStore(),
   });
@@ -66,7 +66,7 @@ interface LegacyCreateWorktreeTestOptions {
   baseBranch: string;
   worktreeSlug: string;
 
-  paseoHome?: string;
+  corsoHome?: string;
 }
 
 function createLegacyWorktreeForTest(
@@ -85,7 +85,7 @@ function createLegacyWorktreeForTest(
       branchName: options.branchName,
     },
 
-    paseoHome: options.paseoHome,
+    corsoHome: options.corsoHome,
   });
 }
 
@@ -109,10 +109,10 @@ async function startSilentRemote(): Promise<{ url: string; close: () => Promise<
   };
 }
 
-describe("paseo worktree manager", () => {
+describe("corso worktree manager", () => {
   let tempDir: string;
   let repoDir: string;
-  let paseoHome: string;
+  let corsoHome: string;
 
   let templateRoot: string | null = null;
   let templateRepoDir: string | null = null;
@@ -147,7 +147,7 @@ describe("paseo worktree manager", () => {
   beforeEach(() => {
     tempDir = createTempDirSync("worktree-manager-test-");
     repoDir = join(tempDir, "test-repo");
-    paseoHome = join(tempDir, "paseo-home");
+    corsoHome = join(tempDir, "corso-home");
     cpSync(getTemplateRepoDir(), repoDir, { recursive: true });
   });
 
@@ -194,7 +194,7 @@ describe("paseo worktree manager", () => {
 
       const result = await createWorktreePrimitive({
         cwd: repoDir,
-        paseoHome,
+        corsoHome,
         worktreeSlug: "fork-review",
 
         source: {
@@ -217,13 +217,13 @@ describe("paseo worktree manager", () => {
     },
   );
 
-  it("treats a worktree as paseo-owned even when its .git admin is missing", async () => {
+  it("treats a worktree as corso-owned even when its .git admin is missing", async () => {
     const created = await createLegacyWorktreeForTest({
       branchName: "orphan-admin-branch",
       cwd: repoDir,
       baseBranch: "main",
       worktreeSlug: "orphan-admin",
-      paseoHome,
+      corsoHome,
     });
 
     // Simulate a previous archive attempt that removed git's admin dir but left
@@ -231,7 +231,7 @@ describe("paseo worktree manager", () => {
     removeTempDirSync(join(repoDir, ".git", "worktrees", "orphan-admin"));
     expect(existsSync(created.worktreePath)).toBe(true);
 
-    const ownership = await isPaseoOwnedWorktreeCwd(created.worktreePath, { paseoHome });
+    const ownership = await isCorsoOwnedWorktreeCwd(created.worktreePath, { corsoHome });
     expect(ownership).toMatchObject({ allowed: true, worktreePath: created.worktreePath });
     // Windows may report the same root through native 8.3 and JS long spellings.
     const nativeWorktreePath = realpathSync.native(created.worktreePath);
@@ -242,7 +242,7 @@ describe("paseo worktree manager", () => {
       }),
     ).resolves.toEqual([]);
     await expect(
-      isPaseoOwnedWorktreeCwd(join(created.worktreePath, "packages", "app"), { paseoHome }),
+      isCorsoOwnedWorktreeCwd(join(created.worktreePath, "packages", "app"), { corsoHome }),
     ).resolves.toMatchObject({
       allowed: true,
       worktreePath: created.worktreePath,
@@ -261,7 +261,7 @@ process.stderr.write(output);
 process.exitCode = 1;`,
     );
     writeFileSync(
-      join(repoDir, "paseo.json"),
+      join(repoDir, "corso.json"),
       JSON.stringify({ worktree: { setup: "node fail.cjs" } }),
     );
 
@@ -269,11 +269,11 @@ process.exitCode = 1;`,
       worktreePath: repoDir,
       branchName: "main",
       runtimeEnv: {
-        PASEO_SOURCE_CHECKOUT_PATH: repoDir,
-        PASEO_ROOT_PATH: repoDir,
-        PASEO_WORKTREE_PATH: repoDir,
-        PASEO_BRANCH_NAME: "main",
-        PASEO_WORKTREE_PORT: "12345",
+        CORSO_SOURCE_CHECKOUT_PATH: repoDir,
+        CORSO_ROOT_PATH: repoDir,
+        CORSO_WORKTREE_PATH: repoDir,
+        CORSO_BRANCH_NAME: "main",
+        CORSO_WORKTREE_PORT: "12345",
       },
       onEvent: () => {},
     }).catch((thrown: unknown) => thrown);
@@ -291,7 +291,7 @@ process.exitCode = 1;`,
   it("keeps only the tail of each teardown output stream", async () => {
     const limit = 64 * 1024;
     writeFileSync(
-      join(repoDir, "paseo.json"),
+      join(repoDir, "corso.json"),
       JSON.stringify({
         worktree: {
           teardown: `node -e "process.stdout.write('x'.repeat(${2 * limit}) + 'out'); process.stderr.write('y'.repeat(${2 * limit}) + 'err')"`,
@@ -315,7 +315,7 @@ process.exitCode = 1;`,
 
   it("stops teardown at its deadline while a plugin hook is pending, without starting the command", async () => {
     writeFileSync(
-      join(repoDir, "paseo.json"),
+      join(repoDir, "corso.json"),
       JSON.stringify({
         worktree: {
           teardown: `node -e "require('fs').writeFileSync('ran.txt', 'ran')"`,
@@ -352,42 +352,42 @@ process.exitCode = 1;`,
     expect(existsSync(join(repoDir, "ran.txt"))).toBe(false);
   });
 
-  it("keeps a deleted worktree separate from the Paseo worktree that holds its daemon home", async () => {
+  it("keeps a deleted worktree separate from the Corso worktree that holds its daemon home", async () => {
     const outer = await createLegacyWorktreeForTest({
       branchName: "outer-branch",
       cwd: repoDir,
       baseBranch: "main",
       worktreeSlug: "outer",
-      paseoHome,
+      corsoHome,
     });
-    const nestedPaseoHome = join(outer.worktreePath, ".dev-home");
+    const nestedCorsoHome = join(outer.worktreePath, ".dev-home");
     const inner = await createLegacyWorktreeForTest({
       branchName: "inner-branch",
       cwd: repoDir,
       baseBranch: "main",
       worktreeSlug: "inner",
-      paseoHome: nestedPaseoHome,
+      corsoHome: nestedCorsoHome,
     });
     removeTempDirSync(inner.worktreePath);
     execFileSync("git", ["worktree", "prune"], { cwd: repoDir });
 
     await expect(
-      isPaseoOwnedWorktreeCwd(inner.worktreePath, { paseoHome: nestedPaseoHome }),
+      isCorsoOwnedWorktreeCwd(inner.worktreePath, { corsoHome: nestedCorsoHome }),
     ).resolves.toMatchObject({ allowed: true, worktreePath: inner.worktreePath });
 
-    await deletePaseoWorktree({
+    await deleteCorsoWorktree({
       cwd: repoDir,
       worktreePath: inner.worktreePath,
-      paseoHome: nestedPaseoHome,
+      corsoHome: nestedCorsoHome,
     });
     expect(existsSync(join(outer.worktreePath, "file.txt"))).toBe(true);
   });
 
-  it("rejects paths that are not under the paseo worktrees root", async () => {
-    const outsidePath = join(tempDir, "outside-paseo-home");
+  it("rejects paths that are not under the corso worktrees root", async () => {
+    const outsidePath = join(tempDir, "outside-corso-home");
     mkdirSync(outsidePath, { recursive: true });
 
-    const ownership = await isPaseoOwnedWorktreeCwd(outsidePath, { paseoHome });
+    const ownership = await isCorsoOwnedWorktreeCwd(outsidePath, { corsoHome });
 
     expect(ownership.allowed).toBe(false);
   });
@@ -398,10 +398,10 @@ process.exitCode = 1;`,
       cwd: repoDir,
       baseBranch: "main",
       worktreeSlug: "placement-root",
-      paseoHome,
+      corsoHome,
     });
 
-    const ownership = await isPaseoOwnedWorktreeCwd(created.worktreePath, { paseoHome });
+    const ownership = await isCorsoOwnedWorktreeCwd(created.worktreePath, { corsoHome });
 
     expect(ownership.allowed).toBe(true);
     expect(createRealpathAwarePathMatcher(repoDir)(ownership.repoRoot ?? "")).toBe(true);
@@ -460,14 +460,14 @@ process.exitCode = 1;`,
 
   it("rejects the worktrees root itself and the per-repo hash dir", async () => {
     const projectHash = await deriveWorktreeProjectHash(repoDir);
-    const worktreesRoot = join(paseoHome, "worktrees");
+    const worktreesRoot = join(corsoHome, "worktrees");
     const projectHashDir = join(worktreesRoot, projectHash);
     mkdirSync(projectHashDir, { recursive: true });
 
-    await expect(isPaseoOwnedWorktreeCwd(worktreesRoot, { paseoHome })).resolves.toMatchObject({
+    await expect(isCorsoOwnedWorktreeCwd(worktreesRoot, { corsoHome })).resolves.toMatchObject({
       allowed: false,
     });
-    await expect(isPaseoOwnedWorktreeCwd(projectHashDir, { paseoHome })).resolves.toMatchObject({
+    await expect(isCorsoOwnedWorktreeCwd(projectHashDir, { corsoHome })).resolves.toMatchObject({
       allowed: false,
     });
   });
@@ -480,11 +480,11 @@ process.exitCode = 1;`,
       cwd: bareRepo,
       baseBranch: "main",
       worktreeSlug: "from-bare",
-      paseoHome,
+      corsoHome,
     });
     expect(readFileSync(join(created.worktreePath, "file.txt"), "utf8")).toBe("hello\n");
 
-    await deletePaseoWorktree({ cwd: bareRepo, worktreePath: created.worktreePath, paseoHome });
+    await deleteCorsoWorktree({ cwd: bareRepo, worktreePath: created.worktreePath, corsoHome });
     expect(existsSync(created.worktreePath)).toBe(false);
     expect(
       execFileSync("git", ["--git-dir", bareRepo, "worktree", "list", "--porcelain"], {
@@ -493,17 +493,17 @@ process.exitCode = 1;`,
     ).not.toContain(created.worktreePath);
   });
 
-  it("lists the worktrees of a bare repository that only Paseo checkouts use", async () => {
+  it("lists the worktrees of a bare repository that only Corso checkouts use", async () => {
     const bareRepo = cloneBareRepository();
     const created = await createLegacyWorktreeForTest({
       branchName: "listed",
       cwd: bareRepo,
       baseBranch: "main",
       worktreeSlug: "listed",
-      paseoHome,
+      corsoHome,
     });
 
-    const worktrees = await listPaseoWorktrees({ cwd: bareRepo, paseoHome });
+    const worktrees = await listCorsoWorktrees({ cwd: bareRepo, corsoHome });
 
     expect(worktrees.map((entry) => [entry.path, entry.branchName])).toEqual([
       [realpathSync.native(created.worktreePath), "listed"],
@@ -534,7 +534,7 @@ process.exitCode = 1;`,
         cwd: repoDir,
         baseBranch: "main",
         worktreeSlug: "with-submodule",
-        paseoHome,
+        corsoHome,
       });
       execFileSync("git", ["-c", "protocol.file.allow=always", "submodule", "update", "--init"], {
         cwd: worktreePath,
@@ -542,10 +542,10 @@ process.exitCode = 1;`,
       });
 
       const remove = () =>
-        deletePaseoWorktree({
+        deleteCorsoWorktree({
           cwd: repoDir,
           worktreePath,
-          paseoHome,
+          corsoHome,
           force: false,
         });
       if (dirty) {
@@ -566,16 +566,16 @@ process.exitCode = 1;`,
       cwd: repoDir,
       baseBranch: "main",
       worktreeSlug: "orphan-delete",
-      paseoHome,
+      corsoHome,
     });
 
     removeTempDirSync(join(repoDir, ".git", "worktrees", "orphan-delete"));
     expect(existsSync(created.worktreePath)).toBe(true);
 
-    await deletePaseoWorktree({
+    await deleteCorsoWorktree({
       cwd: repoDir,
       worktreePath: created.worktreePath,
-      paseoHome,
+      corsoHome,
     });
 
     expect(existsSync(created.worktreePath)).toBe(false);
@@ -593,13 +593,13 @@ process.exitCode = 1;`,
       cwd: repoDir,
       baseBranch: "main",
       worktreeSlug: "ref-write-failure",
-      paseoHome,
+      corsoHome,
     });
-    mkdirSync(join(repoDir, ".git", "refs", "paseo"), { recursive: true });
-    writeFileSync(join(repoDir, ".git", "refs", "paseo", "kept-commits"), "blocked\n");
+    mkdirSync(join(repoDir, ".git", "refs", "corso"), { recursive: true });
+    writeFileSync(join(repoDir, ".git", "refs", "corso", "kept-commits"), "blocked\n");
 
     await expect(
-      deletePaseoWorktree({ cwd: repoDir, worktreePath: created.worktreePath, paseoHome }),
+      deleteCorsoWorktree({ cwd: repoDir, worktreePath: created.worktreePath, corsoHome }),
     ).rejects.toThrow();
     expect(existsSync(created.worktreePath)).toBe(true);
   });
@@ -610,12 +610,12 @@ process.exitCode = 1;`,
       cwd: repoDir,
       baseBranch: "main",
       worktreeSlug: "identity-delete",
-      paseoHome,
+      corsoHome,
     });
-    await deletePaseoWorktree({
+    await deleteCorsoWorktree({
       cwd: realpathSync.native(repoDir),
       worktreePath: created.worktreePath,
-      paseoHome,
+      corsoHome,
     });
     expect(existsSync(created.worktreePath)).toBe(false);
   });
@@ -626,19 +626,19 @@ process.exitCode = 1;`,
       cwd: repoDir,
       baseBranch: "main",
       worktreeSlug: "idempotent-delete",
-      paseoHome,
+      corsoHome,
     });
 
-    await deletePaseoWorktree({
+    await deleteCorsoWorktree({
       cwd: repoDir,
       worktreePath: created.worktreePath,
-      paseoHome,
+      corsoHome,
     });
     expect(existsSync(created.worktreePath)).toBe(false);
 
     // Second call — nothing left on disk and no admin entry — must not throw.
     await expect(
-      deletePaseoWorktree({ cwd: repoDir, worktreePath: created.worktreePath, paseoHome }),
+      deleteCorsoWorktree({ cwd: repoDir, worktreePath: created.worktreePath, corsoHome }),
     ).resolves.toBeUndefined();
   });
 
@@ -648,20 +648,20 @@ process.exitCode = 1;`,
       cwd: repoDir,
       baseBranch: "main",
       worktreeSlug: "no-cwd",
-      paseoHome,
+      corsoHome,
     });
 
-    const ownership = await isPaseoOwnedWorktreeCwd(created.worktreePath, { paseoHome });
+    const ownership = await isCorsoOwnedWorktreeCwd(created.worktreePath, { corsoHome });
     expect(ownership.allowed).toBe(true);
     expect(ownership.worktreeRoot).toBeTruthy();
 
     // Simulate the handler path when git has forgotten about the worktree:
     // caller forwards the path-derived worktreesRoot from the ownership check.
-    await deletePaseoWorktree({
+    await deleteCorsoWorktree({
       cwd: null,
       worktreePath: created.worktreePath,
       worktreesRoot: ownership.worktreeRoot,
-      paseoHome,
+      corsoHome,
     });
 
     expect(existsSync(created.worktreePath)).toBe(false);
@@ -702,7 +702,7 @@ process.exitCode = 1;`,
         cwd: repoDir,
         baseBranch: "origin/main",
         worktreeSlug: "from-remote-tip",
-        paseoHome,
+        corsoHome,
       });
 
       expect(git(["rev-parse", "HEAD"], created.worktreePath)).toBe(remoteTip);
@@ -717,7 +717,7 @@ process.exitCode = 1;`,
         cwd: repoDir,
         baseBranch: "refs/remotes/team/upstream/main",
         worktreeSlug: "from-upstream-tip",
-        paseoHome,
+        corsoHome,
       });
 
       expect(git(["rev-parse", "HEAD"], created.worktreePath)).toBe(remoteTip);
@@ -733,7 +733,7 @@ process.exitCode = 1;`,
         cwd: repoDir,
         baseBranch: "origin/main",
         worktreeSlug: "from-cached-ref",
-        paseoHome,
+        corsoHome,
       });
 
       expect(git(["rev-parse", "HEAD"], created.worktreePath)).toBe(cachedTip);
@@ -752,7 +752,7 @@ process.exitCode = 1;`,
           cwd: repoDir,
           baseBranch: "origin/main",
           worktreeSlug: "from-silent-remote",
-          paseoHome,
+          corsoHome,
         });
 
         // Clients give up on a create request after 60s, so the fallback has to land well before.

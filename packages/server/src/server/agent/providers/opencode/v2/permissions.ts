@@ -12,7 +12,7 @@ import type { SessionMcp } from "./session-mcp.js";
 import { isOpenCodeNotFound } from "../http-error.js";
 
 // OpenCode drops a pending request without a reply event when the tool call that asked is
-// interrupted. Paseo resolves its copy the same way OpenCode resolved the original: unanswered.
+// interrupted. Corso resolves its copy the same way OpenCode resolved the original: unanswered.
 const DROPPED: AgentPermissionResponse = {
   behavior: "deny",
   message: "OpenCode no longer has this request.",

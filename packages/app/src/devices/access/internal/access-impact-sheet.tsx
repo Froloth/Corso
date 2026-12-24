@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { formatSessionTitle, formatTransportLabel } from "@/devices/device-display";
 import { StatusDot } from "@/devices/status-dot";
 import type { SheetOutcome } from "./change-lock";
-import type { DaemonSessionSummary } from "@getpaseo/protocol/daemon-clients";
+import type { DaemonSessionSummary } from "@corso/protocol/daemon-clients";
 import type { AccessImpact } from "./model";
 
 const FOOTER_END_ALIGNED = { justifyContent: "flex-end" } as const;

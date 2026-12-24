@@ -1,7 +1,7 @@
 import { mkdtemp, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import type { PaseoInternalLinkTarget } from "@getpaseo/protocol/internal-link";
+import type { CorsoInternalLinkTarget } from "@corso/protocol/internal-link";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createExternalProtocolPolicy } from "./external-protocol-policy.js";
 import { createExternalUrlOpener } from "./opener.js";
@@ -11,7 +11,7 @@ const tempDirs: string[] = [];
 async function createTempPolicy(
   prompt = vi.fn(async () => ({ allowed: false, alwaysAllow: false })),
 ) {
-  const userDataPath = await mkdtemp(path.join(os.tmpdir(), "paseo-opener-test-"));
+  const userDataPath = await mkdtemp(path.join(os.tmpdir(), "corso-opener-test-"));
   tempDirs.push(userDataPath);
   return {
     prompt,
@@ -38,9 +38,9 @@ function windowOpenDetails(
 }
 
 describe("desktop unified opener", () => {
-  it("opens web URLs, routes custom protocols through consent, routes internal paseo:// in-app, and ignores blocked URLs", async () => {
+  it("opens web URLs, routes custom protocols through consent, routes internal corso:// in-app, and ignores blocked URLs", async () => {
     const openedExternal: string[] = [];
-    const openedInternal: Array<{ target: PaseoInternalLinkTarget; parentWindow: unknown }> = [];
+    const openedInternal: Array<{ target: CorsoInternalLinkTarget; parentWindow: unknown }> = [];
     const prompt = vi
       .fn()
       .mockResolvedValueOnce({ allowed: true, alwaysAllow: true })
@@ -56,7 +56,7 @@ describe("desktop unified opener", () => {
         openedInternal.push({ target, parentWindow: options?.parentWindow ?? null });
       },
       policy,
-      trustedOrigin: "paseo://app",
+      trustedOrigin: "corso://app",
     });
 
     // Web URL opens externally without prompting.
@@ -81,9 +81,9 @@ describe("desktop unified opener", () => {
     expect(prompt).toHaveBeenCalledTimes(2);
     expect(openedExternal).toHaveLength(3);
 
-    // Navigable paseo:// URLs route internally to the sender window without prompting or touching OS.
-    expect(await opener.open("paseo://h/srv-1/agent/agent-2", { parentWindow })).toBe(true);
-    expect(await opener.open("paseo://settings/general", { parentWindow })).toBe(true);
+    // Navigable corso:// URLs route internally to the sender window without prompting or touching OS.
+    expect(await opener.open("corso://h/srv-1/agent/agent-2", { parentWindow })).toBe(true);
+    expect(await opener.open("corso://settings/general", { parentWindow })).toBe(true);
     expect(openedInternal).toEqual([
       {
         target: { kind: "agent", serverId: "srv-1", agentId: "agent-2" },
@@ -96,13 +96,13 @@ describe("desktop unified opener", () => {
     ]);
     expect(openedExternal).toHaveLength(3);
 
-    // Hard-blocked, invalid, and unroutable paseo:// URLs resolve false cleanly.
+    // Hard-blocked, invalid, and unroutable corso:// URLs resolve false cleanly.
     for (const input of [
       "file:///private/data",
       "javascript:alert(1)",
-      "paseo://pair#offer=secret",
-      "paseo://app/chat",
-      "paseo://unknown",
+      "corso://pair#offer=secret",
+      "corso://app/chat",
+      "corso://unknown",
       "ms-msdt:/id%20PCWDiagnostic",
       "intent://scan",
       "/docs",
@@ -122,7 +122,7 @@ describe("desktop unified opener", () => {
       url: "https://example.com/submit",
       postBody: {
         contentType: "application/x-www-form-urlencoded",
-        data: [{ type: "rawData" as const, bytes: Buffer.from("name=Paseo") }],
+        data: [{ type: "rawData" as const, bytes: Buffer.from("name=Corso") }],
       },
     },
     { scenario: "an about:blank popup", url: "about:blank" },
@@ -135,7 +135,7 @@ describe("desktop unified opener", () => {
       },
       openInternal: async () => {},
       policy,
-      trustedOrigin: "paseo://app",
+      trustedOrigin: "corso://app",
     });
 
     const result = opener.handleWindowOpen(windowOpenDetails(url, postBody), (error) => {
@@ -147,9 +147,9 @@ describe("desktop unified opener", () => {
     expect(prompt).not.toHaveBeenCalled();
   });
 
-  it("handles window.open for custom schemes and internal paseo:// links without creating popups", async () => {
+  it("handles window.open for custom schemes and internal corso:// links without creating popups", async () => {
     const openedExternal: string[] = [];
-    const openedInternal: PaseoInternalLinkTarget[] = [];
+    const openedInternal: CorsoInternalLinkTarget[] = [];
     const prompt = vi.fn().mockResolvedValueOnce({ allowed: true, alwaysAllow: true });
     const { policy } = await createTempPolicy(prompt);
     const opener = createExternalUrlOpener({
@@ -160,7 +160,7 @@ describe("desktop unified opener", () => {
         openedInternal.push(target);
       },
       policy,
-      trustedOrigin: "paseo://app",
+      trustedOrigin: "corso://app",
     });
 
     expect(
@@ -171,7 +171,7 @@ describe("desktop unified opener", () => {
     await vi.waitFor(() => expect(openedExternal).toEqual(["vscode://file/a.ts"]));
 
     expect(
-      opener.handleWindowOpen(windowOpenDetails("paseo://h/s1/workspace/w1"), (error) => {
+      opener.handleWindowOpen(windowOpenDetails("corso://h/s1/workspace/w1"), (error) => {
         throw error;
       }),
     ).toEqual({ action: "deny" });
@@ -182,7 +182,7 @@ describe("desktop unified opener", () => {
 
   it("allows same-origin main-window navigations and intercepts cross-origin, custom, internal, and file navigations", async () => {
     const openedExternal: string[] = [];
-    const openedInternal: PaseoInternalLinkTarget[] = [];
+    const openedInternal: CorsoInternalLinkTarget[] = [];
     const prompt = vi.fn().mockResolvedValueOnce({ allowed: true, alwaysAllow: false });
     const { policy } = await createTempPolicy(prompt);
     const opener = createExternalUrlOpener({
@@ -193,12 +193,12 @@ describe("desktop unified opener", () => {
         openedInternal.push(target);
       },
       policy,
-      trustedOrigin: "paseo://app",
+      trustedOrigin: "corso://app",
     });
 
     // Same-origin navigation (e.g. reload) is allowed untouched.
     const sameOriginEvent = { preventDefault: vi.fn() };
-    opener.handleWillNavigate(sameOriginEvent, "paseo://app/settings", (error) => {
+    opener.handleWillNavigate(sameOriginEvent, "corso://app/settings", (error) => {
       throw error;
     });
     expect(sameOriginEvent.preventDefault).not.toHaveBeenCalled();
@@ -211,9 +211,9 @@ describe("desktop unified opener", () => {
     expect(webEvent.preventDefault).toHaveBeenCalledTimes(1);
     await vi.waitFor(() => expect(openedExternal).toEqual(["https://example.com/docs"]));
 
-    // Internal paseo://h/... navigation is prevented (so origin stays paseo://app) and routed in-app.
+    // Internal corso://h/... navigation is prevented (so origin stays corso://app) and routed in-app.
     const internalEvent = { preventDefault: vi.fn() };
-    opener.handleWillNavigate(internalEvent, "paseo://h/s1/agent/a1", (error) => {
+    opener.handleWillNavigate(internalEvent, "corso://h/s1/agent/a1", (error) => {
       throw error;
     });
     expect(internalEvent.preventDefault).toHaveBeenCalledTimes(1);

@@ -4,7 +4,7 @@ import { ed25519 } from "@noble/curves/ed25519.js";
 export {
   buildDeviceAuthTranscript,
   DEVICE_AUTH_TRANSCRIPT_PREFIX,
-} from "@getpaseo/protocol/device-auth-transcript";
+} from "@corso/protocol/device-auth-transcript";
 
 export const ED25519_PUBLIC_KEY_BYTES = 32;
 export const ED25519_SIGNATURE_BYTES = 64;

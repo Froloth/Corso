@@ -165,7 +165,7 @@ const OmpToolResultContentSchema = z.union([
   OmpToolResultUnknownContentSchema,
 ]);
 
-// OMP's own tools report a string error; Paseo host tools (browser_*) report
+// OMP's own tools report a string error; Corso host tools (browser_*) report
 // a structured `{ code, message, retryable }` error.
 const OmpToolResultErrorSchema = z.union([
   z.string(),
@@ -364,7 +364,7 @@ function parseToolArgsByName(toolName: string, rawArgs: unknown): OmpTrackedTool
   return { kind: "unknown", toolName, args: rawArgs ?? null };
 }
 
-/** The row and approval name of an MCP tool Paseo bridged into OMP. */
+/** The row and approval name of an MCP tool Corso bridged into OMP. */
 export function formatBridgedToolName(mcp: McpToolIdentity): string {
   return `${mcp.server} / ${mcp.tool}`;
 }

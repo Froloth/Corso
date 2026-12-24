@@ -13,7 +13,7 @@ export interface IsolatedSupervisor {
   diagnostics: () => string;
 }
 
-// Launches the dev supervisor on its own home with network services off. No PASEO_ variable from
+// Launches the dev supervisor on its own home with network services off. No CORSO_ variable from
 // `env` reaches it.
 export function spawnIsolatedSupervisor({
   home,
@@ -28,16 +28,16 @@ export function spawnIsolatedSupervisor({
     {
       cwd: SERVER_ROOT,
       env: {
-        ...Object.fromEntries(Object.entries(env).filter(([key]) => !key.startsWith("PASEO_"))),
+        ...Object.fromEntries(Object.entries(env).filter(([key]) => !key.startsWith("CORSO_"))),
         HOME: home,
         USERPROFILE: home,
-        PASEO_HOME: home,
-        PASEO_LISTEN: "127.0.0.1:0",
-        PASEO_RELAY_ENABLED: "false",
-        PASEO_NODE_INSPECT: "0",
-        PASEO_LOCAL_SPEECH_AUTO_DOWNLOAD: "0",
-        PASEO_DICTATION_ENABLED: "0",
-        PASEO_VOICE_MODE_ENABLED: "0",
+        CORSO_HOME: home,
+        CORSO_LISTEN: "127.0.0.1:0",
+        CORSO_RELAY_ENABLED: "false",
+        CORSO_NODE_INSPECT: "0",
+        CORSO_LOCAL_SPEECH_AUTO_DOWNLOAD: "0",
+        CORSO_DICTATION_ENABLED: "0",
+        CORSO_VOICE_MODE_ENABLED: "0",
         CI: "true",
       },
       stdio: ["ignore", "pipe", "pipe"],

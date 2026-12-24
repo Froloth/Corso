@@ -1,4 +1,4 @@
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@corso/client/internal/daemon-client";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { useSessionStore, type WorkspaceDescriptor } from "@/stores/session-store";
 import { seedSessionWorkspaces } from "@/test/seed-session";
@@ -89,7 +89,7 @@ describe("resolveOpenNewWorkspaceRoute", () => {
             projectRootPath: null,
             projectKind: null,
             workspaceKind: "directory",
-            workspaceDirectory: "/home/me/.paseo/workspaces/ws-1",
+            workspaceDirectory: "/home/me/.corso/workspaces/ws-1",
           }),
         ],
       ]),

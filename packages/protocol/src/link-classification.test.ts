@@ -15,36 +15,36 @@ describe("link classification", () => {
     });
   });
 
-  it("classifies navigable paseo:// URLs as internal", () => {
-    expect(classifyLink("paseo://h/server-1/agent/agent-2")).toEqual({
+  it("classifies navigable corso:// URLs as internal", () => {
+    expect(classifyLink("corso://h/server-1/agent/agent-2")).toEqual({
       kind: "internal",
-      url: "paseo://h/server-1/agent/agent-2",
+      url: "corso://h/server-1/agent/agent-2",
       target: { kind: "agent", serverId: "server-1", agentId: "agent-2" },
     });
-    expect(classifyLink("paseo://h/server-1/workspace/ws-9")).toEqual({
+    expect(classifyLink("corso://h/server-1/workspace/ws-9")).toEqual({
       kind: "internal",
-      url: "paseo://h/server-1/workspace/ws-9",
+      url: "corso://h/server-1/workspace/ws-9",
       target: { kind: "workspace", serverId: "server-1", workspaceId: "ws-9" },
     });
-    expect(classifyLink("paseo://settings/general")).toEqual({
+    expect(classifyLink("corso://settings/general")).toEqual({
       kind: "internal",
-      url: "paseo://settings/general",
+      url: "corso://settings/general",
       target: { kind: "route", route: "/settings/general" },
     });
   });
 
-  it("blocks unroutable or sensitive paseo:// URLs without falling through to external-protocol", () => {
+  it("blocks unroutable or sensitive corso:// URLs without falling through to external-protocol", () => {
     for (const candidate of [
-      "paseo://app/chat",
-      "paseo://pair#offer=secret",
-      "paseo://pair#connect=secret",
-      "paseo://agent/abc",
-      "paseo://unknown",
-      "PASEO://settings/not-a-section",
+      "corso://app/chat",
+      "corso://pair#offer=secret",
+      "corso://pair#connect=secret",
+      "corso://agent/abc",
+      "corso://unknown",
+      "CORSO://settings/not-a-section",
     ]) {
       expect(classifyLink(candidate), `expected unroutable-internal for ${candidate}`).toEqual({
         kind: "block",
-        protocol: "paseo:",
+        protocol: "corso:",
         reason: "unroutable-internal",
       });
     }
@@ -122,7 +122,7 @@ describe("link classification", () => {
     for (const invalid of [
       "http:",
       "https:",
-      "paseo:",
+      "corso:",
       "file:",
       "javascript:",
       "ms-msdt:",

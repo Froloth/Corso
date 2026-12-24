@@ -2,10 +2,10 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import type { CustomScheme } from "electron";
 
-export const APP_SCHEME = "paseo";
+export const APP_SCHEME = "corso";
 
 /**
- * Privileged custom scheme for Paseo's bundled renderer.
+ * Privileged custom scheme for Corso's bundled renderer.
  *
  * Enabling `codeCache: true` (which requires `standard: true` in Electron) lets
  * Chromium persist compiled V8 bytecode under `<userData>/Code Cache/js`
@@ -27,7 +27,7 @@ export interface AppProtocolHandlerOptions {
 }
 
 /**
- * Serves `paseo://app/...` assets from `appDistDir` via `fetchFile` (`net.fetch`)
+ * Serves `corso://app/...` assets from `appDistDir` via `fetchFile` (`net.fetch`)
  * so Chromium receives real filesystem `Content-Type` and `Last-Modified` headers.
  */
 export function createAppProtocolHandler({

@@ -7,20 +7,20 @@ import { createTempDir } from "../../test-utils/temp-dir.js";
 import { withTimeout } from "../../utils/promise-timeout.js";
 
 async function withDaemon(run: (listen: string, shutdown: () => Promise<void>) => Promise<void>) {
-  const home = await createTempDir("paseo-shutdown-");
+  const home = await createTempDir("corso-shutdown-");
   const worker = fork(fileURLToPath(new URL("../daemon-worker.ts", import.meta.url)), [], {
     execArgv: ["--import", "tsx"],
     silent: true,
     env: {
       ...Object.fromEntries(
-        Object.entries(process.env).filter(([key]) => !key.startsWith("PASEO_")),
+        Object.entries(process.env).filter(([key]) => !key.startsWith("CORSO_")),
       ),
       HOME: home,
       USERPROFILE: home,
-      PASEO_HOME: home,
-      PASEO_LISTEN: "127.0.0.1:0",
-      PASEO_RELAY_ENABLED: "false",
-      PASEO_LOCAL_SPEECH_AUTO_DOWNLOAD: "0",
+      CORSO_HOME: home,
+      CORSO_LISTEN: "127.0.0.1:0",
+      CORSO_RELAY_ENABLED: "false",
+      CORSO_LOCAL_SPEECH_AUTO_DOWNLOAD: "0",
     },
   });
   let output = "";
@@ -33,7 +33,7 @@ async function withDaemon(run: (listen: string, shutdown: () => Promise<void>) =
   const closed = once(worker, "close");
   const exited = once(worker, "exit");
   const heartbeat = setInterval(() => {
-    if (worker.connected) worker.send({ type: "paseo:supervisor-heartbeat" }, () => {});
+    if (worker.connected) worker.send({ type: "corso:supervisor-heartbeat" }, () => {});
   }, 500);
 
   try {
@@ -48,7 +48,7 @@ async function withDaemon(run: (listen: string, shutdown: () => Promise<void>) =
   async function waitForReady() {
     const ready = new Promise<string>((resolve, reject) => {
       worker.on("message", (message) => {
-        if (message?.type === "paseo:ready" && typeof message.listen === "string") {
+        if (message?.type === "corso:ready" && typeof message.listen === "string") {
           resolve(message.listen);
         }
       });
@@ -61,7 +61,7 @@ async function withDaemon(run: (listen: string, shutdown: () => Promise<void>) =
   }
 
   async function shutdown() {
-    worker.send({ type: "paseo:graceful-shutdown", reason: "test_shutdown" });
+    worker.send({ type: "corso:graceful-shutdown", reason: "test_shutdown" });
     const [code, signal] = await withTimeout(closed, 15_000, "Daemon did not exit");
     expect({ code, signal, forced: output.includes("Forcing shutdown") }).toEqual({
       code: 0,

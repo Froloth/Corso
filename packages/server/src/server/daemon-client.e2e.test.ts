@@ -12,7 +12,7 @@ import {
   type DaemonTestContext,
   DaemonClient,
 } from "./test-utils/index.js";
-import { createTestPaseoDaemon } from "./test-utils/paseo-daemon.js";
+import { createTestCorsoDaemon } from "./test-utils/corso-daemon.js";
 import { resolveDaemonVersion } from "./daemon-version.js";
 import { createTestAgentClients } from "./test-utils/fake-agent-client.js";
 import { getFullAccessConfig, getAskModeConfig } from "./daemon-e2e/agent-configs.js";
@@ -30,7 +30,7 @@ import type {
 const openaiApiKey = process.env.OPENAI_API_KEY ?? null;
 
 const localModelsDir =
-  process.env.PASEO_LOCAL_MODELS_DIR ?? path.join(homedir(), ".paseo", "models", "local-speech");
+  process.env.CORSO_LOCAL_MODELS_DIR ?? path.join(homedir(), ".corso", "models", "local-speech");
 const testFileDir = path.dirname(fileURLToPath(import.meta.url));
 const appE2eFixturesDir = path.resolve(testFileDir, "../../../app/e2e/support/fixtures");
 
@@ -69,7 +69,7 @@ function tmpCwd(): string {
 }
 
 test("DaemonClient connects to a password-protected daemon", async () => {
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestCorsoDaemon({
     auth: { password: "$2b$12$GMhF7pN4QnMlHOQXOqjd1OitKWPSmAO3FwB0PHzKtcZR/sAMryz76" },
   });
   const client = new DaemonClient({
@@ -88,7 +88,7 @@ test("DaemonClient connects to a password-protected daemon", async () => {
 });
 
 test("DaemonClient surfaces password auth failures from WebSocket close reasons", async () => {
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestCorsoDaemon({
     auth: { password: "$2b$12$GMhF7pN4QnMlHOQXOqjd1OitKWPSmAO3FwB0PHzKtcZR/sAMryz76" },
   });
   const missingPasswordClient = new DaemonClient({
@@ -115,7 +115,7 @@ test("DaemonClient surfaces password auth failures from WebSocket close reasons"
 });
 
 test("createAgent without an initial prompt returns an idle snapshot", async () => {
-  const daemon = await createTestPaseoDaemon();
+  const daemon = await createTestCorsoDaemon();
   const client = new DaemonClient({
     url: `ws://127.0.0.1:${daemon.port}/ws`,
     appVersion: "0.1.82",
@@ -141,7 +141,7 @@ test("createAgent without an initial prompt returns an idle snapshot", async () 
 });
 
 test("DaemonClient uploads file bytes to daemon temp storage", async () => {
-  const daemon = await createTestPaseoDaemon();
+  const daemon = await createTestCorsoDaemon();
   const client = new DaemonClient({
     url: `ws://127.0.0.1:${daemon.port}/ws`,
     appVersion: "0.1.82",
@@ -171,7 +171,7 @@ test("DaemonClient uploads file bytes to daemon temp storage", async () => {
         fileName: "notes.txt",
         mimeType: "text/plain",
         size: 11,
-        path: path.join(daemon.paseoHome, "uploads", uploadId, "notes.txt"),
+        path: path.join(daemon.corsoHome, "uploads", uploadId, "notes.txt"),
       },
       error: null,
     });
@@ -200,7 +200,7 @@ test("DaemonClient uploads a >24 MiB multi-photo batch sequentially with support
     },
   });
 
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestCorsoDaemon({
     agentClients: { ...clients, claude: recordingClaude },
   });
   let maxOutboundFrameBytes = 0;
@@ -314,7 +314,7 @@ test("DaemonClient uploads a >24 MiB multi-photo batch sequentially with support
     const createBlocks = receivedPrompts[1] as Array<Record<string, unknown>>;
     expect(createBlocks.filter((block) => block.type === "image")).toHaveLength(1);
 
-    // Security invariant: reject paths outside paseoHome/uploads.
+    // Security invariant: reject paths outside corsoHome/uploads.
     await expect(
       client.sendAgentMessage(agent.id, "Leak secret", {
         attachments: [
@@ -324,7 +324,7 @@ test("DaemonClient uploads a >24 MiB multi-photo batch sequentially with support
             fileName: "local-credential",
             mimeType: "image/png",
             size: 32,
-            path: path.join(daemon.paseoHome, "local-credential"),
+            path: path.join(daemon.corsoHome, "local-credential"),
             role: "image",
           },
         ],
@@ -337,17 +337,17 @@ test("DaemonClient uploads a >24 MiB multi-photo batch sequentially with support
 }, 60_000);
 
 test("DaemonClient delivers uploaded image attachments to plugin providers without leaking uploadedImage metadata", async () => {
-  const root = mkdtempSync(path.join(tmpdir(), "paseo-plugin-img-e2e-"));
+  const root = mkdtempSync(path.join(tmpdir(), "corso-plugin-img-e2e-"));
   const pluginDir = path.join(root, "plugin");
   const promptLogPath = path.join(root, "received-prompts.jsonl");
   const providerId = "vision-plugin-provider";
   const pluginId = "vision-plugin-provider-plugin";
   mkdirSync(pluginDir, { recursive: true });
   writeFileSync(
-    path.join(pluginDir, "paseo-plugin.json"),
+    path.join(pluginDir, "corso-plugin.json"),
     JSON.stringify({
       id: pluginId,
-      requirements: { paseo: `>=${resolveDaemonVersion(import.meta.url)}` },
+      requirements: { corso: `>=${resolveDaemonVersion(import.meta.url)}` },
     }),
   );
   writeFileSync(
@@ -357,7 +357,7 @@ import type {
   ProviderEvent,
   ProviderInput,
   ProviderRegistration,
-} from "@getpaseo/plugin/server/provider";
+} from "@corso/plugin/server/provider";
 
 const CAPABILITIES = ["prompt.message", "prompt.image", "session.persistence"];
 const LOG_PATH = ${JSON.stringify(promptLogPath)};
@@ -443,8 +443,8 @@ export default function contribute(server: { registerProvider(p: ProviderRegistr
 `,
   );
 
-  const daemon = await createTestPaseoDaemon({
-    paseoHomeRoot: path.join(root, "home"),
+  const daemon = await createTestCorsoDaemon({
+    corsoHomeRoot: path.join(root, "home"),
     workDir: path.join(root, "static"),
     pluginsEnabled: true,
     plugins: {
@@ -542,7 +542,7 @@ export default function contribute(server: { registerProvider(p: ProviderRegistr
 
 test("live turn settlement emits the same lastSettledTurnId across agent_update, fetchAgent, and waitForFinish", async () => {
   const cwd = tmpCwd();
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestCorsoDaemon({
     agentClients: createTestAgentClients(),
   });
   const client = new DaemonClient({
@@ -609,7 +609,7 @@ test("agent.config.apply sets an option that has no control and the next snapsho
       },
     },
   });
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestCorsoDaemon({
     agentClients: { ...clients, codex: recordingCodex },
   });
   const client = new DaemonClient({
@@ -648,7 +648,7 @@ test("asleep config RPCs save and clear settings without resuming the provider s
       resumeCalls += 1;
     },
   });
-  const daemon = await createTestPaseoDaemon({ agentClients: clients });
+  const daemon = await createTestCorsoDaemon({ agentClients: clients });
   const client = new DaemonClient({
     url: `ws://127.0.0.1:${daemon.port}/ws`,
     appVersion: "0.1.82",
@@ -762,15 +762,15 @@ test("listing commands after importing archived history does not call the provid
         recordListCommands(await codex.resumeSession(...args), "resumed"),
     },
   });
-  const root = mkdtempSync(path.join(tmpdir(), "paseo-archived-commands-"));
+  const root = mkdtempSync(path.join(tmpdir(), "corso-archived-commands-"));
   const cwd = path.join(root, "repo");
   const workDir = path.join(root, "static");
   mkdirSync(cwd);
   mkdirSync(workDir);
   const startDaemon = () =>
-    createTestPaseoDaemon({
+    createTestCorsoDaemon({
       agentClients: { ...clients, codex: recordingCodex },
-      paseoHomeRoot: root,
+      corsoHomeRoot: root,
       workDir,
       cleanup: false,
     });
@@ -788,7 +788,7 @@ test("listing commands after importing archived history does not call the provid
     await daemon.close();
 
     // Simulate an archived record from before timelines were stored in SQLite.
-    rmSync(path.join(daemon.paseoHome, "paseo.db"));
+    rmSync(path.join(daemon.corsoHome, "corso.db"));
     daemon = await startDaemon();
     client = connectClient(daemon.port);
     await client.connect();
@@ -807,7 +807,7 @@ test("listing commands after importing archived history does not call the provid
 });
 
 test("createAgent with background initialPrompt returns a running snapshot before turn completion", async () => {
-  const daemon = await createTestPaseoDaemon();
+  const daemon = await createTestCorsoDaemon();
   const client = new DaemonClient({
     url: `ws://127.0.0.1:${daemon.port}/ws`,
     appVersion: "0.1.82",
@@ -1038,7 +1038,7 @@ test("createAgent preserves the error snapshot when the initial turn cannot star
     startError: "Initial turn failed to start",
   });
 
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestCorsoDaemon({
     agentClients: { codex: testAgent },
   });
   const client = new DaemonClient({
@@ -1078,7 +1078,7 @@ function createUninterruptibleClient(): AgentClient {
 
 test("DaemonClient rejects a replacement prompt when cancellation is not acknowledged", async () => {
   const cwd = tmpCwd();
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestCorsoDaemon({
     agentClients: { codex: createUninterruptibleClient() },
   });
   const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
@@ -1100,7 +1100,7 @@ test("DaemonClient rejects a replacement prompt when cancellation is not acknowl
 
 test("DaemonClient rejects Stop when cancellation is not acknowledged", async () => {
   const cwd = tmpCwd();
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestCorsoDaemon({
     agentClients: { codex: createUninterruptibleClient() },
   });
   const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
@@ -1689,7 +1689,7 @@ test("resume_agent keeps the workspace of the agent it matches", async () => {
     await localCtx.client.archiveAgent(created.id);
     const resumed = await localCtx.client.resumeAgent(created.persistence);
 
-    expect(provider.resumeLaunchContexts[0]?.env?.PASEO_WORKSPACE_ID).toBe(workspaceId);
+    expect(provider.resumeLaunchContexts[0]?.env?.CORSO_WORKSPACE_ID).toBe(workspaceId);
     expect(resumed.workspaceId).toBe(workspaceId);
   } finally {
     await localCtx.cleanup();
@@ -1780,9 +1780,9 @@ test("update_agent persists unloaded title and labels across auto-unarchive", as
 }, 180000);
 
 test("returns home-scoped directory suggestions", async () => {
-  const insideHomeDir = mkdtempSync(path.join(homedir(), "paseo-dir-suggestion-"));
-  const rootBrowseDir = mkdtempSync(path.join(homedir(), "000-paseo-root-browse-"));
-  const outsideHomeDir = mkdtempSync(path.join(tmpdir(), "paseo-dir-suggestion-outside-"));
+  const insideHomeDir = mkdtempSync(path.join(homedir(), "corso-dir-suggestion-"));
+  const rootBrowseDir = mkdtempSync(path.join(homedir(), "000-corso-root-browse-"));
+  const outsideHomeDir = mkdtempSync(path.join(tmpdir(), "corso-dir-suggestion-outside-"));
 
   try {
     const insideQuery = path.basename(insideHomeDir);
@@ -1819,7 +1819,7 @@ test("returns home-scoped directory suggestions", async () => {
 }, 30000);
 
 test("returns typed relative suggestions within a requested directory", async () => {
-  const cwd = mkdtempSync(path.join(tmpdir(), "paseo-workspace-suggestion-"));
+  const cwd = mkdtempSync(path.join(tmpdir(), "corso-workspace-suggestion-"));
   const target = path.join(cwd, "src", "components", "message-renderer.tsx");
 
   try {
@@ -1843,7 +1843,7 @@ test("returns typed relative suggestions within a requested directory", async ()
 }, 30000);
 
 test("finds workspace files inside the OpenCode directory", async () => {
-  const cwd = mkdtempSync(path.join(tmpdir(), "paseo-opencode-suggestion-"));
+  const cwd = mkdtempSync(path.join(tmpdir(), "corso-opencode-suggestion-"));
   const target = path.join(
     cwd,
     ".opencode",
@@ -1879,7 +1879,7 @@ test("finds workspace files inside the OpenCode directory", async () => {
 }, 30000);
 
 test("opens an exact gitignored workspace path without offering it as a suggestion", async () => {
-  const cwd = mkdtempSync(path.join(tmpdir(), "paseo-gitignored-suggestion-"));
+  const cwd = mkdtempSync(path.join(tmpdir(), "corso-gitignored-suggestion-"));
   const target = path.join(cwd, "generated", "notes.md");
 
   try {
@@ -1937,7 +1937,7 @@ test("receives server_info on websocket connect", async () => {
 }, 15000);
 
 test("a Desktop-managed daemon does not advertise npm self-update", async () => {
-  const daemon = await createTestPaseoDaemon({ desktopManaged: true });
+  const daemon = await createTestCorsoDaemon({ desktopManaged: true });
   const client = new DaemonClient({
     url: `ws://127.0.0.1:${daemon.port}/ws`,
     clientId: `cid-desktop-managed-${randomUUID()}`,

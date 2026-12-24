@@ -7,7 +7,7 @@ import { createTestLogger } from "../../test-utils/test-logger.js";
 import { openProviderInstanceTestDatabase } from "../test-utils/provider-instance.js";
 import { createAgentProviderRuntime } from "./provider-runtime.js";
 import { OpenCodeBridge } from "./providers/opencode/bridge.js";
-import type { PaseoToolCatalog } from "./tools/types.js";
+import type { CorsoToolCatalog } from "./tools/types.js";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -21,7 +21,7 @@ describe("agent provider runtime", () => {
       .mockImplementation(() => undefined);
     const close = vi.spyOn(OpenCodeBridge.prototype, "close").mockResolvedValue();
     const runtime = await createAgentProviderRuntime({
-      paseoHome: "/tmp/paseo-provider-runtime-test",
+      corsoHome: "/tmp/corso-provider-runtime-test",
       database: openProviderInstanceTestDatabase(),
       logger: createTestLogger(),
       snapshotManager: {},
@@ -30,9 +30,9 @@ describe("agent provider runtime", () => {
 
     expect(
       runtime.snapshotManager.getAgentManagerProviderState().clients.opencode?.capabilities
-        .supportsNativePaseoTools,
+        .supportsNativeCorsoTools,
     ).toBe(true);
-    runtime.setPaseoToolCatalogFactory(factory);
+    runtime.setCorsoToolCatalogFactory(factory);
     await Promise.all([runtime.shutdown(), runtime.shutdown()]);
 
     expect(setManifestCatalogFactory).toHaveBeenCalledOnce();
@@ -47,12 +47,12 @@ describe("agent provider runtime", () => {
     "gives built-in Claude and Codex their instance settings with $name",
     async ({ legacyFile }) => {
       const disabled = ["claude", "codex", "copilot", "opencode", "pi", "omp"];
-      const paseoHome = await createTempDir("provider-runtime-");
+      const corsoHome = await createTempDir("provider-runtime-");
       if (legacyFile !== undefined) {
-        await writeFile(path.join(paseoHome, "provider-secrets.json"), legacyFile);
+        await writeFile(path.join(corsoHome, "provider-secrets.json"), legacyFile);
       }
       const runtime = await createAgentProviderRuntime({
-        paseoHome,
+        corsoHome,
         database: openProviderInstanceTestDatabase(),
         logger: createTestLogger(),
         snapshotManager: {
@@ -78,7 +78,7 @@ describe("agent provider runtime", () => {
 
     await expect(
       createAgentProviderRuntime({
-        paseoHome: "/tmp/paseo-provider-runtime-test",
+        corsoHome: "/tmp/corso-provider-runtime-test",
         database: openProviderInstanceTestDatabase(),
         logger: createTestLogger(),
         snapshotManager: {},
@@ -88,7 +88,7 @@ describe("agent provider runtime", () => {
   });
 });
 
-function emptyCatalog(): PaseoToolCatalog {
+function emptyCatalog(): CorsoToolCatalog {
   return {
     tools: new Map(),
     getTool: () => undefined,

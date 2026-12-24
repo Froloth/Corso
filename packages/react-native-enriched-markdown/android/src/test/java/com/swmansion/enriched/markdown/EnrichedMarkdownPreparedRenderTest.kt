@@ -375,14 +375,14 @@ class EnrichedMarkdownPreparedRenderTest {
           TestAstFactory.paragraph(
             MarkdownASTNode(
               type = NodeType.Link,
-              attributes = mapOf("url" to "https://paseo.sh"),
-              children = listOf(TestAstFactory.text("Paseo")),
+              attributes = mapOf("url" to "https://corso.invalid"),
+              children = listOf(TestAstFactory.text("Corso")),
             ),
           ),
         )
       }
     val style = buildFullStyleMap()
-    val markdown = "[Paseo](https://paseo.sh)"
+    val markdown = "[Corso](https://corso.invalid)"
 
     measureView(h, 501, measureProps(markdown, style), widthPx = 360f)
     assertEquals(1, h.parser.parseCount.get())
@@ -403,10 +403,10 @@ class EnrichedMarkdownPreparedRenderTest {
     assertEquals(1, linkSpans.size)
 
     linkSpans[0].onClick(textView)
-    assertEquals(listOf("https://paseo.sh" to "markdown"), pressed)
+    assertEquals(listOf("https://corso.invalid" to "markdown"), pressed)
 
     assertTrue(linkSpans[0].onLongClick(textView))
-    assertEquals(listOf("https://paseo.sh"), longPressed)
+    assertEquals(listOf("https://corso.invalid"), longPressed)
     view.cleanup()
   }
 

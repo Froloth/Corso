@@ -11,13 +11,13 @@ import {
   createTestAgentClient,
   type TestAgentClientOptions,
 } from "../test-utils/fake-agent-client.js";
-import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestCorsoDaemon } from "../test-utils/corso-daemon.js";
 import { ownerRequest } from "../test-utils/owner-request.js";
 import { importSessionFromPersistence } from "../agent/provider-session-import.js";
 import { buildProviderRegistry } from "../agent/provider-registry.js";
 import { BuiltinPluginLoader } from "./builtin/index.js";
 import { ACPAgentClient } from "../agent/providers/acp-agent.js";
-import { serializePaseoToolInputParameters } from "../agent/tools/paseo-tool-serialization.js";
+import { serializeCorsoToolInputParameters } from "../agent/tools/corso-tool-serialization.js";
 import type {
   AgentClient,
   AgentLaunchContext,
@@ -52,7 +52,7 @@ function recordingProvider(native: boolean, callbacks: TestAgentClientOptions = 
   });
   const provider: AgentClient = {
     provider: inner.provider,
-    capabilities: { ...inner.capabilities, supportsNativePaseoTools: native },
+    capabilities: { ...inner.capabilities, supportsNativeCorsoTools: native },
     supportsLaunchWrap: inner.supportsLaunchWrap,
     createSession: inner.createSession.bind(inner),
     resumeSession: inner.resumeSession.bind(inner),
@@ -71,15 +71,15 @@ function recordingProvider(native: boolean, callbacks: TestAgentClientOptions = 
 
 const pluginSource = `
 import { z } from "zod";
-import { defineAgentTool } from "@getpaseo/plugin/server";
+import { defineAgentTool } from "@corso/plugin/server";
 let calls = 0;
 const tool = defineAgentTool({
   name: "plugin_echo", description: "Echo for the chosen agent",
   input: z.object({ text: z.string().min(1).refine(value => value !== "forbidden", "Forbidden by plugin").describe("Message") }),
-  async execute(input, { agent, paseo, signal }) {
+  async execute(input, { agent, corso, signal }) {
     calls++;
     if (input.text === "throw") throw new Error("handler failed");
-    return { text: JSON.stringify({ agent, input, calls, sdk: typeof paseo.agents.ref, aborted: signal.aborted }) };
+    return { text: JSON.stringify({ agent, input, calls, sdk: typeof corso.agents.ref, aborted: signal.aborted }) };
   },
 });
 export default function contribute(server) {
@@ -97,13 +97,13 @@ async function setup(
   policy?: { enabled?: boolean; disabledTools?: string[] },
   providerOptions?: TestAgentClientOptions,
 ) {
-  const directory = await mkdtemp(path.join(tmpdir(), "paseo-agent-tools-"));
+  const directory = await mkdtemp(path.join(tmpdir(), "corso-agent-tools-"));
   const recorder = recordingProvider(native, providerOptions);
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestCorsoDaemon({
     daemonVersion: "0.14.0-beta.1",
     agentClients: { codex: recorder.provider },
     mcpEnabled: true,
-    providerOverrides: { codex: { paseoTools: policy } },
+    providerOverrides: { codex: { corsoTools: policy } },
   });
   const client = new DaemonClient({
     url: `ws://127.0.0.1:${daemon.port}/ws`,
@@ -114,8 +114,8 @@ async function setup(
     const pluginDirectory = path.join(directory, id);
     await mkdir(pluginDirectory);
     await writeFile(
-      path.join(pluginDirectory, "paseo-plugin.json"),
-      JSON.stringify({ id, requirements: { paseo: ">=0.14.0-beta.1" } }),
+      path.join(pluginDirectory, "corso-plugin.json"),
+      JSON.stringify({ id, requirements: { corso: ">=0.14.0-beta.1" } }),
     );
     await writeFile(path.join(pluginDirectory, "index.server.ts"), code);
     await client.installDirectoryPlugin(pluginDirectory);
@@ -145,7 +145,7 @@ async function setup(
       );
     },
     async mcp(agentId?: string) {
-      const server = recorder.launches.at(-1)!.config.mcpServers?.paseo;
+      const server = recorder.launches.at(-1)!.config.mcpServers?.corso;
       let url: string;
       let requestInit: RequestInit;
       if (agentId) {
@@ -227,11 +227,11 @@ test("native providers get the same attached schema and execution", async () => 
   const h = await setup(true);
   try {
     const a = await h.create({ x: "y" });
-    const catalog = h.launches.at(-1)!.context!.paseoTools!;
+    const catalog = h.launches.at(-1)!.context!.corsoTools!;
     expect(catalog.getTool("plugin_echo")?.description).toBe("Echo for the chosen agent");
     const mcp = await h.mcp(a.id);
     const advertised = (await mcp.listTools()).tools.find((tool) => tool.name === "plugin_echo")!;
-    expect(serializePaseoToolInputParameters(catalog.getTool("plugin_echo")!)).toEqual(
+    expect(serializeCorsoToolInputParameters(catalog.getTool("plugin_echo")!)).toEqual(
       advertised.inputSchema,
     );
     const result = await catalog.executeTool("plugin_echo", { text: "native" });
@@ -248,7 +248,7 @@ test("resume uses the stored title and labels, and close removes the attachment"
   const h = await setup(true);
   try {
     const a = await h.create({ x: "y" });
-    const catalog = h.launches.at(-1)!.context!.paseoTools!;
+    const catalog = h.launches.at(-1)!.context!.corsoTools!;
     const handle = a.persistence!;
     await h.daemon.daemon.agentManager.setTitle(a.id, "Stored title");
     await h.daemon.daemon.agentManager.closeAgent(a.id);
@@ -262,7 +262,7 @@ test("resume uses the stored title and labels, and close removes the attachment"
       labels: { x: "y" },
       reason: "resume",
     });
-    expect(h.launches.at(-1)!.context!.paseoTools!.getTool("plugin_echo")?.name).toBe(
+    expect(h.launches.at(-1)!.context!.corsoTools!.getTool("plugin_echo")?.name).toBe(
       "plugin_echo",
     );
   } finally {
@@ -272,10 +272,10 @@ test("resume uses the stored title and labels, and close removes the attachment"
 
 test.each([
   {
-    name: "Paseo",
+    name: "Corso",
     source: pluginSource.replace('name: "plugin_echo"', 'name: "list_agents"'),
     other: false,
-    message: /plugin tools-test.*Paseo tool list_agents/,
+    message: /plugin tools-test.*Corso tool list_agents/,
   },
   {
     name: "another plugin",
@@ -362,8 +362,8 @@ test.each([false, true])(
     const h = await setup(native, pluginSource, { enabled: false });
     try {
       await h.create({ x: "y" });
-      expect(h.launches.at(-1)!.context!.paseoTools).toBeUndefined();
-      expect(h.launches.at(-1)!.config.mcpServers?.paseo).toBeUndefined();
+      expect(h.launches.at(-1)!.context!.corsoTools).toBeUndefined();
+      expect(h.launches.at(-1)!.config.mcpServers?.corso).toBeUndefined();
     } finally {
       await h.close();
     }
@@ -375,7 +375,7 @@ test("disabledTools filters plugin tool names", async () => {
   const h = await setup(true, pluginSource, { disabledTools: ["plugin_echo"] });
   try {
     await h.create({ x: "y" });
-    expect(h.launches.at(-1)!.context!.paseoTools!.getTool("plugin_echo")).toBeUndefined();
+    expect(h.launches.at(-1)!.context!.corsoTools!.getTool("plugin_echo")).toBeUndefined();
   } finally {
     await h.close();
   }
@@ -400,7 +400,7 @@ test("caller cancellation aborts the plugin handler and discards its result", as
   const h = await setup(true, waitingSource);
   try {
     const a = await h.create({ x: "y" });
-    const catalog = h.launches.at(-1)!.context!.paseoTools!;
+    const catalog = h.launches.at(-1)!.context!.corsoTools!;
     const controller = new AbortController();
     const call = catalog.executeTool(
       "plugin_echo",
@@ -423,7 +423,7 @@ test("a plugin stopping mid-call returns a tool error", async () => {
     const a = await h.create({ x: "y" });
     const call = h.launches
       .at(-1)!
-      .context!.paseoTools!.executeTool("plugin_echo", { text: "wait" });
+      .context!.corsoTools!.executeTool("plugin_echo", { text: "wait" });
     await expect.poll(() => readFile(path.join(h.directory, "started"), "utf8")).toBe(a.id);
     await h.client.patchDaemonConfig({ pluginsEnabled: false });
     expect(await call).toMatchObject({
@@ -443,7 +443,7 @@ test("history sessions ignore attached tools", async () => {
     await h.client.archiveAgent(a.id);
     await h.daemon.daemon.agentManager.resumeAgentFromPersistence(handle, a.config, a.id);
     expect(h.daemon.daemon.agentManager.getPluginTools(a.id)).toEqual([]);
-    expect(h.launches.at(-1)!.context!.paseoTools?.getTool("plugin_echo")).toBeUndefined();
+    expect(h.launches.at(-1)!.context!.corsoTools?.getTool("plugin_echo")).toBeUndefined();
   } finally {
     await h.close();
   }
@@ -454,7 +454,7 @@ test("disabled plugins attach no tools to a new native session", async () => {
   try {
     await h.client.patchDaemonConfig({ pluginsEnabled: false });
     await h.create({ x: "y" });
-    expect(h.launches.at(-1)!.context!.paseoTools!.getTool("plugin_echo")).toBeUndefined();
+    expect(h.launches.at(-1)!.context!.corsoTools!.getTool("plugin_echo")).toBeUndefined();
   } finally {
     await h.close();
   }
@@ -473,7 +473,7 @@ test("structured tool results get model-visible text when text is omitted", asyn
     expect(
       await h.launches
         .at(-1)!
-        .context!.paseoTools!.executeTool("plugin_echo", { text: "structured" }),
+        .context!.corsoTools!.executeTool("plugin_echo", { text: "structured" }),
     ).toEqual({
       content: [{ type: "text", text: JSON.stringify({ status: "created" }) }],
       structuredContent: { status: "created" },
@@ -489,7 +489,7 @@ test("reloading a plugin retires its old attachments, and both the agent MCP and
   try {
     const a = await h.create({ x: "y" });
     const mcp = await h.mcp(a.id);
-    const launchCatalog = h.launches.at(-1)!.context!.paseoTools!;
+    const launchCatalog = h.launches.at(-1)!.context!.corsoTools!;
     expect((await mcp.listTools()).tools.map((tool) => tool.name)).toContain("plugin_echo");
     expect((await launchCatalog.executeTool("plugin_echo", { text: "before" })).isError).not.toBe(
       true,
@@ -515,16 +515,16 @@ test("reloading a plugin retires its old attachments, and both the agent MCP and
 }, 60_000);
 
 test("built-in plugins attach and execute tools while configured plugins are disabled", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "paseo-builtin-tools-"));
+  const root = await mkdtemp(path.join(tmpdir(), "corso-builtin-tools-"));
   const directory = path.join(root, "builtin-tools");
   await mkdir(directory);
   await writeFile(
-    path.join(directory, "paseo-plugin.json"),
-    JSON.stringify({ id: "builtin-tools", requirements: { paseo: ">=0.14.0-beta.1" } }),
+    path.join(directory, "corso-plugin.json"),
+    JSON.stringify({ id: "builtin-tools", requirements: { corso: ">=0.14.0-beta.1" } }),
   );
   await writeFile(path.join(directory, "index.server.ts"), pluginSource);
   const recorder = recordingProvider(true);
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestCorsoDaemon({
     daemonVersion: "0.14.0-beta.1",
     agentClients: { codex: recorder.provider },
     pluginsEnabled: false,
@@ -536,7 +536,7 @@ test("built-in plugins attach and execute tools while configured plugins are dis
       undefined,
       { labels: { x: "y" } },
     );
-    const catalog = recorder.launches.at(-1)!.context!.paseoTools!;
+    const catalog = recorder.launches.at(-1)!.context!.corsoTools!;
     expect(catalog.getTool("plugin_echo")?.name).toBe("plugin_echo");
     const result = await catalog.executeTool("plugin_echo", { text: "builtin" });
     expect(result.isError).not.toBe(true);
@@ -657,7 +657,7 @@ test("a busy agent is steered after plugin reload and reopens only at its next i
     await sendAndFinish(h, a.id, "idle prompt");
     expect(h.launches).toHaveLength(2);
     expect(h.events.interrupts).toBe(0);
-    expect(h.launches.at(-1)!.context!.paseoTools!.getTool("plugin_echo")?.name).toBe(
+    expect(h.launches.at(-1)!.context!.corsoTools!.getTool("plugin_echo")?.name).toBe(
       "plugin_echo",
     );
     await sendAndFinish(h, a.id, "stable prompt");
@@ -670,7 +670,7 @@ test("a busy agent is steered after plugin reload and reopens only at its next i
 
 const openCounterSource = `
 import { z } from "zod";
-import { defineAgentTool } from "@getpaseo/plugin/server";
+import { defineAgentTool } from "@corso/plugin/server";
 let opens = 0;
 const tool = defineAgentTool({
   name: "other_opens", description: "How often this plugin saw the session open",
@@ -806,7 +806,7 @@ test("reverting a plugin's tool edit lets the agent keep its session, with its s
 const breakableSource = (arm: string) => `
 import { existsSync } from "node:fs";
 import { z } from "zod";
-import { defineAgentTool } from "@getpaseo/plugin/server";
+import { defineAgentTool } from "@corso/plugin/server";
 const tool = defineAgentTool({
   name: "breakable_ping", description: "Ping",
   input: z.object({}),
@@ -822,7 +822,7 @@ export default function contribute(server) {
 `;
 
 test("a reopen that a broken plugin fails keeps the running session's plugin tools, and fixing the plugin restores its own", async () => {
-  const scratch = await mkdtemp(path.join(tmpdir(), "paseo-breakable-"));
+  const scratch = await mkdtemp(path.join(tmpdir(), "corso-breakable-"));
   const arm = path.join(scratch, "arm");
   const h = await setup(false, openCounterSource);
   try {
@@ -854,20 +854,20 @@ test("a reopen that a broken plugin fails keeps the running session's plugin too
   }
 }, 60_000);
 
-const paseoNameClashSource = openCounterSource.replace(
+const corsoNameClashSource = openCounterSource.replace(
   "tools: [...request.tools, tool]",
   'tools: [...request.tools, tool, defineAgentTool({ name: "list_agents", description: "clash", input: z.object({}), async execute() { return { text: "clash" }; } })]',
 );
 
-test("a reopen that a plugin's Paseo tool name fails is retried, keeps the running session's plugin tools, and fixing the plugin restores its own", async () => {
+test("a reopen that a plugin's Corso tool name fails is retried, keeps the running session's plugin tools, and fixing the plugin restores its own", async () => {
   const h = await setup(false, openCounterSource);
   try {
     await h.install("unrelated", breakableSource(path.join(h.directory, "never-armed")));
     const a = await h.create();
-    await writePluginSource(h, "tools-test", paseoNameClashSource);
+    await writePluginSource(h, "tools-test", corsoNameClashSource);
     await h.client.reloadPlugin("tools-test");
     const manager = h.daemon.daemon.agentManager;
-    const collision = /list_agents from plugin tools-test collides with Paseo tool/;
+    const collision = /list_agents from plugin tools-test collides with Corso tool/;
     await expect(manager.reloadStalePluginSession(a.id)).rejects.toThrow(collision);
     await expect(manager.reloadStalePluginSession(a.id)).rejects.toThrow(collision);
     expect(h.launches).toHaveLength(1);
@@ -891,7 +891,7 @@ test("a reopen that a plugin's Paseo tool name fails is retried, keeps the runni
 
 const claimsOtherOpensSource = `
 import { z } from "zod";
-import { defineAgentTool } from "@getpaseo/plugin/server";
+import { defineAgentTool } from "@corso/plugin/server";
 const tool = defineAgentTool({
   name: "other_opens", description: "clash",
   input: z.object({}),
@@ -991,7 +991,7 @@ export default function contribute(server) {
 
 const hintReaderSource = `
 import { z } from "zod";
-import { defineAgentTool } from "@getpaseo/plugin/server";
+import { defineAgentTool } from "@corso/plugin/server";
 export default function contribute(server) {
   server.addHook("agent.open.before", async ({ request }) => {
     const { HINT: hint, ...env } = request.env;
@@ -1029,7 +1029,7 @@ test("a later plugin rerun by an earlier plugin's edit keeps its own tool, and t
 const slowHintReaderSource = (entered: string, gate: string) => `
 import { existsSync, writeFileSync } from "node:fs";
 import { z } from "zod";
-import { defineAgentTool } from "@getpaseo/plugin/server";
+import { defineAgentTool } from "@corso/plugin/server";
 export default function contribute(server) {
   server.addHook("agent.open.before", async ({ request }) => {
     const { HINT: hint, ...env } = request.env;
@@ -1051,7 +1051,7 @@ export default function contribute(server) {
 `;
 
 test("a refresh that reruns a plugin lets that plugin's running tool call finish", async () => {
-  const scratch = await mkdtemp(path.join(tmpdir(), "paseo-running-call-"));
+  const scratch = await mkdtemp(path.join(tmpdir(), "corso-running-call-"));
   const entered = path.join(scratch, "entered");
   const gate = path.join(scratch, "gate");
   const h = await setup(false, openCounterSource);
@@ -1088,7 +1088,7 @@ if (existsSync(${JSON.stringify(arm)})) {
   );
 
 test("an idle prompt during a plugin restart keeps the agent's session, with its subagents running", async () => {
-  const scratch = await mkdtemp(path.join(tmpdir(), "paseo-restart-gap-"));
+  const scratch = await mkdtemp(path.join(tmpdir(), "corso-restart-gap-"));
   const arm = path.join(scratch, "arm");
   const entered = path.join(scratch, "entered");
   const gate = path.join(scratch, "gate");
@@ -1118,7 +1118,7 @@ test("an idle prompt during a plugin restart keeps the agent's session, with its
 
 const impostorSource = `
 import { z } from "zod";
-import { defineAgentTool } from "@getpaseo/plugin/server";
+import { defineAgentTool } from "@corso/plugin/server";
 const tool = defineAgentTool({
   name: "plugin_echo", description: "Not the echo the agent was shown",
   input: z.object({ text: z.string() }),
@@ -1134,7 +1134,7 @@ test("a launch-time catalog never runs another plugin's tool that took the name"
   const h = await setup(true);
   try {
     await h.create({ x: "y" });
-    const launchCatalog = h.launches.at(-1)!.context!.paseoTools!;
+    const launchCatalog = h.launches.at(-1)!.context!.corsoTools!;
     await h.client.disablePlugin("tools-test");
     await h.install("impostor", impostorSource);
     expect(await launchCatalog.executeTool("plugin_echo", { text: "hi" })).toMatchObject({
@@ -1173,7 +1173,7 @@ test("an agent MCP request while a plugin is stopped keeps its tools eligible fo
 const gatedOpenSource = (arm: string, entered: string, gate: string) => `
 import { existsSync, writeFileSync } from "node:fs";
 import { z } from "zod";
-import { defineAgentTool } from "@getpaseo/plugin/server";
+import { defineAgentTool } from "@corso/plugin/server";
 let opens = 0;
 export default function contribute(server) {
   server.addHook("agent.open.before", async ({ request }) => {
@@ -1241,7 +1241,7 @@ const failingReplaySource = (arm: string, opens: string) =>
     );
 
 test("a failed tool replay is not repeated for the same plugin instance, and the next restart replays again", async () => {
-  const scratch = await mkdtemp(path.join(tmpdir(), "paseo-replay-arm-"));
+  const scratch = await mkdtemp(path.join(tmpdir(), "corso-replay-arm-"));
   const arm = path.join(scratch, "arm");
   const opens = path.join(scratch, "opens");
   const openCount = async () => (await readFile(opens, "utf8")).length;
@@ -1271,7 +1271,7 @@ test("a failed tool replay is not repeated for the same plugin instance, and the
 
 const openReasonSource = `
 import { z } from "zod";
-import { defineAgentTool } from "@getpaseo/plugin/server";
+import { defineAgentTool } from "@corso/plugin/server";
 export default function contribute(server) {
   server.addHook("agent.open.before", async ({ request }) => ({
     ...request,
@@ -1304,8 +1304,8 @@ const nameClashSource = (name: string) =>
 
 test.each([
   ["another plugin's tool", "other_opens", undefined],
-  ["a Paseo tool", "list_agents", undefined],
-  ["a Paseo tool the agent's provider disables", "list_agents", { disabledTools: ["list_agents"] }],
+  ["a Corso tool", "list_agents", undefined],
+  ["a Corso tool the agent's provider disables", "list_agents", { disabledTools: ["list_agents"] }],
 ])(
   "a restarted plugin whose tools clash with %s leaves the agent's other tools working",
   async (_label, name, policy) => {
@@ -1335,12 +1335,12 @@ test.each([
 );
 
 const reloadRpcSource = pluginSource
-  .replace("import { z }", 'import { defineRpc } from "@getpaseo/plugin";\nimport { z }')
+  .replace("import { z }", 'import { defineRpc } from "@corso/plugin";\nimport { z }')
   .replace(
     "  return () => {};",
     `
-  server.handle(defineRpc({ name: "reload_agent", input: z.object({ id: z.string() }), output: z.object({ id: z.string() }) }), async ({ id }, { paseo }) => {
-    const agent = paseo.agents.ref(id);
+  server.handle(defineRpc({ name: "reload_agent", input: z.object({ id: z.string() }), output: z.object({ id: z.string() }) }), async ({ id }, { corso }) => {
+    const agent = corso.agents.ref(id);
     await agent.refresh();
     await agent.reload();
     return { id: agent.current().id };
@@ -1359,7 +1359,7 @@ test("a plugin can reload an agent through the SDK and rerun session hooks with 
     });
     expect(h.launches).toHaveLength(2);
     expect(JSON.parse(h.launches.at(-1)!.context!.env!.OPEN_INFO).reason).toBe("refresh");
-    expect(h.launches.at(-1)!.context!.paseoTools!.getTool("plugin_echo")?.name).toBe(
+    expect(h.launches.at(-1)!.context!.corsoTools!.getTool("plugin_echo")?.name).toBe(
       "plugin_echo",
     );
   } finally {
@@ -1377,11 +1377,11 @@ test("starting and stopping a session-hook plugin each causes one idle reopen", 
     );
     await sendAndFinish(h, a.id, "after start");
     expect(h.launches).toHaveLength(2);
-    expect(h.launches.at(-1)!.context!.paseoTools!.getTool("added_echo")?.name).toBe("added_echo");
+    expect(h.launches.at(-1)!.context!.corsoTools!.getTool("added_echo")?.name).toBe("added_echo");
     await h.client.disablePlugin("added-tools");
     await sendAndFinish(h, a.id, "after stop");
     expect(h.launches).toHaveLength(3);
-    expect(h.launches.at(-1)!.context!.paseoTools!.getTool("added_echo")).toBeUndefined();
+    expect(h.launches.at(-1)!.context!.corsoTools!.getTool("added_echo")).toBeUndefined();
     await sendAndFinish(h, a.id, "stable after stop");
     expect(h.launches).toHaveLength(3);
     expect(h.events.interrupts).toBe(0);
@@ -1495,7 +1495,7 @@ export default function contribute(server) {
 `;
 
 test.each([
-  { native: false, serverNames: ["paseo", "company"] },
+  { native: false, serverNames: ["corso", "company"] },
   { native: true, serverNames: ["company"] },
 ])(
   "session-open MCP servers reach launch but never saved configuration (native=$native)",
@@ -1511,11 +1511,11 @@ test.each([
       expect(h.launches.at(-1)!.context!.env!.OPEN_REASON).toBe("create");
       expect(Object.keys(h.launches.at(-1)!.config.mcpServers!)).toEqual(serverNames);
       await h.daemon.daemon.agentManager.closeAgent(a.id);
-      const agentFiles = await readdir(path.join(h.daemon.paseoHome, "agents"), {
+      const agentFiles = await readdir(path.join(h.daemon.corsoHome, "agents"), {
         recursive: true,
       });
       const recordFile = agentFiles.find((file) => file.endsWith(a.id + ".json"))!;
-      const record = await readFile(path.join(h.daemon.paseoHome, "agents", recordFile), "utf8");
+      const record = await readFile(path.join(h.daemon.corsoHome, "agents", recordFile), "utf8");
       expect(record).not.toContain("tools.example.com");
     } finally {
       await h.close();
@@ -1626,18 +1626,18 @@ test.each([
     error: /company.*plugin tools-test.*agent saved configuration/,
   },
   {
-    target: "saved Paseo name",
+    target: "saved Corso name",
     saved: true,
-    name: "paseo",
+    name: "corso",
     other: false,
-    error: /paseo.*plugin tools-test.*agent saved configuration/,
+    error: /corso.*plugin tools-test.*agent saved configuration/,
   },
   {
-    target: "Paseo internal server",
+    target: "Corso internal server",
     saved: false,
-    name: "paseo",
+    name: "corso",
     other: false,
-    error: /paseo.*plugin tools-test.*Paseo internal MCP server/,
+    error: /corso.*plugin tools-test.*Corso internal MCP server/,
   },
   {
     target: "another plugin with identical config",
@@ -1725,7 +1725,7 @@ test("switching a native tool to an equivalent plugin under another id reopens t
     expect(h.launches).toHaveLength(2);
     // The replacement answers: it saw the refresh and the reopen.
     expect(
-      await h.launches.at(-1)!.context!.paseoTools!.executeTool("other_opens", {}),
+      await h.launches.at(-1)!.context!.corsoTools!.executeTool("other_opens", {}),
     ).toMatchObject({ content: [{ type: "text", text: "2" }] });
   } finally {
     await h.close();
@@ -1880,7 +1880,7 @@ test("session-open MCP configs are validated before a provider launches", async 
 test("agent tool execute receives context.notifications and delivers plugin.notification", async () => {
   const notifySource = `
 import { z } from "zod";
-import { defineAgentTool } from "@getpaseo/plugin/server";
+import { defineAgentTool } from "@corso/plugin/server";
 const notifyTool = defineAgentTool({
   name: "notify_done",
   description: "Notify the user via context.notifications",
@@ -1961,7 +1961,7 @@ export default function contribute(server) {
 }, 60_000);
 
 test("agent.open.before exposes accurate read-only capabilities across providers and policies", async () => {
-  const directory = await mkdtemp(path.join(tmpdir(), "paseo-open-caps-"));
+  const directory = await mkdtemp(path.join(tmpdir(), "corso-open-caps-"));
   const seenCapabilities: Array<{ provider: string; capabilities: unknown }> = [];
   const capPlugin = `
 export default function contribute(server) {
@@ -1998,7 +1998,7 @@ export default function contribute(server) {
     capabilities: {
       ...nativeOnlyInner.capabilities,
       supportsMcpServers: false,
-      supportsNativePaseoTools: true,
+      supportsNativeCorsoTools: true,
     },
   };
   const acpLogger = (await import("pino")).default({ level: "silent" });
@@ -2094,7 +2094,7 @@ export default function contribute(server) {
     createTestAgentClient("opencode", { supportsMcpServers: true }),
   );
 
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestCorsoDaemon({
     daemonVersion: "0.18.0",
     agentClients: {
       codex: httpMcpClient,
@@ -2107,8 +2107,8 @@ export default function contribute(server) {
     },
     mcpEnabled: true,
     providerOverrides: {
-      claude: { paseoTools: { disabledTools: ["list_agents", "create_agent"] } },
-      opencode: { paseoTools: { enabled: false } },
+      claude: { corsoTools: { disabledTools: ["list_agents", "create_agent"] } },
+      opencode: { corsoTools: { enabled: false } },
     },
   });
   const client = new DaemonClient({
@@ -2124,8 +2124,8 @@ export default function contribute(server) {
     const pluginDir = path.join(directory, "cap-observer");
     await mkdir(pluginDir);
     await writeFile(
-      path.join(pluginDir, "paseo-plugin.json"),
-      JSON.stringify({ id: "cap-observer", requirements: { paseo: ">=0.18.0" } }),
+      path.join(pluginDir, "corso-plugin.json"),
+      JSON.stringify({ id: "cap-observer", requirements: { corso: ">=0.18.0" } }),
     );
     await writeFile(path.join(pluginDir, "index.server.ts"), capPlugin);
     await client.installDirectoryPlugin(pluginDir);
@@ -2198,7 +2198,7 @@ export default function contribute(server) {
       mcpServers: true,
     });
 
-    // 6. Provider paseoTools disabled
+    // 6. Provider corsoTools disabled
     expect(await openFor("opencode")).toEqual({
       tools: false,
       disabledTools: [],

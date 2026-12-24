@@ -2,7 +2,7 @@ import { writeFile } from "node:fs/promises";
 import { connect } from "node:net";
 import path from "node:path";
 import { WebSocket } from "ws";
-import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import { DaemonClient } from "@corso/client/internal/daemon-client";
 import { createTempDir } from "../../../test-utils/temp-dir.js";
 
 let nextClientSeq = 1;
@@ -12,10 +12,10 @@ export async function writeTestPlugin(
   version: string,
   source: string,
 ): Promise<string> {
-  const dir = await createTempDir(`paseo-${id}-`);
+  const dir = await createTempDir(`corso-${id}-`);
   await writeFile(
-    path.join(dir, "paseo-plugin.json"),
-    JSON.stringify({ id, requirements: { paseo: `>=${version}` } }),
+    path.join(dir, "corso-plugin.json"),
+    JSON.stringify({ id, requirements: { corso: `>=${version}` } }),
   );
   await writeFile(path.join(dir, "index.server.ts"), source);
   return dir;

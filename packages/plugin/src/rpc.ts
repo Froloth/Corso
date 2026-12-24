@@ -2,7 +2,7 @@ import type { ZodType, input as ZodInput, output as ZodOutput } from "zod";
 import {
   DaemonPermissionSchema,
   type DaemonPermission,
-} from "@getpaseo/protocol/daemon-permissions";
+} from "@corso/protocol/daemon-permissions";
 
 export type PluginRpcPermissions = DaemonPermission | readonly DaemonPermission[];
 

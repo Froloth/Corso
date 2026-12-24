@@ -48,7 +48,7 @@ interface CleanupTask {
 }
 
 const cleanupTasks: CleanupTask[] = [];
-const APP_SETTINGS_KEY = "@paseo:app-settings";
+const APP_SETTINGS_KEY = "@corso:app-settings";
 
 function changesTree(page: Page) {
   return page.getByTestId("changes-file-tree").filter({ visible: true });
@@ -99,7 +99,7 @@ async function failNextDiscardRequest(page: Page): Promise<void> {
   });
 }
 
-const CHANGES_PREFERENCES_KEY = "@paseo:changes-preferences";
+const CHANGES_PREFERENCES_KEY = "@corso:changes-preferences";
 
 const BEFORE = `import { useLayoutEffect, useMemo, useRef, useState } from "react";
 
@@ -361,7 +361,7 @@ async function addOneLineToFirstFile(workspace: DirtyWorkspace): Promise<void> {
   await writeFile(file, (await readFile(file, "utf8")) + "export const refreshed = true;\n");
 }
 async function holdDiffCompletion(page: Page) {
-  const { decodeDiffFrame, DiffOpcode } = await import("@getpaseo/protocol/binary-frames/index");
+  const { decodeDiffFrame, DiffOpcode } = await import("@corso/protocol/binary-frames/index");
   let holding = true;
   let connections = 0;
   let completed = 0;
@@ -2023,7 +2023,7 @@ async function holdBrowserFontLoads(page: Page): Promise<void> {
       },
     });
     Object.assign(window, {
-      __releasePaseoDiffFontLoads() {
+      __releaseCorsoDiffFontLoads() {
         released = true;
         for (const release of pending.splice(0)) release();
       },
@@ -2034,8 +2034,8 @@ async function holdBrowserFontLoads(page: Page): Promise<void> {
 async function releaseBrowserFontLoads(page: Page): Promise<void> {
   await page.evaluate(() => {
     (
-      window as typeof window & { __releasePaseoDiffFontLoads: () => void }
-    ).__releasePaseoDiffFontLoads();
+      window as typeof window & { __releaseCorsoDiffFontLoads: () => void }
+    ).__releaseCorsoDiffFontLoads();
   });
 }
 
@@ -2225,7 +2225,7 @@ function commitSubjects(repoPath: string, revision: string): string[] {
   return log.trim().split("\n");
 }
 
-// Paseo fetches only origin in the background, so the checkout learns about another remote's
+// Corso fetches only origin in the background, so the checkout learns about another remote's
 // commits when the user fetches it.
 function fetchRemote(workspace: RemoteWorkspace, remoteName: string): void {
   execFileSync("git", ["fetch", "--quiet", remoteName], { cwd: workspace.repoPath });
@@ -2243,7 +2243,7 @@ function pushTeammateCommits(workspace: RemoteWorkspace, subjects: string[]): vo
           "-c",
           "user.name=Teammate",
           "-c",
-          "user.email=teammate@paseo.test",
+          "user.email=teammate@corso.test",
           "-c",
           "commit.gpgsign=false",
           "commit",

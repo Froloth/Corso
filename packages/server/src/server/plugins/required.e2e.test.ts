@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { expect, test } from "vitest";
 import type { DaemonLifecycleIntent } from "../bootstrap.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
-import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestCorsoDaemon } from "../test-utils/corso-daemon.js";
 
 const REPO_ROOT = fileURLToPath(new URL("../../../../../", import.meta.url));
 const SUPERVISOR_ENTRYPOINT = fileURLToPath(
@@ -17,15 +17,15 @@ async function writePlugin(root: string, id: string, serverSource: string): Prom
   const dir = path.join(root, id);
   await mkdir(dir, { recursive: true });
   await writeFile(
-    path.join(dir, "paseo-plugin.json"),
-    JSON.stringify({ id, requirements: { paseo: ">=0.8.0" } }),
+    path.join(dir, "corso-plugin.json"),
+    JSON.stringify({ id, requirements: { corso: ">=0.8.0" } }),
   );
   await writeFile(path.join(dir, "index.server.ts"), serverSource);
   return dir;
 }
 
 const HEALTHY_RPC_PLUGIN = `
-import { defineRpc } from "@getpaseo/plugin";
+import { defineRpc } from "@corso/plugin";
 import { z } from "zod";
 
 const pingRpc = defineRpc({ name: "ping", input: z.object({}), output: z.object({ ok: z.boolean(), pid: z.number() }) });
@@ -42,11 +42,11 @@ export default function contribute(server) {
 `;
 
 test("refuses startup when an enabled required plugin has pluginsEnabled false", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "paseo-req-off-"));
+  const root = await mkdtemp(path.join(tmpdir(), "corso-req-off-"));
   try {
     const pluginDir = await writePlugin(root, "guard", HEALTHY_RPC_PLUGIN);
     await expect(
-      createTestPaseoDaemon({
+      createTestCorsoDaemon({
         daemonVersion: "0.20.4",
         pluginsEnabled: false,
         plugins: {
@@ -60,7 +60,7 @@ test("refuses startup when an enabled required plugin has pluginsEnabled false",
 }, 60_000);
 
 test("refuses startup when an enabled required plugin fails to load, and allows disabled required entries", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "paseo-req-boot-fail-"));
+  const root = await mkdtemp(path.join(tmpdir(), "corso-req-boot-fail-"));
   try {
     const brokenDir = await writePlugin(
       root,
@@ -68,7 +68,7 @@ test("refuses startup when an enabled required plugin fails to load, and allows 
       `export default function contribute() { throw new Error("missing sandbox binary"); }`,
     );
     await expect(
-      createTestPaseoDaemon({
+      createTestCorsoDaemon({
         daemonVersion: "0.20.4",
         pluginsEnabled: true,
         plugins: {
@@ -83,7 +83,7 @@ test("refuses startup when an enabled required plugin fails to load, and allows 
     ).rejects.toThrow(/Required plugin failed to start: broken-guard.*missing sandbox binary/);
 
     // A disabled plugin entry does not block startup even if marked required on disk.
-    const daemon = await createTestPaseoDaemon({
+    const daemon = await createTestCorsoDaemon({
       daemonVersion: "0.20.4",
       pluginsEnabled: false,
       plugins: {
@@ -102,9 +102,9 @@ test("refuses startup when an enabled required plugin fails to load, and allows 
 }, 60_000);
 
 test("required plugin RPC validation, reload behavior, intentional disable/remove, and runtime crash vs optional crash", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "paseo-req-lifecycle-"));
+  const root = await mkdtemp(path.join(tmpdir(), "corso-req-lifecycle-"));
   const fatalIntents: DaemonLifecycleIntent[] = [];
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestCorsoDaemon({
     daemonVersion: "0.20.4",
     pluginsEnabled: true,
     onLifecycleIntent: (intent) => {
@@ -198,9 +198,9 @@ test("required plugin RPC validation, reload behavior, intentional disable/remov
 }, 90_000);
 
 test("reload of a required plugin fails closed if the new process throws during initialization", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "paseo-req-reload-init-"));
+  const root = await mkdtemp(path.join(tmpdir(), "corso-req-reload-init-"));
   const fatalIntents: DaemonLifecycleIntent[] = [];
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestCorsoDaemon({
     daemonVersion: "0.20.4",
     pluginsEnabled: true,
     onLifecycleIntent: (intent) => {
@@ -237,9 +237,9 @@ test("reload of a required plugin fails closed if the new process throws during 
 }, 60_000);
 
 test("intentional remove of a required plugin does not trigger fatal daemon exit", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "paseo-req-remove-"));
+  const root = await mkdtemp(path.join(tmpdir(), "corso-req-remove-"));
   const fatalIntents: DaemonLifecycleIntent[] = [];
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestCorsoDaemon({
     daemonVersion: "0.20.4",
     pluginsEnabled: true,
     onLifecycleIntent: (intent) => {
@@ -266,12 +266,12 @@ test("intentional remove of a required plugin does not trigger fatal daemon exit
 }, 60_000);
 
 test("supervised daemon exits non-zero without boot-looping when a required plugin crashes at runtime", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "paseo-req-supervisor-"));
-  const paseoHome = path.join(root, "home");
-  await mkdir(paseoHome, { recursive: true });
+  const root = await mkdtemp(path.join(tmpdir(), "corso-req-supervisor-"));
+  const corsoHome = path.join(root, "home");
+  await mkdir(corsoHome, { recursive: true });
   const guardDir = await writePlugin(root, "guard", HEALTHY_RPC_PLUGIN);
   await writeFile(
-    path.join(paseoHome, "config.json"),
+    path.join(corsoHome, "config.json"),
     JSON.stringify({
       version: 1,
       daemon: {
@@ -286,11 +286,11 @@ test("supervised daemon exits non-zero without boot-looping when a required plug
   );
 
   const cleanEnv = Object.fromEntries(
-    Object.entries(process.env).filter(([key]) => !key.startsWith("PASEO_")),
+    Object.entries(process.env).filter(([key]) => !key.startsWith("CORSO_")),
   );
   const supervisor = spawn(process.execPath, ["--import", "tsx", SUPERVISOR_ENTRYPOINT, "--dev"], {
     cwd: REPO_ROOT,
-    env: { ...cleanEnv, HOME: root, PASEO_HOME: paseoHome, PASEO_NODE_INSPECT: "0" },
+    env: { ...cleanEnv, HOME: root, CORSO_HOME: corsoHome, CORSO_NODE_INSPECT: "0" },
     stdio: ["ignore", "pipe", "pipe"],
   });
 
@@ -303,13 +303,13 @@ test("supervised daemon exits non-zero without boot-looping when a required plug
   });
 
   try {
-    // Wait for paseo.pid to publish the bound listen address.
+    // Wait for corso.pid to publish the bound listen address.
     let listen = "";
     await expect
       .poll(
         async () => {
           try {
-            const raw = JSON.parse(await readFile(path.join(paseoHome, "paseo.pid"), "utf8")) as {
+            const raw = JSON.parse(await readFile(path.join(corsoHome, "corso.pid"), "utf8")) as {
               listen?: string | null;
             };
             if (raw.listen) {
@@ -355,16 +355,16 @@ test("supervised daemon exits non-zero without boot-looping when a required plug
 }, 60_000);
 
 test("supervised daemon refuses startup without boot-looping when a required plugin fails to load", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "paseo-req-supervisor-boot-"));
-  const paseoHome = path.join(root, "home");
-  await mkdir(paseoHome, { recursive: true });
+  const root = await mkdtemp(path.join(tmpdir(), "corso-req-supervisor-boot-"));
+  const corsoHome = path.join(root, "home");
+  await mkdir(corsoHome, { recursive: true });
   const brokenDir = await writePlugin(
     root,
     "broken-guard",
     `export default function contribute() { throw new Error("required boot error"); }`,
   );
   await writeFile(
-    path.join(paseoHome, "config.json"),
+    path.join(corsoHome, "config.json"),
     JSON.stringify({
       version: 1,
       daemon: {
@@ -379,11 +379,11 @@ test("supervised daemon refuses startup without boot-looping when a required plu
   );
 
   const cleanEnv = Object.fromEntries(
-    Object.entries(process.env).filter(([key]) => !key.startsWith("PASEO_")),
+    Object.entries(process.env).filter(([key]) => !key.startsWith("CORSO_")),
   );
   const supervisor = spawn(process.execPath, ["--import", "tsx", SUPERVISOR_ENTRYPOINT, "--dev"], {
     cwd: REPO_ROOT,
-    env: { ...cleanEnv, HOME: root, PASEO_HOME: paseoHome, PASEO_NODE_INSPECT: "0" },
+    env: { ...cleanEnv, HOME: root, CORSO_HOME: corsoHome, CORSO_NODE_INSPECT: "0" },
     stdio: ["ignore", "pipe", "pipe"],
   });
 
@@ -410,7 +410,7 @@ test("supervised daemon refuses startup without boot-looping when a required plu
     expect(exitCode).toBe(1);
     expect(output).not.toContain("Restarting worker");
     expect(output).toContain("broken-guard");
-    expect(output).toContain("paseo plugin unrequire broken-guard --offline");
+    expect(output).toContain("corso plugin unrequire broken-guard --offline");
   } finally {
     if (supervisor.exitCode === null) supervisor.kill("SIGKILL");
     await rm(root, { recursive: true, force: true });
@@ -418,10 +418,10 @@ test("supervised daemon refuses startup without boot-looping when a required plu
 }, 60_000);
 
 test("schedules do not dispatch before required plugins finish starting", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "paseo-req-schedule-order-"));
-  const paseoHomeRoot = path.join(root, "daemon-root");
-  const paseoHome = path.join(paseoHomeRoot, ".paseo");
-  const schedulesDir = path.join(paseoHome, "schedules");
+  const root = await mkdtemp(path.join(tmpdir(), "corso-req-schedule-order-"));
+  const corsoHomeRoot = path.join(root, "daemon-root");
+  const corsoHome = path.join(corsoHomeRoot, ".corso");
+  const schedulesDir = path.join(corsoHome, "schedules");
   const markerPath = path.join(root, "events.jsonl");
   await mkdir(schedulesDir, { recursive: true });
 
@@ -470,9 +470,9 @@ export default function contribute(server) {
 `,
   );
 
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestCorsoDaemon({
     daemonVersion: "0.20.4",
-    paseoHomeRoot,
+    corsoHomeRoot,
     pluginsEnabled: true,
     plugins: {
       "slow-guard": { source: "directory", path: pluginDir, enabled: true, required: true },
@@ -506,9 +506,9 @@ export default function contribute(server) {
 }, 60_000);
 
 test("enabling an already-running required plugin preserves config, process, and fail-closed shutdown", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "paseo-req-reenable-"));
+  const root = await mkdtemp(path.join(tmpdir(), "corso-req-reenable-"));
   const fatalIntents: DaemonLifecycleIntent[] = [];
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestCorsoDaemon({
     daemonVersion: "0.21.6",
     pluginsEnabled: true,
     onLifecycleIntent: (intent) => {
@@ -537,7 +537,7 @@ test("enabling an already-running required plugin preserves config, process, and
     expect(enabled.error).toBeUndefined();
 
     const configOnDisk = JSON.parse(
-      await readFile(path.join(daemon.paseoHome, "config.json"), "utf8"),
+      await readFile(path.join(daemon.corsoHome, "config.json"), "utf8"),
     ) as { plugins?: Record<string, { enabled?: boolean; required?: boolean }> };
     expect(configOnDisk.plugins?.guard).toMatchObject({ enabled: true, required: true });
     await expect(client.invokePluginRpc("guard", "ping", {})).resolves.toEqual(before);

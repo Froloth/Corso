@@ -244,14 +244,14 @@ describe("workspaces with no project", () => {
         projects: [project({ id: "p", key: "p", root: "/p" })],
         workspaces: [
           { ...workspace("owned", "p", "/p"), name: "owned" },
-          { ...workspace("scratch-b", null, "/home/a/.paseo/workspaces/b"), name: "beta" },
+          { ...workspace("scratch-b", null, "/home/a/.corso/workspaces/b"), name: "beta" },
         ],
       },
       {
         serverId: "host-b",
         projects: [],
         workspaces: [
-          { ...workspace("scratch-a", null, "/home/b/.paseo/workspaces/a"), name: "alpha" },
+          { ...workspace("scratch-a", null, "/home/b/.corso/workspaces/a"), name: "alpha" },
         ],
       },
     ];

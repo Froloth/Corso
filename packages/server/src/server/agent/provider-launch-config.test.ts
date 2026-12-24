@@ -26,7 +26,7 @@ afterEach(() => {
 });
 
 function makeTempDir(): string {
-  const dir = mkdtempSync(path.join(tmpdir(), "paseo-provider-launch-"));
+  const dir = mkdtempSync(path.join(tmpdir(), "corso-provider-launch-"));
   tempDirs.push(dir);
   return dir;
 }
@@ -177,11 +177,11 @@ describe("resolveProviderLaunch", () => {
     process.env.PATH = makeTempDir();
 
     const launch = await resolveProviderLaunch({
-      defaultBinary: "paseo-provider-missing",
+      defaultBinary: "corso-provider-missing",
     });
 
     expect(launch).toEqual({
-      command: "paseo-provider-missing",
+      command: "corso-provider-missing",
       args: [],
       source: "default",
     });
@@ -207,7 +207,7 @@ describe("checkProviderLaunchAvailable", () => {
   test("reports missing override commands as unavailable", async () => {
     process.env.PATH = makeTempDir();
     const launch = await resolveProviderLaunch({
-      commandConfig: { mode: "replace", argv: ["paseo-provider-missing"] },
+      commandConfig: { mode: "replace", argv: ["corso-provider-missing"] },
       defaultBinary: "provider",
     });
 
@@ -387,7 +387,7 @@ describe("createProviderEnv", () => {
     const sparse = sanitizeProviderEnvOverlay({
       SESSION_TOKEN: "session",
       CLAUDECODE: "parent",
-      PASEO_NODE_ENV: "development",
+      CORSO_NODE_ENV: "development",
     });
     expect(sparse).toEqual({ SESSION_TOKEN: "session" });
 

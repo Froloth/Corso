@@ -4,14 +4,14 @@ import { expect } from "@playwright/test";
 import { DaemonClient } from "../../client/dist/daemon-client.js";
 import { WebSocket } from "ws";
 
-export function seedAuthenticationFixtures(paseoHome, rootDir) {
-  const configPath = path.join(paseoHome, "config.json");
+export function seedAuthenticationFixtures(corsoHome, rootDir) {
+  const configPath = path.join(corsoHome, "config.json");
   const config = JSON.parse(fs.readFileSync(configPath, "utf8"));
   for (const [fixture, id] of [
     ["authentication-source", "authentication-fixture"],
     ["authentication-consumer", "second-consumer"],
   ]) {
-    const directory = path.join(paseoHome, fixture);
+    const directory = path.join(corsoHome, fixture);
     fs.cpSync(
       path.join(rootDir, "packages/server/src/server/plugins/test-fixtures", fixture),
       directory,

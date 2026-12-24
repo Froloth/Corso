@@ -1,4 +1,4 @@
-import type { ProviderLaunch } from "@getpaseo/plugin/server/provider";
+import type { ProviderLaunch } from "@corso/plugin/server/provider";
 import {
   balanceToneFromRemaining,
   hashAccountKey,
@@ -13,7 +13,7 @@ import {
   type UsageScope,
   type UsageSourceRegistration,
   type UsageWindow,
-} from "@getpaseo/plugin/server/usage";
+} from "@corso/plugin/server/usage";
 import { inputSchema } from "../shared/input.js";
 import {
   runOmpUsageCommand,

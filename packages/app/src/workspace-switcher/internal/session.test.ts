@@ -51,7 +51,7 @@ function item(id: string): SwitcherWorkspaceCandidate {
     workspaceKey: `host-a:${id}`,
     name: `Workspace ${id}`,
     title: `Workspace ${id}`,
-    project: { viewKey: "proj-1", name: "paseo", id: "proj-1", repoRoot: "/repo" },
+    project: { viewKey: "proj-1", name: "corso", id: "proj-1", repoRoot: "/repo" },
     currentBranch: `feat/${id}`,
     prHint: null,
     changeRequestNumber: null,

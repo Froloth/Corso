@@ -19,7 +19,7 @@ function runtimeMenu() {
   return new FakeMenu([
     {
       type: "submenu",
-      label: "Paseo",
+      label: "Corso",
       items: [
         { type: "item", id: "role:hide", label: "Hide", role: "hide", accelerator: "secondary-h" },
         { type: "separator" },
@@ -36,7 +36,7 @@ function runtimeMenu() {
 const APP_EDIT_AND_WINDOW_MENUS: MenuItemSpec[] = [
   {
     type: "submenu",
-    label: "Paseo",
+    label: "Corso",
     items: [
       { type: "item", id: "role:hide", label: "Hide", role: "hide" },
       { type: "separator" },

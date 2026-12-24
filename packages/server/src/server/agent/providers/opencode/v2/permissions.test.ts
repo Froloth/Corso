@@ -436,7 +436,7 @@ describe("OpenCode v2 requests that OpenCode dropped", () => {
         : [{ id: "approval", sessionID: "session", action: "shell", resources: ["sudo -n true"] }];
     harness.api.permission.reply = async (input) => {
       if (state.dropped)
-        // The client reports a failed response as a transport error caused by Paseo's check.
+        // The client reports a failed response as a transport error caused by Corso's check.
         throw new ClientError("Transport", {
           cause: new OpenCodeHttpError({
             operation: `/api/session/${input.sessionID}/permission/${input.requestID}/reply`,
@@ -516,9 +516,9 @@ describe("OpenCode v2 requests that OpenCode dropped", () => {
 
 describe("OpenCode v2 MCP tool identity", () => {
   test("names the server and tool on the permission request and the timeline", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-opencode-mcp-identity-"));
+    const home = await mkdtemp(path.join(tmpdir(), "corso-opencode-mcp-identity-"));
     const mcpServer = await HttpMcpFixture.start({ token: "secret", marker: "pong" });
-    const bridge = new OpenCodeBridge({ paseoHome: home, logger: createTestLogger() });
+    const bridge = new OpenCodeBridge({ corsoHome: home, logger: createTestLogger() });
     await bridge.start();
     const harness = new V2Harness();
     // OpenCode names the tool, and its permission action, `<server>_<tool>`.

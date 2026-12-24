@@ -1,5 +1,5 @@
 import * as Clipboard from "expo-clipboard";
-import { resolveTerminalProfileLaunch } from "@getpaseo/protocol/terminal-profiles";
+import { resolveTerminalProfileLaunch } from "@corso/protocol/terminal-profiles";
 import { getIsElectron } from "@/constants/platform";
 import { createWorkspaceBrowser, getBrowserRecord } from "@/desktop/browser/store";
 import { queryClient } from "@/data/query-client";

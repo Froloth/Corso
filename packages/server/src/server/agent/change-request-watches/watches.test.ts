@@ -3,7 +3,7 @@ import { join } from "node:path";
 import {
   countedBackgroundWork,
   deriveAgentStateBucket,
-} from "@getpaseo/protocol/agent-state-bucket";
+} from "@corso/protocol/agent-state-bucket";
 import pino from "pino";
 import { afterEach, expect, test, vi } from "vitest";
 import { createChangeRequestWatches } from "./index.js";
@@ -125,7 +125,7 @@ function createHarness(
   };
   const watches = createChangeRequestWatches({
     router,
-    paseoHome: home,
+    corsoHome: home,
     logger: pino({ enabled: false }),
     isActive,
     messages: () => messages,
@@ -587,7 +587,7 @@ test("deduplicates a recovered digest when a crash happened after enqueue and be
   const home = await createTestHome();
   const messageStore = createMemoryAgentMessageQueueStore();
   const { activity: _activity, ...snapshot } = initial;
-  const digestText = [`Paseo change request update for ${url}`, "Checks passed on aaa."].join("\n");
+  const digestText = [`Corso change request update for ${url}`, "Checks passed on aaa."].join("\n");
   await messageStore.enqueue({
     recipientId: "first",
     id: "change-request-digest:digest-1:first",

@@ -96,7 +96,7 @@ function createSlowRequestHarness(options?: {
     createStub<AgentManager>(agentManager),
     createStub<AgentStorage>({ onRecordChange: () => () => {} }),
     createStub<DownloadTokenStore>({}),
-    "/tmp/paseo-test",
+    "/tmp/corso-test",
     createStub<DaemonConfigStore>(daemonConfigStore),
     null,
     {

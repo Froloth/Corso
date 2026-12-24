@@ -1,7 +1,7 @@
-import type { UserMessageAuthor } from "@getpaseo/protocol/agent-types";
-import type { DaemonPermission } from "@getpaseo/protocol/daemon-permissions";
-import type { AgentAttachment, QueuedProviderSwitch } from "@getpaseo/protocol/messages";
-import type { PluginAccount, PluginCallOrigin } from "@getpaseo/plugin/server";
+import type { UserMessageAuthor } from "@corso/protocol/agent-types";
+import type { DaemonPermission } from "@corso/protocol/daemon-permissions";
+import type { AgentAttachment, QueuedProviderSwitch } from "@corso/protocol/messages";
+import type { PluginAccount, PluginCallOrigin } from "@corso/plugin/server";
 import type { AgentPromptSource } from "./envelope.js";
 
 /** Maximum number of persisted queued/dispatching messages allowed per recipient. */

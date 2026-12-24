@@ -5033,7 +5033,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "paseo-ghostty-vt"
+name = "corso-ghostty-vt"
 version = "0.1.0"
 dependencies = [
  "bindgen",
@@ -5806,7 +5806,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "react-native-gpui-paseo-gpui"
+name = "react-native-gpui-corso-gpui"
 version = "0.1.0"
 dependencies = [
  "gpui",
@@ -6072,7 +6072,7 @@ version = "0.1.0"
 dependencies = [
  "async-channel",
  "gpui",
- "paseo-ghostty-vt",
+ "corso-ghostty-vt",
  "react-native-gpui",
  "rn-gpui-module",
  "rn-gpui-module-build",

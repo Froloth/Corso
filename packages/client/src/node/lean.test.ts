@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { WebSocketServer, type WebSocket } from "ws";
-import { KNOWN_HELLO_REJECTED_REASONS } from "@getpaseo/protocol/messages";
+import { KNOWN_HELLO_REJECTED_REASONS } from "@corso/protocol/messages";
 import {
   exportPublicKey,
   generateKeyPair,
   openDaemonSecureChannel,
   type Transport,
-} from "@getpaseo/relay/e2ee";
+} from "@corso/relay/e2ee";
 import { leanProtocolCodec } from "../daemon-protocol-codec-lean.js";
 import { strictProtocolCodec } from "../daemon-protocol-codec-strict.js";
 import { createLeanHostClient } from "./lean.js";
@@ -316,7 +316,7 @@ describe("leanProtocolCodec", () => {
                     isGit: true,
                     currentBranch: "main",
                     remoteUrl: null,
-                    isPaseoOwnedWorktree: false,
+                    isCorsoOwnedWorktree: false,
                   },
                 },
               },
@@ -354,7 +354,7 @@ describe("leanProtocolCodec", () => {
                     isGit: false,
                     currentBranch: null,
                     remoteUrl: null,
-                    isPaseoOwnedWorktree: false,
+                    isCorsoOwnedWorktree: false,
                     mainRepoRoot: null,
                   },
                 },
@@ -433,7 +433,7 @@ describe("leanProtocolCodec", () => {
                     isGit: true,
                     currentBranch: "main",
                     remoteUrl: null,
-                    isPaseoOwnedWorktree: false,
+                    isCorsoOwnedWorktree: false,
                   },
                 },
               },
@@ -456,7 +456,7 @@ describe("leanProtocolCodec", () => {
             githubFeaturesEnabled: true,
             status: {
               number: 42,
-              url: "https://github.com/getpaseo/paseo/pull/42",
+              url: "https://github.com/bbdyno/Corso/pull/42",
               title: "Test PR",
               state: "OPEN",
               isMerged: false,
@@ -529,7 +529,7 @@ describe("leanProtocolCodec", () => {
         requestId: "req_in_3",
       },
       {
-        type: "paseo_worktree_archive_request",
+        type: "corso_worktree_archive_request",
         worktreePath: "/repo-wt",
         requestId: "req_in_4",
       },

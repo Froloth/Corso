@@ -10,7 +10,7 @@ function expectMapped<T>(item: T | null): T {
 describe("codex tool-call mapper", () => {
   it.each([
     { server: "test_mcp", tool: "echo_ping", mcp: { server: "test_mcp", tool: "echo_ping" } },
-    { server: "paseo", tool: "speak", mcp: { server: "paseo", tool: "speak" } },
+    { server: "corso", tool: "speak", mcp: { server: "corso", tool: "speak" } },
     { server: undefined, tool: "echo_ping", mcp: undefined },
   ])("keeps the MCP identity of $tool from server $server", ({ server, tool, mcp }) => {
     const item = mapCodexToolCallFromThreadItem({
@@ -1220,13 +1220,13 @@ describe("codex tool-call mapper", () => {
     });
   });
 
-  it("normalizes codex paseo speak mcp calls and extracts spoken text", () => {
+  it("normalizes codex corso speak mcp calls and extracts spoken text", () => {
     const item = expectMapped(
       mapCodexToolCallFromThreadItem({
         type: "mcpToolCall",
         id: "codex-speak-thread-1",
         status: "completed",
-        server: "paseo",
+        server: "corso",
         tool: "speak",
         arguments: { text: "Voice response from Codex." },
         result: { ok: true },
@@ -1247,7 +1247,7 @@ describe("codex tool-call mapper", () => {
         type: "mcpToolCall",
         id: "codex-browser-screenshot",
         status: "completed",
-        server: "paseo",
+        server: "corso",
         tool: "browser_screenshot",
         arguments: { browserId: "11111111-1111-4111-8111-111111111111" },
         result: {
@@ -1262,8 +1262,8 @@ describe("codex tool-call mapper", () => {
     expect(item).toEqual({
       type: "tool_call",
       callId: "codex-browser-screenshot",
-      name: "paseo.browser_screenshot",
-      mcp: { server: "paseo", tool: "browser_screenshot" },
+      name: "corso.browser_screenshot",
+      mcp: { server: "corso", tool: "browser_screenshot" },
       status: "completed",
       error: null,
       detail: {
@@ -1280,15 +1280,15 @@ describe("codex tool-call mapper", () => {
     expect(JSON.stringify(item)).not.toContain("iVBORw0KGgo=");
   });
 
-  it("normalizes codex paseo_voice.speak mcp calls and extracts spoken text", () => {
+  it("normalizes codex corso_voice.speak mcp calls and extracts spoken text", () => {
     const item = expectMapped(
       mapCodexToolCallFromThreadItem({
         type: "mcpToolCall",
         id: "codex-speak-thread-2",
         status: "completed",
-        server: "paseo_voice",
+        server: "corso_voice",
         tool: "speak",
-        arguments: { text: "Voice response from Codex via paseo_voice." },
+        arguments: { text: "Voice response from Codex via corso_voice." },
         result: { ok: true },
       }),
     );
@@ -1296,16 +1296,16 @@ describe("codex tool-call mapper", () => {
     expect(item.name).toBe("speak");
     expect(item.detail).toEqual({
       type: "unknown",
-      input: "Voice response from Codex via paseo_voice.",
+      input: "Voice response from Codex via corso_voice.",
       output: null,
     });
   });
 
-  it("normalizes codex paseo speak tool-call names and extracts spoken text", () => {
+  it("normalizes codex corso speak tool-call names and extracts spoken text", () => {
     const item = expectMapped(
       mapCodexToolCallEnvelope({
         callId: "codex-speak-tool-call-1",
-        name: "paseo.speak",
+        name: "corso.speak",
         input: { text: "Tool call speech text." },
         output: { ok: true },
       }),

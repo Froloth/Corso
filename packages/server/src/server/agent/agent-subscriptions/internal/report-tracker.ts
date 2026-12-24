@@ -1,7 +1,7 @@
 import {
-  getPaseoToolLeafName,
+  getCorsoToolLeafName,
   normalizeToolName,
-} from "@getpaseo/protocol/tool-name-normalization";
+} from "@corso/protocol/tool-name-normalization";
 import type { ToolCallTimelineItem } from "../../agent-sdk-types.js";
 
 export type SubscriptionActivityEvent =
@@ -30,10 +30,10 @@ export interface ReportTracker {
 export function isSendAgentPromptTool(name: string): boolean {
   const normalized = normalizeToolName(name);
   if (normalized === "send_agent_prompt") return true;
-  if (getPaseoToolLeafName(normalized) === "send_agent_prompt") return true;
+  if (getCorsoToolLeafName(normalized) === "send_agent_prompt") return true;
   return (
-    normalized === "paseo_send_agent_prompt" ||
-    normalized === "mcp_paseo_send_agent_prompt" ||
+    normalized === "corso_send_agent_prompt" ||
+    normalized === "mcp_corso_send_agent_prompt" ||
     normalized.endsWith("__send_agent_prompt") ||
     normalized.endsWith(".send_agent_prompt")
   );

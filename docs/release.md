@@ -22,10 +22,10 @@ Preparation is reversible and runs on the release branch before the user authori
 
 ### Ship
 
-Ship starts after the user says "go ahead". All tag-triggered GitHub Actions workflows and EAS workflows build from the checked-out tag commit with local workspace packages, so none of them install `@getpaseo/*` from the public npm registry.
+Ship starts after the user says "go ahead". All tag-triggered GitHub Actions workflows and EAS workflows build from the checked-out tag commit with local workspace packages, so none of them install `@corso/*` from the public npm registry.
 
 1. Run `npm run release:push` first to verify the clean release branch and push `vX.Y.Z` or `vX.Y.Z-beta.N`. Pushing the tag takes a few seconds and starts `NPM Release` (stable tags only), `Desktop Release`, `Android APK Release`, `Docker`, `Release Notes Sync`, and (for stable tags) `Deploy App` on GitHub Actions, plus `Release Mobile` (stable tags only) on EAS. (`Deploy Website` runs later on the `release: published` event when `Desktop Release` publishes the stable GitHub Release.)
-2. Watch `NPM Release`. It publishes the seven `@getpaseo/*` packages through Trusted Publishing and checks npm visibility after publishing all packages.
+2. Watch `NPM Release`. It publishes the seven `@corso/*` packages through Trusted Publishing and checks npm visibility after publishing all packages.
 3. Check the green [reconcile `main`](#reconcile-main) PR against the pushed tag, then merge it right after `npm run release:push` finishes, in parallel with npm publication and the release builds. Wait for its checks only if the tag check produced changes.
 4. Create the release heartbeat immediately with `create_heartbeat` to track every ship step to completion.
 
@@ -33,7 +33,7 @@ Ship starts after the user says "go ahead". All tag-triggered GitHub Actions wor
 
 Wait until every gate below passes before deleting the remote release branch or reporting the release as shipped:
 
-- All seven `@getpaseo/*` npm packages are visible on `latest` (stable). A beta publishes no npm packages.
+- All seven `@corso/*` npm packages are visible on `latest` (stable). A beta publishes no npm packages.
 - All tag-triggered GitHub Actions workflows are green (`NPM Release`, `Desktop Release`, `Android APK Release`, `Docker`, `Release Notes Sync`, and `Deploy App` for stable), and `Deploy Website` ran after stable publication.
 - The GitHub Release is published and non-draft (marked prerelease for beta) with the synced changelog body, all macOS, Linux, and Windows assets, the Android APK asset, and all three channel manifests (`latest-mac.yml`, `latest-linux.yml`, `latest.yml` for stable; `beta-mac.yml`, `beta-linux.yml`, `beta.yml` for beta).
 - For stable releases, EAS `Release Mobile` is green with all six build, distribution, screenshot, and review-submission jobs. Beta tags do not launch EAS iOS builds (`Release iOS Beta` is retired; early iOS builds ship through Nightly).
@@ -52,9 +52,9 @@ Rules that apply to both steps:
 
 ## npm Trusted Publishing setup
 
-Before the first release using this workflow, configure each of `@getpaseo/highlight`, `@getpaseo/relay`, `@getpaseo/protocol`, `@getpaseo/client`, `@getpaseo/plugin`, `@getpaseo/server`, and `@getpaseo/cli` on npmjs.com:
+Before the first release using this workflow, configure each of `@corso/highlight`, `@corso/relay`, `@corso/protocol`, `@corso/client`, `@corso/plugin`, `@corso/server`, and `@corso/cli` on npmjs.com:
 
-1. Add a GitHub Actions trusted publisher with organization `getpaseo`, repository `paseo`, and workflow filename `npm-release.yml`.
+1. Add a GitHub Actions trusted publisher with organization `bbdyno`, repository `corso`, and workflow filename `npm-release.yml`.
 2. Enable **Allow npm dist-tag** for the publisher.
 3. Set publishing access to **Require two-factor authentication and disallow tokens**.
 4. Publish within two days of adding the publisher, or recreate it before the first publish.
@@ -66,7 +66,7 @@ For manual Desktop or Android release runs, select the release tag as the workfl
 ### Test Trusted Publishing with a canary
 
 In GitHub Actions, open **NPM Release** and select **Run workflow** on `main`.
-Choose `@getpaseo/highlight` or `all`, then run the workflow. The default suffix uses the run ID and attempt.
+Choose `@corso/highlight` or `all`, then run the workflow. The default suffix uses the run ID and attempt.
 Set `dry_run` to preview publication without publishing. For a live run, verify provenance on npmjs.com.
 
 To clean up, run `npm dist-tag rm <pkg> canary` for each published package.
@@ -127,7 +127,7 @@ base plus any approved cherry-picks, and every source, diff, and CI check uses i
 An explicit user instruction can select another base.
 
 1. Fetch `origin` with tags and resolve the base to one commit.
-2. Create the release workspace through Paseo MCP on a new branch from the base, named
+2. Create the release workspace through Corso MCP on a new branch from the base, named
    `release/vX.Y.Z` or `release/vX.Y.Z-beta.N` for the version being cut. `release:push` refuses
    `main` and any branch outside `release/*`.
 3. Cherry-pick the approved commits in their `main` order with `git cherry-pick -x`, so each
@@ -227,7 +227,7 @@ Commit and open the PR into `main`, but do not merge it during Preparation:
 Delete the remote release branch
 (`git push origin --delete release/vX.Y.Z` or `release/vX.Y.Z-beta.N`) only after the reconcile PR
 merges and every [sync gate](#sync-gates) passes. The tag is the record of shipped source, and
-Paseo maintains no release track besides `main`.
+Corso maintains no release track besides `main`.
 
 ## ACP catalog updates
 
@@ -260,7 +260,7 @@ version:
 The release agent selects patch or minor during preparation and presents the
 target version with the changelog for approval. Agents never select a major
 version autonomously. A major release requires an explicit user instruction and
-approval; Paseo remains on major version zero until that deliberate decision.
+approval; Corso remains on major version zero until that deliberate decision.
 
 Version bumps are never used to retry a failed build. Retry the existing version
 as described in **Fixing a failed release build**.
@@ -293,23 +293,23 @@ npm run release:push
 
 `scripts/push-current-release-tag.mjs` refuses non-`release/*` branches, checks that `HEAD` matches `origin/release/*`, tags `HEAD` with `vX.Y.Z`, and pushes the tag. Because `HEAD` is already on the pushed release branch, no second branch CI run starts.
 
-`scripts/publish-release-packages.mjs` publishes the seven `@getpaseo/*` packages in dependency-wave order:
+`scripts/publish-release-packages.mjs` publishes the seven `@corso/*` packages in dependency-wave order:
 
-1. Wave 1: `@getpaseo/highlight`, `@getpaseo/relay`, and `@getpaseo/protocol` (no `@getpaseo/*` dependencies).
-2. Wave 2: `@getpaseo/client` (depends on `@getpaseo/protocol` and `@getpaseo/relay`).
-3. Wave 3: `@getpaseo/plugin` (depends on `@getpaseo/client` and `@getpaseo/protocol`).
-4. Wave 4: `@getpaseo/server` (depends on `@getpaseo/client`, `@getpaseo/highlight`, `@getpaseo/plugin`, `@getpaseo/protocol`, and `@getpaseo/relay`).
-5. Wave 5: `@getpaseo/cli` (depends on `@getpaseo/client`, `@getpaseo/protocol`, and `@getpaseo/server`).
+1. Wave 1: `@corso/highlight`, `@corso/relay`, and `@corso/protocol` (no `@corso/*` dependencies).
+2. Wave 2: `@corso/client` (depends on `@corso/protocol` and `@corso/relay`).
+3. Wave 3: `@corso/plugin` (depends on `@corso/client` and `@corso/protocol`).
+4. Wave 4: `@corso/server` (depends on `@corso/client`, `@corso/highlight`, `@corso/plugin`, `@corso/protocol`, and `@corso/relay`).
+5. Wave 5: `@corso/cli` (depends on `@corso/client`, `@corso/protocol`, and `@corso/server`).
 
 After publishing all packages, the script checks their direct version endpoints in parallel for up to 20 minutes. This avoids stale packument caches delaying the publish wave.
 
-The tag push triggers `NPM Release`, `Desktop Release`, `Android APK Release`, `Docker`, `Release Notes Sync`, and `Deploy App` (`app.paseo.sh`, stable tags only) on GitHub Actions. `Desktop Release` and `Release Notes Sync` create the GitHub Release as a draft while builds and release-note sync run. `Deploy Website` triggers later on `release: published` when `Desktop Release` publishes the non-draft stable GitHub Release. EAS picks up the same tag through the EAS GitHub app and starts `Release Mobile` (iOS and Android store builds) in parallel, with no mobile-release workflow under `.github/workflows`. None of these workflows install `@getpaseo/*` from the public npm registry because all of them build from the checked-out tag commit and workspace packages.
+The tag push triggers `NPM Release`, `Desktop Release`, `Android APK Release`, `Docker`, `Release Notes Sync`, and `Deploy App` (`app.corso.invalid`, stable tags only) on GitHub Actions. `Desktop Release` and `Release Notes Sync` create the GitHub Release as a draft while builds and release-note sync run. `Deploy Website` triggers later on `release: published` when `Desktop Release` publishes the non-draft stable GitHub Release. EAS picks up the same tag through the EAS GitHub app and starts `Release Mobile` (iOS and Android store builds) in parallel, with no mobile-release workflow under `.github/workflows`. None of these workflows install `@corso/*` from the public npm registry because all of them build from the checked-out tag commit and workspace packages.
 
-Confirm that `npm view @getpaseo/cli dist-tags` shows `latest` at the shipped version before considering the stable release complete.
+Confirm that `npm view @corso/cli dist-tags` shows `latest` at the shipped version before considering the stable release complete.
 
-The Docker workflow builds images from the checked-out source tree on `main` as non-publishing checks (a running check finishes, and a newer merge replaces the pending one). Stable `vX.Y.Z` tag pushes publish `ghcr.io/getpaseo/paseo:X.Y.Z` and `ghcr.io/getpaseo/paseo:latest`; beta `vX.Y.Z-beta.N` tag pushes publish only `ghcr.io/getpaseo/paseo:X.Y.Z-beta.N` and never move `latest`.
+The Docker workflow builds images from the checked-out source tree on `main` as non-publishing checks (a running check finishes, and a newer merge replaces the pending one). Stable `vX.Y.Z` tag pushes publish `ghcr.io/bbdyno/Corso:X.Y.Z` and `ghcr.io/bbdyno/Corso:latest`; beta `vX.Y.Z-beta.N` tag pushes publish only `ghcr.io/bbdyno/Corso:X.Y.Z-beta.N` and never move `latest`.
 
-The production relay is the Elixir service in [getpaseo/paseo-relay](https://github.com/getpaseo/paseo-relay), with its own deployment process. Paseo releases and pushes to this repository do not deploy it. The Cloudflare relay code and workflow in this repository are legacy and are not used in production.
+The production relay is the Elixir service in [bbdyno/corso-relay](https://github.com/bbdyno/corso-relay), with its own deployment process. Corso releases and pushes to this repository do not deploy it. The Cloudflare relay code and workflow in this repository are legacy and are not used in production.
 
 **Stable means stable.** If the user says "stable" or "ship stable", do not ask whether they want a beta first. They picked stable; treat it as a direct stable release. Only run the beta flow when the user explicitly says "beta".
 
@@ -374,23 +374,23 @@ which build is newest, what to delete); the workflow only moves files.
   release stays a draft and existing testers stay on the previous Nightly. Failures in GPUI,
   Android, iOS, or npm never block Electron publication. npm publishes under the `nightly` dist-tag.
 - **Android Nightly.** `android-apk-release.yml` runs in Nightly mode when `nightly_version` is
-  set: it skips `ensure-release`, stamps `PASEO_NIGHTLY_VERSION` and `PASEO_NIGHTLY_COMMIT` into
-  the `nightly-apk` EAS profile (`PASEO_ANDROID_NIGHTLY=1`, package ID `sh.paseo.nightly`, app name
-  **Paseo Nightly**, Firebase config secret `GOOGLE_SERVICES_FILE_NIGHTLY`), attests the APK, and
+  set: it skips `ensure-release`, stamps `CORSO_NIGHTLY_VERSION` and `CORSO_NIGHTLY_COMMIT` into
+  the `nightly-apk` EAS profile (`CORSO_ANDROID_NIGHTLY=1`, package ID `dev.bbdyno.corso.nightly`, app name
+  **Corso Nightly**, Firebase config secret `GOOGLE_SERVICES_FILE_NIGHTLY`), attests the APK, and
   uploads it as a workflow artifact. `scripts/nightly-publish.mjs` attaches
-  `Paseo-<version>-android.apk` and `SHA256SUMS-<version>-android.txt` to that Nightly's
-  `v<version>` release. Because the package ID is `sh.paseo.nightly`, Android testers run it
-  side-by-side with Stable `sh.paseo`.
+  `Corso-<version>-android.apk` and `SHA256SUMS-<version>-android.txt` to that Nightly's
+  `v<version>` release. Because the package ID is `dev.bbdyno.corso.nightly`, Android testers run it
+  side-by-side with Stable `dev.bbdyno.corso`.
 - **iOS Nightly.** `packages/app/.eas/workflows/nightly-ios.yml` triggers on `workflow_dispatch`
-  only and never submits to App Store review. It builds under `nightly-ios` (`PASEO_IOS_NIGHTLY=1`,
-  bundle ID `sh.paseo`) with pinned marketing version `0.999.0` and build number `YYYYMMDDNN`, and
-  distributes to the existing `Paseo Beta` external TestFlight group with deterministic "What to
+  only and never submits to App Store review. It builds under `nightly-ios` (`CORSO_IOS_NIGHTLY=1`,
+  bundle ID `dev.bbdyno.corso`) with pinned marketing version `0.999.0` and build number `YYYYMMDDNN`, and
+  distributes to the existing `Corso Beta` external TestFlight group with deterministic "What to
   Test" notes (`renderTestFlightChangelog`). `packages/app/fastlane/ios_review.rb` inspects review
   state before and after submission (`check_nightly_review`, `distribute_existing_nightly_build`,
   and `verify_nightly_beta_state`):
   - If a retry targets a build number already uploaded to App Store Connect as `PROCESSING` or
     `VALID` (not yet submitted), `nightly-ios.yml` skips rebuilding, waits for processing (up to
-    60 minutes), and distributes that existing build to `Paseo Beta` instead of hitting
+    60 minutes), and distributes that existing build to `Corso Beta` instead of hitting
     `ITMS-90189`. Because `retry_version` checks out the Nightly's recorded commit, builds uploaded
     from commits predating `distribute_existing_nightly_build` still run the old preflight and
     should recover by planning a new Nightly (or running `distribute_existing_nightly_build` from
@@ -417,8 +417,8 @@ which build is newest, what to delete); the workflow only moves files.
   artifacts while GitHub retains them (7 days); otherwise it rebuilds while `main` is still at the
   Nightly's commit.
 - **Linux AppImage.** Because each Nightly has its own GitHub release, Nightly Linux builds the
-  same unversioned `Paseo-x86_64.AppImage` as Stable so `electron-updater` replaces it in place and
-  preserves desktop shortcuts and `~/.local/bin/paseo` symlinks.
+  same unversioned `Corso-x86_64.AppImage` as Stable so `electron-updater` replaces it in place and
+  preserves desktop shortcuts and `~/.local/bin/corso` symlinks.
 - **Pruning.** After publishing a new Nightly, `scripts/nightly-publish.mjs` deletes stale older
   Nightly drafts and prunes published Nightly releases beyond the newest **5** using
   `gh release delete <tag> --yes --cleanup-tag` (removing both the release and the git tag). This
@@ -429,9 +429,9 @@ which build is newest, what to delete); the workflow only moves files.
 - **GPUI Native (experimental).** `gpui-macos` (macOS arm64, Developer ID signed and notarized) and
   `gpui-linux` (Ubuntu 24.04 x64) build in parallel inside `.github/workflows/nightly.yml` from the
   exact Nightly commit. Successful builds are staged and uploaded into the same `v<version>` Nightly
-  prerelease as `Paseo-GPUI-NATIVE-EXPERIMENTAL-macOS-arm64-<version>.dmg`,
-  `Paseo-GPUI-NATIVE-EXPERIMENTAL-Linux-x64-<version>.tar.gz`, and
-  `Paseo-GPUI-NATIVE-EXPERIMENTAL-SHA256SUMS-<version>.txt`. An unsigned macOS build or failed GPUI
+  prerelease as `Corso-GPUI-NATIVE-EXPERIMENTAL-macOS-arm64-<version>.dmg`,
+  `Corso-GPUI-NATIVE-EXPERIMENTAL-Linux-x64-<version>.tar.gz`, and
+  `Corso-GPUI-NATIVE-EXPERIMENTAL-SHA256SUMS-<version>.txt`. An unsigned macOS build or failed GPUI
   job never blocks Electron publication.
 
 ### Morning Stable decision
@@ -473,7 +473,7 @@ npm run release:push
 
 - Beta tags are published GitHub prereleases like `v0.1.41-beta.1`
 - Betas publish no npm packages. `NPM Release` skips beta tags.
-- The user-facing Stable and Nightly instructions, including the public TestFlight join link for the `Paseo Beta` group, live in `public-docs/installation.md` and its `zh-CN` pair. Update them when a release track is added or removed.
+- The user-facing Stable and Nightly instructions, including the public TestFlight join link for the `Corso Beta` group, live in `public-docs/installation.md` and its `zh-CN` pair. Update them when a release track is added or removed.
 - Betas publish desktop assets and APKs for testing without submitting mobile builds to production stores. Manual `Release iOS Beta` (`release-ios-beta.yml`) is retired, so beta tags no longer launch EAS iOS builds.
 - `release:prep:promote` + `release:ship` creates a fresh stable tag like `v0.1.41`; the final release never reuses the beta tag
 - Desktop assets now come from the Electron package at `packages/desktop`
@@ -576,7 +576,7 @@ Stable installs and the download page follow the release that GitHub marks as la
 gh release edit v0.1.41 --latest
 
 # Prints v0.1.41 when the halt is in effect.
-gh api repos/getpaseo/paseo/releases/latest --jq .tag_name
+gh api repos/bbdyno/Corso/releases/latest --jq .tag_name
 ```
 
 The halt applies to every stable install from its next check, including installs older than the staged rollout:
@@ -596,7 +596,7 @@ To resume a halted release, run `gh release edit v0.1.42 --latest` with its tag.
 3. After Desktop Release publishes the fix, make sure that GitHub marks it as latest:
 
    ```bash
-   gh api repos/getpaseo/paseo/releases/latest --jq .tag_name
+   gh api repos/bbdyno/Corso/releases/latest --jq .tag_name
    ```
 
    If the command prints another tag, run `gh release edit <fix-tag> --latest`.
@@ -656,12 +656,12 @@ macOS 13 maps to Darwin 22. The two values use different version domains; do not
 iOS and Android store builds are not in `.github/workflows`. They are triggered by the EAS GitHub app the moment the `v*` tag is pushed:
 
 - **Android (Play Store)** — EAS builds with profile `production` and auto-submits to the Play Store via `eas submit` (EAS-managed credentials). A Fastlane lane then replaces the store screenshots.
-- **iOS (TestFlight + App Store)** — EAS builds with profile `production`, uploads once through a `testflight` job, distributes the build to the `Paseo Beta` external group with Beta App Review submission, and a Fastlane lane uploads the store screenshots and submits that same build for App Store review. When an earlier iOS version is already in Apple's review or release queue (`WAITING_FOR_REVIEW`, `IN_REVIEW`, `PENDING_APPLE_RELEASE`, `PENDING_DEVELOPER_RELEASE`, `PROCESSING_FOR_DISTRIBUTION`, `WAITING_FOR_EXPORT_COMPLIANCE`, or `ACCEPTED`), `submit_review` leaves it untouched, logs `IOS_REVIEW_SKIPPED` with the in-review version and the waiting TestFlight build, and exits `0` so `Release Mobile` stays green.
+- **iOS (TestFlight + App Store)** — EAS builds with profile `production`, uploads once through a `testflight` job, distributes the build to the `Corso Beta` external group with Beta App Review submission, and a Fastlane lane uploads the store screenshots and submits that same build for App Store review. When an earlier iOS version is already in Apple's review or release queue (`WAITING_FOR_REVIEW`, `IN_REVIEW`, `PENDING_APPLE_RELEASE`, `PENDING_DEVELOPER_RELEASE`, `PROCESSING_FOR_DISTRIBUTION`, `WAITING_FOR_EXPORT_COMPLIANCE`, or `ACCEPTED`), `submit_review` leaves it untouched, logs `IOS_REVIEW_SKIPPED` with the in-review version and the waiting TestFlight build, and exits `0` so `Release Mobile` stays green.
 - **Android APK (GitHub Release asset)** — separate, via `.github/workflows/android-apk-release.yml`. This is the only Android-related workflow that lives in this repo.
 
 EAS uses the local app version source: `packages/app/app.config.js` derives native version codes and build numbers from the package version (see [Version codes](android.md#version-codes)). Rebuilding the same tag produces the same native build number; if a store has already accepted a binary and you need a different binary, cut the next beta or patch instead of relying on EAS remote auto-increment.
 
-Stable tags run `Release Mobile`. `Nightly iOS` (`nightly-ios.yml`) runs only on `workflow_dispatch` from `nightly.yml` and never submits to App Store review. Manual `Release iOS Beta` (`release-ios-beta.yml`) is retired. Both `Release Mobile` and `Nightly iOS` distribute to the persistent `Paseo Beta` external group and submit for Beta App Review, so TestFlight testers receive both Nightlies and stable releases. Testers, the group, and required TestFlight test information are managed once in App Store Connect.
+Stable tags run `Release Mobile`. `Nightly iOS` (`nightly-ios.yml`) runs only on `workflow_dispatch` from `nightly.yml` and never submits to App Store review. Manual `Release iOS Beta` (`release-ios-beta.yml`) is retired. Both `Release Mobile` and `Nightly iOS` distribute to the persistent `Corso Beta` external group and submit for Beta App Review, so TestFlight testers receive both Nightlies and stable releases. Testers, the group, and required TestFlight test information are managed once in App Store Connect.
 
 Stable iOS releases use one binary for two Apple review paths: Beta App Review for external TestFlight distribution and App Store review. [Apple says](https://developer.apple.com/help/app-store-connect/test-a-beta-version/invite-external-testers) the first submitted build requires a full TestFlight review; later builds for the same version might not. Do not assume a stable patch skips review.
 
@@ -727,7 +727,7 @@ Once a build is `FINISHED`, EAS still has release-critical work to do: Android m
 For the `Release Mobile` EAS workflow, these jobs must pass:
 
 - `build_ios` — iOS binary built
-- `distribute_ios` — iOS binary uploaded once, added to `Paseo Beta`, and submitted for Beta App Review
+- `distribute_ios` — iOS binary uploaded once, added to `Corso Beta`, and submitted for Beta App Review
 - `submit_ios_for_review` — iOS build submitted for App Store review via Fastlane
 - `build_android` — Android store binary built
 - `submit_android` — Android binary submitted to the Play Store
@@ -766,14 +766,14 @@ delete the remote release branch (`git push origin --delete release/vX.Y.Z` or
 Pattern:
 
 ```jsonc
-// mcp__paseo__create_heartbeat arguments
+// mcp__corso__create_heartbeat arguments
 {
   "name": "vX.Y.Z release babysit heartbeat",
   "cron": "*/10 * * * *",
   "timezone": "UTC",
   "maxRuns": 120,
   "expiresIn": "24h",
-  "prompt": "Resume the vX.Y.Z release babysit for commit <sha>. Check npm tags; CI and Desktop Packages on release/vX.Y.Z; every tag-triggered GitHub Actions run (Desktop Release, Android APK Release, Docker, Release Notes Sync, and Deploy App on stable) plus Deploy Website after release publish; the published GitHub Release body, expected desktop/APK assets, and channel manifests; the Docker image; the matching EAS workflow (Release Mobile on stable); and the reconcile PR into main. Completion requires every applicable checklist item. For stable, require build_ios, distribute_ios (Paseo Beta external distribution and Beta App Review submission), submit_ios_for_review, build_android, submit_android, and upload_android_screenshots to succeed, and inspect the submit_ios_for_review log for IOS_REVIEW_SKIPPED (if skipped, explicitly report both the in-review version and the waiting TestFlight build to the maintainer). If work is pending, wait for the next heartbeat. If a failure can be retried safely for the same version, follow the failed-release procedure; otherwise report the blocker. When every applicable completion-checklist item passes and the reconcile PR is merged, delete origin/release/vX.Y.Z, delete THIS heartbeat, report shipped, and stop.",
+  "prompt": "Resume the vX.Y.Z release babysit for commit <sha>. Check npm tags; CI and Desktop Packages on release/vX.Y.Z; every tag-triggered GitHub Actions run (Desktop Release, Android APK Release, Docker, Release Notes Sync, and Deploy App on stable) plus Deploy Website after release publish; the published GitHub Release body, expected desktop/APK assets, and channel manifests; the Docker image; the matching EAS workflow (Release Mobile on stable); and the reconcile PR into main. Completion requires every applicable checklist item. For stable, require build_ios, distribute_ios (Corso Beta external distribution and Beta App Review submission), submit_ios_for_review, build_android, submit_android, and upload_android_screenshots to succeed, and inspect the submit_ios_for_review log for IOS_REVIEW_SKIPPED (if skipped, explicitly report both the in-review version and the waiting TestFlight build to the maintainer). If work is pending, wait for the next heartbeat. If a failure can be retried safely for the same version, follow the failed-release procedure; otherwise report the blocker. When every applicable completion-checklist item passes and the reconcile PR is merged, delete origin/release/vX.Y.Z, delete THIS heartbeat, report shipped, and stop.",
 }
 ```
 
@@ -788,7 +788,7 @@ The GitHub Release body is populated automatically by the `Release Notes Sync` w
 
 - The website download page defaults to GitHub's latest published **stable** release.
 - Nightly builds are offered behind the Stable/Nightly switch on `/download` (`?channel=nightly`), never as the default. The switch appears once a published `v*-nightly.*` GitHub prerelease has desktop or Android assets.
-- Desktop and Android Nightly links resolve directly from the published `v*-nightly.*` GitHub prereleases (`Paseo-x86_64.AppImage` on Linux, versioned installers on macOS/Windows/Android), while `npm` and `ios` status is enriched from `nightly.json` on the newest published Nightly release (`pendingPlatforms.ios` counts as unavailable until approved). "View changes" links directly to `https://github.com/getpaseo/paseo/releases/tag/v<newest>`. Homebrew, Play Store, App Store, Nix, and the Web section stay Stable-only.
+- Desktop and Android Nightly links resolve directly from the published `v*-nightly.*` GitHub prereleases (`Corso-x86_64.AppImage` on Linux, versioned installers on macOS/Windows/Android), while `npm` and `ios` status is enriched from `nightly.json` on the newest published Nightly release (`pendingPlatforms.ios` counts as unavailable until approved). "View changes" links directly to `https://github.com/bbdyno/Corso/releases/tag/v<newest>`. Homebrew, Play Store, App Store, Nix, and the Web section stay Stable-only.
 - The default download target only moves when you publish the final stable release tag like `v0.1.41`.
 - The public `/changelog` page renders `CHANGELOG.md` as-is, so the in-flight `-beta.N` entry shows there once it lands on `main` — that's intended, it's where beta users check what's coming. Only the **default download target** stays pinned to the latest stable; the download links read GitHub's releases API, not the changelog, so a `-beta.N` heading on top never affects them.
 - The download page's "What's new" link deep-links the **minor group** anchor (`/changelog#release-0.3`), not the exact entry: the beta entry is renamed on each beta and on promotion, so the minor group remains the durable target. A version with no entry in the bundled changelog — a tag whose changelog commit hasn't redeployed the site yet — links the plain `/changelog` instead of a dead anchor.
@@ -809,13 +809,13 @@ and EAS mobile release builds. Use the Docker workflow dispatch instead:
 ```bash
 gh workflow run docker.yml \
   --ref main \
-  -f paseo_version=X.Y.Z-beta.N \
+  -f corso_version=X.Y.Z-beta.N \
   -f publish=true
 ```
 
-This replaces `ghcr.io/getpaseo/paseo:X.Y.Z-beta.N` in place without touching
+This replaces `ghcr.io/bbdyno/Corso:X.Y.Z-beta.N` in place without touching
 desktop, APK, or EAS release builders. The Docker exception is safe because the
-dispatch runs from `--ref main` and uses the explicit `paseo_version`; it does
+dispatch runs from `--ref main` and uses the explicit `corso_version`; it does
 not check out or move the `v*` release tag.
 
 To retry a failed non-Docker release workflow, push a retry tag on the commit
@@ -860,12 +860,12 @@ If you decide to publish a release without working desktop builds, inspect its
 assets first, then publish it manually:
 
 ```bash
-RELEASE_LOOKUP=$(node scripts/github-release.mjs --repo getpaseo/paseo --tag vX.Y.Z)
+RELEASE_LOOKUP=$(node scripts/github-release.mjs --repo bbdyno/Corso --tag vX.Y.Z)
 gh release view "$RELEASE_LOOKUP" --json isDraft,isPrerelease,assets
 gh release edit "$RELEASE_LOOKUP" --tag vX.Y.Z --draft=false
 
 # Keep a beta marked as a prerelease:
-RELEASE_LOOKUP=$(node scripts/github-release.mjs --repo getpaseo/paseo --tag vX.Y.Z-beta.N)
+RELEASE_LOOKUP=$(node scripts/github-release.mjs --repo bbdyno/Corso --tag vX.Y.Z-beta.N)
 gh release edit "$RELEASE_LOOKUP" --tag vX.Y.Z-beta.N --draft=false --prerelease
 ```
 
@@ -874,7 +874,7 @@ intentionally unavailable to desktop updater clients.
 
 ## Notes
 
-- `version:all:*` bumps root, syncs workspace versions and `@getpaseo/*` dependency versions, and
+- `version:all:*` bumps root, syncs workspace versions and `@corso/*` dependency versions, and
   commits `chore(release): cut <version>` without creating a tag. `release:push` creates and pushes
   the tag atomically after release-branch CI passes.
 - `release:push` refuses `main` and any branch outside `release/*`.
@@ -911,7 +911,7 @@ Older prerelease bodies on GitHub keep the notes they were synced with; `Release
 
 ## Changelog translations
 
-`CHANGELOG.zh-CN.md` holds the Chinese notes for `paseo.sh/zh-CN/changelog`. Only the website reads it; the app's **What's new** sheet, GitHub release bodies and F-Droid read `CHANGELOG.md`.
+`CHANGELOG.zh-CN.md` holds the Chinese notes for `corso.invalid/zh-CN/changelog`. Only the website reads it; the app's **What's new** sheet, GitHub release bodies and F-Droid read `CHANGELOG.md`.
 
 - The release agent writes the Chinese entry in the changelog commit, after the English entry is approved. Every beta that rewrites the English entry rewrites the Chinese one too, and promotion renames both. `packages/website/e2e/i18n.spec.ts` fails CI on the release commit when any entry has no current translation.
 - A translated entry uses the English heading unchanged: `## X.Y.Z - YYYY-MM-DD`. The website uses it only while the version and date both match the English entry. Otherwise it shows that release whole in English under a notice. Delete Chinese entries whose English entry was renamed.
@@ -925,13 +925,13 @@ Older prerelease bodies on GitHub keep the notes they were synced with; `Release
 
 ## Changelog wording
 
-The changelog is shown on the Paseo homepage. Each bullet is a compact factual record of
+The changelog is shown on the Corso homepage. Each bullet is a compact factual record of
 product behavior that changed.
 
 - **Name the exact change.** Prefer `Added <capability>`, `Removed <behavior>`,
   `Changed <behavior>`, or `Fixed <failure> when <condition>`.
 - **Keep the scope exact.** A conditional bug is not a general reliability problem. Do not
-  broaden one failure into claims that Paseo is now faster, smoother, responsive, or reliable.
+  broaden one failure into claims that Corso is now faster, smoother, responsive, or reliable.
 - **Use concrete product and runtime terms.** Git polling, persisted cache, provider catalog,
   and WebSocket reconnects can identify the affected behavior. Component names, internal
   modules, code symbols, and implementation techniques cannot: omit `WorkingIndicator`,
@@ -943,7 +943,7 @@ product behavior that changed.
 
 | Avoid                                                        | Write                                                 |
 | ------------------------------------------------------------ | ----------------------------------------------------- |
-| Paseo stays responsive with many idle Git workspaces         | Removed periodic Git polling for idle workspaces      |
+| Corso stays responsive with many idle Git workspaces         | Removed periodic Git polling for idle workspaces      |
 | Incompatible saved app data no longer crashes after upgrades | Fixed crash when persisted cache was incompatible     |
 | Splitting layouts no longer remounts the active agent        | Fixed scroll position resetting when splitting a pane |
 | Mobile model selector is faster and more straightforward     | Added search to the mobile model selector             |
@@ -961,7 +961,7 @@ claims a general improvement, rewrite it with the concrete change.
 An entry announces what changed. Product docs own setup, navigation, migration and edge cases, and the PR link leads to the rest. These rules apply to highlights and section bullets.
 
 - **No instructions.** Cut setup steps, click paths, configuration keys, flags and migration notes. "Open a provider's settings from Settings, setup, or the model picker" is a click path. "Existing goose settings and sessions carry over to the bundled plugin" is a migration note.
-- **One warning for a breaking requirement.** When the update stops something working until the user acts, state the requirement in one short sentence after the announcement, and link the product doc that has the steps: "Requires [Antigravity CLI 1.5.0 or later](https://paseo.sh/docs/supported-providers/antigravity)." Nothing else earns a second sentence.
+- **One warning for a breaking requirement.** When the update stops something working until the user acts, state the requirement in one short sentence after the announcement, and link the product doc that has the steps: "Requires [Antigravity CLI 1.5.0 or later](https://corso.invalid/docs/supported-providers/antigravity)." Nothing else earns a second sentence.
 - **No hedges or exception clauses.** Cut "when needed", "for eligible models", "on hosts where…", "except…", "with a hint shown when…" and "across common install shapes". Keep the condition that triggers a fixed failure, as in `Fixed <failure> when <condition>`.
 - **The shorter bullet is still true.** When a change reaches only some providers, platforms or file types, name what it covers in the sentence's own words: "update supported CLIs" where one provider has no update command, "Markdown previews and source views" where HTML previews on iOS are left out, "by default" where an explicit interrupt still replaces the turn. Do not widen the claim to remove a clause.
 - **State the outcome and stop.** Say what the user gets. Leave out queues, snapshots, caches, timeouts, LAN/WAN topology, TLS handshakes and IPC.
@@ -973,7 +973,7 @@ Each row is from the first draft of 0.17.1:
 | Open a provider's settings from Settings, setup, or the model picker to update supported CLIs and watch their output                                                                                                                                      | Update supported CLIs from the app                                                                |
 | Use Antigravity CLI 1.5.0 or later on the daemon host, and include `acp` if you override its command                                                                                                                                                      | Requires Antigravity CLI 1.5.0 or later                                                           |
 | Reports and notifications from other agents arrive in order when the current turn ends instead of interrupting it. An interrupt or your own prompt carries earlier queued messages in the same turn, and Stop holds queued messages until the next prompt | By default, messages from other agents wait for the current turn to end                           |
-| Changed worktree teardown to keep the worktree when the command exceeds one minute or the `worktree.teardownTimeoutMs` limit in `paseo.json`                                                                                                              | Changed worktree teardown to keep the worktree when the command times out                         |
+| Changed worktree teardown to keep the worktree when the command exceeds one minute or the `worktree.teardownTimeoutMs` limit in `corso.json`                                                                                                              | Changed worktree teardown to keep the worktree when the command times out                         |
 | Fixed file views losing their scroll position when switching Preview and Source, except HTML previews on iOS                                                                                                                                              | Fixed Markdown previews and source views losing their scroll position when switching between them |
 
 Section bullets also follow these limits:
@@ -994,7 +994,7 @@ reader who stops after the highlights should have missed nothing they would ask 
 ```markdown
 ## 0.16.0 - 2026-11-20
 
-- **Undo workspace archive:** Restore an archived workspace with Undo or Cmd/Ctrl+Z. ([#8904](https://github.com/getpaseo/paseo/pull/8904))
+- **Undo workspace archive:** Restore an archived workspace with Undo or Cmd/Ctrl+Z. ([#8904](https://github.com/bbdyno/Corso/pull/8904))
 
 ### Added
 ```
@@ -1002,10 +1002,10 @@ reader who stops after the highlights should have missed nothing they would ask 
 - **The lead-in names what is new in four words at most.** Bold it, colon inside the bold. A reader
   who sees only the bold words should know what this release added or changed. A category lead-in
   such as `**Polish:**` gathers several related changes.
-- **The lead-in is not a place or something Paseo already had.** A device, screen or area names
-  where the change landed. A feature name that was true of the last release hides the news: Paseo
+- **The lead-in is not a place or something Corso already had.** A device, screen or area names
+  where the change landed. A feature name that was true of the last release hides the news: Corso
   already had keyboard shortcuts, so the lead-in says they now work on mobile.
-- **One short sentence says the plain thing.** Write what a user would tell a friend: Paseo now
+- **One short sentence says the plain thing.** Write what a user would tell a friend: Corso now
   shows the background tasks an agent is running. Leave out the conditions and mechanics that make
   it true. A second sentence is only for a
   [breaking requirement](#changelog-conciseness).
@@ -1030,7 +1030,7 @@ reader who stops after the highlights should have missed nothing they would ask 
 | ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
 | `**iPad and touch screens:**`                                                              | `**Touch-sized tablet controls:**`                                                  |
 | `**Hardware keyboard shortcuts:**`                                                         | `**Keyboard shortcuts on mobile:**`                                                 |
-| When an agent ends its turn while shells it started are still running, a pill lists them   | Paseo now shows the background tasks an agent is running                            |
+| When an agent ends its turn while shells it started are still running, a pill lists them   | Corso now shows the background tasks an agent is running                            |
 | A diff no longer waits 4 to 40 seconds behind worktree scans                               | Opening Changes shows the file tree right away, and diffs load about 6 times sooner |
 | The same shortcuts as desktop: command center, file picker, new workspace, workspace jumps | The same shortcuts as desktop, including your custom bindings                       |
 
@@ -1041,15 +1041,15 @@ new?" without its description, and each must outrank the one below it.
 
 Every changelog bullet must credit contributors and link to the PR(s) that delivered the change. This is not one-PR-per-line — a single bullet describes a user-facing change and may reference multiple PRs.
 
-Format: append `([#123](https://github.com/getpaseo/paseo/pull/123) by [@user](https://github.com/user))` at the end of each bullet. For changes spanning multiple PRs or contributors:
+Format: append `([#123](https://github.com/bbdyno/Corso/pull/123) by [@user](https://github.com/user))` at the end of each bullet. For changes spanning multiple PRs or contributors:
 
 ```markdown
-- Voice mode now works on tablets with proper microphone permissions. ([#210](https://github.com/getpaseo/paseo/pull/210), [#215](https://github.com/getpaseo/paseo/pull/215) by [@alice](https://github.com/alice), [@bob](https://github.com/bob))
+- Voice mode now works on tablets with proper microphone permissions. ([#210](https://github.com/bbdyno/Corso/pull/210), [#215](https://github.com/bbdyno/Corso/pull/215) by [@alice](https://github.com/alice), [@bob](https://github.com/bob))
 ```
 
 Rules:
 
-- **Always link the PR number** as `[#N](https://github.com/getpaseo/paseo/pull/N)`.
+- **Always link the PR number** as `[#N](https://github.com/bbdyno/Corso/pull/N)`.
 - **Always link the contributor's GitHub profile** as `[@user](https://github.com/user)`.
 - **One bullet = one user-facing change**, regardless of how many PRs went into it. Group related PRs on the same bullet.
 - **De-duplicate contributors.** If the same person authored multiple PRs in one bullet, list them once.
@@ -1114,7 +1114,7 @@ Use Linux x64 so the audit includes the platform-specific dependencies that the 
 3. Run `npm audit signatures`. Investigate failures before shipping. See [Dependency signature audit](development.md#dependency-signature-audit) for help.
 
 Checking signatures and reviewing the lockfile diff reduce the risk of shipping compromised dependencies.
-These checks help prevent supply-chain attacks from reaching users through Paseo.
+These checks help prevent supply-chain attacks from reaching users through Corso.
 
 ## Pre-release sanity check
 
@@ -1167,7 +1167,7 @@ Every entry covers `previous stable release → release source`: first beta, lat
 - [ ] `npm run release:prep:patch`, `release:prep:minor`, or `release:prep:promote` created the version commit on `release/vX.Y.Z` without a tag, and the pushed branch passed `CI` and `Desktop Packages` before shipping (never relying on `main` CI), with the unmerged reconcile PR opened right after the branch push
 - [ ] Complete the [pre-release dependency checks](#pre-release-dependency-checks) on the release commit
 - [ ] After go-ahead, `npm run release:push` pushed the `vX.Y.Z` tag without triggering a second CI run, while `NPM Release`, the merge of the green `reconcile/vX.Y.Z` PR, and the release heartbeat started in parallel
-- [ ] All seven `@getpaseo/*` npm packages show `latest` at the new stable, and `beta` at the new stable too unless an active newer beta holds `beta`
+- [ ] All seven `@corso/*` npm packages show `latest` at the new stable, and `beta` at the new stable too unless an active newer beta holds `beta`
 - [ ] The GitHub Release was published only after the three stable manifests were uploaded, and it has the changelog body and every expected macOS, Linux, Windows, and Android APK asset
 - [ ] GitHub `Desktop Release` workflow for the `v*` tag is green
 - [ ] The GitHub Release contains `latest-mac.yml`, `latest-linux.yml`, and `latest.yml`
@@ -1178,7 +1178,7 @@ Every entry covers `previous stable release → release source`: first beta, lat
 - [ ] GitHub `Deploy App` workflow for the same tag is green, and `Deploy Website` succeeded after the release published
 - [ ] EAS `Release Mobile` workflow for the same tag is green
 - [ ] EAS iOS `build_ios` completes for the same tag
-- [ ] EAS iOS `distribute_ios` succeeds, uploading the binary once, distributing it to `Paseo Beta`, and submitting it for Beta App Review
+- [ ] EAS iOS `distribute_ios` succeeds, uploading the binary once, distributing it to `Corso Beta`, and submitting it for Beta App Review
 - [ ] EAS iOS `submit_ios_for_review` succeeds, putting the build into App Store review (or its log was checked for `IOS_REVIEW_SKIPPED` and the maintainer was notified with both the in-review version and the waiting TestFlight build)
 - [ ] EAS Android `build_android` completes for the same tag
 - [ ] EAS Android `submit_android` succeeds, putting the build on its Play Store track

@@ -4,7 +4,7 @@ import type {
   AgentSnapshotPayload,
   CreationSnapshot,
   WorkspaceDescriptorPayload,
-} from "@getpaseo/protocol/messages";
+} from "@corso/protocol/messages";
 import type { DaemonDatabase } from "../database/index.js";
 import type { LegacyAgentCreation } from "../message-receipts/index.js";
 import { ReceiptLifecycle } from "../receipt-lifecycle.js";
@@ -46,7 +46,7 @@ export type CreationInput = CreationRequest &
   );
 export interface CreationServiceOptions {
   database: DaemonDatabase;
-  /** The JSON receipts of daemons from before `paseo.db`, imported once. */
+  /** The JSON receipts of daemons from before `corso.db`, imported once. */
   legacyDirectory: string;
   logger: Logger;
   /** Looks up an agent created before creation had its own store. */

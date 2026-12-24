@@ -10,7 +10,7 @@ import {
   createTestLogger,
   deferred,
 } from "./test-fixtures/reconciliation-registries.js";
-import type { ProjectCheckoutLitePayload } from "@getpaseo/protocol/messages";
+import type { ProjectCheckoutLitePayload } from "@corso/protocol/messages";
 import type pino from "pino";
 import { afterAll, beforeAll, afterEach, describe, expect, test, vi } from "vitest";
 import {
@@ -98,7 +98,7 @@ function createWorkspaceGitServiceStub(
           currentBranch: null,
           remoteUrl: null,
           worktreeRoot: null,
-          isPaseoOwnedWorktree: false,
+          isCorsoOwnedWorktree: false,
           mainRepoRoot: null,
         };
       }
@@ -108,7 +108,7 @@ function createWorkspaceGitServiceStub(
         currentBranch: metadata.currentBranch ?? metadata.workspaceDisplayName,
         remoteUrl: metadata.gitRemote ?? null,
         worktreeRoot: null,
-        isPaseoOwnedWorktree: false,
+        isCorsoOwnedWorktree: false,
         mainRepoRoot: null,
       };
     },
@@ -125,7 +125,7 @@ function createCheckout(
     currentBranch: null,
     remoteUrl: null,
     worktreeRoot: null,
-    isPaseoOwnedWorktree: false,
+    isCorsoOwnedWorktree: false,
     mainRepoRoot: null,
     ...overrides,
   };
@@ -680,7 +680,7 @@ describe("WorkspaceReconciliationService", () => {
         displayName: "feature",
         branch: "feature",
         worktreeRoot: worktreeCwd,
-        isPaseoOwnedWorktree: true,
+        isCorsoOwnedWorktree: true,
         mainRepoRoot: projectRoot,
         createdAt: timestamp,
         updatedAt: timestamp,
@@ -720,7 +720,7 @@ describe("WorkspaceReconciliationService", () => {
       kind: "worktree",
       branch: "feature",
       worktreeRoot: worktreeCwd,
-      isPaseoOwnedWorktree: true,
+      isCorsoOwnedWorktree: true,
       mainRepoRoot: projectRoot,
     });
   });
@@ -1307,8 +1307,8 @@ describe("WorkspaceReconciliationService", () => {
       branch: null,
       worktreeRoot: null,
       baseBranch: null,
-      isPaseoOwnedDirectory: false,
-      isPaseoOwnedWorktree: false,
+      isCorsoOwnedDirectory: false,
+      isCorsoOwnedWorktree: false,
       mainRepoRoot: null,
       metadata: {},
       createdAt: timestamp,
@@ -1429,8 +1429,8 @@ describe("WorkspaceReconciliationService", () => {
   test("keeps legacy duplicate projects and workspace membership intact", async () => {
     const repoDir = createTempGitRepo("reconcile-duplicate-project-");
     tempDirs.push(repoDir);
-    const canonicalWorktreeDir = path.join(repoDir, ".paseo", "worktrees", "focused-bat");
-    const duplicateWorktreeDir = path.join(repoDir, ".paseo", "worktrees", "gigantic-blowfish");
+    const canonicalWorktreeDir = path.join(repoDir, ".corso", "worktrees", "focused-bat");
+    const duplicateWorktreeDir = path.join(repoDir, ".corso", "worktrees", "gigantic-blowfish");
     mkdirSync(canonicalWorktreeDir, { recursive: true });
     mkdirSync(duplicateWorktreeDir, { recursive: true });
     const { projects, workspaces, projectRegistry, workspaceRegistry } = createTestRegistries();
@@ -2126,7 +2126,7 @@ describe("WorkspaceReconciliationService", () => {
       createCheckout(rootPath, {
         isGit: true,
         worktreeRoot: rootPath,
-        isPaseoOwnedWorktree: true,
+        isCorsoOwnedWorktree: true,
         mainRepoRoot: "/tmp/main-repo",
       }),
     );
@@ -2175,22 +2175,22 @@ describe("WorkspaceReconciliationService", () => {
         directory: rootPath,
         fields: {
           worktreeRoot: rootPath,
-          isPaseoOwnedWorktree: true,
+          isCorsoOwnedWorktree: true,
           mainRepoRoot: "/tmp/main-repo",
         },
       },
     ]);
     expect(workspaces.get("w1")).toMatchObject({
       worktreeRoot: rootPath,
-      isPaseoOwnedWorktree: true,
+      isCorsoOwnedWorktree: true,
       mainRepoRoot: "/tmp/main-repo",
     });
   });
 
   test("git init inside an unowned workspace updates placement without registering a project", async () => {
-    const paseoHome = realpathSync(mkdtempSync(path.join(tmpdir(), "reconcile-unowned-")));
-    tempDirs.push(paseoHome);
-    const workspaceDir = path.join(paseoHome, "workspaces", "wks_1111111111111111");
+    const corsoHome = realpathSync(mkdtempSync(path.join(tmpdir(), "reconcile-unowned-")));
+    tempDirs.push(corsoHome);
+    const workspaceDir = path.join(corsoHome, "workspaces", "wks_1111111111111111");
     mkdirSync(workspaceDir, { recursive: true });
     const { projects, workspaces, projectRegistry, workspaceRegistry } = createTestRegistries();
     const checkouts = new TestCheckouts();
@@ -2209,7 +2209,7 @@ describe("WorkspaceReconciliationService", () => {
         projectId: null,
         cwd: workspaceDir,
         kind: "directory",
-        isPaseoOwnedDirectory: true,
+        isCorsoOwnedDirectory: true,
         displayName: "Standalone",
         createdAt: timestamp,
         updatedAt: timestamp,
@@ -2238,7 +2238,7 @@ describe("WorkspaceReconciliationService", () => {
     ]);
     expect(workspaces.get("wks_1111111111111111")).toMatchObject({
       projectId: null,
-      isPaseoOwnedDirectory: true,
+      isCorsoOwnedDirectory: true,
       kind: "local_checkout",
       branch: "main",
       worktreeRoot: workspaceDir,
@@ -2247,10 +2247,10 @@ describe("WorkspaceReconciliationService", () => {
   });
 
   test("runOnce archives an unowned workspace whose directory was deleted when workspaces root exists", async () => {
-    const paseoHome = realpathSync(mkdtempSync(path.join(tmpdir(), "reconcile-unowned-missing-")));
-    tempDirs.push(paseoHome);
-    mkdirSync(path.join(paseoHome, "workspaces"), { recursive: true });
-    const missingDir = path.join(paseoHome, "workspaces", "wks_2222222222222222");
+    const corsoHome = realpathSync(mkdtempSync(path.join(tmpdir(), "reconcile-unowned-missing-")));
+    tempDirs.push(corsoHome);
+    mkdirSync(path.join(corsoHome, "workspaces"), { recursive: true });
+    const missingDir = path.join(corsoHome, "workspaces", "wks_2222222222222222");
     const { workspaces, projectRegistry, workspaceRegistry } = createTestRegistries();
     workspaces.set(
       "wks_2222222222222222",
@@ -2259,7 +2259,7 @@ describe("WorkspaceReconciliationService", () => {
         projectId: null,
         cwd: missingDir,
         kind: "directory",
-        isPaseoOwnedDirectory: true,
+        isCorsoOwnedDirectory: true,
         displayName: "Deleted",
         createdAt: timestamp,
         updatedAt: timestamp,
@@ -2284,10 +2284,10 @@ describe("WorkspaceReconciliationService", () => {
     expect(workspaces.get("wks_2222222222222222")?.archivedAt).toEqual(expect.any(String));
   });
 
-  test("runOnce archives missing unowned workspaces when the workspaces directory itself was removed while PASEO_HOME still exists", async () => {
-    const paseoHome = realpathSync(mkdtempSync(path.join(tmpdir(), "reconcile-no-workspaces-")));
-    tempDirs.push(paseoHome);
-    const missingDir = path.join(paseoHome, "workspaces", "wks_3333333333333333");
+  test("runOnce archives missing unowned workspaces when the workspaces directory itself was removed while CORSO_HOME still exists", async () => {
+    const corsoHome = realpathSync(mkdtempSync(path.join(tmpdir(), "reconcile-no-workspaces-")));
+    tempDirs.push(corsoHome);
+    const missingDir = path.join(corsoHome, "workspaces", "wks_3333333333333333");
     const { workspaces, projectRegistry, workspaceRegistry } = createTestRegistries();
     workspaces.set(
       "wks_3333333333333333",
@@ -2296,7 +2296,7 @@ describe("WorkspaceReconciliationService", () => {
         projectId: null,
         cwd: missingDir,
         kind: "directory",
-        isPaseoOwnedDirectory: true,
+        isCorsoOwnedDirectory: true,
         displayName: "Missing root",
         createdAt: timestamp,
         updatedAt: timestamp,
@@ -2321,13 +2321,13 @@ describe("WorkspaceReconciliationService", () => {
     expect(workspaces.get("wks_3333333333333333")?.archivedAt).toEqual(expect.any(String));
   });
 
-  test("reconciling managed directories inside an enclosing Paseo worktree does not adopt it or delete it on archive, which removes only the empty managed folder, while detecting local git init", async () => {
+  test("reconciling managed directories inside an enclosing Corso worktree does not adopt it or delete it on archive, which removes only the empty managed folder, while detecting local git init", async () => {
     const tempRoot = realpathSync(
       mkdtempSync(path.join(tmpdir(), "reconcile-enclosing-worktree-")),
     );
     tempDirs.push(tempRoot);
     const outerRepo = path.join(tempRoot, "outer-repo");
-    const outerHome = path.join(tempRoot, "outer-paseo-home");
+    const outerHome = path.join(tempRoot, "outer-corso-home");
     mkdirSync(outerRepo, { recursive: true });
     mkdirSync(outerHome, { recursive: true });
     execFileSync("git", ["init", "-b", "main"], { cwd: outerRepo, stdio: "pipe" });
@@ -2347,9 +2347,9 @@ describe("WorkspaceReconciliationService", () => {
       cwd: outerRepo,
       worktreeSlug: "enclosing",
       source: { kind: "branch-off", baseBranch: "main", branchName: "enclosing" },
-      paseoHome: outerHome,
+      corsoHome: outerHome,
     });
-    const nestedHome = path.join(enclosingWorktree.worktreePath, ".dev", "paseo-home");
+    const nestedHome = path.join(enclosingWorktree.worktreePath, ".dev", "corso-home");
     const firstDir = path.join(nestedHome, "workspaces", "wks_4444444444444444");
     const siblingDir = path.join(nestedHome, "workspaces", "wks_5555555555555555");
     mkdirSync(firstDir, { recursive: true });
@@ -2367,7 +2367,7 @@ describe("WorkspaceReconciliationService", () => {
           projectId: null,
           cwd,
           kind: "directory",
-          isPaseoOwnedDirectory: true,
+          isCorsoOwnedDirectory: true,
           displayName: "Standalone",
           createdAt: timestamp,
           updatedAt: timestamp,
@@ -2376,7 +2376,7 @@ describe("WorkspaceReconciliationService", () => {
     }
 
     const gitService = new WorkspaceGitServiceImpl({
-      paseoHome: nestedHome,
+      corsoHome: nestedHome,
       logger: createTestLogger(),
       deps: { github: {} as unknown as ForgeService },
     });
@@ -2393,13 +2393,13 @@ describe("WorkspaceReconciliationService", () => {
       expect(workspaces.get("wks_4444444444444444")).toMatchObject({
         kind: "directory",
         worktreeRoot: null,
-        isPaseoOwnedWorktree: false,
-        isPaseoOwnedDirectory: true,
+        isCorsoOwnedWorktree: false,
+        isCorsoOwnedDirectory: true,
       });
 
       const archiveResult = await archiveByScope(
         {
-          paseoHome: nestedHome,
+          corsoHome: nestedHome,
           github: { invalidate: () => {} } as unknown as ForgeService,
           workspaceGitService: {
             getSnapshot: gitService.getSnapshot.bind(gitService),
@@ -2446,8 +2446,8 @@ describe("WorkspaceReconciliationService", () => {
       expect(updatedSibling).toMatchObject({
         projectId: null,
         kind: "local_checkout",
-        isPaseoOwnedWorktree: false,
-        isPaseoOwnedDirectory: true,
+        isCorsoOwnedWorktree: false,
+        isCorsoOwnedDirectory: true,
       });
       expect(realpathSync.native(updatedSibling!.worktreeRoot!)).toBe(
         realpathSync.native(siblingDir),
@@ -2462,7 +2462,7 @@ describe("WorkspaceReconciliationService", () => {
   test("archives missing nested unowned workspaces beneath a managed root", async () => {
     const tempRoot = realpathSync(mkdtempSync(path.join(tmpdir(), "reconcile-nested-unowned-")));
     tempDirs.push(tempRoot);
-    const nestedHome = path.join(tempRoot, "paseo-home-nested");
+    const nestedHome = path.join(tempRoot, "corso-home-nested");
     const managedRoot = path.join(nestedHome, "workspaces", "wks_6666666666666666");
     const nestedDir = path.join(managedRoot, "sub");
     mkdirSync(nestedDir, { recursive: true });
@@ -2474,7 +2474,7 @@ describe("WorkspaceReconciliationService", () => {
       cwd: nestedDir,
       kind: "directory",
       displayName: "sub",
-      isPaseoOwnedDirectory: false,
+      isCorsoOwnedDirectory: false,
       createdAt: "2026-07-01T00:00:00.000Z",
       updatedAt: "2026-07-01T00:00:00.000Z",
       archivedAt: null,
@@ -2482,7 +2482,7 @@ describe("WorkspaceReconciliationService", () => {
     workspaces.set(record.workspaceId, record);
 
     const reconciliation = new WorkspaceReconciliationService({
-      paseoHome: nestedHome,
+      corsoHome: nestedHome,
       projectRegistry,
       workspaceRegistry,
       logger: createTestLogger(),

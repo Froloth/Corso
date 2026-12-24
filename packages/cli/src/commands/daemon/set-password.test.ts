@@ -6,9 +6,9 @@ import { hostname, tmpdir } from "node:os";
 import path from "node:path";
 import type { Command } from "commander";
 import { WebSocketServer } from "ws";
-import { readPersistedConfig } from "@getpaseo/server/configuration";
-import { readDaemonInstance } from "@getpaseo/server/daemon-control";
-import { isBearerTokenValidAsync } from "@getpaseo/server/auth";
+import { readPersistedConfig } from "@corso/server/configuration";
+import { readDaemonInstance } from "@corso/server/daemon-control";
+import { isBearerTokenValidAsync } from "@corso/server/auth";
 import { connectToDaemon } from "../../utils/client.js";
 import {
   persistDaemonPasswordHash,
@@ -99,7 +99,7 @@ async function startFakeSetPasswordServer(home: string, ipc: boolean) {
 
   const testIpcEndpoint =
     process.platform === "win32"
-      ? `\\\\.\\pipe\\paseo-test-${randomBytes(8).toString("hex")}`
+      ? `\\\\.\\pipe\\corso-test-${randomBytes(8).toString("hex")}`
       : path.join(home, "test-owner.sock");
 
   await new Promise<void>((resolve) => {
@@ -129,7 +129,7 @@ describe("daemon set-password command", () => {
   });
 
   test("sets and removes password offline when daemon is stopped without telling user to restart", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-cli-pw-"));
+    const home = await mkdtemp(path.join(tmpdir(), "corso-cli-pw-"));
     homes.push(home);
 
     const setRes = await runSetPasswordCommand(
@@ -162,7 +162,7 @@ describe("daemon set-password command", () => {
   });
 
   test("preserves other config fields and replaces the hash already saved", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-cli-pw-preserve-"));
+    const home = await mkdtemp(path.join(tmpdir(), "corso-cli-pw-preserve-"));
     homes.push(home);
     const configPath = path.join(home, "config.json");
     await writeFile(
@@ -170,17 +170,17 @@ describe("daemon set-password command", () => {
       JSON.stringify({
         version: 1,
         daemon: { listen: "127.0.0.1:9999", relay: { enabled: false } },
-        app: { baseUrl: "https://app.paseo.sh" },
+        app: { baseUrl: "https://app.corso.invalid" },
       }),
     );
 
     const written = await setDaemonPasswordInConfig("shared-secret", { home });
     expect(written.configPath).toBe(configPath);
-    expect(written.restartCommand).toBe(`paseo daemon restart --home ${JSON.stringify(home)}`);
+    expect(written.restartCommand).toBe(`corso daemon restart --home ${JSON.stringify(home)}`);
     const config = JSON.parse(await readFile(configPath, "utf-8"));
     expect(config.daemon.listen).toBe("127.0.0.1:9999");
     expect(config.daemon.relay.enabled).toBe(false);
-    expect(config.app.baseUrl).toBe("https://app.paseo.sh");
+    expect(config.app.baseUrl).toBe("https://app.corso.invalid");
     const firstHash = config.daemon.auth.password;
     expect(firstHash).toMatch(/^\$2[aby]\$12\$/);
     expect(await isBearerTokenValidAsync({ password: firstHash, token: "shared-secret" })).toBe(
@@ -202,7 +202,7 @@ describe("daemon set-password command", () => {
   }, 30_000);
 
   test("refuses a mismatched confirmation", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-cli-pw-mismatch-"));
+    const home = await mkdtemp(path.join(tmpdir(), "corso-cli-pw-mismatch-"));
     homes.push(home);
 
     await expect(
@@ -218,7 +218,7 @@ describe("daemon set-password command", () => {
   });
 
   test("rejects passwords over 72 UTF-8 bytes", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-cli-pw-len-"));
+    const home = await mkdtemp(path.join(tmpdir(), "corso-cli-pw-len-"));
     homes.push(home);
 
     const tooLong = "🔐".repeat(19);
@@ -235,7 +235,7 @@ describe("daemon set-password command", () => {
   });
 
   test("applies live via RPC when a daemon client is reachable", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-cli-pw-live-"));
+    const home = await mkdtemp(path.join(tmpdir(), "corso-cli-pw-live-"));
     homes.push(home);
     const calls: Array<{ password: string | null }> = [];
     let closed = false;
@@ -287,7 +287,7 @@ describe("daemon set-password command", () => {
   });
 
   test("persistDaemonPasswordHash removes empty auth object cleanly", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-cli-pw-persist-"));
+    const home = await mkdtemp(path.join(tmpdir(), "corso-cli-pw-persist-"));
     homes.push(home);
 
     const validHash = "$2b$12$OLxyuuP9uLK30Uzc4wQX0O6liuU/Q1t5P2b0Ebf36mULvpVK3DRZW";
@@ -299,12 +299,12 @@ describe("daemon set-password command", () => {
   });
 
   test("does not silently write offline config when a daemon process is running but unreachable", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-cli-pw-running-fail-"));
+    const home = await mkdtemp(path.join(tmpdir(), "corso-cli-pw-running-fail-"));
     homes.push(home);
 
     // Write a valid live PID lock (current process PID) pointing to an unreachable loopback port.
     await writeFile(
-      path.join(home, "paseo.pid"),
+      path.join(home, "corso.pid"),
       JSON.stringify({
         pid: process.pid,
         startedAt: new Date().toISOString(),
@@ -339,12 +339,12 @@ describe("daemon set-password command", () => {
   test.each([true, false])(
     "sets the password using the advertised transport (IPC available: %s)",
     async (ipc) => {
-      const home = await mkdtemp(path.join(tmpdir(), "paseo-cli-pw-fallback-"));
+      const home = await mkdtemp(path.join(tmpdir(), "corso-cli-pw-fallback-"));
       homes.push(home);
-      const previousPassword = process.env.PASEO_PASSWORD;
+      const previousPassword = process.env.CORSO_PASSWORD;
       const fakeServer = await startFakeSetPasswordServer(home, ipc);
       await writeFile(
-        path.join(home, "paseo.pid"),
+        path.join(home, "corso.pid"),
         JSON.stringify({
           pid: process.pid,
           startedAt: new Date().toISOString(),
@@ -356,7 +356,7 @@ describe("daemon set-password command", () => {
       );
 
       try {
-        process.env.PASEO_PASSWORD = "old-secret";
+        process.env.CORSO_PASSWORD = "old-secret";
         const okRes = await runSetPasswordCommand(
           {
             home,
@@ -374,22 +374,22 @@ describe("daemon set-password command", () => {
           { password: "new-secret", ...(ipc ? {} : { currentPassword: "old-secret" }) },
         ]);
       } finally {
-        if (previousPassword === undefined) delete process.env.PASEO_PASSWORD;
-        else process.env.PASEO_PASSWORD = previousPassword;
+        if (previousPassword === undefined) delete process.env.CORSO_PASSWORD;
+        else process.env.CORSO_PASSWORD = previousPassword;
         await fakeServer.close();
       }
     },
   );
 
   test("COMPAT(ownerIpc): authenticates against a pre-IPC daemon (no ownerEndpoint) using legacy local-credential", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-cli-pre-ipc-compat-"));
+    const home = await mkdtemp(path.join(tmpdir(), "corso-cli-pre-ipc-compat-"));
     homes.push(home);
-    const previousPassword = process.env.PASEO_PASSWORD;
-    const previousHome = process.env.PASEO_HOME;
+    const previousPassword = process.env.CORSO_PASSWORD;
+    const previousHome = process.env.CORSO_HOME;
     const legacyToken = randomBytes(32).toString("base64url");
     const fakeServer = await startFakeSetPasswordServer(home, false);
     await writeFile(
-      path.join(home, "paseo.pid"),
+      path.join(home, "corso.pid"),
       JSON.stringify({
         pid: process.pid,
         startedAt: new Date().toISOString(),
@@ -401,8 +401,8 @@ describe("daemon set-password command", () => {
     await writeFile(path.join(home, "local-credential"), `${legacyToken}\n`, { mode: 0o600 });
 
     try {
-      delete process.env.PASEO_PASSWORD;
-      process.env.PASEO_HOME = home;
+      delete process.env.CORSO_PASSWORD;
+      process.env.CORSO_HOME = home;
 
       // 1. Instance target (--home): used by daemon status, daemon restart, daemon stop --keep-terminals, Desktop version probe.
       const instanceClient = await connectToDaemon({
@@ -423,9 +423,9 @@ describe("daemon set-password command", () => {
         { auth: { kind: "localCredential", token: legacyToken } },
       ]);
 
-      // 3. Once paseo.pid advertises ownerEndpoint, explicit --host must never send legacy local-credential.
+      // 3. Once corso.pid advertises ownerEndpoint, explicit --host must never send legacy local-credential.
       await writeFile(
-        path.join(home, "paseo.pid"),
+        path.join(home, "corso.pid"),
         JSON.stringify({
           pid: process.pid,
           startedAt: new Date().toISOString(),
@@ -442,10 +442,10 @@ describe("daemon set-password command", () => {
       await explicitTcpClient.close();
       expect(fakeServer.seenHellos[2]).toEqual({ auth: undefined });
     } finally {
-      if (previousPassword === undefined) delete process.env.PASEO_PASSWORD;
-      else process.env.PASEO_PASSWORD = previousPassword;
-      if (previousHome === undefined) delete process.env.PASEO_HOME;
-      else process.env.PASEO_HOME = previousHome;
+      if (previousPassword === undefined) delete process.env.CORSO_PASSWORD;
+      else process.env.CORSO_PASSWORD = previousPassword;
+      if (previousHome === undefined) delete process.env.CORSO_HOME;
+      else process.env.CORSO_HOME = previousHome;
       await fakeServer.close();
     }
   });

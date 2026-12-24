@@ -1,6 +1,6 @@
 import { commandRunHook } from "./command-run-hook.js";
 import type { DaemonCaller } from "./authorization/index.js";
-import type { ProjectConfigStore } from "../utils/paseo-config-file.js";
+import type { ProjectConfigStore } from "../utils/corso-config-file.js";
 import type { PluginLifecycle } from "./plugins/lifecycle/index.js";
 import type { Logger } from "pino";
 import { basename } from "node:path";
@@ -32,17 +32,17 @@ import {
 } from "../utils/worktree.js";
 import { toCheckoutError } from "./checkout-git-utils.js";
 import type {
-  CreatePaseoWorktreeInput,
-  CreatePaseoWorktreeResult,
+  CreateCorsoWorktreeInput,
+  CreateCorsoWorktreeResult,
   FirstAgentSelection,
-} from "./paseo-worktree-service.js";
+} from "./corso-worktree-service.js";
 import type { WorkspaceArchive } from "./workspace-archive/index.js";
 import type { ArchiveDependencies } from "./workspace-archive-service.js";
 import { toWireError } from "./wire-error.js";
 import {
   archiveCommand,
-  createPaseoWorktreeCommand,
-  listPaseoWorktreesCommand,
+  createCorsoWorktreeCommand,
+  listCorsoWorktreesCommand,
 } from "./worktree/commands.js";
 import type { WorkspaceSetupOperation } from "./workspace-setup-runtime.js";
 import {
@@ -54,8 +54,8 @@ const SAFE_GIT_REF_PATTERN = /^[A-Za-z0-9._/-]+$/;
 
 type EmitSessionMessage = (message: SessionOutboundMessage) => void;
 
-interface CreatePaseoWorktreeInBackgroundDependencies {
-  paseoHome?: string;
+interface CreateCorsoWorktreeInBackgroundDependencies {
+  corsoHome?: string;
   worktreesRoot?: string;
   emitWorkspaceUpdateForWorkspaceId: (workspaceId: string) => Promise<void>;
   cacheWorkspaceSetupSnapshot: (workspaceId: string, snapshot: WorkspaceSetupSnapshot) => void;
@@ -71,8 +71,8 @@ interface CreatePaseoWorktreeInBackgroundDependencies {
   lifecycle: Pick<PluginLifecycle, "before"> | null;
 }
 
-interface CreatePaseoWorktreeWorkflowDependencies extends CreatePaseoWorktreeInBackgroundDependencies {
-  createPaseoWorktree: (input: CreatePaseoWorktreeInput) => Promise<CreatePaseoWorktreeResult>;
+interface CreateCorsoWorktreeWorkflowDependencies extends CreateCorsoWorktreeInBackgroundDependencies {
+  createCorsoWorktree: (input: CreateCorsoWorktreeInput) => Promise<CreateCorsoWorktreeResult>;
   warmWorkspaceGitData: (workspace: PersistedWorkspaceRecord) => Promise<void>;
   autoNameWorkspaceBranchForFirstAgent: (input: {
     workspace: PersistedWorkspaceRecord;
@@ -83,11 +83,11 @@ interface CreatePaseoWorktreeWorkflowDependencies extends CreatePaseoWorktreeInB
   assertWorkspaceAutomationAllowed?: (workspaceId: string) => Promise<void>;
 }
 
-export type CreatePaseoWorktreeWorkflowResult = CreatePaseoWorktreeResult;
+export type CreateCorsoWorktreeWorkflowResult = CreateCorsoWorktreeResult;
 
-export type CreatePaseoWorktreeWorkflowFn = (
-  input: CreatePaseoWorktreeInput,
-) => Promise<CreatePaseoWorktreeWorkflowResult>;
+export type CreateCorsoWorktreeWorkflowFn = (
+  input: CreateCorsoWorktreeInput,
+) => Promise<CreateCorsoWorktreeWorkflowResult>;
 
 interface HandleWorkspaceSetupStatusRequestDependencies {
   emit: EmitSessionMessage;
@@ -95,27 +95,27 @@ interface HandleWorkspaceSetupStatusRequestDependencies {
   getWorkspace: (workspaceId: string) => Promise<PersistedWorkspaceRecord | null>;
 }
 
-interface HandleWorkspaceSetupRunRequestDependencies extends CreatePaseoWorktreeInBackgroundDependencies {
+interface HandleWorkspaceSetupRunRequestDependencies extends CreateCorsoWorktreeInBackgroundDependencies {
   getWorkspace: (workspaceId: string) => Promise<PersistedWorkspaceRecord | null>;
   clearAutomationBlock: (workspaceId: string) => Promise<boolean>;
   startWorkspaceSetup: (workspaceId: string, operation: WorkspaceSetupOperation) => void;
 }
 
-interface HandleCreatePaseoWorktreeRequestDependencies {
-  paseoHome?: string;
+interface HandleCreateCorsoWorktreeRequestDependencies {
+  corsoHome?: string;
   worktreesRoot?: string;
   describeWorkspaceRecord: (
-    result: CreatePaseoWorktreeResult,
+    result: CreateCorsoWorktreeResult,
   ) => Promise<WorkspaceDescriptorPayload>;
   emit: EmitSessionMessage;
   sessionLogger: Logger;
-  createPaseoWorktreeWorkflow: (
-    input: CreatePaseoWorktreeInput,
-  ) => Promise<CreatePaseoWorktreeWorkflowResult>;
+  createCorsoWorktreeWorkflow: (
+    input: CreateCorsoWorktreeInput,
+  ) => Promise<CreateCorsoWorktreeWorkflowResult>;
 }
 
 function normalizeFirstAgentContext(
-  request: Extract<SessionInboundMessage, { type: "create_paseo_worktree_request" }>,
+  request: Extract<SessionInboundMessage, { type: "create_corso_worktree_request" }>,
 ): FirstAgentContext | undefined {
   if (request.firstAgentContext) {
     return request.firstAgentContext;
@@ -137,19 +137,19 @@ export function assertSafeGitRef(ref: string, label: string): void {
   }
 }
 
-export async function handlePaseoWorktreeListRequest(
+export async function handleCorsoWorktreeListRequest(
   dependencies: {
     emit: EmitSessionMessage;
-    paseoHome?: string;
+    corsoHome?: string;
     workspaceGitService: WorkspaceGitService;
   },
-  msg: Extract<SessionInboundMessage, { type: "paseo_worktree_list_request" }>,
+  msg: Extract<SessionInboundMessage, { type: "corso_worktree_list_request" }>,
 ): Promise<void> {
   const { requestId } = msg;
   const cwd = msg.repoRoot ?? msg.cwd;
   if (!cwd) {
     dependencies.emit({
-      type: "paseo_worktree_list_response",
+      type: "corso_worktree_list_response",
       payload: {
         worktrees: [],
         error: { code: "UNKNOWN", message: "cwd or repoRoot is required" },
@@ -160,12 +160,12 @@ export async function handlePaseoWorktreeListRequest(
   }
 
   try {
-    const worktrees = await listPaseoWorktreesCommand(
+    const worktrees = await listCorsoWorktreesCommand(
       { workspaceGitService: dependencies.workspaceGitService },
       { cwd },
     );
     dependencies.emit({
-      type: "paseo_worktree_list_response",
+      type: "corso_worktree_list_response",
       payload: {
         worktrees: worktrees.map((entry) => ({
           worktreePath: entry.path,
@@ -179,7 +179,7 @@ export async function handlePaseoWorktreeListRequest(
     });
   } catch (error) {
     dependencies.emit({
-      type: "paseo_worktree_list_response",
+      type: "corso_worktree_list_response",
       payload: {
         worktrees: [],
         error: toCheckoutError(error),
@@ -189,7 +189,7 @@ export async function handlePaseoWorktreeListRequest(
   }
 }
 
-export async function handlePaseoWorktreeArchiveRequest(
+export async function handleCorsoWorktreeArchiveRequest(
   dependencies: Omit<
     ArchiveDependencies,
     "emitWorkspaceUpdatesForWorkspaceIds" | "workspaceGitService"
@@ -204,7 +204,7 @@ export async function handlePaseoWorktreeArchiveRequest(
     // COMPAT(workspaceArchiveWarnings): added in v0.22.0, remove after 2027-06-15 once client floor >= v0.22.0.
     skipBuiltInChecks?: boolean;
   },
-  msg: Extract<SessionInboundMessage, { type: "paseo_worktree_archive_request" }>,
+  msg: Extract<SessionInboundMessage, { type: "corso_worktree_archive_request" }>,
 ): Promise<void> {
   const { requestId } = msg;
 
@@ -221,7 +221,7 @@ export async function handlePaseoWorktreeArchiveRequest(
     });
     if (!result.ok) {
       dependencies.emit({
-        type: "paseo_worktree_archive_response",
+        type: "corso_worktree_archive_response",
         payload: {
           success: false,
           removedAgents: result.removedAgents,
@@ -237,7 +237,7 @@ export async function handlePaseoWorktreeArchiveRequest(
     }
 
     dependencies.emit({
-      type: "paseo_worktree_archive_response",
+      type: "corso_worktree_archive_response",
       payload: {
         success: true,
         removedAgents: result.removedAgents,
@@ -249,7 +249,7 @@ export async function handlePaseoWorktreeArchiveRequest(
     });
   } catch (error) {
     dependencies.emit({
-      type: "paseo_worktree_archive_response",
+      type: "corso_worktree_archive_response",
       payload: {
         success: false,
         removedAgents: [],
@@ -260,16 +260,16 @@ export async function handlePaseoWorktreeArchiveRequest(
   }
 }
 
-export async function handleCreatePaseoWorktreeRequest(
-  dependencies: HandleCreatePaseoWorktreeRequestDependencies,
-  request: Extract<SessionInboundMessage, { type: "create_paseo_worktree_request" }>,
+export async function handleCreateCorsoWorktreeRequest(
+  dependencies: HandleCreateCorsoWorktreeRequestDependencies,
+  request: Extract<SessionInboundMessage, { type: "create_corso_worktree_request" }>,
 ): Promise<void> {
   try {
-    const commandResult = await createPaseoWorktreeCommand(
+    const commandResult = await createCorsoWorktreeCommand(
       {
-        paseoHome: dependencies.paseoHome,
+        corsoHome: dependencies.corsoHome,
         worktreesRoot: dependencies.worktreesRoot,
-        createPaseoWorktreeWorkflow: dependencies.createPaseoWorktreeWorkflow,
+        createCorsoWorktreeWorkflow: dependencies.createCorsoWorktreeWorkflow,
       },
       {
         cwd: request.cwd,
@@ -289,7 +289,7 @@ export async function handleCreatePaseoWorktreeRequest(
         "Failed to create worktree",
       );
       dependencies.emit({
-        type: "create_paseo_worktree_response",
+        type: "create_corso_worktree_response",
         payload: {
           workspace: null,
           error: commandResult.error.message,
@@ -304,7 +304,7 @@ export async function handleCreatePaseoWorktreeRequest(
     const createdWorktree = commandResult.createdWorktree;
     const descriptor = await dependencies.describeWorkspaceRecord(createdWorktree);
     dependencies.emit({
-      type: "create_paseo_worktree_response",
+      type: "create_corso_worktree_response",
       payload: {
         workspace: descriptor,
         error: null,
@@ -333,7 +333,7 @@ export async function handleCreatePaseoWorktreeRequest(
       "Failed to create worktree",
     );
     dependencies.emit({
-      type: "create_paseo_worktree_response",
+      type: "create_corso_worktree_response",
       payload: {
         workspace: null,
         error: wireError.message,
@@ -345,14 +345,14 @@ export async function handleCreatePaseoWorktreeRequest(
   }
 }
 
-export async function createPaseoWorktreeWorkflow(
-  dependencies: CreatePaseoWorktreeWorkflowDependencies,
-  input: CreatePaseoWorktreeInput,
-): Promise<CreatePaseoWorktreeWorkflowResult> {
-  const createdWorktree = await dependencies.createPaseoWorktree({
+export async function createCorsoWorktreeWorkflow(
+  dependencies: CreateCorsoWorktreeWorkflowDependencies,
+  input: CreateCorsoWorktreeInput,
+): Promise<CreateCorsoWorktreeWorkflowResult> {
+  const createdWorktree = await dependencies.createCorsoWorktree({
     ...input,
 
-    paseoHome: input.paseoHome ?? dependencies.paseoHome,
+    corsoHome: input.corsoHome ?? dependencies.corsoHome,
     worktreesRoot: input.worktreesRoot ?? dependencies.worktreesRoot,
   });
   const slug = basename(createdWorktree.worktree.worktreePath);
@@ -506,7 +506,7 @@ export async function handleWorkspaceSetupRunRequest(
 }
 
 export async function runWorktreeSetupInBackground(
-  dependencies: CreatePaseoWorktreeInBackgroundDependencies,
+  dependencies: CreateCorsoWorktreeInBackgroundDependencies,
   options: {
     requestCwd: string;
     repoRoot: string;

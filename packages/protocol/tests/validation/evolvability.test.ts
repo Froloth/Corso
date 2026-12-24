@@ -5,7 +5,7 @@ import {
   WSInboundMessageSchema,
   WSOutboundMessageSchema,
 } from "../../src/messages.js";
-import { PaseoConfigRawSchema } from "../../src/paseo-config-schema.js";
+import { CorsoConfigRawSchema } from "../../src/corso-config-schema.js";
 import { findStrictObjectPaths } from "../../src/validation/wire-schema-audit.js";
 import { safeParseSkippingUnknownVariants } from "../../src/validation/unknown-variants.js";
 import { validateWSOutboundMessage } from "../../src/validation/ws-outbound.js";
@@ -88,7 +88,7 @@ describe("wire schemas never reject unknown keys", () => {
     const outbound = findStrictObjectPaths(WSOutboundMessageSchema);
     expect(outbound.filter((path) => !path.startsWith(BROWSER_AUTOMATION_REQUEST))).toEqual([]);
     expect(findStrictObjectPaths(WSInboundMessageSchema)).toEqual([]);
-    expect(findStrictObjectPaths(PaseoConfigRawSchema)).toEqual([]);
+    expect(findStrictObjectPaths(CorsoConfigRawSchema)).toEqual([]);
   });
 
   it("accepts a field added by a newer daemon in the generated client validator and in Zod", () => {
@@ -115,12 +115,12 @@ describe("checkout status base fields", () => {
     return session({
       type: "checkout_status_response",
       payload: {
-        cwd: "/repo/.paseo/worktrees/on-main",
+        cwd: "/repo/.corso/worktrees/on-main",
         error: null,
         requestId: "request-1",
         isGit: true,
-        isPaseoOwnedWorktree: true,
-        repoRoot: "/repo/.paseo/worktrees/on-main",
+        isCorsoOwnedWorktree: true,
+        repoRoot: "/repo/.corso/worktrees/on-main",
         mainRepoRoot: "/repo",
         currentBranch: "main",
         isDirty: false,
@@ -245,7 +245,7 @@ describe("unknown list variants degrade to one skipped element", () => {
         cwd: "/workspace",
         toolPolicy: {
           preapproved: [
-            { kind: "mcp", server: "paseo", tool: "list_agents" },
+            { kind: "mcp", server: "corso", tool: "list_agents" },
             { kind: "plugin_tool", plugin: "jira", tool: "search" },
           ],
         },
@@ -258,7 +258,7 @@ describe("unknown list variants degrade to one skipped element", () => {
       success: true,
       data: {
         config: {
-          toolPolicy: { preapproved: [{ kind: "mcp", server: "paseo", tool: "list_agents" }] },
+          toolPolicy: { preapproved: [{ kind: "mcp", server: "corso", tool: "list_agents" }] },
         },
       },
     });
@@ -538,7 +538,7 @@ describe("authentication protocol evolvability (Phase 1B)", () => {
           step: {
             message: "Follow steps",
             actions: [
-              { type: "copy_command", command: "paseo auth login foo", label: "Run command" },
+              { type: "copy_command", command: "corso auth login foo", label: "Run command" },
               { type: "future_action", payload: 42 },
             ],
           },
@@ -554,7 +554,7 @@ describe("authentication protocol evolvability (Phase 1B)", () => {
       parsed.data.message.type === "authentication.attempt.update"
     ) {
       expect(parsed.data.message.payload.attempt.step?.actions).toEqual([
-        { type: "copy_command", command: "paseo auth login foo", label: "Run command" },
+        { type: "copy_command", command: "corso auth login foo", label: "Run command" },
       ]);
     }
   });

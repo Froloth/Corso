@@ -36,18 +36,18 @@ export async function runBuiltCli(args: string[]): Promise<string> {
 export interface IsolatedHostDaemon {
   serverId: string;
   port: number;
-  paseoHome: string;
+  corsoHome: string;
   getPid(): number | undefined;
   restart(): Promise<void>;
   close(): Promise<void>;
 }
 
-/** Who can get into this host, as `paseo access ls` reports it. */
+/** Who can get into this host, as `corso access ls` reports it. */
 export async function readAccessList(daemon: IsolatedHostDaemon): Promise<{
   accounts: { label: string; devices: { id: string }[] }[];
   invitations: { id: string; target: string }[];
 }> {
-  return JSON.parse(await runBuiltCli(["access", "ls", "--home", daemon.paseoHome, "--json"]));
+  return JSON.parse(await runBuiltCli(["access", "ls", "--home", daemon.corsoHome, "--json"]));
 }
 
 export interface IsolatedHostDaemonOptions {
@@ -58,7 +58,7 @@ export interface IsolatedHostDaemonOptions {
     enabled: boolean;
     endpoint?: string;
   };
-  paseoHome?: string;
+  corsoHome?: string;
   preserveHome?: boolean;
   publishedVersion?: string;
 }
@@ -81,7 +81,7 @@ async function getAvailablePort(): Promise<number> {
 export async function getAvailableHostDaemonPort(): Promise<number> {
   const primaryPort = Number(process.env.E2E_DAEMON_PORT ?? 0);
   let port = await getAvailablePort();
-  while (port === 6767 || port === 6768 || port === primaryPort) port = await getAvailablePort();
+  while (port === 7373 || port === 7374 || port === primaryPort) port = await getAvailablePort();
   return port;
 }
 
@@ -95,7 +95,7 @@ export async function getAvailableHostDaemonPort(): Promise<number> {
 async function waitForServer(
   port: number,
   child: ChildProcess,
-  identity: { serverId: string; paseoHome: string },
+  identity: { serverId: string; corsoHome: string },
   published: boolean,
 ): Promise<void> {
   const deadline = Date.now() + 90_000;
@@ -111,9 +111,9 @@ async function waitForServer(
       // Published fixtures predate owner IPC and expose passwordless TCP.
       let request: RequestInit = {};
       if (!published) {
-        const endpoint = readOwnerEndpointFromHome(identity.paseoHome);
+        const endpoint = readOwnerEndpointFromHome(identity.corsoHome);
         if (!endpoint) {
-          throw new Error("Waiting for ownerEndpoint in paseo.pid");
+          throw new Error("Waiting for ownerEndpoint in corso.pid");
         }
         request = ownerRequest(endpoint);
       }
@@ -183,11 +183,11 @@ export async function startIsolatedHostDaemon(
   const metroPort = process.env.E2E_METRO_PORT;
   if (!metroPort) throw new Error("E2E_METRO_PORT is required to start an isolated host daemon");
 
-  const paseoHome =
-    options.paseoHome ?? (await mkdtemp(path.join(tmpdir(), "paseo-e2e-secondary-host-")));
+  const corsoHome =
+    options.corsoHome ?? (await mkdtemp(path.join(tmpdir(), "corso-e2e-secondary-host-")));
   let publishedPackageRoot: string | null = null;
   if (options.publishedVersion) {
-    publishedPackageRoot = await mkdtemp(path.join(tmpdir(), "paseo-e2e-published-server-"));
+    publishedPackageRoot = await mkdtemp(path.join(tmpdir(), "corso-e2e-published-server-"));
     await writeFile(
       path.join(publishedPackageRoot, "package.json"),
       `${JSON.stringify({ private: true })}\n`,
@@ -208,7 +208,7 @@ export async function startIsolatedHostDaemon(
           "--no-audit",
           "--no-fund",
           "--no-package-lock",
-          `@getpaseo/server@${options.publishedVersion}`,
+          `@corso/server@${options.publishedVersion}`,
         ],
         { cwd: publishedPackageRoot, stdio: "ignore" },
       );
@@ -218,7 +218,7 @@ export async function startIsolatedHostDaemon(
       testInfo.setTimeout(testInfo.timeout + (Date.now() - installStartedAt));
     } catch (error) {
       if (!options.preserveHome) {
-        await rm(paseoHome, { recursive: true, force: true });
+        await rm(corsoHome, { recursive: true, force: true });
       }
       await rm(publishedPackageRoot, { recursive: true, force: true });
       throw error;
@@ -229,17 +229,17 @@ export async function startIsolatedHostDaemon(
     : options.config;
   if (config) {
     await writeFile(
-      path.join(paseoHome, "config.json"),
+      path.join(corsoHome, "config.json"),
       `${JSON.stringify({ version: 1, ...config })}\n`,
     );
   }
   const serverDir = publishedPackageRoot
-    ? path.join(publishedPackageRoot, "node_modules", "@getpaseo", "server")
+    ? path.join(publishedPackageRoot, "node_modules", "@bbdyno", "server")
     : path.resolve(__dirname, "../../../../server");
   let child: ChildProcess | null = null;
   const stopDaemon = async (): Promise<void> => {
     // The CLI owns graceful shutdown, forced cleanup and detached terminal reaping.
-    await runBuiltCli(["daemon", "stop", "--home", paseoHome, "--force"]);
+    await runBuiltCli(["daemon", "stop", "--home", corsoHome, "--force"]);
     await killProcessTree(child);
   };
   const spawnDaemon = async (): Promise<ChildProcess> => {
@@ -248,14 +248,14 @@ export async function startIsolatedHostDaemon(
       env: {
         ...withDisabledE2ESpeechEnv(process.env),
         ...options.environment,
-        PASEO_HOME: paseoHome,
-        PASEO_SERVER_ID: serverId,
-        PASEO_LISTEN: `127.0.0.1:${port}`,
-        PASEO_CORS_ORIGINS: options.environment?.PASEO_CORS_ORIGINS
-          ? `http://localhost:${metroPort},${options.environment.PASEO_CORS_ORIGINS}`
+        CORSO_HOME: corsoHome,
+        CORSO_SERVER_ID: serverId,
+        CORSO_LISTEN: `127.0.0.1:${port}`,
+        CORSO_CORS_ORIGINS: options.environment?.CORSO_CORS_ORIGINS
+          ? `http://localhost:${metroPort},${options.environment.CORSO_CORS_ORIGINS}`
           : `http://localhost:${metroPort}`,
-        PASEO_RELAY_ENABLED: options.mutableRelay ? undefined : "0",
-        PASEO_NODE_ENV: "development",
+        CORSO_RELAY_ENABLED: options.mutableRelay ? undefined : "0",
+        CORSO_NODE_ENV: "development",
         NODE_ENV: "development",
       },
       stdio: ["ignore", "ignore", "pipe"],
@@ -277,7 +277,7 @@ export async function startIsolatedHostDaemon(
     });
 
     try {
-      await waitForServer(port, spawned, { serverId, paseoHome }, Boolean(publishedPackageRoot));
+      await waitForServer(port, spawned, { serverId, corsoHome }, Boolean(publishedPackageRoot));
       return spawned;
     } catch (error) {
       throw new Error(
@@ -309,7 +309,7 @@ export async function startIsolatedHostDaemon(
   } catch (error) {
     await stopDaemon();
     if (!options.preserveHome) {
-      await rm(paseoHome, { recursive: true, force: true });
+      await rm(corsoHome, { recursive: true, force: true });
     }
     if (publishedPackageRoot) {
       await rm(publishedPackageRoot, { recursive: true, force: true });
@@ -321,7 +321,7 @@ export async function startIsolatedHostDaemon(
   return {
     serverId,
     port,
-    paseoHome,
+    corsoHome,
     getPid: () => child?.pid,
     restart: async () => {
       if (closed) throw new Error(`Cannot restart closed isolated daemon ${serverId}`);
@@ -332,7 +332,7 @@ export async function startIsolatedHostDaemon(
       if (closed) return;
       await stopDaemon();
       if (!options.preserveHome) {
-        await rm(paseoHome, { recursive: true, force: true });
+        await rm(corsoHome, { recursive: true, force: true });
       }
       if (publishedPackageRoot) {
         await rm(publishedPackageRoot, { recursive: true, force: true });

@@ -87,8 +87,8 @@ const MANY_BRANCHES = Array.from(
 
 const PRIMARY_HOST_LABEL = "Primary host";
 const SECONDARY_HOST_LABEL = "Secondary host";
-const SHARED_PROJECT_NAME = "Paseo";
-const SHARED_REMOTE_URL = "https://github.com/getpaseo/paseo.git";
+const SHARED_PROJECT_NAME = "Corso";
+const SHARED_REMOTE_URL = "https://github.com/bbdyno/Corso.git";
 
 interface CreatedProject {
   projectId: string;
@@ -144,14 +144,14 @@ async function createCrossHostProjectScenario(): Promise<{
     "new-workspace-project-preservation-secondary",
   );
   const contextRepo = await createTempGitRepo("new-workspace-context-");
-  const primarySharedRepo = await createTempGitRepo("new-workspace-paseo-primary-", {
+  const primarySharedRepo = await createTempGitRepo("new-workspace-corso-primary-", {
     originUrl: SHARED_REMOTE_URL,
   });
-  const primaryDuplicateRepo = await createTempGitRepo("new-workspace-paseo-duplicate-", {
+  const primaryDuplicateRepo = await createTempGitRepo("new-workspace-corso-duplicate-", {
     originUrl: SHARED_REMOTE_URL,
   });
   const secondaryFallbackRepo = await createTempGitRepo("new-workspace-fallback-");
-  const secondarySharedRepo = await createTempGitRepo("new-workspace-paseo-secondary-", {
+  const secondarySharedRepo = await createTempGitRepo("new-workspace-corso-secondary-", {
     originUrl: SHARED_REMOTE_URL,
   });
   const primaryClient = await connectSeedClient();
@@ -186,13 +186,13 @@ async function createCrossHostProjectScenario(): Promise<{
     const primarySharedProject = await createCrossHostProject(primaryClient, {
       projectPath: primarySharedRepo.path,
       projectName: SHARED_PROJECT_NAME,
-      workspaceName: "Primary Paseo workspace",
+      workspaceName: "Primary Corso workspace",
     });
     primaryProjects.push(primarySharedProject);
     const primaryDuplicateProject = await createCrossHostProject(primaryClient, {
       projectPath: primaryDuplicateRepo.path,
-      projectName: "Paseo duplicate",
-      workspaceName: "Duplicate Paseo workspace",
+      projectName: "Corso duplicate",
+      workspaceName: "Duplicate Corso workspace",
     });
     primaryProjects.push(primaryDuplicateProject);
     secondaryProjects.push(
@@ -205,7 +205,7 @@ async function createCrossHostProjectScenario(): Promise<{
     const secondarySharedProject = await createCrossHostProject(secondaryClient, {
       projectPath: secondarySharedRepo.path,
       projectName: SHARED_PROJECT_NAME,
-      workspaceName: "Secondary Paseo workspace",
+      workspaceName: "Secondary Corso workspace",
     });
     secondaryProjects.push(secondarySharedProject);
 
@@ -213,7 +213,7 @@ async function createCrossHostProjectScenario(): Promise<{
       primarySharedProject.projectKey !== primaryDuplicateProject.projectKey ||
       primarySharedProject.projectKey !== secondarySharedProject.projectKey
     ) {
-      throw new Error("Expected the Paseo clones to have the same equivalence key");
+      throw new Error("Expected the Corso clones to have the same equivalence key");
     }
 
     return {

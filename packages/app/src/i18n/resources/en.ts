@@ -304,7 +304,7 @@ export const en = {
     errors: {
       removePluginCommandAttachments: "Remove attachments to run /{{command}}.",
       failedToSend: "Failed to send message",
-      sendConnectionLost: "Connection lost. Paseo could not confirm that your message was sent.",
+      sendConnectionLost: "Connection lost. Corso could not confirm that your message was sent.",
       failedToCreateAgent: "Failed to create agent",
       noHostSelected: "No host selected",
       initialPromptRequired: "Initial prompt is required",
@@ -477,7 +477,7 @@ export const en = {
       details: "Details",
     },
     dictation: {
-      insecureContext: "Open Paseo over HTTPS or localhost to use the microphone.",
+      insecureContext: "Open Corso over HTTPS or localhost to use the microphone.",
       unsupported: "Dictation is unavailable in this browser.",
       noMicrophone: "Connect a microphone and try again.",
       permissionDenied: "Allow microphone access and try again.",
@@ -625,7 +625,7 @@ export const en = {
       copied: "Copied",
     },
     linkActions: {
-      openInPaseo: "Open in Paseo",
+      openInCorso: "Open in Corso",
       openInDefaultBrowser: "Open in default browser",
       openInExternalApp: "Open in external app",
       copyLink: "Copy link",
@@ -1124,7 +1124,7 @@ export const en = {
             "Update isn't available because this branch is already up to date with {{baseRef}}",
           mergePrNoGithub: "Merge PR isn't available right now because GitHub isn't connected",
           archiveNotWorktree:
-            "Archive isn't available here because this workspace was not created as a Paseo worktree",
+            "Archive isn't available here because this workspace was not created as a Corso worktree",
           mergePrNoForge:
             "Merge {{noun}} isn't available right now because {{brand}} isn't connected",
           mergePrMissing: "Merge PR isn't available because there isn't a pull request yet",
@@ -1532,7 +1532,7 @@ export const en = {
       discord: "Discord",
       github: "Create GitHub issue",
       whatsNew: "What's new",
-      appName: "Paseo",
+      appName: "Corso",
     },
     sections: {
       search: "Search",
@@ -1558,7 +1558,7 @@ export const en = {
       confirmations: {
         removeTitle: "Remove project?",
         removeMessage:
-          'Remove "{{projectName}}"?\n\nThis will remove the project from Paseo. Files on disk will not be changed.',
+          'Remove "{{projectName}}"?\n\nThis will remove the project from Corso. Files on disk will not be changed.',
         removeMessageWithWorkspaces:
           'Remove "{{projectName}}"?\n\nThis will archive {{workspaces}} and close terminals. Files on disk will not be changed.',
         removeMessageWithAgents:
@@ -1566,9 +1566,9 @@ export const en = {
         removeMessageWithRunningAgents:
           'Remove "{{projectName}}"?\n\nThis will archive {{workspaces}} and stop {{runningAgents}} (archiving {{agents}} and closing terminals). Files on disk will not be changed.',
         removeMessageDisposingWorktrees:
-          'Remove "{{projectName}}"?\n\nThis will archive {{workspaces}}, close terminals, and remove Paseo worktrees. Your project folder will not be changed.',
+          'Remove "{{projectName}}"?\n\nThis will archive {{workspaces}}, close terminals, and remove Corso worktrees. Your project folder will not be changed.',
         removeMessageDisposingWorktreesWithAgents:
-          'Remove "{{projectName}}"?\n\nThis will archive {{workspaces}} and {{agents}}, close terminals, and remove Paseo worktrees. Your project folder will not be changed.',
+          'Remove "{{projectName}}"?\n\nThis will archive {{workspaces}} and {{agents}}, close terminals, and remove Corso worktrees. Your project folder will not be changed.',
         removeMessageWithWarnings: 'Remove "{{projectName}}"?\n\n{{warnings}}',
         workspaceCount_one: "{{count}} workspace",
         workspaceCount_other: "{{count}} workspaces",
@@ -1742,7 +1742,7 @@ export const en = {
       close: "Close window",
     },
     quitting: {
-      title: "Quitting Paseo...",
+      title: "Quitting Corso...",
       detail: "Stopping the local daemon.",
     },
     daemon: {
@@ -1773,20 +1773,20 @@ export const en = {
       },
       management: {
         title: "Manage built-in daemon",
-        hint: "Let Paseo start and stop the built-in daemon",
+        hint: "Let Corso start and stop the built-in daemon",
         pauseTitle: "Pause built-in daemon",
         pauseMessage:
           "This will stop the built-in daemon immediately. Running agents and terminals connected to the built-in daemon will be stopped.",
         pauseAndStop: "Pause and stop",
         registrationFailed:
-          "Built-in daemon started, but Paseo could not save the localhost connection. Toggle daemon management off and on again, or add localhost manually.",
+          "Built-in daemon started, but Corso could not save the localhost connection. Toggle daemon management off and on again, or add localhost manually.",
         pausedStopFailed:
-          "Built-in daemon management was paused, but Paseo could not stop the daemon.",
+          "Built-in daemon management was paused, but Corso could not stop the daemon.",
         updateFailed: "Unable to update built-in daemon management.",
       },
       keepRunning: {
         title: "Keep daemon running after quit",
-        hint: "Daemon keeps running when you quit Paseo",
+        hint: "Daemon keeps running when you quit Corso",
       },
       logs: {
         title: "Log file",
@@ -1801,7 +1801,7 @@ export const en = {
       fullStatus: {
         title: "Full status",
         modalTitle: "Daemon status",
-        hint: "Runs `paseo daemon status` and shows the output",
+        hint: "Runs `corso daemon status` and shows the output",
         view: "View status",
         copied: "Status copied to clipboard.",
         fetchFailed: "Failed to fetch daemon status: {{message}}",
@@ -1870,7 +1870,7 @@ export const en = {
     },
     rosetta: {
       title: "Download the Apple Silicon build",
-      runningIntel: "You're running the Intel build of Paseo under Rosetta on Apple Silicon.",
+      runningIntel: "You're running the Intel build of Corso under Rosetta on Apple Silicon.",
       highCpu: "This causes high CPU usage. Download the Apple Silicon build to fix it.",
       download: "Download",
     },
@@ -1912,7 +1912,7 @@ export const en = {
         microphone: "Microphone status has not been checked yet.",
       },
       testNotification: {
-        title: "Paseo notification test",
+        title: "Corso notification test",
         body: "If you can see this, desktop notifications work.",
         notDelivered: "Notification was not delivered. Check System Settings > Notifications.",
         failed: "Failed to send notification.",
@@ -1921,15 +1921,15 @@ export const en = {
     integrations: {
       cli: {
         statusFailed: "Unable to check CLI install status.",
-        installFailed: "Unable to install the Paseo CLI.",
-        uninstallFailed: "Unable to uninstall the Paseo CLI.",
+        installFailed: "Unable to install the Corso CLI.",
+        uninstallFailed: "Unable to uninstall the Corso CLI.",
         keptForeign:
-          "Kept a paseo command that Paseo didn't install. Remove it yourself to uninstall it.",
+          "Kept a corso command that Corso didn't install. Remove it yourself to uninstall it.",
       },
     },
   },
   rootError: {
-    title: "Paseo ran into a problem.",
+    title: "Corso ran into a problem.",
     body: "Try again to reload the app. If this keeps happening, include the details below when you report it.",
     details: "Details",
   },
@@ -2012,7 +2012,7 @@ export const en = {
   },
   onboarding: {
     setup: {
-      title: "Paseo",
+      title: "Corso",
       stepCounter: "Step {{current}} of {{total}}",
       skip: "Skip setup",
       continue: "Continue",
@@ -2020,13 +2020,13 @@ export const en = {
       steps: {
         appearance: {
           label: "Appearance",
-          title: "Welcome to Paseo",
+          title: "Welcome to Corso",
           description: "Let's start by picking a look",
         },
         providers: {
           label: "Providers",
           title: "Your providers",
-          description: "Paseo runs the agent CLIs already on this computer",
+          description: "Corso runs the agent CLIs already on this computer",
         },
         projects: {
           label: "Projects",
@@ -2046,27 +2046,27 @@ export const en = {
         },
         orchestration: {
           label: "Orchestration",
-          title: "Let agents use Paseo",
+          title: "Let agents use Corso",
           description: "Let your agents create workspaces and talk to other agents",
         },
         phone: {
           label: "Mobile",
           title: "Take your agents with you",
           description:
-            "The fully featured native mobile app allows you to control any Paseo computer from your phone",
+            "The fully featured native mobile app allows you to control any Corso computer from your phone",
           appStore: "App Store",
           googlePlay: "Google Play",
         },
       },
     },
-    title: "Welcome to Paseo",
+    title: "Welcome to Corso",
     subtitle: "Connect your computer to get started",
     actions: {
       settings: "Settings",
     },
     install: {
       npm: {
-        install: "Install Paseo on your computer",
+        install: "Install Corso on your computer",
         start: "Start it",
         getPairingLink: "Enable the relay to get a pairing link",
         getQrCode: "Enable the relay to get a QR code",
@@ -2085,7 +2085,7 @@ export const en = {
         pairDevice: "Choose {{label}}",
       },
     },
-    alreadyRunning: "Already running Paseo?",
+    alreadyRunning: "Already running Corso?",
   },
   modelSelector: {
     title: "Select provider",
@@ -2222,10 +2222,10 @@ export const en = {
       relayOff: "Relay is off on this host",
       noAddress: "This host has no address to share",
       connectionLost: "{{connection}} is no longer available. Choose another connection.",
-      shareHint: "Scan this with Paseo or open the link",
-      shareHintNamed: "{{name}} can scan this with Paseo or open the link",
-      shareHintAddress: "Scan this with Paseo or paste the link into Add host",
-      shareHintAddressNamed: "{{name}} can scan this with Paseo or paste the link into Add host",
+      shareHint: "Scan this with Corso or open the link",
+      shareHintNamed: "{{name}} can scan this with Corso or open the link",
+      shareHintAddress: "Scan this with Corso or paste the link into Add host",
+      shareHintAddressNamed: "{{name}} can scan this with Corso or paste the link into Add host",
       expiresMinutes: "Single-use · Expires in {{count}}m",
       expiresHours: "Single-use · Expires in {{count}}h",
       expiresDays: "Single-use · Expires in {{count}}d",
@@ -2245,13 +2245,13 @@ export const en = {
       passwordSetSummary: "Set",
       passwordSetHint: "Required for remote connections",
       passwordEnvSummary: "Set by environment",
-      passwordEnvHint: "Controlled by PASEO_PASSWORD on this host",
+      passwordEnvHint: "Controlled by CORSO_PASSWORD on this host",
       yourAccountTitle: "Your account",
       sharedTitle: "Shared access",
       enableLabel: "Enable access control",
       enableHint: "Only invited accounts can connect",
       enableHintPassword: "Invited accounts and anyone with the password can connect",
-      enableEnvHint: "Controlled by PASEO_PASSWORD",
+      enableEnvHint: "Controlled by CORSO_PASSWORD",
       relayUpgradeLabel: "Old relay links still connect without an invite.",
       relayUpgradeAction: "Require invites over relay",
       relayLatchWarning:
@@ -2439,10 +2439,10 @@ export const en = {
       description: "The saved password was rejected by this host.",
     },
     updateRequired: {
-      title: "Update Paseo to connect",
-      incompatibleDescription: "This host requires a newer version of Paseo.",
+      title: "Update Corso to connect",
+      incompatibleDescription: "This host requires a newer version of Corso.",
       unsupportedAuthDescription:
-        "This host requires a sign-in method this version of Paseo does not support.",
+        "This host requires a sign-in method this version of Corso does not support.",
     },
     pairingRequired: {
       title: "Pairing required",
@@ -2534,7 +2534,7 @@ export const en = {
       keyChanged: {
         title: "Host identity changed",
         description:
-          "This link uses the same host ID as “{{label}}”, but a different encryption key. This happens if you reset Paseo on that machine, or if someone is trying to impersonate your host.",
+          "This link uses the same host ID as “{{label}}”, but a different encryption key. This happens if you reset Corso on that machine, or if someone is trying to impersonate your host.",
         passwordNote:
           "Replacing the identity clears any saved password for this host. Only continue if you reset this host yourself.",
         savedKeyLabel: "Saved key",
@@ -2608,7 +2608,7 @@ export const en = {
     },
     remoteSsh: {
       title: "Remote SSH",
-      helper: "Connect to a Paseo daemon running on the remote host.",
+      helper: "Connect to a Corso daemon running on the remote host.",
       fields: {
         target: "SSH host",
         password: "Daemon password",
@@ -2669,7 +2669,7 @@ export const en = {
       enableDescription:
         "Relay lets this device connect from anywhere. Pairing traffic is end-to-end encrypted.",
       relayDocs: "How relay works",
-      relayDocsAccessibility: "Read how Paseo relay works",
+      relayDocsAccessibility: "Read how Corso relay works",
       enableRelay: "Enable relay",
       enablingRelay: "Enabling...",
       notNow: "Not now",
@@ -2677,9 +2677,9 @@ export const en = {
         "Without relay, connect directly over TCP, Tailscale, or another VPN. No QR code is created.",
       tailscaleDocs: "Set up Tailscale",
       tailscaleDocsAccessibility: "Read how to connect over Tailscale",
-      updateRequired: "Update the host to enable relay from Paseo Desktop.",
+      updateRequired: "Update the host to enable relay from Corso Desktop.",
       unavailable: "Pairing offer unavailable.",
-      hint: "Scan this QR code with Paseo on your phone, or copy the link below.",
+      hint: "Scan this QR code with Corso on your phone, or copy the link below.",
       securityWarning:
         "Treat this pairing link like a password. Anyone with it can access this daemon.",
       passwordProtected:
@@ -2717,7 +2717,7 @@ export const en = {
   serviceUrl: {
     title: "Open service URL",
     message: "Open {{url}}?",
-    inPaseo: "In Paseo",
+    inCorso: "In Corso",
     externalBrowser: "External browser",
     dontAskAgain: "Don't ask again",
   },
@@ -2775,7 +2775,7 @@ export const en = {
         alwaysUseFilename: "Always use for {{filename}}",
         option: "{{title}} — {{owner}}",
         builtin: {
-          owner: "Paseo",
+          owner: "Corso",
           markdown: "Markdown",
           html: "HTML",
           image: "Image",
@@ -2871,9 +2871,9 @@ export const en = {
       one: "used {{count}} other tool",
       other: "used {{count}} other tools",
     },
-    paseoCalls: {
-      one: "called Paseo {{count}} time",
-      other: "called Paseo {{count}} times",
+    corsoCalls: {
+      one: "called Corso {{count}} time",
+      other: "called Corso {{count}} times",
     },
     and: "and",
   },
@@ -3046,7 +3046,7 @@ export const en = {
       backToHosts: "Back to hosts",
       routesTitle: "How this device connects",
       routesInfo:
-        "Saved routes this device uses to reach this host. Paseo picks the fastest available route.",
+        "Saved routes this device uses to reach this host. Corso picks the fastest available route.",
       addRoute: "Add route",
       activeRoute: "Active",
     },
@@ -3164,7 +3164,7 @@ export const en = {
       send: "Send",
       sending: "Sending...",
       sentTitle: "Test notification sent",
-      sentDescription: "Paseo handed the notification to the operating system.",
+      sentDescription: "Corso handed the notification to the operating system.",
       sendFailedTitle: "Unable to send test notification",
     },
     hostSections: {
@@ -3196,7 +3196,7 @@ export const en = {
       clientExecution: {
         promptTitle: "Allow plugin in this app?",
         promptDescription:
-          "This plugin runs unsandboxed code in Paseo and can reach your connected hosts. Only allow plugins you trust.",
+          "This plugin runs unsandboxed code in Corso and can reach your connected hosts. Only allow plugins you trust.",
         pluginLabel: "Plugin",
         hostLabel: "Host",
         queueProgress: "{{step}} of {{total}}",
@@ -3276,14 +3276,14 @@ export const en = {
     metadataGeneration: {
       title: "Metadata generation",
       description:
-        "Choose the model and instructions Paseo uses for workspace titles, branch names, commit messages, and pull request drafts",
+        "Choose the model and instructions Corso uses for workspace titles, branch names, commit messages, and pull request drafts",
       selection: "Model selection",
       automatic: "Automatic",
       preferred: "Manual",
-      automaticHint: "Paseo picks a fast available model",
-      preferredHint: "Choose the model Paseo uses",
+      automaticHint: "Corso picks a fast available model",
+      preferredHint: "Choose the model Corso uses",
       model: "Model",
-      modelHint: "Only this model is used. If it fails, Paseo does not try another model",
+      modelHint: "Only this model is used. If it fails, Corso does not try another model",
       instructions: "Instructions",
       instructionsHint: "Applied to all generated metadata on this host",
       instructionsPlaceholder:
@@ -3365,10 +3365,10 @@ export const en = {
       pluginExecutionBypass: {
         label: "Run plugins without asking",
         description:
-          "Any connected host can run plugin code inside Paseo and reach your other hosts",
+          "Any connected host can run plugin code inside Corso and reach your other hosts",
         confirmTitle: "Run plugins without asking?",
         confirmMessage:
-          "Any connected host can run plugin code inside Paseo and reach your other connected hosts. Only turn this on if you trust every host you connect to.",
+          "Any connected host can run plugin code inside Corso and reach your other connected hosts. Only turn this on if you trust every host you connect to.",
         confirmAction: "Turn on",
       },
       externalAppLinks: {
@@ -3443,7 +3443,7 @@ export const en = {
       serviceUrls: {
         options: {
           ask: "Ask",
-          inApp: "In Paseo",
+          inApp: "In Corso",
           external: "External browser",
         },
       },
@@ -3524,7 +3524,7 @@ export const en = {
         viewChanges: "View changes",
         confirmTitle: "Switch to Nightly?",
         confirmMessage:
-          "A new Nightly is built from main on days it changes. Things may break. Choose Stable if you rely on Paseo for everyday work.",
+          "A new Nightly is built from main on days it changes. Things may break. Choose Stable if you rely on Corso for everyday work.",
         confirmLabel: "Use Nightly",
       },
       autoUpdate: {
@@ -3544,13 +3544,13 @@ export const en = {
         label: "App updates",
         readyToInstall: "Ready to install: {{version}}",
         downloadTitle: "Download desktop update",
-        downloadMessage: "This downloads and installs the Paseo update on this computer",
+        downloadMessage: "This downloads and installs the Corso update on this computer",
         downloadConfirm: "Download & install",
         download: "Download",
         downloadTo: "Download {{version}}",
         downloading: "Downloading...",
         installTitle: "Install desktop update",
-        installMessage: "This updates Paseo on this computer",
+        installMessage: "This updates Corso on this computer",
         installConfirm: "Install update",
         update: "Update",
         updateTo: "Update to {{version}}",
@@ -3737,7 +3737,7 @@ export const en = {
       commandLine: {
         title: "Command line",
         description: "Control and script agents from your terminal",
-        accessibilityLabel: "Install the Paseo CLI",
+        accessibilityLabel: "Install the Corso CLI",
       },
     },
     permissions: {
@@ -3840,7 +3840,7 @@ export const en = {
       },
       skills: {
         sectionTitle: "Skills",
-        title: "Paseo skills",
+        title: "Corso skills",
         description: "Install bundled help, plugin, and orchestration skills",
         docs: "Skills",
         openDocs: "Open skills documentation",
@@ -3851,10 +3851,10 @@ export const en = {
         uninstallFailed: "Unable to uninstall orchestration skills.",
         saveSelectionFailed: "Unable to save the orchestration skills selection.",
         updateAvailable: "Update available",
-        updateTitle: "Update Paseo skills?",
-        uninstallTitle: "Uninstall Paseo skills?",
+        updateTitle: "Update Corso skills?",
+        uninstallTitle: "Uninstall Corso skills?",
         uninstallMessage:
-          "Removes all Paseo orchestration skills from ~/.agents, ~/.claude, ~/.codex, and ~/.gemini/config on this host.",
+          "Removes all Corso orchestration skills from ~/.agents, ~/.claude, ~/.codex, and ~/.gemini/config on this host.",
         choose: "Choose skills",
         chooseAll: "All skills",
         chooseAllHint: "Keep every bundled skill installed, including ones added later.",
@@ -3899,7 +3899,7 @@ export const en = {
           },
           browser: {
             title: "Browser",
-            hint: "Control Paseo browser tabs, including logged-in state. Enable only for agents you trust.",
+            hint: "Control Corso browser tabs, including logged-in state. Enable only for agents you trust.",
           },
         },
       },
@@ -3908,7 +3908,7 @@ export const en = {
         unavailable: "Connect to this host to manage orchestration",
         enableTools: {
           title: "Enable tools",
-          hint: "Let Paseo and plugins give tools to agents.",
+          hint: "Let Corso and plugins give tools to agents.",
           accessibilityLabel: "Enable tools",
           updateFailed: "Unable to update tools.",
         },
@@ -3944,7 +3944,7 @@ export const en = {
         archiveAfterMerge: {
           label: "Archive merged PR workspaces",
           description:
-            "Automatically archive clean Paseo workspaces after their pull request is merged",
+            "Automatically archive clean Corso workspaces after their pull request is merged",
         },
         unavailable: "Connect to this host to manage workspaces",
       },
@@ -4070,10 +4070,10 @@ export const en = {
             "This host is not connected. Wait for it to come online before restarting.",
           offlineTitle: "Host offline",
           offlineMessage:
-            "This host is offline. Paseo reconnects automatically-wait until it's back online before restarting.",
+            "This host is offline. Corso reconnects automatically-wait until it's back online before restarting.",
           requestFailedTitle: "Error",
           requestFailedMessage:
-            "Failed to send the restart request. Paseo reconnects automatically-try again once the host shows as online.",
+            "Failed to send the restart request. Corso reconnects automatically-try again once the host shows as online.",
           closeTerminals: "Restart and close terminals",
           closeTerminalsHint: "Restart and also close every terminal running on this host.",
           closeTerminalsConfirmMessage:
@@ -4082,7 +4082,7 @@ export const en = {
         },
         update: {
           desktopManagedHint:
-            "This daemon is managed by Paseo Desktop. Update Paseo Desktop on the host.",
+            "This daemon is managed by Corso Desktop. Update Corso Desktop on the host.",
           title: "Update daemon",
           hint: "Update the daemon to the latest version and restart it",
           confirm: "Update",
@@ -4168,12 +4168,12 @@ export const en = {
         defaultMode: "Default",
         managedMode: "Managed",
         customMode: "Custom",
-        managedHint: "Paseo manages this folder and removes it with the provider.",
+        managedHint: "Corso manages this folder and removes it with the provider.",
         folderPath: "Folder path",
         copyField: "Copy {{label}}",
-        customHint: "Folders outside Paseo’s managed folder are kept.",
+        customHint: "Folders outside Corso’s managed folder are kept.",
         removeDirectory:
-          "Deletes the provider, its saved keys and any folder Paseo manages for it. Other folders are kept.",
+          "Deletes the provider, its saved keys and any folder Corso manages for it. Other folders are kept.",
         signInTitle: "Sign in from a terminal",
         command: "command",
         copySignInCommand: "Copy sign-in command",
@@ -4293,13 +4293,13 @@ export const en = {
         savedToast: "Project updated",
       },
       readFailures: {
-        invalidTitle: "paseo.json couldn't be parsed",
+        invalidTitle: "corso.json couldn't be parsed",
         invalidDescription: "Fix the file on disk, then reload.",
         missingTitle: "This host doesn't have this project",
         missingSingleHost: "The selected host has no record of this project.",
-        transportTitle: "Couldn't load paseo.json",
+        transportTitle: "Couldn't load corso.json",
         transportFallback: "The host didn't respond.",
-        failedTitle: "Couldn't load paseo.json",
+        failedTitle: "Couldn't load corso.json",
         failedDescription: "Reload to try again.",
       },
       worktree: {
@@ -4310,7 +4310,7 @@ export const en = {
           "See docs for more details and the environment variables available to these commands",
         setup: "Setup",
         setupAccessibility: "Worktree setup commands",
-        uncommittedTitle: "Commit paseo.json changes",
+        uncommittedTitle: "Commit corso.json changes",
         uncommittedDescription:
           "New worktrees use the setup script from the base branch you select.",
         teardown: "Teardown",
@@ -4335,7 +4335,7 @@ export const en = {
         newScript: "New script",
         editScript: "Edit {{name}}",
         runAsService: "Run as a service",
-        serviceHint: "Paseo supervises the process and assigns a port via $PASEO_PORT",
+        serviceHint: "Corso supervises the process and assigns a port via $CORSO_PORT",
         actions: {
           add: "Add script",
           edit: "Edit",
@@ -4344,7 +4344,7 @@ export const en = {
       },
       metadata: {
         title: "Metadata generation",
-        info: "Project-specific instructions injected into the AI prompts Paseo uses to generate metadata - use them to enforce your team's conventions like branch naming, commit style, or PR format",
+        info: "Project-specific instructions injected into the AI prompts Corso uses to generate metadata - use them to enforce your team's conventions like branch naming, commit style, or PR format",
         branchName: "Branch names",
         branchNamePlaceholder: "Prefix branches with feat/ or fix/, mb/ for personal branches",
         commitMessage: "Commit messages",
@@ -4354,8 +4354,8 @@ export const en = {
       },
       writeFailures: {
         staleTitle: "Config changed on disk",
-        staleDescription: "Reload to fetch the latest paseo.json before saving.",
-        failedTitle: "Couldn't save paseo.json",
+        staleDescription: "Reload to fetch the latest corso.json before saving.",
+        failedTitle: "Couldn't save corso.json",
         failedDescription: "Try again, or reload the latest version from disk.",
       },
       actions: {
@@ -4367,7 +4367,7 @@ export const en = {
         cancel: "Cancel",
       },
       dangerZone: "Danger zone",
-      removeHint: "Removes this project from Paseo without deleting files on disk",
+      removeHint: "Removes this project from Corso without deleting files on disk",
     },
   },
   externalProtocolPrompt: {

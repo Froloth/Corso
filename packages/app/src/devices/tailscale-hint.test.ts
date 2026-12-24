@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { TailscaleStatus } from "@getpaseo/protocol/messages";
+import type { TailscaleStatus } from "@corso/protocol/messages";
 import { i18n } from "@/i18n/i18next";
 import { describeTailscale } from "./tailscale-hint";
 
@@ -23,10 +23,10 @@ describe("the Tailscale row's hint", () => {
     expect(hint({ ip: null, address: null, state: "unavailable", lockedBy: "launch" })).toBe(
       "Tailscale is not running on this host",
     );
-    expect(hint({ ...off, state: "waiting", address: "100.101.102.103:6767" })).toBe(
+    expect(hint({ ...off, state: "waiting", address: "100.101.102.103:7373" })).toBe(
       "Waiting for Tailscale to start on this host",
     );
-    expect(hint({ ...off, state: "on", address: "100.101.102.103:6767", lockedBy: "main" })).toBe(
+    expect(hint({ ...off, state: "on", address: "100.101.102.103:7373", lockedBy: "main" })).toBe(
       "Always on, because this host already accepts Tailscale connections",
     );
     expect(hint({ ...off, lockedBy: "launch" })).toBe(

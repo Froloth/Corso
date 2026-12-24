@@ -5,7 +5,7 @@ import {
   prepareLifecycleCommand,
   type PrepareWorktreeLifecycleCommand,
 } from "../utils/worktree.js";
-import type { PaseoServicePortAllocation } from "@getpaseo/protocol/paseo-config-schema";
+import type { CorsoServicePortAllocation } from "@corso/protocol/corso-config-schema";
 
 const PORT_SCRIPT_TIMEOUT_MS = 10_000;
 const PORT_SCRIPT_MAX_OUTPUT_BYTES = 1024;
@@ -18,7 +18,7 @@ interface PortRange {
 }
 
 export interface AllocateWorkspaceServicePortOptions {
-  allocation: PaseoServicePortAllocation | undefined;
+  allocation: CorsoServicePortAllocation | undefined;
   cwd: string;
   scriptName: string;
   workspaceId: string;
@@ -65,10 +65,10 @@ async function allocatePortFromScript(options: {
     command: {
       command: options.command,
       env: {
-        PASEO_SCRIPTNAME: options.scriptName,
-        PASEO_WORKSPACE_ID: options.workspaceId,
-        PASEO_BRANCH_NAME: options.branchName ?? "",
-        PASEO_WORKTREE_PATH: options.cwd,
+        CORSO_SCRIPTNAME: options.scriptName,
+        CORSO_WORKSPACE_ID: options.workspaceId,
+        CORSO_BRANCH_NAME: options.branchName ?? "",
+        CORSO_WORKTREE_PATH: options.cwd,
       },
     },
     fail: (message) => new Error(`Service port script '${options.command}' refused: ${message}`),

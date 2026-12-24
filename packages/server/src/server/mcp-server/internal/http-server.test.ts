@@ -8,7 +8,7 @@ import { Client as McpClient, StreamableHTTPClientTransport } from "@modelcontex
 import pino from "pino";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { z } from "zod";
-import type { DaemonPermission } from "@getpaseo/protocol/messages";
+import type { DaemonPermission } from "@corso/protocol/messages";
 import { openDaemonDatabase, type DaemonDatabase } from "../../database/index.js";
 import { Approvals } from "./approvals.js";
 import { CredentialStore } from "./credential-store.js";
@@ -56,7 +56,7 @@ describe("MCP Server routes", () => {
   let base: string;
 
   beforeEach(async () => {
-    home = await mkdtemp(path.join(os.tmpdir(), "paseo-mcp-http-"));
+    home = await mkdtemp(path.join(os.tmpdir(), "corso-mcp-http-"));
     enabled = true;
     auth = { bearerTokens: true, oauth: false, defaultPermissions: [] };
     origin = ORIGIN;
@@ -65,7 +65,7 @@ describe("MCP Server routes", () => {
     oauth = { kind: "ready", server: new OAuthServer(Buffer.alloc(32, 7), now) };
     const logger = pino({ level: "silent" });
     database = openDaemonDatabase({
-      path: path.join(home, "paseo.db"),
+      path: path.join(home, "corso.db"),
       modules: [mcpServerSchema],
       logger,
     });
@@ -199,7 +199,7 @@ describe("MCP Server routes", () => {
     });
   }
 
-  /** An app signs in, the owner decides in Paseo, and the browser returns to the app. */
+  /** An app signs in, the owner decides in Corso, and the browser returns to the app. */
   async function signIn(decide: (approvalId: string) => void): Promise<{
     clientId: string;
     verifier: string;
@@ -283,7 +283,7 @@ describe("MCP Server routes", () => {
     expect(missing.headers.get("www-authenticate")).toBe(
       `Bearer resource_metadata="${ORIGIN}/.well-known/oauth-protected-resource"`,
     );
-    expect(await missing.json()).toMatchObject({ error_description: "Sign in to Paseo first." });
+    expect(await missing.json()).toMatchObject({ error_description: "Sign in to Corso first." });
 
     const refused = await fetch(`${base}/mcp`, { method: "POST", headers: bearer(token.token) });
     expect(refused.status).toBe(401);
@@ -330,7 +330,7 @@ describe("MCP Server routes", () => {
       resource: `${ORIGIN}/mcp`,
       authorization_servers: [ORIGIN],
       bearer_methods_supported: ["header"],
-      resource_name: "Paseo",
+      resource_name: "Corso",
     });
     const resourceForPath = await fetch(`${base}/.well-known/oauth-protected-resource/mcp`);
     expect(await resourceForPath.json()).toMatchObject({ resource: `${ORIGIN}/mcp` });

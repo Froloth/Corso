@@ -5,17 +5,17 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { expect, test } from "vitest";
 import { DaemonClient } from "../test-utils/daemon-client.js";
-import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestCorsoDaemon } from "../test-utils/corso-daemon.js";
 
 test("a plugin update that cannot save its source keeps the previous plugin running", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "paseo-managed-update-"));
+  const root = await mkdtemp(path.join(tmpdir(), "corso-managed-update-"));
   const repository = path.join(root, "repository");
   try {
     await mkdir(repository);
     const git = (...args: string[]) =>
       execFileSync(
         "git",
-        ["-c", "user.name=Paseo Tests", "-c", "user.email=paseo@example.test", ...args],
+        ["-c", "user.name=Corso Tests", "-c", "user.email=corso@example.test", ...args],
         {
           cwd: repository,
           encoding: "utf8",
@@ -24,8 +24,8 @@ test("a plugin update that cannot save its source keeps the previous plugin runn
     git("init", "-q", "-b", "main");
     const id = "managed-update-test";
     await writeFile(
-      path.join(repository, "paseo-plugin.json"),
-      JSON.stringify({ id, requirements: { paseo: ">=0.19.2" } }),
+      path.join(repository, "corso-plugin.json"),
+      JSON.stringify({ id, requirements: { corso: ">=0.19.2" } }),
     );
     await writeFile(
       path.join(repository, "index.server.ts"),
@@ -38,10 +38,10 @@ test("a plugin update that cannot save its source keeps the previous plugin runn
     );
     git("add", ".");
     git("commit", "-qm", "Initial plugin");
-    const daemon = await createTestPaseoDaemon({
+    const daemon = await createTestCorsoDaemon({
       mcpEnabled: false,
       pluginsEnabled: true,
-      paseoHomeRoot: path.join(root, "daemon"),
+      corsoHomeRoot: path.join(root, "daemon"),
     });
     const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
     try {
@@ -67,8 +67,8 @@ test("a plugin update that cannot save its source keeps the previous plugin runn
       const proposal = preview?.proposal;
       if (!proposal) throw new Error(`Missing update proposal: ${JSON.stringify(preview)}`);
 
-      const config = path.join(daemon.paseoHome, "config.json");
-      const backup = path.join(daemon.paseoHome, "config.before-update.json");
+      const config = path.join(daemon.corsoHome, "config.json");
+      const backup = path.join(daemon.corsoHome, "config.before-update.json");
       await rename(config, backup);
       try {
         await mkdir(config);
@@ -83,7 +83,7 @@ test("a plugin update that cannot save its source keeps the previous plugin runn
           expect.objectContaining({ id, path: installed.path, status: "running" }),
         );
         expect(await readBundle()).toBe(previousBundle);
-        expect(await readdir(path.join(daemon.paseoHome, "plugins", id))).toEqual([
+        expect(await readdir(path.join(daemon.corsoHome, "plugins", id))).toEqual([
           path.basename(path.dirname(installed.path)),
         ]);
       } finally {

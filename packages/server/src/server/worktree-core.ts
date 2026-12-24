@@ -7,7 +7,7 @@ import {
 import type {
   PluginWorktreeCreateInput,
   PluginWorktreeCreateRequest,
-} from "@getpaseo/plugin/server";
+} from "@corso/plugin/server";
 import type { PluginLifecycle } from "./plugins/lifecycle/index.js";
 import type { DaemonCaller } from "./authorization/index.js";
 import type { PluginWorktreeManagerRuntime } from "./plugins/runtime.js";
@@ -33,11 +33,11 @@ import {
   UnsupportedForgeCheckoutTargetError,
   type WorktreeCreationIntent,
 } from "./resolve-worktree-creation-intent.js";
-import type { ChangeRequestCheckoutSource, FirstAgentContext } from "@getpaseo/protocol/messages";
+import type { ChangeRequestCheckoutSource, FirstAgentContext } from "@corso/protocol/messages";
 import type { WorkspaceGitService } from "./workspace-git-service.js";
 import { runWithRepositoryRoot } from "../utils/git-repository-discovery.js";
 import { runGitCommand, runWithGitCommandPriority } from "../utils/run-git-command.js";
-import { setPaseoWorktreeUntrustedSource } from "../utils/worktree-metadata.js";
+import { setCorsoWorktreeUntrustedSource } from "../utils/worktree-metadata.js";
 
 import type { UntrustedWorkspaceSource } from "./workspace-automation-gate.js";
 
@@ -55,7 +55,7 @@ export interface CreateWorktreeCoreInput {
   checkoutSource?: ChangeRequestCheckoutSource;
   githubPrNumber?: number;
   firstAgentContext?: FirstAgentContext;
-  paseoHome?: string;
+  corsoHome?: string;
   worktreesRoot?: string;
   caller?: DaemonCaller;
 }
@@ -139,7 +139,7 @@ async function createWorktreeAtRepositoryRoot(
 
   const defaultPath = await resolveDefaultWorktreePath({
     cwd: repoRoot,
-    paseoHome: input.paseoHome,
+    corsoHome: input.corsoHome,
     worktreesRoot: input.worktreesRoot,
     worktreeSlug: normalizedSlug,
   });
@@ -180,11 +180,11 @@ async function createWorktreeAtRepositoryRoot(
       worktreePath: transformed.path,
       source: intent,
       preparedBranchOff,
-      paseoHome: input.paseoHome,
+      corsoHome: input.corsoHome,
       worktreesRoot: input.worktreesRoot,
     }));
   if (untrustedSource) {
-    await setPaseoWorktreeUntrustedSource(createdWorktree.worktreePath, untrustedSource);
+    await setCorsoWorktreeUntrustedSource(createdWorktree.worktreePath, untrustedSource);
     if (createdWorktree.branchName) {
       await setBranchUntrustedSource({
         cwd: repoRoot,
@@ -270,7 +270,7 @@ async function tryCreateWithWorktreeManager(options: {
   transformed: PluginWorktreeCreateRequest;
   intent: WorktreeCreationIntent;
   untrusted: boolean;
-  input: Pick<CreateWorktreeCoreInput, "paseoHome" | "worktreesRoot" | "caller">;
+  input: Pick<CreateWorktreeCoreInput, "corsoHome" | "worktreesRoot" | "caller">;
   deps: Pick<CreateWorktreeCoreDeps, "worktreeManagers">;
 }): Promise<{ worktree: CreatedWorktree | null; preparedBranchOff?: PreparedWorktreeBranchOff }> {
   const { repoRoot, transformed, intent, untrusted, input, deps } = options;
@@ -280,7 +280,7 @@ async function tryCreateWithWorktreeManager(options: {
     source: intent,
     operation: "create",
     untrusted,
-    paseoHome: input.paseoHome,
+    corsoHome: input.corsoHome,
     worktreesBaseRoot: input.worktreesRoot,
     worktreeManagers: deps.worktreeManagers,
     run: async ({ changeRequestHeadSha }) => {
@@ -316,7 +316,7 @@ function describeCreationRequest(
     };
   if (intent.kind === "checkout-branch")
     return { ...placement, kind: intent.kind, branch: intent.branchName };
-  const { localBranchName, baseRefName, untrustedSource: _paseoOwned, ...facts } = intent;
+  const { localBranchName, baseRefName, untrustedSource: _corsoOwned, ...facts } = intent;
   return {
     ...placement,
     ...facts,
@@ -330,7 +330,7 @@ function creationIntentFromRequest(
   original: WorktreeCreationIntent,
 ): WorktreeCreationIntent {
   if (request.kind === "branch-off") {
-    // Plugins see the base; where a branch off a fork's change request starts stays Paseo's.
+    // Plugins see the base; where a branch off a fork's change request starts stays Corso's.
     const startPoint = original.kind === "branch-off" ? original.startPoint : undefined;
     return {
       kind: request.kind,
@@ -382,7 +382,7 @@ async function resolveForge(
 }
 
 export async function resolveWorktreeRepoRoot(
-  input: Pick<CreateWorktreeCoreInput, "cwd" | "paseoHome">,
+  input: Pick<CreateWorktreeCoreInput, "cwd" | "corsoHome">,
   workspaceGitService?: Pick<WorkspaceGitService, "resolveRepoRoot">,
 ): Promise<string> {
   if (!workspaceGitService) {

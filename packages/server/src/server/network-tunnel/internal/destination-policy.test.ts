@@ -116,7 +116,7 @@ describe("destination SSRF & DNS-rebinding policy", () => {
 
     const serviceLocalhost = await resolveAndValidateTunnelDestination(
       "web.localhost",
-      6768,
+      7374,
       async () => {
         const err = new Error("ENOTFOUND") as NodeJS.ErrnoException;
         err.code = "ENOTFOUND";
@@ -126,7 +126,7 @@ describe("destination SSRF & DNS-rebinding policy", () => {
     expect(serviceLocalhost).toEqual({
       ok: true,
       addresses: [{ address: "127.0.0.1", family: 4 }],
-      port: 6768,
+      port: 7374,
     });
   });
 

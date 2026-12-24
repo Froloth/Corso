@@ -15,12 +15,12 @@ import { execSync } from "node:child_process";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { build } from "esbuild";
 import { z } from "zod";
-import { DirectoryFieldValueSchema } from "@getpaseo/plugin/server/provider";
+import { DirectoryFieldValueSchema } from "@corso/plugin/server/provider";
 import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 import type {
   ProviderInstanceContext,
   ProviderInstanceHooks,
-} from "@getpaseo/plugin/server/provider";
+} from "@corso/plugin/server/provider";
 import {
   createInProcessInstancePort,
   createInstancePort,
@@ -54,7 +54,7 @@ let home: string;
 let database: DaemonDatabase;
 let storage: ProviderInstanceStorage;
 
-const dbFile = () => path.join(home, "paseo.db");
+const dbFile = () => path.join(home, "corso.db");
 const legacySecretsFile = () => path.join(home, "provider-secrets.json");
 const managedPath = (id: string) => path.join(home, "providers", id);
 
@@ -69,13 +69,13 @@ function openDatabase(filePath = dbFile()): DaemonDatabase {
 function reopenStorage(): ProviderInstanceStorage {
   database.close();
   database = openDatabase();
-  return createProviderInstanceStorage({ paseoHome: home, database });
+  return createProviderInstanceStorage({ corsoHome: home, database });
 }
 
 beforeEach(() => {
-  home = createTempDirSync("paseo-instances-");
+  home = createTempDirSync("corso-instances-");
   database = openDatabase();
-  storage = createProviderInstanceStorage({ paseoHome: home, database });
+  storage = createProviderInstanceStorage({ corsoHome: home, database });
 });
 
 afterEach(() => {
@@ -138,7 +138,7 @@ describe("instance directories", () => {
     const secrets = createInstanceSecrets(database);
     let fail = true;
     const state = createProviderInstanceStorage({
-      paseoHome: home,
+      corsoHome: home,
       database,
       secrets: {
         ...secrets,
@@ -225,11 +225,11 @@ describe("instance directories", () => {
     const decomposedHome = path.join(home, "cafe\u0301");
     const composedHome = path.join(home, "caf\u00e9");
 
-    const decomposed = await createProviderInstanceStorage({ paseoHome: decomposedHome, database })
+    const decomposed = await createProviderInstanceStorage({ corsoHome: decomposedHome, database })
       .forInstance("work", "claude")
       .ensureDirectory();
     const composed = createProviderInstanceStorage({
-      paseoHome: composedHome,
+      corsoHome: composedHome,
       database,
     }).directoryPath("work");
 
@@ -329,7 +329,7 @@ describe("instance secrets", () => {
     expect(await second.readSecrets()).toEqual({ apiKey: "key" });
   });
 
-  test("upgrades an existing paseo.db cleanly via schema_versions", async () => {
+  test("upgrades an existing corso.db cleanly via schema_versions", async () => {
     const existingDbPath = path.join(home, "existing.db");
     const prior = openDaemonDatabase({
       path: existingDbPath,
@@ -371,7 +371,7 @@ describe("instance secrets", () => {
         upgraded.read((sql) => sql.get<{ id: string }>("SELECT id FROM existing_items")),
       ).toEqual({ id: "kept" });
       const upgradedStorage = createProviderInstanceStorage({
-        paseoHome: home,
+        corsoHome: home,
         database: upgraded,
       });
       await upgradedStorage.forInstance("zai", "claude").setSecrets({ apiKey: "sk-migrated" });
@@ -1070,7 +1070,7 @@ function storageRecordingChanges(): { observed: ProviderInstanceStorage; changes
   return {
     changes,
     observed: createProviderInstanceStorage({
-      paseoHome: home,
+      corsoHome: home,
       database,
       secrets,
       directories: {
@@ -1087,7 +1087,7 @@ function storageRecordingChanges(): { observed: ProviderInstanceStorage; changes
 /** Storage whose directory deletion always fails, as when another process holds a file open. */
 function stuckDirectoryStorage(): ProviderInstanceStorage {
   return createProviderInstanceStorage({
-    paseoHome: home,
+    corsoHome: home,
     database,
     directories: {
       ...createInstanceDirectories(home),
@@ -1149,7 +1149,7 @@ describe("removing an instance", () => {
     let locked = true;
     const directories = createInstanceDirectories(home);
     const flaky = createProviderInstanceStorage({
-      paseoHome: home,
+      corsoHome: home,
       database,
       directories: {
         ...directories,
@@ -1177,7 +1177,7 @@ describe("removing an instance", () => {
     let locked = false;
     const secrets = createInstanceSecrets(database);
     const flaky = createProviderInstanceStorage({
-      paseoHome: home,
+      corsoHome: home,
       database,
       secrets: {
         ...secrets,
@@ -1442,7 +1442,7 @@ describe("removing an instance while it is in use", () => {
   test("a launch already preparing finishes before its directory is deleted, even with no cleanup hook", async () => {
     const order: string[] = [];
     const observed = createProviderInstanceStorage({
-      paseoHome: home,
+      corsoHome: home,
       database,
       directories: {
         ...createInstanceDirectories(home),
@@ -1627,7 +1627,7 @@ describe("removing an instance while it is in use", () => {
     const removals: string[] = [];
     const secrets = createInstanceSecrets(database);
     const restarted = createProviderInstanceStorage({
-      paseoHome: home,
+      corsoHome: home,
       database,
       secrets: {
         ...secrets,

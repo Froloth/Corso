@@ -1,10 +1,10 @@
 import { ed25519 } from "@noble/curves/ed25519.js";
-import { buildDeviceAuthTranscript } from "@getpaseo/protocol/device-auth-transcript";
+import { buildDeviceAuthTranscript } from "@corso/protocol/device-auth-transcript";
 
 export {
   buildDeviceAuthTranscript,
   DEVICE_AUTH_TRANSCRIPT_PREFIX,
-} from "@getpaseo/protocol/device-auth-transcript";
+} from "@corso/protocol/device-auth-transcript";
 export const ED25519_PRIVATE_KEY_BYTES = 32;
 
 export interface DeviceKeypair {

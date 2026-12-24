@@ -23,9 +23,9 @@ describe("PluginSessionSocket", () => {
     socket.send("last");
 
     expect(sent).toEqual([
-      { type: "paseo_frame", data: "first", isBinary: false },
-      { type: "paseo_frame", data: new Uint8Array([1, 2, 3]), isBinary: true },
-      { type: "paseo_frame", data: "last", isBinary: false },
+      { type: "corso_frame", data: "first", isBinary: false },
+      { type: "corso_frame", data: new Uint8Array([1, 2, 3]), isBinary: true },
+      { type: "corso_frame", data: "last", isBinary: false },
     ]);
   });
 
@@ -56,7 +56,7 @@ describe("PluginSessionSocket child-process transport", () => {
     const received: Array<string | Uint8Array> = [];
     socket.on("message", (data) => received.push(data as string | Uint8Array));
     child.on("message", (message: PluginProcessMessage) => {
-      if (message.type === "paseo_frame") socket.receive(message.data, message.isBinary);
+      if (message.type === "corso_frame") socket.receive(message.data, message.isBinary);
     });
 
     try {

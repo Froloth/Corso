@@ -22,7 +22,7 @@ describe("connectGuide", () => {
   it("gives a local app the local daemon URL unless the owner set a public URL", () => {
     expect(connectGuide(fakeStatus(), app("claude-code"), true)).toEqual({
       kind: "ready",
-      url: "http://127.0.0.1:6767/mcp",
+      url: "http://127.0.0.1:7373/mcp",
       mode: "token",
     });
     // An ephemeral tunnel URL changes on restart, so saved apps would break.
@@ -32,10 +32,10 @@ describe("connectGuide", () => {
         app("cursor"),
         true,
       ),
-    ).toMatchObject({ url: "http://127.0.0.1:6767/mcp" });
+    ).toMatchObject({ url: "http://127.0.0.1:7373/mcp" });
     const withPublic = fakeStatus({
       publicUrl: "https://mcp.example.com",
-      mcpUrls: ["https://mcp.example.com/mcp", "http://127.0.0.1:6767/mcp"],
+      mcpUrls: ["https://mcp.example.com/mcp", "http://127.0.0.1:7373/mcp"],
     });
     expect(connectGuide(withPublic, app("codex"), true)).toMatchObject({
       url: "https://mcp.example.com/mcp",
@@ -72,13 +72,13 @@ describe("connectGuide", () => {
     const loopback = fakeStatus({
       auth: SIGN_IN_ON,
       publicUrl: "http://localhost:8080",
-      mcpUrls: ["http://localhost:8080/mcp", "http://127.0.0.1:6767/mcp"],
+      mcpUrls: ["http://localhost:8080/mcp", "http://127.0.0.1:7373/mcp"],
     });
     expect(connectGuide(loopback, app("grok"), true)).toEqual({ kind: "needs-public" });
     const httpsLoopback = fakeStatus({
       auth: SIGN_IN_ON,
       publicUrl: "https://localhost:8443",
-      mcpUrls: ["https://localhost:8443/mcp", "http://127.0.0.1:6767/mcp"],
+      mcpUrls: ["https://localhost:8443/mcp", "http://127.0.0.1:7373/mcp"],
     });
     expect(connectGuide(httpsLoopback, app("claude"), true)).toEqual({ kind: "needs-public" });
     const httpsLoopbackWithTunnel = {
@@ -104,7 +104,7 @@ describe("connectGuide", () => {
 });
 
 describe("setup snippets", () => {
-  const url = "http://127.0.0.1:6767/mcp";
+  const url = "http://127.0.0.1:7373/mcp";
   const tokensOn: ConnectGuideMode = "token";
   const tokensOff: ConnectGuideMode = "none";
   const signIn: ConnectGuideMode = "signIn";
@@ -112,55 +112,55 @@ describe("setup snippets", () => {
   it("sends a token only while tokens are on, with a placeholder until one is created", () => {
     const claudeCode = app("claude-code");
     expect(snippetText(claudeCode, { url, mode: tokensOn, token: null })).toBe(
-      "claude mcp add --transport http paseo http://127.0.0.1:6767/mcp --header 'Authorization: Bearer <token>'",
+      "claude mcp add --transport http corso http://127.0.0.1:7373/mcp --header 'Authorization: Bearer <token>'",
     );
     expect(snippetText(claudeCode, { url, mode: tokensOn, token: "pmcp_x" })).toBe(
-      "claude mcp add --transport http paseo http://127.0.0.1:6767/mcp --header 'Authorization: Bearer pmcp_x'",
+      "claude mcp add --transport http corso http://127.0.0.1:7373/mcp --header 'Authorization: Bearer pmcp_x'",
     );
     expect(snippetText(claudeCode, { url, mode: tokensOff, token: "pmcp_x" })).toBe(
-      "claude mcp add --transport http paseo http://127.0.0.1:6767/mcp",
+      "claude mcp add --transport http corso http://127.0.0.1:7373/mcp",
     );
   });
 
   it("keeps the Codex token in an environment variable, out of its config", () => {
     // Quoted, so a pasted placeholder is not read as a shell redirect.
     expect(snippetText(app("codex"), { url, mode: tokensOn, token: null })).toContain(
-      "export PASEO_MCP_TOKEN='<token>'",
+      "export CORSO_MCP_TOKEN='<token>'",
     );
     expect(snippetText(app("codex"), { url, mode: tokensOn, token: "pmcp_x" })).toBe(
       [
-        "export PASEO_MCP_TOKEN=pmcp_x",
-        "codex mcp add paseo --url http://127.0.0.1:6767/mcp --bearer-token-env-var PASEO_MCP_TOKEN",
+        "export CORSO_MCP_TOKEN=pmcp_x",
+        "codex mcp add corso --url http://127.0.0.1:7373/mcp --bearer-token-env-var CORSO_MCP_TOKEN",
       ].join("\n"),
     );
     expect(snippetText(app("codex"), { url, mode: tokensOff, token: null })).toBe(
-      "codex mcp add paseo --url http://127.0.0.1:6767/mcp",
+      "codex mcp add corso --url http://127.0.0.1:7373/mcp",
     );
     expect(snippetText(app("codex"), { url, mode: signIn, token: null })).toBe(
-      ["codex mcp add paseo --url http://127.0.0.1:6767/mcp", "codex mcp login paseo"].join("\n"),
+      ["codex mcp add corso --url http://127.0.0.1:7373/mcp", "codex mcp login corso"].join("\n"),
     );
   });
 
   it("writes an mcpServers entry for Cursor", () => {
     const cursor = app("cursor");
     expect(JSON.parse(snippetText(cursor, { url, mode: tokensOff, token: null }) ?? "")).toEqual({
-      mcpServers: { paseo: { url } },
+      mcpServers: { corso: { url } },
     });
     expect(JSON.parse(snippetText(cursor, { url, mode: tokensOn, token: "pmcp_x" }) ?? "")).toEqual(
-      { mcpServers: { paseo: { url, headers: { Authorization: "Bearer pmcp_x" } } } },
+      { mcpServers: { corso: { url, headers: { Authorization: "Bearer pmcp_x" } } } },
     );
   });
 
   it("saves OpenClaw's entry as one quoted shell word", () => {
     const openclaw = app("openclaw");
     expect(snippetText(openclaw, { url, mode: tokensOn, token: "pmcp_x" })).toBe(
-      `openclaw mcp set paseo '{"url":"${url}","transport":"streamable-http","headers":{"Authorization":"Bearer pmcp_x"}}'`,
+      `openclaw mcp set corso '{"url":"${url}","transport":"streamable-http","headers":{"Authorization":"Bearer pmcp_x"}}'`,
     );
     expect(snippetText(openclaw, { url, mode: tokensOff, token: null })).toBe(
-      `openclaw mcp set paseo '{"url":"${url}","transport":"streamable-http"}'`,
+      `openclaw mcp set corso '{"url":"${url}","transport":"streamable-http"}'`,
     );
     expect(snippetText(openclaw, { url, mode: signIn, token: null })).toContain(
-      `openclaw mcp add paseo --url ${url} --transport streamable-http --auth oauth`,
+      `openclaw mcp add corso --url ${url} --transport streamable-http --auth oauth`,
     );
   });
 
@@ -169,17 +169,17 @@ describe("setup snippets", () => {
     expect(snippetText(hermes, { url, mode: tokensOn, token: "pmcp_x" })).toBe(
       [
         "mcp_servers:",
-        "  paseo:",
+        "  corso:",
         `    url: "${url}"`,
         "    headers:",
         '      Authorization: "Bearer pmcp_x"',
       ].join("\n"),
     );
     expect(snippetText(hermes, { url, mode: tokensOff, token: null })).toBe(
-      ["mcp_servers:", "  paseo:", `    url: "${url}"`].join("\n"),
+      ["mcp_servers:", "  corso:", `    url: "${url}"`].join("\n"),
     );
     expect(snippetText(hermes, { url, mode: signIn, token: null })).toBe(
-      ["mcp_servers:", "  paseo:", `    url: "${url}"`, "    auth: oauth"].join("\n"),
+      ["mcp_servers:", "  corso:", `    url: "${url}"`, "    auth: oauth"].join("\n"),
     );
     // A YAML comment marker or quote in the URL stays inside the value.
     expect(
@@ -195,13 +195,13 @@ describe("setup snippets", () => {
     expect(app("other").docsUrl).toBeUndefined();
   });
 
-  it("opens Claude and Poke with Paseo filled in, and gives Grok a message to send", () => {
+  it("opens Claude and Poke with Corso filled in, and gives Grok a message to send", () => {
     const tunnelUrl = "https://abc.tunnel.example/mcp";
     expect(app("claude").open?.(tunnelUrl)).toBe(
-      "https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Paseo&connectorUrl=https%3A%2F%2Fabc.tunnel.example%2Fmcp",
+      "https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Corso&connectorUrl=https%3A%2F%2Fabc.tunnel.example%2Fmcp",
     );
     expect(app("poke").open?.(tunnelUrl)).toBe(
-      "https://poke.com/integrations/new?name=Paseo&url=https%3A%2F%2Fabc.tunnel.example%2Fmcp",
+      "https://poke.com/integrations/new?name=Corso&url=https%3A%2F%2Fabc.tunnel.example%2Fmcp",
     );
     expect(snippetText(app("grok"), { url: tunnelUrl, mode: signIn, token: null })).toBe(
       `Add the MCP server ${tunnelUrl} and connect it.`,
@@ -234,11 +234,11 @@ describe("settings presentation", () => {
       mcpUrls: [
         "https://mcp.example.com/mcp",
         "https://abc.tunnel.example/mcp",
-        "http://192.168.1.20:6767/mcp",
-        "http://127.0.0.1:6767/mcp",
+        "http://192.168.1.20:7373/mcp",
+        "http://127.0.0.1:7373/mcp",
       ],
     });
-    expect(localMcpUrl(status)).toBe("http://127.0.0.1:6767/mcp");
+    expect(localMcpUrl(status)).toBe("http://127.0.0.1:7373/mcp");
     expect(status.mcpUrls.map((url) => mcpUrlKind(status, url))).toEqual([
       "public",
       "tunnel",

@@ -7,7 +7,7 @@ export { DIALOG_FADE_MS, useDialogLifetime } from "./presence";
 export type { DialogLifetime } from "./presence";
 export type { DialogFadeOverlayProps } from "./types";
 
-const ENTER_ANIMATION_NAME = "paseo-modal-enter";
+const ENTER_ANIMATION_NAME = "corso-modal-enter";
 
 // A CSS animation runs from the first paint, so a dialog that opens on its own, like first-run
 // setup, never pops in. It has no `to`, so it ends on whatever opacity the element has: a layer

@@ -12,7 +12,7 @@ beforeAll(async () => {
   const dirs = await createTempDirs();
   const provider = fileURLToPath(new URL("../../../tests/helpers/cursor-acp.cjs", import.meta.url));
   await writeFile(
-    join(dirs.paseoHome, "config.json"),
+    join(dirs.corsoHome, "config.json"),
     JSON.stringify({
       version: 1,
       agents: {
@@ -61,11 +61,11 @@ async function withAttachFixture(
       await client.sendAgentMessage(agent.id, options.history);
       await client.waitForFinish(agent.id);
     }
-    const paseoHome = daemon.paseoHome;
+    const corsoHome = daemon.corsoHome;
     const attach = (...args: string[]) => {
       const child = spawnAttach({
         host,
-        paseoHome,
+        corsoHome,
         args: args.map((arg) => (arg === "$id" ? agent.id : arg)),
       });
       spawned.push(child);

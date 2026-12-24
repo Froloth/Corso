@@ -11,7 +11,7 @@ import { DaemonPasswordStore } from "../auth/daemon-password-store.js";
 import { PasswordAttemptLimiter } from "../auth/password-attempt-limiter.js";
 import { ownerRequest } from "../test-utils/owner-request.js";
 import { createTestAgentClients } from "../test-utils/fake-agent-client.js";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestCorsoDaemon, type TestCorsoDaemon } from "../test-utils/corso-daemon.js";
 import type { AgentSessionConfig } from "./agent-sdk-types.js";
 
 const MCP_INIT_BODY = JSON.stringify({
@@ -47,7 +47,7 @@ async function connectMcpClient(url: string, token?: string | RequestInit): Prom
 }
 
 describe("Agent MCP per-agent capability token authentication", () => {
-  const daemons: TestPaseoDaemon[] = [];
+  const daemons: TestCorsoDaemon[] = [];
   const tempDirs: string[] = [];
 
   afterEach(async () => {
@@ -60,18 +60,18 @@ describe("Agent MCP per-agent capability token authentication", () => {
   });
 
   async function makeWorkdir(): Promise<string> {
-    const dir = await mkdtemp(path.join(os.tmpdir(), "paseo-mcp-auth-"));
+    const dir = await mkdtemp(path.join(os.tmpdir(), "corso-mcp-auth-"));
     tempDirs.push(dir);
     return dir;
   }
 
   test("rejects unauthenticated requests with 401 on passwordless, password-protected, and mcp-disabled daemons", async () => {
-    const passwordless = await createTestPaseoDaemon({ mcpEnabled: true });
-    const passwordProtected = await createTestPaseoDaemon({
+    const passwordless = await createTestCorsoDaemon({ mcpEnabled: true });
+    const passwordProtected = await createTestCorsoDaemon({
       mcpEnabled: true,
       auth: { password: hashDaemonPassword("secret-pass") },
     });
-    const disabledMcp = await createTestPaseoDaemon({ mcpEnabled: false });
+    const disabledMcp = await createTestCorsoDaemon({ mcpEnabled: false });
     daemons.push(passwordless, passwordProtected, disabledMcp);
 
     for (const daemon of [passwordless, passwordProtected, disabledMcp]) {
@@ -117,7 +117,7 @@ describe("Agent MCP per-agent capability token authentication", () => {
     expect(disabledAuth.status).toBe(404);
   });
 
-  test("binds callerAgentId, paseoToolPolicy, and agent-caller-policy from the per-agent token without query params and rejects mismatched callerAgentId", async () => {
+  test("binds callerAgentId, corsoToolPolicy, and agent-caller-policy from the per-agent token without query params and rejects mismatched callerAgentId", async () => {
     const workdir = await makeWorkdir();
     const launches: Array<{ provider: string; config: AgentSessionConfig }> = [];
     const baseClients = createTestAgentClients();
@@ -138,12 +138,12 @@ describe("Agent MCP per-agent capability token authentication", () => {
       },
     });
 
-    const daemon = await createTestPaseoDaemon({
+    const daemon = await createTestCorsoDaemon({
       mcpEnabled: true,
       agentClients: { ...baseClients, claude: wrappedClaude },
       providerOverrides: {
         claude: {
-          paseoTools: {
+          corsoTools: {
             disabledTools: ["list_hosts"],
           },
         },
@@ -169,16 +169,16 @@ describe("Agent MCP per-agent capability token authentication", () => {
     expect(tokenA).not.toBe(tokenB);
 
     // Injected URL omits ?callerAgentId= and carries the per-agent bearer token.
-    const launchA = launches[0]?.config.mcpServers?.paseo;
+    const launchA = launches[0]?.config.mcpServers?.corso;
     expect(launchA).toEqual({
       type: "http",
       url: `http://127.0.0.1:${daemon.port}/_internal/mcp/agents`,
       headers: { Authorization: `Bearer ${tokenA!}` },
     });
 
-    // Stored agent records must never contain capability tokens or internal paseo MCP server.
+    // Stored agent records must never contain capability tokens or internal corso MCP server.
     await daemon.daemon.agentStorage.flush();
-    const database = new DatabaseSync(path.join(daemon.paseoHome, "paseo.db"), { readOnly: true });
+    const database = new DatabaseSync(path.join(daemon.corsoHome, "corso.db"), { readOnly: true });
     const stored = database.prepare("SELECT record_json FROM agents").all();
     database.close();
     expect(stored.length).toBeGreaterThanOrEqual(2);
@@ -203,7 +203,7 @@ describe("Agent MCP per-agent capability token authentication", () => {
     expect(mismatched.status).toBe(403);
 
     // Connecting with ONLY Bearer <tokenA> (no query string) binds callerAgentId=agentA.id,
-    // applies claude's paseoToolPolicy (list_hosts disabled), and enforces agent-caller-policy.
+    // applies claude's corsoToolPolicy (list_hosts disabled), and enforces agent-caller-policy.
     const mcpA = await connectMcpClient(
       `http://127.0.0.1:${daemon.port}/_internal/mcp/agents`,
       tokenA!,
@@ -223,13 +223,13 @@ describe("Agent MCP per-agent capability token authentication", () => {
       expect(respondOther.isError).toBe(true);
       expect(JSON.stringify(respondOther.content)).toMatch(/descendant/i);
 
-      // Agent A cannot write reserved `paseo.*` labels via update_agent.
+      // Agent A cannot write reserved `corso.*` labels via update_agent.
       const reservedLabel = await mcpA.callTool({
         name: "update_agent",
-        arguments: { agentId: agentA.id, labels: { "paseo.parent": agentB.id } },
+        arguments: { agentId: agentA.id, labels: { "corso.parent": agentB.id } },
       });
       expect(reservedLabel.isError).toBe(true);
-      expect(JSON.stringify(reservedLabel.content)).toMatch(/reserved Paseo labels/i);
+      expect(JSON.stringify(reservedLabel.content)).toMatch(/reserved Corso labels/i);
 
       // Agent A (in "plan" mode) cannot escalate its own mode to "bypassPermissions" (ceiling enforced).
       const escalateSelf = await mcpA.callTool({
@@ -245,7 +245,7 @@ describe("Agent MCP per-agent capability token authentication", () => {
 
   test("revokes tokens immediately on close, archive, and delete, and mints a fresh token on resume", async () => {
     const workdir = await makeWorkdir();
-    const daemon = await createTestPaseoDaemon({ mcpEnabled: true });
+    const daemon = await createTestCorsoDaemon({ mcpEnabled: true });
     daemons.push(daemon);
 
     const mcpUrl = `http://127.0.0.1:${daemon.port}/_internal/mcp/agents`;
@@ -365,7 +365,7 @@ describe("Agent MCP per-agent capability token authentication", () => {
       },
     });
 
-    const daemon = await createTestPaseoDaemon({
+    const daemon = await createTestCorsoDaemon({
       mcpEnabled: true,
       auth: {
         password: passwordHash,

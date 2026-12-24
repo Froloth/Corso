@@ -8,37 +8,37 @@ describe("starter trigger connections", () => {
         {
           github: [
             {
-              slug: "github-getpaseo",
-              accountLogin: "getpaseo",
+              slug: "github-bbdyno",
+              accountLogin: "bbdyno",
               accountType: "Organization",
-              repositories: ["getpaseo/paseo"],
+              repositories: ["bbdyno/Corso"],
             },
           ],
-          slack: [{ slug: "paseo", teamName: "Paseo" }],
-          discord: [{ slug: "paseo-discord", guildName: "Paseo Discord" }],
+          slack: [{ slug: "corso", teamName: "Corso" }],
+          discord: [{ slug: "corso-discord", guildName: "Corso Discord" }],
           daemons: [],
           linear: [],
         },
-        "getpaseo/paseo",
+        "bbdyno/Corso",
       ),
     ).toEqual([
       {
-        id: "github:getpaseo/paseo",
-        label: "GitHub — getpaseo/paseo",
+        id: "github:bbdyno/Corso",
+        label: "GitHub — bbdyno/Corso",
         provider: "github",
-        filters: { connection: "github-getpaseo", repo: "getpaseo/paseo" },
+        filters: { connection: "github-bbdyno", repo: "bbdyno/Corso" },
       },
       {
-        id: "slack:paseo",
-        label: "Slack — Paseo",
+        id: "slack:corso",
+        label: "Slack — Corso",
         provider: "slack",
-        filters: { connection: "paseo" },
+        filters: { connection: "corso" },
       },
       {
-        id: "discord:paseo-discord",
-        label: "Discord — Paseo Discord",
+        id: "discord:corso-discord",
+        label: "Discord — Corso Discord",
         provider: "discord",
-        filters: { connection: "paseo-discord" },
+        filters: { connection: "corso-discord" },
       },
     ]);
   });
@@ -49,8 +49,8 @@ describe("starter trigger connections", () => {
         {
           github: [
             {
-              slug: "github-getpaseo",
-              accountLogin: "getpaseo",
+              slug: "github-bbdyno",
+              accountLogin: "bbdyno",
               accountType: "Organization",
               repositories: ["getpaseo/hub"],
             },
@@ -60,7 +60,7 @@ describe("starter trigger connections", () => {
           daemons: [],
           linear: [],
         },
-        "getpaseo/paseo",
+        "bbdyno/Corso",
       ),
     ).toEqual([]);
   });

@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import type { Logger } from "pino";
 import type { McpServerConfig, McpToolIdentity } from "../../agent-sdk-types.js";
 import { connectMcpServer, type McpClientConnection } from "../../mcp-client-connection.js";
-import type { PaseoToolResult } from "../../tools/types.js";
+import type { CorsoToolResult } from "../../tools/types.js";
 import type { OmpRpcHostToolDefinition } from "./rpc-types.js";
 
 interface BridgedTool extends McpToolIdentity {
@@ -33,7 +33,7 @@ export class OmpMcpBridge {
             cwd,
             env,
             wrap,
-            clientName: "paseo-omp-mcp",
+            clientName: "corso-omp-mcp",
           });
           return { serverName, connection };
         } catch (error) {
@@ -80,7 +80,7 @@ export class OmpMcpBridge {
     name: string,
     args: Record<string, unknown>,
     signal: AbortSignal,
-  ): Promise<PaseoToolResult> {
+  ): Promise<CorsoToolResult> {
     const entry = this.tools.get(name);
     if (!entry || this.closed) throw new Error(`MCP tool ${name} is unavailable`);
     return entry.connection.callTool(entry.tool, args, signal);

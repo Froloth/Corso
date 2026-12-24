@@ -354,7 +354,7 @@ function buildAnnotationMarkerScript(markers: readonly BrowserAnnotationMarker[]
   return `
     (function() {
       var markers = ${payload};
-      if (window.__paseoAnnotationMarkers) { window.__paseoAnnotationMarkers.update(markers); return true; }
+      if (window.__corsoAnnotationMarkers) { window.__corsoAnnotationMarkers.update(markers); return true; }
       var host = document.createElement('div');
       host.style.cssText = 'position:fixed;top:0;left:0;width:0;height:0;z-index:2147483646;pointer-events:none;';
       (document.body || document.documentElement).appendChild(host);
@@ -390,14 +390,14 @@ function buildAnnotationMarkerScript(markers: readonly BrowserAnnotationMarker[]
       }
       window.addEventListener('scroll', schedule, true);
       window.addEventListener('resize', schedule, true);
-      window.__paseoAnnotationMarkers = {
+      window.__corsoAnnotationMarkers = {
         update: function(next) { current = next; schedule(); },
         destroy: function() {
           window.removeEventListener('scroll', schedule, true);
           window.removeEventListener('resize', schedule, true);
           clearBadges();
           if (host.parentNode) host.parentNode.removeChild(host);
-          window.__paseoAnnotationMarkers = null;
+          window.__corsoAnnotationMarkers = null;
         }
       };
       reposition();
@@ -418,7 +418,7 @@ function applyAnnotationMarkers(
 function clearAnnotationMarkers(webview: ElectronWebview): void {
   void executeWebviewJavaScript(
     webview,
-    "if(window.__paseoAnnotationMarkers) window.__paseoAnnotationMarkers.destroy();",
+    "if(window.__corsoAnnotationMarkers) window.__corsoAnnotationMarkers.destroy();",
   ).catch(ignoreWebviewJavaScriptError);
 }
 
@@ -993,7 +993,7 @@ export function BrowserPane({
       }
     };
     onRegistered();
-    webview.addEventListener("paseo-profile-registered", onRegistered);
+    webview.addEventListener("corso-profile-registered", onRegistered);
     releaseResidentBrowserWebview(browserId, webview);
     if (isPresentedRef.current) {
       presentBrowserWebview(browserId, webview, host, clip, browserViewportRef.current);
@@ -1133,7 +1133,7 @@ export function BrowserPane({
     }
 
     return () => {
-      webview.removeEventListener("paseo-profile-registered", onRegistered);
+      webview.removeEventListener("corso-profile-registered", onRegistered);
       sizeObserver?.disconnect();
       webview.removeEventListener("did-start-loading", handleStartLoading);
       webview.removeEventListener("did-stop-loading", handleStopLoading);

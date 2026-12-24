@@ -24,15 +24,15 @@ Agent 配置保存在该主机的 `daemon.agentProfiles` 中。可用的设置�
 
 ## 一键应用设置 {#apply-settings-in-one-click}
 
-创建 Agent 会话时，打开模型选择器，在 **配置文件** 下选择已保存的条目。Paseo 会将该配置的所有值填入 Agent 控件中，发送提示词之前你仍可以单独调整任意设置。
+创建 Agent 会话时，打开模型选择器，在 **配置文件** 下选择已保存的条目。Corso 会将该配置的所有值填入 Agent 控件中，发送提示词之前你仍可以单独调整任意设置。
 
-**系统提示词**仅适用于新的 Agent 会话。将 Agent 配置应用到已在运行的会话时，Paseo 会忽略系统提示词。
+**系统提示词**仅适用于新的 Agent 会话。将 Agent 配置应用到已在运行的会话时，Corso 会忽略系统提示词。
 
 应用 Agent 配置只会写入对应设置值，不会将会话与该配置绑定。修改已保存的 Agent 配置仅影响之后的选择，不会改动正在运行的 Agent 会话。
 
 ## 用说明指导委派 {#guide-delegation-with-notes}
 
-**适用场景**字段存储该配置的路由说明。Paseo 会通过 [`list_profiles`](/docs/reference/mcp#list_profiles) 工具向负责编排的 Agent 公开已保存的 Agent 配置及其说明，方便它在启动子 Agent 前先做判断。
+**适用场景**字段存储该配置的路由说明。Corso 会通过 [`list_profiles`](/docs/reference/mcp#list_profiles) 工具向负责编排的 Agent 公开已保存的 Agent 配置及其说明，方便它在启动子 Agent 前先做判断。
 
 为每个 Agent 配置设定清晰的专长：
 
@@ -44,17 +44,17 @@ Agent 配置保存在该主机的 `daemon.agentProfiles` 中。可用的设置�
 
 每个配置可以使用不同的 Provider 和模型，也可以对同一个模型保存不同的参数组合。
 
-在[启用 Paseo 工具](/docs/orchestration#get-started)后，你可以让 Agent 根据配置委派工作：
+在[启用 Corso 工具](/docs/orchestration#get-started)后，你可以让 Agent 根据配置委派工作：
 
-> 查看我的 Paseo Agent 配置及其说明。为设置页面的 UI 改动选择一个配置，然后用审查配置对 diff 做一次独立审查。
+> 查看我的 Corso Agent 配置及其说明。为设置页面的 UI 改动选择一个配置，然后用审查配置对 diff 做一次独立审查。
 
 编排者会调用 [`list_profiles`](/docs/reference/mcp#list_profiles)，为每项任务选择合适的设置并启动子 Agent。说明仅用于指导设置选择，子 Agent 的具体工作内容仍应写在它的任务提示词中。
 
-内置的 [Paseo 技能](/docs/skills#paseo-paseo-reference)会指示 Agent 在委派前查看已保存的配置并阅读说明。如果没有匹配的配置，它会引导 Agent 检查已配置的 [Provider](/docs/providers) 和模型，并向你说明所采用的备选方案。
+内置的 [Corso 技能](/docs/skills#corso-corso-reference)会指示 Agent 在委派前查看已保存的配置并阅读说明。如果没有匹配的配置，它会引导 Agent 检查已配置的 [Provider](/docs/providers) 和模型，并向你说明所采用的备选方案。
 
 ## 使用自定义模式 {#use-a-custom-mode}
 
-Agent 配置适用于整台主机。Paseo 从 daemon 用户的主目录加载模式，因此仅在项目中定义的模式不会出现在配置编辑器中。
+Agent 配置适用于整台主机。Corso 从 daemon 用户的主目录加载模式，因此仅在项目中定义的模式不会出现在配置编辑器中。
 
 1. 按照 [OpenCode 指南](/docs/providers/opencode#add-a-global-coordinator)创建全局 `coordinator` 模式。
 2. [创建 Agent 配置](#create-an-agent-profile)，选择 **OpenCode** 和 `coordinator` 模式。
@@ -63,4 +63,4 @@ Agent 配置适用于整台主机。Paseo 从 daemon 用户的主目录加载模
 
 **直接启动时**，保持 **Auto Accept** 关闭，以便审批 shell 命令。
 
-**委派时**，请让编排者调用 `create_agent` 时将 `settings.features.auto_accept` 显式设为 `false`。如果未操作过开关，保存的配置中可能没有这个选项。无人值守的编排者省略该选项时，Paseo 会自动批准 shell 命令。
+**委派时**，请让编排者调用 `create_agent` 时将 `settings.features.auto_accept` 显式设为 `false`。如果未操作过开关，保存的配置中可能没有这个选项。无人值守的编排者省略该选项时，Corso 会自动批准 shell 命令。

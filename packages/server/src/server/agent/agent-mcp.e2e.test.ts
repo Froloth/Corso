@@ -19,11 +19,11 @@ import pino from "pino";
 import { withTimeout } from "../../utils/promise-timeout.js";
 import { hashDaemonPassword } from "../auth.js";
 import { ownerRequest } from "../test-utils/owner-request.js";
-import { createPaseoDaemon, type PaseoDaemonConfig } from "../bootstrap.js";
+import { createCorsoDaemon, type CorsoDaemonConfig } from "../bootstrap.js";
 import type { SpeechService } from "../speech/speech-runtime.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { createTestAgentClients } from "../test-utils/fake-agent-client.js";
-import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestCorsoDaemon } from "../test-utils/corso-daemon.js";
 import { openDaemonDatabase } from "../database/index.js";
 import { agentMessageQueueSchema, parseAgentMessages } from "./agent-messages/index.js";
 import type {
@@ -125,20 +125,20 @@ interface OfflineDaemon {
 }
 
 async function startOfflineDaemon(logger = pino({ level: "silent" })): Promise<OfflineDaemon> {
-  const paseoHome = await mkdtemp(path.join(os.tmpdir(), "paseo-home-"));
+  const corsoHome = await mkdtemp(path.join(os.tmpdir(), "corso-home-"));
   const removeDirectories = async () => {
-    await rm(paseoHome, TEMP_DIR_RM_OPTIONS);
+    await rm(corsoHome, TEMP_DIR_RM_OPTIONS);
   };
-  const daemon = await createPaseoDaemon(
+  const daemon = await createCorsoDaemon(
     {
       listen: "127.0.0.1:0",
-      paseoHome,
+      corsoHome,
       corsAllowedOrigins: [],
       hostnames: true,
       mcpEnabled: true,
       mcpDebug: false,
       agentClients: createTestAgentClients(),
-      agentStoragePath: path.join(paseoHome, "agents"),
+      agentStoragePath: path.join(corsoHome, "agents"),
     },
     logger,
   ).catch(async (error: unknown) => {
@@ -285,7 +285,7 @@ class RecordingAgentClient implements AgentClient {
     this.capabilities = {
       ...inner.capabilities,
       supportsMcpServers: true,
-      supportsNativePaseoTools: false,
+      supportsNativeCorsoTools: false,
     };
   }
 
@@ -343,22 +343,22 @@ async function waitForAgentFinish(options: { client: McpClient; agentId: string 
 
 describe("agent MCP end-to-end (offline)", () => {
   test("create_agent runs initial prompt and affects filesystem", async () => {
-    const paseoHome = await mkdtemp(path.join(os.tmpdir(), "paseo-home-"));
-    const agentCwd = await mkdtemp(path.join(os.tmpdir(), "paseo-agent-cwd-"));
+    const corsoHome = await mkdtemp(path.join(os.tmpdir(), "corso-home-"));
+    const agentCwd = await mkdtemp(path.join(os.tmpdir(), "corso-agent-cwd-"));
     const port = await getAvailablePort();
 
-    const daemonConfig: PaseoDaemonConfig = {
+    const daemonConfig: CorsoDaemonConfig = {
       listen: `127.0.0.1:${port}`,
-      paseoHome,
+      corsoHome,
       corsAllowedOrigins: [],
       hostnames: true,
       mcpEnabled: true,
       mcpDebug: false,
       agentClients: createTestAgentClients(),
-      agentStoragePath: path.join(paseoHome, "agents"),
+      agentStoragePath: path.join(corsoHome, "agents"),
     };
 
-    const daemon = await createPaseoDaemon(daemonConfig, pino({ level: "silent" }));
+    const daemon = await createCorsoDaemon(daemonConfig, pino({ level: "silent" }));
     await daemon.start();
 
     const client = await createMcpClient(
@@ -406,14 +406,14 @@ describe("agent MCP end-to-end (offline)", () => {
       }
       await client.close();
       await daemon.stop();
-      await rm(paseoHome, TEMP_DIR_RM_OPTIONS);
+      await rm(corsoHome, TEMP_DIR_RM_OPTIONS);
       await rm(agentCwd, TEMP_DIR_RM_OPTIONS);
     }
   }, 30_000);
 
   test("create_workspace with local isolation adopts only an existing directory", async () => {
     const daemon = await startOfflineMcpDaemon();
-    const root = await mkdtemp(path.join(os.tmpdir(), "paseo-local-workspace-"));
+    const root = await mkdtemp(path.join(os.tmpdir(), "corso-local-workspace-"));
     const missingPath = path.join(root, "does-not-exist");
     const filePath = path.join(root, "regular-file");
     await writeFile(filePath, "not a directory\n", "utf8");
@@ -433,23 +433,23 @@ describe("agent MCP end-to-end (offline)", () => {
   }, 30_000);
 
   test("password-protected daemon authorizes the agent MCP via the capability token", async () => {
-    const paseoHome = await mkdtemp(path.join(os.tmpdir(), "paseo-home-"));
-    const agentCwd = await mkdtemp(path.join(os.tmpdir(), "paseo-agent-cwd-"));
+    const corsoHome = await mkdtemp(path.join(os.tmpdir(), "corso-home-"));
+    const agentCwd = await mkdtemp(path.join(os.tmpdir(), "corso-agent-cwd-"));
     const port = await getAvailablePort();
 
-    const daemonConfig: PaseoDaemonConfig = {
+    const daemonConfig: CorsoDaemonConfig = {
       listen: `127.0.0.1:${port}`,
-      paseoHome,
+      corsoHome,
       corsAllowedOrigins: [],
       hostnames: true,
       mcpEnabled: true,
       mcpDebug: false,
       agentClients: createTestAgentClients(),
-      agentStoragePath: path.join(paseoHome, "agents"),
+      agentStoragePath: path.join(corsoHome, "agents"),
       auth: { password: hashDaemonPassword("daemon-secret") },
     };
 
-    const daemon = await createPaseoDaemon(daemonConfig, pino({ level: "silent" }));
+    const daemon = await createCorsoDaemon(daemonConfig, pino({ level: "silent" }));
     await daemon.start();
 
     const mcpUrl = `http://127.0.0.1:${port}/_internal/mcp/agents`;
@@ -499,29 +499,29 @@ describe("agent MCP end-to-end (offline)", () => {
       }
       await client?.close();
       await daemon.stop();
-      await rm(paseoHome, TEMP_DIR_RM_OPTIONS);
+      await rm(corsoHome, TEMP_DIR_RM_OPTIONS);
       await rm(agentCwd, TEMP_DIR_RM_OPTIONS);
     }
   }, 30_000);
 
-  test("create_agent auto-injects paseo MCP by default and can be disabled", async () => {
-    const paseoHome = await mkdtemp(path.join(os.tmpdir(), "paseo-home-"));
-    const agentCwd = await mkdtemp(path.join(os.tmpdir(), "paseo-agent-cwd-"));
+  test("create_agent auto-injects corso MCP by default and can be disabled", async () => {
+    const corsoHome = await mkdtemp(path.join(os.tmpdir(), "corso-home-"));
+    const agentCwd = await mkdtemp(path.join(os.tmpdir(), "corso-agent-cwd-"));
     const port = await getAvailablePort();
     const recorder: LaunchRecorder = { recordedLaunches: [] };
 
-    const daemonConfig: PaseoDaemonConfig = {
+    const daemonConfig: CorsoDaemonConfig = {
       listen: `127.0.0.1:${port}`,
-      paseoHome,
+      corsoHome,
       corsAllowedOrigins: [],
       hostnames: true,
       mcpEnabled: true,
       mcpDebug: false,
       agentClients: createMcpRecordingAgentClients(recorder),
-      agentStoragePath: path.join(paseoHome, "agents"),
+      agentStoragePath: path.join(corsoHome, "agents"),
     };
 
-    const daemon = await createPaseoDaemon(daemonConfig, pino({ level: "silent" }));
+    const daemon = await createCorsoDaemon(daemonConfig, pino({ level: "silent" }));
     await daemon.start();
 
     const client = await createMcpClient(
@@ -529,23 +529,23 @@ describe("agent MCP end-to-end (offline)", () => {
       ownerRequest(daemon.getOwnerEndpoint()!),
     );
 
-    const disabledPaseoHome = await mkdtemp(path.join(os.tmpdir(), "paseo-home-disabled-"));
-    const disabledStaticDir = await mkdtemp(path.join(os.tmpdir(), "paseo-static-disabled-"));
-    const disabledAgentCwd = await mkdtemp(path.join(os.tmpdir(), "paseo-agent-cwd-disabled-"));
+    const disabledCorsoHome = await mkdtemp(path.join(os.tmpdir(), "corso-home-disabled-"));
+    const disabledStaticDir = await mkdtemp(path.join(os.tmpdir(), "corso-static-disabled-"));
+    const disabledAgentCwd = await mkdtemp(path.join(os.tmpdir(), "corso-agent-cwd-disabled-"));
     const disabledPort = await getAvailablePort();
     const disabledRecorder: LaunchRecorder = { recordedLaunches: [] };
-    const disabledDaemonConfig: PaseoDaemonConfig = {
+    const disabledDaemonConfig: CorsoDaemonConfig = {
       listen: `127.0.0.1:${disabledPort}`,
-      paseoHome: disabledPaseoHome,
+      corsoHome: disabledCorsoHome,
       corsAllowedOrigins: [],
       hostnames: true,
       mcpEnabled: true,
       mcpInjectIntoAgents: false,
       mcpDebug: false,
       agentClients: createMcpRecordingAgentClients(disabledRecorder),
-      agentStoragePath: path.join(disabledPaseoHome, "agents"),
+      agentStoragePath: path.join(disabledCorsoHome, "agents"),
     };
-    const disabledDaemon = await createPaseoDaemon(disabledDaemonConfig, pino({ level: "silent" }));
+    const disabledDaemon = await createCorsoDaemon(disabledDaemonConfig, pino({ level: "silent" }));
     await disabledDaemon.start();
 
     const disabledClient = await createMcpClient(
@@ -571,14 +571,14 @@ describe("agent MCP end-to-end (offline)", () => {
       expect(agentId).toBeTruthy();
 
       expect(recorder.recordedLaunches.at(-1)?.mcpServers).toMatchObject({
-        paseo: {
+        corso: {
           type: "http",
           url: `http://127.0.0.1:${port}/_internal/mcp/agents`,
           headers: { Authorization: `Bearer ${daemon.agentManager.getAgentMcpToken(agentId!)}` },
         },
       });
       const injectedAgent = daemon.agentManager.getAgent(agentId!);
-      expect(injectedAgent?.config.mcpServers?.paseo).toBeUndefined();
+      expect(injectedAgent?.config.mcpServers?.corso).toBeUndefined();
 
       const disabledResult = await disabledClient.callTool({
         name: "create_agent",
@@ -595,9 +595,9 @@ describe("agent MCP end-to-end (offline)", () => {
         typeof disabledPayload?.agentId === "string" ? disabledPayload.agentId : null;
       expect(disabledAgentId).toBeTruthy();
 
-      expect(disabledRecorder.recordedLaunches.at(-1)?.mcpServers?.paseo).toBeUndefined();
+      expect(disabledRecorder.recordedLaunches.at(-1)?.mcpServers?.corso).toBeUndefined();
       const disabledAgent = disabledDaemon.agentManager.getAgent(disabledAgentId!);
-      expect(disabledAgent?.config.mcpServers?.paseo).toBeUndefined();
+      expect(disabledAgent?.config.mcpServers?.corso).toBeUndefined();
     } finally {
       if (agentId) {
         await client.callTool({ name: "kill_agent", args: { agentId } });
@@ -607,19 +607,19 @@ describe("agent MCP end-to-end (offline)", () => {
       }
       await disabledClient.close();
       await disabledDaemon.stop();
-      await rm(disabledPaseoHome, TEMP_DIR_RM_OPTIONS);
+      await rm(disabledCorsoHome, TEMP_DIR_RM_OPTIONS);
       await rm(disabledStaticDir, TEMP_DIR_RM_OPTIONS);
       await rm(disabledAgentCwd, TEMP_DIR_RM_OPTIONS);
       await client.close();
       await daemon.stop();
-      await rm(paseoHome, TEMP_DIR_RM_OPTIONS);
+      await rm(corsoHome, TEMP_DIR_RM_OPTIONS);
       await rm(agentCwd, TEMP_DIR_RM_OPTIONS);
     }
   }, 30_000);
 
   test("update_agent and set_agent_mode change settings on a closed agent (#12952)", async () => {
-    const daemon = await createTestPaseoDaemon();
-    const agentCwd = await mkdtemp(path.join(os.tmpdir(), "paseo-agent-cwd-closed-"));
+    const daemon = await createTestCorsoDaemon();
+    const agentCwd = await mkdtemp(path.join(os.tmpdir(), "corso-agent-cwd-closed-"));
     const client = await createMcpClient(
       `http://127.0.0.1:${daemon.port}/_internal/mcp/agents`,
       ownerRequest(daemon.ownerEndpoint!),
@@ -704,8 +704,8 @@ describe("agent MCP end-to-end (offline)", () => {
   }, 30_000);
 
   test("tool settings saved by a client change the agent's MCP catalog without a restart", async () => {
-    const daemon = await createTestPaseoDaemon();
-    const agentCwd = await mkdtemp(path.join(os.tmpdir(), "paseo-agent-cwd-tools-"));
+    const daemon = await createTestCorsoDaemon();
+    const agentCwd = await mkdtemp(path.join(os.tmpdir(), "corso-agent-cwd-tools-"));
     const mcpUrl = `http://127.0.0.1:${daemon.port}/_internal/mcp/agents`;
     const client = await createMcpClient(mcpUrl, ownerRequest(daemon.ownerEndpoint!));
     const settingsClient = new DaemonClient({
@@ -764,23 +764,23 @@ describe("agent MCP end-to-end (offline)", () => {
   }, 30_000);
 
   test("create_agent injects a loopback MCP URL when the daemon listens on all interfaces", async () => {
-    const paseoHome = await mkdtemp(path.join(os.tmpdir(), "paseo-home-"));
-    const agentCwd = await mkdtemp(path.join(os.tmpdir(), "paseo-agent-cwd-"));
+    const corsoHome = await mkdtemp(path.join(os.tmpdir(), "corso-home-"));
+    const agentCwd = await mkdtemp(path.join(os.tmpdir(), "corso-agent-cwd-"));
     const port = await getAvailablePort();
     const recorder: LaunchRecorder = { recordedLaunches: [] };
 
-    const daemonConfig: PaseoDaemonConfig = {
+    const daemonConfig: CorsoDaemonConfig = {
       listen: `0.0.0.0:${port}`,
-      paseoHome,
+      corsoHome,
       corsAllowedOrigins: [],
       hostnames: true,
       mcpEnabled: true,
       mcpDebug: false,
       agentClients: createMcpRecordingAgentClients(recorder),
-      agentStoragePath: path.join(paseoHome, "agents"),
+      agentStoragePath: path.join(corsoHome, "agents"),
     };
 
-    const daemon = await createPaseoDaemon(daemonConfig, pino({ level: "silent" }));
+    const daemon = await createCorsoDaemon(daemonConfig, pino({ level: "silent" }));
     await daemon.start();
 
     const client = await createMcpClient(
@@ -805,21 +805,21 @@ describe("agent MCP end-to-end (offline)", () => {
       expect(agentId).toBeTruthy();
 
       expect(recorder.recordedLaunches.at(-1)?.mcpServers).toMatchObject({
-        paseo: {
+        corso: {
           type: "http",
           url: `http://127.0.0.1:${port}/_internal/mcp/agents`,
           headers: { Authorization: `Bearer ${daemon.agentManager.getAgentMcpToken(agentId!)}` },
         },
       });
       const injectedAgent = daemon.agentManager.getAgent(agentId!);
-      expect(injectedAgent?.config.mcpServers?.paseo).toBeUndefined();
+      expect(injectedAgent?.config.mcpServers?.corso).toBeUndefined();
     } finally {
       if (agentId) {
         await client.callTool({ name: "kill_agent", args: { agentId } });
       }
       await client.close();
       await daemon.stop();
-      await rm(paseoHome, TEMP_DIR_RM_OPTIONS);
+      await rm(corsoHome, TEMP_DIR_RM_OPTIONS);
       await rm(agentCwd, TEMP_DIR_RM_OPTIONS);
     }
   }, 30_000);
@@ -827,21 +827,21 @@ describe("agent MCP end-to-end (offline)", () => {
   test.skipIf(process.platform === "win32")(
     "Unix-socket daemon serves MCP and terminal activity on a dedicated loopback endpoint and closes it on stop",
     async () => {
-      const paseoHome = await mkdtemp(path.join(os.tmpdir(), "paseo-u-"));
-      const agentCwd = await mkdtemp(path.join(os.tmpdir(), "paseo-agent-cwd-"));
-      const socketPath = path.join(paseoHome, "d.sock");
+      const corsoHome = await mkdtemp(path.join(os.tmpdir(), "corso-u-"));
+      const agentCwd = await mkdtemp(path.join(os.tmpdir(), "corso-agent-cwd-"));
+      const socketPath = path.join(corsoHome, "d.sock");
       const recorder: LaunchRecorder = { recordedLaunches: [] };
 
-      const daemon = await createPaseoDaemon(
+      const daemon = await createCorsoDaemon(
         {
           listen: `unix://${socketPath}`,
-          paseoHome,
+          corsoHome,
           corsAllowedOrigins: [],
           hostnames: true,
           mcpEnabled: true,
           mcpDebug: false,
           agentClients: createMcpRecordingAgentClients(recorder),
-          agentStoragePath: path.join(paseoHome, "agents"),
+          agentStoragePath: path.join(corsoHome, "agents"),
           auth: { password: hashDaemonPassword("daemon-secret") },
         },
         pino({ level: "silent" }),
@@ -868,11 +868,11 @@ describe("agent MCP end-to-end (offline)", () => {
         );
         agentId = agent.id;
 
-        const injectedMcp = recorder.recordedLaunches.at(-1)?.mcpServers?.paseo;
+        const injectedMcp = recorder.recordedLaunches.at(-1)?.mcpServers?.corso;
         expect(injectedMcp).toBeDefined();
         expect(injectedMcp?.type).toBe("http");
         if (!injectedMcp || injectedMcp.type !== "http") {
-          throw new Error("Expected injected HTTP Paseo MCP server");
+          throw new Error("Expected injected HTTP Corso MCP server");
         }
 
         const mcpUrl = new URL(injectedMcp.url);
@@ -943,9 +943,9 @@ describe("agent MCP end-to-end (offline)", () => {
               const fs = require("node:fs");
               const envPath = ${JSON.stringify(envPath)};
               fs.writeFileSync(envPath + ".tmp", JSON.stringify({
-                terminalId: process.env.PASEO_TERMINAL_ID,
-                token: process.env.PASEO_ACTIVITY_TOKEN,
-                url: process.env.PASEO_TERMINAL_ACTIVITY_URL,
+                terminalId: process.env.CORSO_TERMINAL_ID,
+                token: process.env.CORSO_ACTIVITY_TOKEN,
+                url: process.env.CORSO_TERMINAL_ACTIVITY_URL,
               }));
               fs.renameSync(envPath + ".tmp", envPath);
               setInterval(() => {}, 1000);
@@ -981,7 +981,7 @@ describe("agent MCP end-to-end (offline)", () => {
         }
         await mcpClient?.close().catch(() => undefined);
         await daemon.stop();
-        await rm(paseoHome, TEMP_DIR_RM_OPTIONS);
+        await rm(corsoHome, TEMP_DIR_RM_OPTIONS);
         await rm(agentCwd, TEMP_DIR_RM_OPTIONS);
       }
 
@@ -1003,22 +1003,22 @@ describe("agent MCP end-to-end (offline)", () => {
   );
 
   test("create_agent with background initialPrompt reflects running state once the first turn starts", async () => {
-    const paseoHome = await mkdtemp(path.join(os.tmpdir(), "paseo-home-"));
-    const agentCwd = await mkdtemp(path.join(os.tmpdir(), "paseo-agent-cwd-"));
+    const corsoHome = await mkdtemp(path.join(os.tmpdir(), "corso-home-"));
+    const agentCwd = await mkdtemp(path.join(os.tmpdir(), "corso-agent-cwd-"));
     const port = await getAvailablePort();
 
-    const daemonConfig: PaseoDaemonConfig = {
+    const daemonConfig: CorsoDaemonConfig = {
       listen: `127.0.0.1:${port}`,
-      paseoHome,
+      corsoHome,
       corsAllowedOrigins: [],
       hostnames: true,
       mcpEnabled: true,
       mcpDebug: false,
       agentClients: createTestAgentClients(),
-      agentStoragePath: path.join(paseoHome, "agents"),
+      agentStoragePath: path.join(corsoHome, "agents"),
     };
 
-    const daemon = await createPaseoDaemon(daemonConfig, pino({ level: "silent" }));
+    const daemon = await createCorsoDaemon(daemonConfig, pino({ level: "silent" }));
     await daemon.start();
 
     const client = await createMcpClient(
@@ -1056,7 +1056,7 @@ describe("agent MCP end-to-end (offline)", () => {
       }
       await client.close();
       await daemon.stop();
-      await rm(paseoHome, TEMP_DIR_RM_OPTIONS);
+      await rm(corsoHome, TEMP_DIR_RM_OPTIONS);
       await rm(agentCwd, TEMP_DIR_RM_OPTIONS);
     }
   }, 30_000);
@@ -1180,13 +1180,13 @@ describe("agent MCP end-to-end (offline)", () => {
       }
     }
 
-    const paseoHome = await mkdtemp(path.join(os.tmpdir(), "paseo-home-"));
-    const agentCwd = await mkdtemp(path.join(os.tmpdir(), "paseo-agent-cwd-"));
+    const corsoHome = await mkdtemp(path.join(os.tmpdir(), "corso-home-"));
+    const agentCwd = await mkdtemp(path.join(os.tmpdir(), "corso-agent-cwd-"));
     const port = await getAvailablePort();
 
-    const daemonConfig: PaseoDaemonConfig = {
+    const daemonConfig: CorsoDaemonConfig = {
       listen: `127.0.0.1:${port}`,
-      paseoHome,
+      corsoHome,
       corsAllowedOrigins: [],
       hostnames: true,
       mcpEnabled: true,
@@ -1195,10 +1195,10 @@ describe("agent MCP end-to-end (offline)", () => {
         ...createTestAgentClients(),
         codex: new StartTurnFailureClient(),
       },
-      agentStoragePath: path.join(paseoHome, "agents"),
+      agentStoragePath: path.join(corsoHome, "agents"),
     };
 
-    const daemon = await createPaseoDaemon(daemonConfig, pino({ level: "silent" }));
+    const daemon = await createCorsoDaemon(daemonConfig, pino({ level: "silent" }));
     await daemon.start();
 
     const client = await createMcpClient(
@@ -1224,28 +1224,28 @@ describe("agent MCP end-to-end (offline)", () => {
     } finally {
       await client.close();
       await daemon.stop();
-      await rm(paseoHome, TEMP_DIR_RM_OPTIONS);
+      await rm(corsoHome, TEMP_DIR_RM_OPTIONS);
       await rm(agentCwd, TEMP_DIR_RM_OPTIONS);
     }
   }, 30_000);
 
   test("workspace creation owns async setup and terminal bootstrap before agent attachment", async () => {
-    const paseoHome = await mkdtemp(path.join(os.tmpdir(), "paseo-home-"));
-    const repoRoot = await mkdtemp(path.join(os.tmpdir(), "paseo-worktree-repo-"));
+    const corsoHome = await mkdtemp(path.join(os.tmpdir(), "corso-home-"));
+    const repoRoot = await mkdtemp(path.join(os.tmpdir(), "corso-worktree-repo-"));
     const port = await getAvailablePort();
 
-    const daemonConfig: PaseoDaemonConfig = {
+    const daemonConfig: CorsoDaemonConfig = {
       listen: `127.0.0.1:${port}`,
-      paseoHome,
+      corsoHome,
       corsAllowedOrigins: [],
       hostnames: true,
       mcpEnabled: true,
       mcpDebug: false,
       agentClients: createTestAgentClients(),
-      agentStoragePath: path.join(paseoHome, "agents"),
+      agentStoragePath: path.join(corsoHome, "agents"),
     };
 
-    const daemon = await createPaseoDaemon(daemonConfig, pino({ level: "silent" }));
+    const daemon = await createCorsoDaemon(daemonConfig, pino({ level: "silent" }));
     await daemon.start();
 
     const client = await createMcpClient(
@@ -1264,9 +1264,9 @@ describe("agent MCP end-to-end (offline)", () => {
       execSync("git -c commit.gpgsign=false commit -m 'initial'", { cwd: repoRoot, stdio: "pipe" });
 
       const setupCommand =
-        'while [ ! -f "$PASEO_WORKTREE_PATH/allow-setup" ]; do sleep 0.05; done; echo "done" > "$PASEO_WORKTREE_PATH/setup-done.txt"';
+        'while [ ! -f "$CORSO_WORKTREE_PATH/allow-setup" ]; do sleep 0.05; done; echo "done" > "$CORSO_WORKTREE_PATH/setup-done.txt"';
       await writeFile(
-        path.join(repoRoot, "paseo.json"),
+        path.join(repoRoot, "corso.json"),
         JSON.stringify({
           worktree: {
             setup: [setupCommand],
@@ -1280,7 +1280,7 @@ describe("agent MCP end-to-end (offline)", () => {
         }),
         "utf8",
       );
-      execSync("git add paseo.json", { cwd: repoRoot, stdio: "pipe" });
+      execSync("git add corso.json", { cwd: repoRoot, stdio: "pipe" });
       execSync("git -c commit.gpgsign=false commit -m 'add worktree config'", {
         cwd: repoRoot,
         stdio: "pipe",
@@ -1336,7 +1336,7 @@ describe("agent MCP end-to-end (offline)", () => {
       }
       await client.close();
       await daemon.stop();
-      await rm(paseoHome, TEMP_DIR_RM_OPTIONS);
+      await rm(corsoHome, TEMP_DIR_RM_OPTIONS);
       await rm(repoRoot, TEMP_DIR_RM_OPTIONS);
     }
   }, 60_000);
@@ -1386,7 +1386,7 @@ describe("agent MCP protocol negotiation", () => {
 
   test("agent tools resolve 7-char shortId returned by list_agents over HTTP MCP (#8556)", async () => {
     const daemon = await startOfflineMcpDaemon();
-    const agentCwd = await mkdtemp(path.join(os.tmpdir(), "paseo-mcp-shortid-"));
+    const agentCwd = await mkdtemp(path.join(os.tmpdir(), "corso-mcp-shortid-"));
     try {
       const created = await daemon.client.callTool({
         name: "create_agent",
@@ -1553,7 +1553,7 @@ describe("voice-only speak MCP delivery", () => {
       this.capabilities = {
         ...inner.capabilities,
         supportsMcpServers,
-        supportsNativePaseoTools: false,
+        supportsNativeCorsoTools: false,
       };
     }
 
@@ -1606,16 +1606,16 @@ describe("voice-only speak MCP delivery", () => {
       providerOverrides: undefined,
     },
     {
-      name: "per-provider paseoTools.enabled=false",
+      name: "per-provider corsoTools.enabled=false",
       mcpEnabled: true,
       mcpInjectIntoAgents: true,
-      providerOverrides: { claude: { paseoTools: { enabled: false } } },
+      providerOverrides: { claude: { corsoTools: { enabled: false } } },
     },
   ])(
     "delivers only speak on voice enable under $name and rejects unsupported providers",
     async ({ mcpEnabled, mcpInjectIntoAgents, providerOverrides }) => {
-      const paseoHome = await mkdtemp(path.join(os.tmpdir(), "paseo-voice-home-"));
-      const agentCwd = await mkdtemp(path.join(os.tmpdir(), "paseo-voice-cwd-"));
+      const corsoHome = await mkdtemp(path.join(os.tmpdir(), "corso-voice-home-"));
+      const agentCwd = await mkdtemp(path.join(os.tmpdir(), "corso-voice-cwd-"));
       const port = await getAvailablePort();
       const spokenTexts: string[] = [];
       const claudeLaunches: AgentSessionConfig[] = [];
@@ -1624,10 +1624,10 @@ describe("voice-only speak MCP delivery", () => {
       const claudeBase = baseClients.claude!;
       const codexBase = baseClients.codex!;
 
-      const daemon = await createPaseoDaemon(
+      const daemon = await createCorsoDaemon(
         {
           listen: `127.0.0.1:${port}`,
-          paseoHome,
+          corsoHome,
           corsAllowedOrigins: [],
           hostnames: true,
           mcpEnabled,
@@ -1639,7 +1639,7 @@ describe("voice-only speak MCP delivery", () => {
             claude: new VoiceRecordingAgentClient(claudeBase, claudeLaunches, true),
             codex: new VoiceRecordingAgentClient(codexBase, codexLaunches, false),
           },
-          agentStoragePath: path.join(paseoHome, "agents"),
+          agentStoragePath: path.join(corsoHome, "agents"),
         },
         pino({ level: "silent" }),
         { speechService: createFakeVoiceSpeechService(spokenTexts) },
@@ -1656,7 +1656,7 @@ describe("voice-only speak MCP delivery", () => {
       try {
         await wsClient.connect();
 
-        // Non-voice agent receives zero Paseo MCP servers.
+        // Non-voice agent receives zero Corso MCP servers.
         const claudeAgent = await daemon.agentManager.createAgent(
           {
             provider: "claude",
@@ -1667,7 +1667,7 @@ describe("voice-only speak MCP delivery", () => {
           undefined,
           { workspaceId: undefined },
         );
-        expect(claudeLaunches.at(-1)?.mcpServers?.paseo).toBeUndefined();
+        expect(claudeLaunches.at(-1)?.mcpServers?.corso).toBeUndefined();
 
         // When mcp.enabled=false, authenticated non-voice /_internal/mcp/agents requests still get 404.
         const localRequest = ownerRequest(daemon.getOwnerEndpoint()!);
@@ -1686,13 +1686,13 @@ describe("voice-only speak MCP delivery", () => {
           expect(nonVoiceRes.status).toBe(404);
         }
 
-        // Enabling voice mode injects loopback paseo MCP and exposes ONLY speak.
+        // Enabling voice mode injects loopback corso MCP and exposes ONLY speak.
         await wsClient.setVoiceMode(true, claudeAgent.id);
-        const injected = claudeLaunches.at(-1)?.mcpServers?.paseo;
+        const injected = claudeLaunches.at(-1)?.mcpServers?.corso;
         expect(injected).toBeDefined();
         expect(injected?.type).toBe("http");
         if (!injected || injected.type !== "http") {
-          throw new Error("Expected HTTP paseo MCP server");
+          throw new Error("Expected HTTP corso MCP server");
         }
 
         const { toolNames } = await listMcpToolsAndCallSpeak(
@@ -1703,9 +1703,9 @@ describe("voice-only speak MCP delivery", () => {
         expect(toolNames).toEqual(["speak"]);
         expect(spokenTexts).toEqual(["Hello from voice mode"]);
 
-        // Disabling voice mode drops paseo MCP on the restored non-voice session.
+        // Disabling voice mode drops corso MCP on the restored non-voice session.
         await wsClient.setVoiceMode(false, claudeAgent.id);
-        expect(claudeLaunches.at(-1)?.mcpServers?.paseo).toBeUndefined();
+        expect(claudeLaunches.at(-1)?.mcpServers?.corso).toBeUndefined();
 
         // Provider without MCP/native tools rejects set_voice_mode cleanly.
         const unsupportedAgent = await daemon.agentManager.createAgent(
@@ -1731,7 +1731,7 @@ describe("voice-only speak MCP delivery", () => {
       } finally {
         await wsClient.close();
         await daemon.stop();
-        await rm(paseoHome, TEMP_DIR_RM_OPTIONS);
+        await rm(corsoHome, TEMP_DIR_RM_OPTIONS);
         await rm(agentCwd, TEMP_DIR_RM_OPTIONS);
       }
     },
@@ -1752,14 +1752,14 @@ describe("queued send_agent_prompt closure notifications", () => {
   }
 
   async function openQueuedDaemon(options: {
-    paseoHomeRoot?: string;
+    corsoHomeRoot?: string;
     cleanup?: boolean;
     holdPromptPredicate?: (prompt: string) => boolean;
   }) {
     const prompts: string[] = [];
     const gates: Array<() => void> = [];
-    const testDaemon = await createTestPaseoDaemon({
-      paseoHomeRoot: options.paseoHomeRoot,
+    const testDaemon = await createTestCorsoDaemon({
+      corsoHomeRoot: options.corsoHomeRoot,
       cleanup: options.cleanup,
       mcpEnabled: true,
       agentClients: createTestAgentClients({
@@ -2010,11 +2010,11 @@ describe("queued send_agent_prompt closure notifications", () => {
   }, 30_000);
 
   test("restored queued subscription delivers closed notice when target is archived after daemon restart", async () => {
-    const paseoHomeRoot = await mkdtemp(path.join(os.tmpdir(), "paseo-queued-restart-"));
+    const corsoHomeRoot = await mkdtemp(path.join(os.tmpdir(), "corso-queued-restart-"));
     let targetId = "";
     let messageId = "";
     const first = await openQueuedDaemon({
-      paseoHomeRoot,
+      corsoHomeRoot,
       cleanup: false,
       holdPromptPredicate: (text) => text.includes("HOLD_TURN"),
     });
@@ -2044,7 +2044,7 @@ describe("queued send_agent_prompt closure notifications", () => {
       await first.stop();
     }
 
-    const second = await openQueuedDaemon({ paseoHomeRoot, cleanup: true });
+    const second = await openQueuedDaemon({ corsoHomeRoot, cleanup: true });
     try {
       expect(await second.wsClient.listAgentQueue(targetId)).toMatchObject({
         held: true,
@@ -2064,8 +2064,8 @@ describe("queued send_agent_prompt closure notifications", () => {
     }
   }, 30_000);
 
-  test("persisted archivedQueueIds prevents stale idle and Stop-held replay after failed SQLite clear across restart while preserving post-archive sends and paseo.db recreation", async () => {
-    const paseoHomeRoot = await mkdtemp(path.join(os.tmpdir(), "paseo-archive-ids-restart-"));
+  test("persisted archivedQueueIds prevents stale idle and Stop-held replay after failed SQLite clear across restart while preserving post-archive sends and corso.db recreation", async () => {
+    const corsoHomeRoot = await mkdtemp(path.join(os.tmpdir(), "corso-archive-ids-restart-"));
     let idleTargetId = "";
     let heldTargetId = "";
     let otherTargetId = "";
@@ -2074,15 +2074,15 @@ describe("queued send_agent_prompt closure notifications", () => {
     let preHeldId = "";
     let postArchiveId = "";
     let unrelatedId = "";
-    let paseoHome = "";
+    let corsoHome = "";
 
     const first = await openQueuedDaemon({
-      paseoHomeRoot,
+      corsoHomeRoot,
       cleanup: false,
       holdPromptPredicate: (text) => text.includes("HOLD_TURN"),
     });
     try {
-      paseoHome = first.paseoHome;
+      corsoHome = first.corsoHome;
       const cwd = first.workDir;
       const createCodex = (title: string) =>
         first.daemon.agentManager.createAgent({ provider: "codex", cwd, title }, undefined, {
@@ -2112,7 +2112,7 @@ describe("queued send_agent_prompt closure notifications", () => {
 
       // Fault real SQLite DELETE on agent_message_queue_items for idleTarget and heldTarget.
       const faultDb = openDaemonDatabase({
-        path: path.join(paseoHome, "paseo.db"),
+        path: path.join(corsoHome, "corso.db"),
         modules: [agentMessageQueueSchema],
         logger: pino({ level: "silent" }),
       });
@@ -2163,7 +2163,7 @@ describe("queued send_agent_prompt closure notifications", () => {
 
     // Remove the fault trigger before restart (simulating transient SQLite failure now recovered).
     const clearTriggerDb = openDaemonDatabase({
-      path: path.join(paseoHome, "paseo.db"),
+      path: path.join(corsoHome, "corso.db"),
       modules: [agentMessageQueueSchema],
       logger: pino({ level: "silent" }),
     });
@@ -2185,7 +2185,7 @@ describe("queued send_agent_prompt closure notifications", () => {
 
     // Restart 1: stale pre-archive idle + held rows are purged; post-archive and unrelated survive.
     const second = await openQueuedDaemon({
-      paseoHomeRoot,
+      corsoHomeRoot,
       cleanup: false,
       holdPromptPredicate: (text) => text.includes("HOLD_TURN"),
     });
@@ -2221,14 +2221,14 @@ describe("queued send_agent_prompt closure notifications", () => {
       await second.stop();
     }
 
-    // Simulate recreating paseo.db while agent JSON survives (even with stale archivedQueueIds on disk):
+    // Simulate recreating corso.db while agent JSON survives (even with stale archivedQueueIds on disk):
     // new work getting seq = 1 in the fresh DB must NOT be discarded on restart.
-    await rm(path.join(paseoHome, "paseo.db"), { force: true });
-    await rm(path.join(paseoHome, "paseo.db-wal"), { force: true });
-    await rm(path.join(paseoHome, "paseo.db-shm"), { force: true });
+    await rm(path.join(corsoHome, "corso.db"), { force: true });
+    await rm(path.join(corsoHome, "corso.db-wal"), { force: true });
+    await rm(path.join(corsoHome, "corso.db-shm"), { force: true });
 
     const third = await openQueuedDaemon({
-      paseoHomeRoot,
+      corsoHomeRoot,
       cleanup: false,
       holdPromptPredicate: (text) => text.includes("HOLD_TURN"),
     });
@@ -2246,7 +2246,7 @@ describe("queued send_agent_prompt closure notifications", () => {
       await third.stop();
     }
 
-    const fourth = await openQueuedDaemon({ paseoHomeRoot, cleanup: true });
+    const fourth = await openQueuedDaemon({ corsoHomeRoot, cleanup: true });
     try {
       await expect.poll(() => hasPrompt(fourth.prompts, "FRESH_AFTER_DB_RECREATE")).toBe(true);
       expect(hasPrompt(fourth.prompts, "STALE_PRE_HELD")).toBe(false);
@@ -2297,8 +2297,8 @@ describe("queued send_agent_prompt closure notifications", () => {
       });
       const attachedChildId = String(getStructuredContent(attachedRes)?.agentId);
       const attachedAgent = env.daemon.agentManager.getAgent(attachedChildId);
-      expect(attachedAgent?.labels["paseo.parent-agent-id"]).toBe(parent.id);
-      expect(attachedAgent?.labels["paseo.parent-server-id"]).toBe(env.serverId);
+      expect(attachedAgent?.labels["corso.parent-agent-id"]).toBe(parent.id);
+      expect(attachedAgent?.labels["corso.parent-server-id"]).toBe(env.serverId);
 
       // 2. Detached create_agent -> NO parent labels, defaults subscribe: false.
       const detachedRes = await parentMcp.callTool({
@@ -2318,8 +2318,8 @@ describe("queued send_agent_prompt closure notifications", () => {
       });
       const detachedChildId = String(getStructuredContent(detachedRes)?.agentId);
       const detachedAgent = env.daemon.agentManager.getAgent(detachedChildId);
-      expect(detachedAgent?.labels["paseo.parent-agent-id"]).toBeUndefined();
-      expect(detachedAgent?.labels["paseo.parent-server-id"]).toBeUndefined();
+      expect(detachedAgent?.labels["corso.parent-agent-id"]).toBeUndefined();
+      expect(detachedAgent?.labels["corso.parent-server-id"]).toBeUndefined();
 
       // 3. Detached + explicit subscribe: true -> NO parent labels, subscribed: true (boundToParent: false).
       const detachedSubRes = await parentMcp.callTool({
@@ -2340,7 +2340,7 @@ describe("queued send_agent_prompt closure notifications", () => {
       });
       const detachedWatchedId = String(getStructuredContent(detachedSubRes)?.agentId);
       expect(
-        env.daemon.agentManager.getAgent(detachedWatchedId)?.labels["paseo.parent-agent-id"],
+        env.daemon.agentManager.getAgent(detachedWatchedId)?.labels["corso.parent-agent-id"],
       ).toBeUndefined();
 
       // 4. send_agent_prompt never auto-subscribes peers and reports accurate subscribed + guidance.
@@ -2392,13 +2392,13 @@ describe("queued send_agent_prompt closure notifications", () => {
       // 6. Human detach clears parent-agent-id + parent-server-id + open-agent-tab.*, eagerly
       // deletes parent's boundToParent subscription, and preserves peer's explicit subscription!
       await env.daemon.agentManager.setLabels(attachedChildId, {
-        "paseo.open-agent-tab.client-1": "true",
+        "corso.open-agent-tab.client-1": "true",
       });
       await env.daemon.agentManager.detachAgent(attachedChildId);
       const afterDetach = env.daemon.agentManager.getAgent(attachedChildId);
-      expect(afterDetach?.labels["paseo.parent-agent-id"]).toBeUndefined();
-      expect(afterDetach?.labels["paseo.parent-server-id"]).toBeUndefined();
-      expect(afterDetach?.labels["paseo.open-agent-tab.client-1"]).toBeUndefined();
+      expect(afterDetach?.labels["corso.parent-agent-id"]).toBeUndefined();
+      expect(afterDetach?.labels["corso.parent-server-id"]).toBeUndefined();
+      expect(afterDetach?.labels["corso.open-agent-tab.client-1"]).toBeUndefined();
 
       const parentListAfterDetach = (
         getStructuredContent(
@@ -2449,7 +2449,7 @@ describe("queued send_agent_prompt closure notifications", () => {
       env.daemon.agentManager.setDaemonBackgroundWork({
         agentId: prChildId,
         namespace: "change-request-watch",
-        id: "https://github.com/getpaseo/paseo/pull/99999",
+        id: "https://github.com/bbdyno/Corso/pull/99999",
         kind: "change-request-watch",
         description: "PR #99999",
         startedAt: new Date().toISOString(),
@@ -2470,7 +2470,7 @@ describe("queued send_agent_prompt closure notifications", () => {
       env.daemon.agentManager.removeDaemonBackgroundWork({
         agentId: prChildId,
         namespace: "change-request-watch",
-        id: "https://github.com/getpaseo/paseo/pull/99999",
+        id: "https://github.com/bbdyno/Corso/pull/99999",
       });
       expect(env.daemon.agentManager.getAgentWaitingOn(prChildId)).toBe(0);
 

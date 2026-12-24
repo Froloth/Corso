@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { invalidateExecutableCache } from "../../../../executable-resolution/executable-resolution.js";
 import { createTestLogger } from "../../../../test-utils/test-logger.js";
-import type { ProviderProfileModel } from "@getpaseo/protocol/provider-config";
+import type { ProviderProfileModel } from "@corso/protocol/provider-config";
 import { buildProviderRegistry } from "../../provider-registry.js";
 import { ClaudeAgentClient } from "./agent.js";
 import {
@@ -57,14 +57,14 @@ afterEach(async () => {
 });
 
 async function createClaudeConfigDir(settings: unknown): Promise<string> {
-  const configDir = await fs.mkdtemp(path.join(os.tmpdir(), "paseo-claude-models-"));
+  const configDir = await fs.mkdtemp(path.join(os.tmpdir(), "corso-claude-models-"));
   createdClaudeConfigDirs.push(configDir);
   await fs.writeFile(path.join(configDir, "settings.json"), JSON.stringify(settings, null, 2));
   return configDir;
 }
 
 async function createClaudeConfigDirWithRawSettings(settings: string): Promise<string> {
-  const configDir = await fs.mkdtemp(path.join(os.tmpdir(), "paseo-claude-models-"));
+  const configDir = await fs.mkdtemp(path.join(os.tmpdir(), "corso-claude-models-"));
   createdClaudeConfigDirs.push(configDir);
   await fs.writeFile(path.join(configDir, "settings.json"), settings);
   return configDir;
@@ -563,7 +563,7 @@ describe("ClaudeAgentClient.fetchCatalog", () => {
   });
 
   it("passes profile PATH through availability, version, and binary resolution without letting daemon PATH shadow or block it", async () => {
-    const rootDir = await fs.mkdtemp(path.join(os.tmpdir(), "paseo-claude-two-path-"));
+    const rootDir = await fs.mkdtemp(path.join(os.tmpdir(), "corso-claude-two-path-"));
     createdClaudeConfigDirs.push(rootDir);
     const emptyDaemonBinDir = path.join(rootDir, "empty-daemon-bin");
     const daemonBinDir = path.join(rootDir, "daemon-bin");
@@ -815,7 +815,7 @@ describe("ClaudeAgentClient.fetchCatalog", () => {
   });
 
   it("falls back to hardcoded models when settings.json is missing", async () => {
-    const configDir = await fs.mkdtemp(path.join(os.tmpdir(), "paseo-claude-models-"));
+    const configDir = await fs.mkdtemp(path.join(os.tmpdir(), "corso-claude-models-"));
     createdClaudeConfigDirs.push(configDir);
     vi.stubEnv("CLAUDE_CONFIG_DIR", configDir);
     const client = createCatalogClient();
@@ -921,7 +921,7 @@ describe("ClaudeAgentClient.fetchCatalog", () => {
 
   it("keeps version-gated models when the probe command cannot identify Claude Code", async () => {
     const configDir = await createClaudeConfigDir({});
-    const wrapperDir = await fs.mkdtemp(path.join(os.tmpdir(), "paseo-claude-wrapper-"));
+    const wrapperDir = await fs.mkdtemp(path.join(os.tmpdir(), "corso-claude-wrapper-"));
     const wrapperPath = path.join(wrapperDir, "wrapper");
     await fs.writeFile(wrapperPath, 'console.log("cux 0.4.1");\n');
     try {
@@ -1049,7 +1049,7 @@ describe("configured Claude models in the provider registry", () => {
     );
 
     expect(optionIds(discovered, "claude-opus-5-7")).toEqual(ALL_OPTION_IDS);
-    // A model Paseo knows keeps what Claude Code reports next to other rows' capabilities.
+    // A model Corso knows keeps what Claude Code reports next to other rows' capabilities.
     expect(optionIds(discovered, "claude-haiku-4-5")).toBeUndefined();
   });
 
@@ -1087,7 +1087,7 @@ describe("configured Claude models in the provider registry", () => {
     });
   });
 
-  // Opus 4.6 has no Extra High in Paseo's manifest.
+  // Opus 4.6 has no Extra High in Corso's manifest.
   function opus46(effort: string): ProviderProfileModel {
     return {
       id: "claude-opus-4-6",

@@ -1,7 +1,7 @@
 import { expect, test, waitForHydration, type Locator, type Page } from "./fixtures";
 
 const desktopName =
-  "Paseo desktop app with coding agents, a conversation, and a code diff open side by side";
+  "Corso desktop app with coding agents, a conversation, and a code diff open side by side";
 
 async function openHomepage(page: Page) {
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -52,6 +52,6 @@ test("switches to Pull requests after browser translation replaces the Commit la
 test("opens on the finished demo for visitors who ask for reduced motion", async ({ page }) => {
   await openHomepage(page);
   const mockup = page.getByRole("img", { name: desktopName, exact: true });
-  const lastReply = "All three are launched. Paseo will notify me when each one finishes.";
+  const lastReply = "All three are launched. Corso will notify me when each one finishes.";
   await expect(mockup.getByText(lastReply, { exact: true })).toBeVisible();
 });

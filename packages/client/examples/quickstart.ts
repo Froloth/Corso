@@ -1,6 +1,6 @@
-import { createPaseoClient } from "@getpaseo/client";
+import { createCorsoClient } from "@corso/client";
 
-const client = createPaseoClient({ url: "ws://127.0.0.1:6767/ws" });
+const client = createCorsoClient({ url: "ws://127.0.0.1:7373/ws" });
 
 await client.connect();
 

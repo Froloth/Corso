@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { PortalProvider } from "@gorhom/portal";
-import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import { DaemonClient } from "@corso/client/internal/daemon-client";
 import React from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { Text, View } from "react-native";
@@ -349,7 +349,7 @@ function installTestPlugin(client: DaemonClient, versionLabel = "v1") {
     [
       {
         id: PLUGIN_ID,
-        requirements: { paseo: ">=0.8.0" },
+        requirements: { corso: ">=0.8.0" },
         clientBundle: buildBundle(versionLabel),
       },
     ],

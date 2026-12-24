@@ -46,7 +46,7 @@ export interface InstanceState {
   retire(work: (owned: OwnedInstanceAccess) => Promise<void>): Promise<void>;
 }
 
-/** The daemon-home state instances own: `providers/<id>/` and rows in `paseo.db`. */
+/** The daemon-home state instances own: `providers/<id>/` and rows in `corso.db`. */
 export interface ProviderInstanceStorage {
   /** The state of instance `id` when it runs as `baseProvider`. Throws on an invalid ID. */
   forInstance(id: string, baseProvider: string): InstanceState;
@@ -55,7 +55,7 @@ export interface ProviderInstanceStorage {
 }
 
 export function createProviderInstanceStorage(options: {
-  paseoHome: string;
+  corsoHome: string;
   /** Daemon database opened with `providerInstancesSchema`. */
   database: DaemonDatabase;
   /** How instance directories are created and removed. Defaults to `providers/<id>/` under the home. */
@@ -80,7 +80,7 @@ export function createProviderInstanceStorage(options: {
 
   // IDs whose removal failed in this process: the next claim of one removes it first.
   const failed = new Set<string>();
-  const directories = options.directories ?? createInstanceDirectories(options.paseoHome);
+  const directories = options.directories ?? createInstanceDirectories(options.corsoHome);
   const secrets = options.secrets ?? createInstanceSecrets(options.database);
 
   // Everything that deletes an ID's state runs here, one at a time per ID, so a claim and a
