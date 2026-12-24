@@ -4,7 +4,7 @@ Canonical marks, lockups, and wordmark font for **Corso** and **Corso Hub**. The
 
 ## Brand architecture
 
-- **Corso** (butterfly mark): the local client, daemon, CLI, SDK, and small account features (sign-in, share links, tunnels).
+- **Corso** (lane mark): the local client, daemon, CLI, SDK, and small account features (sign-in, share links, tunnels).
 - **Corso Hub** (flower mark): the software factory, team features, hosted service, and paid plans (`Hub Free`, `Hub Solo`, `Hub Team`).
 - **Hub** (flower mark + `Hub`): used only where Corso is already on screen, such as inside the Hub dashboard header.
 
@@ -14,8 +14,8 @@ Canonical marks, lockups, and wordmark font for **Corso** and **Corso Hub**. The
 
 Both marks are single-line stroked paths on a `700 × 700` viewBox with `stroke-width="50"`, `stroke-linecap="round"`, and `stroke-linejoin="round"`. Both are optically centered to a `527`-unit ink footprint:
 
-- **Corso (`marks/corso-*.svg`)**: refit of the hand-drawn butterfly (redraw B) with smooth curvature on the large wing and lower loop and a uniform `50` stroke width.
-- **Corso Hub (`marks/corso-hub-*.svg`)**: five-petal looped flower (variant A) with a `12°` clockwise petal lean, sized up to match the butterfly's `527` footprint with the same `50` stroke.
+- **Corso (`marks/corso-*.svg`)**: an open "C" (radius 238, 80° opening on the right) around a half arc (radius 128) that reads as a lane. Generated as cubic Bézier arcs, uniform `50` stroke.
+- **Corso Hub (`marks/corso-hub-*.svg`)**: five-petal looped flower (variant A) with a `12°` clockwise petal lean, sized up to match the Corso mark's `527` footprint with the same `50` stroke.
 
 Colors:
 
@@ -30,7 +30,7 @@ All lockups (`lockups/*.svg`) share a `144`-unit height (`140`-unit flower ink h
 - **Font**: Plus Jakarta Sans SemiBold (`600`), bundled in `fonts/PlusJakartaSans-SemiBold.ttf` under the SIL Open Font License 1.1 (`fonts/OFL.txt`).
 - **Outlined text**: lockup SVGs outline the wordmark to `<path>` elements so they render identically everywhere without the font installed.
 - **Proportions**: marks are `15%` larger against text and `20%` closer than the original website header baseline (`24 px` box, `12 px` gap, `18 px` text).
-- **Optical balance**: in the `corso` lockup, the butterfly is scaled to `94%` (`stroke-width` proportional) so `Corso`, `Corso Hub`, and `Hub` sit at equal visual weight when shown together.
+- **Optical balance**: in the `corso` lockup, the mark is scaled to `94%` (`stroke-width` proportional) so `Corso`, `Corso Hub`, and `Hub` sit at equal visual weight when shown together.
 
 ## Files
 
@@ -68,7 +68,7 @@ node assets/brand/build.mjs
 
 ## App icons
 
-`build-app-icons.mjs` renders every desktop and mobile app icon from `marks/corso-white.svg`: the white butterfly on a black tile, and a blueprint tile for desktop development builds. Regenerate them after changing the butterfly:
+`build-app-icons.mjs` renders every desktop and mobile app icon from `marks/corso-white.svg`: the white mark on a black tile, and a blueprint tile for desktop development builds. Regenerate them after changing the mark:
 
 ```sh
 node assets/brand/build-app-icons.mjs
@@ -78,7 +78,7 @@ The icons that ship are flat. Each platform masks and lights its own icons, so l
 
 The packaged Mac app (`packages/desktop/assets/icon.icon`) and the iOS app (`packages/app/assets/images/Corso.icon`) take their icons from Icon Composer documents the script writes. Xcode's `actool` (26 or later) compiles them into live Liquid Glass layers plus dark, tinted, clear, and pre-26 fallback assets. iOS builds use only `Corso.icon`; `packages/app/assets/images/icon.png` serves the root Expo `icon` field and Android legacy icons, and the Nix desktop build uses `icon.icns` because it has no Xcode.
 
-Android uses separate `android-icon-foreground.png` and `android-icon-monochrome.png` layers sized to keep the butterfly inside the `66 dp` circular safe zone on a `108 dp` adaptive canvas, plus a full-bleed opaque `512 × 512` store icon at `fastlane/metadata/android/en-US/images/icon.png` for Google Play and F-Droid. The web manifest splits rounded `purpose: "any"` icons from full-bleed opaque `purpose: "maskable"` icons sized inside the central `80%` safe circle.
+Android uses separate `android-icon-foreground.png` and `android-icon-monochrome.png` layers sized to keep the mark inside the `66 dp` circular safe zone on a `108 dp` adaptive canvas, plus a full-bleed opaque `512 × 512` store icon at `fastlane/metadata/android/en-US/images/icon.png` for Google Play and F-Droid. The web manifest splits rounded `purpose: "any"` icons from full-bleed opaque `purpose: "maskable"` icons sized inside the central `80%` safe circle.
 
 To see what Apple renders from either Icon Composer document without packaging the app, export it with Icon Composer's command line tool on a Mac:
 
